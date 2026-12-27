@@ -1,0 +1,367 @@
+{
+  "rule_sha256": "5e617d24a50268df800ed69b93619c2d60d3faf4e7c7ebc263042376cf447d34",
+  "source_sha256": "acfc60703b4f8ac08945e7c14180effacea91c5553aa126a297248b9983f19d1",
+  "source_dev_sha256": "86170f5fbd3f19ec0153073e9f609b9af1d6f81935cd573d0e44fead775a37f4",
+  "tasks": {
+    "adult": {
+      "uniform": {
+        "dense_relative": {
+          "file": "adult-uniform-dense_relative.bin",
+          "sha256": "126f41c92cbed6f9f3d2e5b2d7e3f9d726715a44d82ea80a4b0d09448d7c30ea",
+          "bytes": 33548,
+          "stats": {
+            "tables": 64,
+            "dense_vectors": 16384,
+            "unique_rows_local": 695,
+            "pooled_vectors": 0,
+            "pool_bytes": 0,
+            "class1_as_constant": 0,
+            "delta_max_abs": 5026
+          }
+        },
+        "local_dictionary": {
+          "file": "adult-uniform-local_dictionary.bin",
+          "sha256": "ca6db02c097ea46a94aaf766601747f65602c15af38e5d63fbe56e5a49440657",
+          "bytes": 21590,
+          "stats": {
+            "tables": 64,
+            "dense_vectors": 16384,
+            "unique_rows_local": 695,
+            "pooled_vectors": 695,
+            "pool_bytes": 1390,
+            "class1_as_constant": 0,
+            "delta_max_abs": 5026
+          }
+        },
+        "shared_dictionary": {
+          "file": "adult-uniform-shared_dictionary.bin",
+          "sha256": "95d4ef441ae63028d02dc73eadec653654bf6389cd197f744851f056494167b6",
+          "bytes": 21368,
+          "stats": {
+            "tables": 64,
+            "dense_vectors": 16384,
+            "unique_rows_local": 695,
+            "pooled_vectors": 584,
+            "pool_bytes": 1168,
+            "class1_as_constant": 0,
+            "delta_max_abs": 5026
+          }
+        }
+      },
+      "gated": {
+        "dense_relative": {
+          "file": "adult-gated-dense_relative.bin",
+          "sha256": "fd738aac351588e3911b9d77be98d7202d244a550a334510d656910c051b5cf2",
+          "bytes": 460,
+          "stats": {
+            "tables": 0,
+            "dense_vectors": 0,
+            "unique_rows_local": 0,
+            "pooled_vectors": 0,
+            "pool_bytes": 0,
+            "class1_as_constant": 0,
+            "delta_max_abs": 0
+          }
+        },
+        "local_dictionary": {
+          "file": "adult-gated-local_dictionary.bin",
+          "sha256": "0eb8a9e32ee9efab54a629c9ffefb485a8131bcac66e3d58f23ddafd036ad712",
+          "bytes": 460,
+          "stats": {
+            "tables": 0,
+            "dense_vectors": 0,
+            "unique_rows_local": 0,
+            "pooled_vectors": 0,
+            "pool_bytes": 0,
+            "class1_as_constant": 0,
+            "delta_max_abs": 0
+          }
+        },
+        "shared_dictionary": {
+          "file": "adult-gated-shared_dictionary.bin",
+          "sha256": "0eb8a9e32ee9efab54a629c9ffefb485a8131bcac66e3d58f23ddafd036ad712",
+          "bytes": 460,
+          "stats": {
+            "tables": 0,
+            "dense_vectors": 0,
+            "unique_rows_local": 0,
+            "pooled_vectors": 0,
+            "pool_bytes": 0,
+            "class1_as_constant": 0,
+            "delta_max_abs": 0
+          }
+        }
+      }
+    },
+    "optdigits": {
+      "uniform": {
+        "dense_relative": {
+          "file": "optdigits-uniform-dense_relative.bin",
+          "sha256": "c6ef9fdb380e504d02abf5dfa74fbba1ed9eeaaf69a7ea018fad7506f0f37b6b",
+          "bytes": 158659,
+          "stats": {
+            "tables": 64,
+            "dense_vectors": 16384,
+            "unique_rows_local": 732,
+            "pooled_vectors": 0,
+            "pool_bytes": 0,
+            "class1_as_constant": 0,
+            "delta_max_abs": 5214
+          }
+        },
+        "local_dictionary": {
+          "file": "optdigits-uniform-local_dictionary.bin",
+          "sha256": "838352dd2ab2ac47448f7aada9d037dd60f41aee4dd89d218806e293f6c0687c",
+          "bytes": 27757,
+          "stats": {
+            "tables": 64,
+            "dense_vectors": 16384,
+            "unique_rows_local": 732,
+            "pooled_vectors": 732,
+            "pool_bytes": 7226,
+            "class1_as_constant": 0,
+            "delta_max_abs": 5214
+          }
+        },
+        "shared_dictionary": {
+          "file": "optdigits-uniform-shared_dictionary.bin",
+          "sha256": "8e5c19687fe49cbc1fc1b973316b66b1a3946cae35d8f21a62dc53d66ad7279c",
+          "bytes": 27395,
+          "stats": {
+            "tables": 64,
+            "dense_vectors": 16384,
+            "unique_rows_local": 732,
+            "pooled_vectors": 693,
+            "pool_bytes": 6864,
+            "class1_as_constant": 0,
+            "delta_max_abs": 5214
+          }
+        }
+      },
+      "gated": {
+        "dense_relative": {
+          "file": "optdigits-gated-dense_relative.bin",
+          "sha256": "866447a89aee971b2de8407d71735353ce35f3a30244a70df975ee78947811d4",
+          "bytes": 12783,
+          "stats": {
+            "tables": 4,
+            "dense_vectors": 1024,
+            "unique_rows_local": 52,
+            "pooled_vectors": 0,
+            "pool_bytes": 0,
+            "class1_as_constant": 0,
+            "delta_max_abs": 3462
+          }
+        },
+        "local_dictionary": {
+          "file": "optdigits-gated-local_dictionary.bin",
+          "sha256": "0c21f945d44f64d01f7b2da6e29ebaea1267c7bddd8c1ab35279e8127f6526a1",
+          "bytes": 2367,
+          "stats": {
+            "tables": 4,
+            "dense_vectors": 1024,
+            "unique_rows_local": 52,
+            "pooled_vectors": 52,
+            "pool_bytes": 624,
+            "class1_as_constant": 0,
+            "delta_max_abs": 3462
+          }
+        },
+        "shared_dictionary": {
+          "file": "optdigits-gated-shared_dictionary.bin",
+          "sha256": "a26ba2098227ebe79f1010a586822968b294e8f0ef45a609ee0899042e1dcba7",
+          "bytes": 2331,
+          "stats": {
+            "tables": 4,
+            "dense_vectors": 1024,
+            "unique_rows_local": 52,
+            "pooled_vectors": 49,
+            "pool_bytes": 588,
+            "class1_as_constant": 0,
+            "delta_max_abs": 3462
+          }
+        }
+      }
+    },
+    "text": {
+      "uniform": {
+        "dense_relative": {
+          "file": "text-uniform-dense_relative.bin",
+          "sha256": "eeef771c2785b842b1e0e02f343f797720456751a607dd3bac8ab239ef74d5f9",
+          "bytes": 782163,
+          "stats": {
+            "tables": 64,
+            "dense_vectors": 16384,
+            "unique_rows_local": 2368,
+            "pooled_vectors": 0,
+            "pool_bytes": 0,
+            "class1_as_constant": 0,
+            "delta_max_abs": 4917
+          }
+        },
+        "local_dictionary": {
+          "file": "text-uniform-local_dictionary.bin",
+          "sha256": "408b8ee4686183768fd1592b859d7519f2ef3de83f96f103d1d25af7cf2ebf88",
+          "bytes": 156377,
+          "stats": {
+            "tables": 64,
+            "dense_vectors": 16384,
+            "unique_rows_local": 2368,
+            "pooled_vectors": 2368,
+            "pool_bytes": 128390,
+            "class1_as_constant": 0,
+            "delta_max_abs": 4917
+          }
+        },
+        "shared_dictionary": {
+          "file": "text-uniform-shared_dictionary.bin",
+          "sha256": "59e4f45bf20dba5a52390fc3e8a841632ffb4bdc6ce4519e338a38f16663ee2b",
+          "bytes": 148719,
+          "stats": {
+            "tables": 64,
+            "dense_vectors": 16384,
+            "unique_rows_local": 2368,
+            "pooled_vectors": 2100,
+            "pool_bytes": 120732,
+            "class1_as_constant": 0,
+            "delta_max_abs": 4917
+          }
+        }
+      },
+      "gated": {
+        "dense_relative": {
+          "file": "text-gated-dense_relative.bin",
+          "sha256": "a57eff6f824c2d47e8c60c0ed6c06d39ba2d9a4de14dc4474559082935b02757",
+          "bytes": 554366,
+          "stats": {
+            "tables": 32,
+            "dense_vectors": 8192,
+            "unique_rows_local": 1348,
+            "pooled_vectors": 0,
+            "pool_bytes": 0,
+            "class1_as_constant": 0,
+            "delta_max_abs": 4917
+          }
+        },
+        "local_dictionary": {
+          "file": "text-gated-local_dictionary.bin",
+          "sha256": "952e588fee6bd845510fec83e46abef391bdbcbda4a0fc57e9c3e7994600315d",
+          "bytes": 107994,
+          "stats": {
+            "tables": 32,
+            "dense_vectors": 8192,
+            "unique_rows_local": 1348,
+            "pooled_vectors": 1348,
+            "pool_bytes": 92876,
+            "class1_as_constant": 0,
+            "delta_max_abs": 4917
+          }
+        },
+        "shared_dictionary": {
+          "file": "text-gated-shared_dictionary.bin",
+          "sha256": "001f6bf7706e6d10298593eb01eafef46752a89b285ead0ee3edddd14970c20d",
+          "bytes": 103596,
+          "stats": {
+            "tables": 32,
+            "dense_vectors": 8192,
+            "unique_rows_local": 1348,
+            "pooled_vectors": 1281,
+            "pool_bytes": 88478,
+            "class1_as_constant": 0,
+            "delta_max_abs": 4917
+          }
+        }
+      }
+    },
+    "anomaly": {
+      "uniform": {
+        "dense_relative": {
+          "file": "anomaly-uniform-dense_relative.bin",
+          "sha256": "cf18e74f00f75f85a2b352926fd8deca3f058400ef7ec8c012214f535805aa2d",
+          "bytes": 17004,
+          "stats": {
+            "tables": 32,
+            "dense_vectors": 8192,
+            "unique_rows_local": 193,
+            "pooled_vectors": 0,
+            "pool_bytes": 0,
+            "class1_as_constant": 8,
+            "delta_max_abs": 2761
+          }
+        },
+        "local_dictionary": {
+          "file": "anomaly-uniform-local_dictionary.bin",
+          "sha256": "c61f0832b9c2693a25ce92e0f6d7ca023335a2e012a338d1936e7f770f475a0b",
+          "bytes": 10098,
+          "stats": {
+            "tables": 32,
+            "dense_vectors": 8192,
+            "unique_rows_local": 193,
+            "pooled_vectors": 193,
+            "pool_bytes": 386,
+            "class1_as_constant": 8,
+            "delta_max_abs": 2761
+          }
+        },
+        "shared_dictionary": {
+          "file": "anomaly-uniform-shared_dictionary.bin",
+          "sha256": "32b6ab54831f331c92f5e67887e5be3fb62ec6f70e989056d987fa7326716d98",
+          "bytes": 9918,
+          "stats": {
+            "tables": 32,
+            "dense_vectors": 8192,
+            "unique_rows_local": 193,
+            "pooled_vectors": 103,
+            "pool_bytes": 206,
+            "class1_as_constant": 8,
+            "delta_max_abs": 2761
+          }
+        }
+      },
+      "gated": {
+        "dense_relative": {
+          "file": "anomaly-gated-dense_relative.bin",
+          "sha256": "6a44ae3bb159618b2b2309ecd5e6fba6756c1d8559cfcfbb279ae1d946076d0f",
+          "bytes": 460,
+          "stats": {
+            "tables": 0,
+            "dense_vectors": 0,
+            "unique_rows_local": 0,
+            "pooled_vectors": 0,
+            "pool_bytes": 0,
+            "class1_as_constant": 0,
+            "delta_max_abs": 0
+          }
+        },
+        "local_dictionary": {
+          "file": "anomaly-gated-local_dictionary.bin",
+          "sha256": "9d1648322405471988a318212dae21e5e55f806aa354635120fe857d8038bc6c",
+          "bytes": 460,
+          "stats": {
+            "tables": 0,
+            "dense_vectors": 0,
+            "unique_rows_local": 0,
+            "pooled_vectors": 0,
+            "pool_bytes": 0,
+            "class1_as_constant": 0,
+            "delta_max_abs": 0
+          }
+        },
+        "shared_dictionary": {
+          "file": "anomaly-gated-shared_dictionary.bin",
+          "sha256": "9d1648322405471988a318212dae21e5e55f806aa354635120fe857d8038bc6c",
+          "bytes": 460,
+          "stats": {
+            "tables": 0,
+            "dense_vectors": 0,
+            "unique_rows_local": 0,
+            "pooled_vectors": 0,
+            "pool_bytes": 0,
+            "class1_as_constant": 0,
+            "delta_max_abs": 0
+          }
+        }
+      }
+    }
+  }
+}

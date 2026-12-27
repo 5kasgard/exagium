@@ -1,0 +1,476 @@
+{
+  "rule_sha256": "bb8a80303527a43cf947cb3ef57fefe78328f9e78435695bf341f89f25153707",
+  "source_sha256": {
+    "materialize.py": "846ec450487913b3d03f40d9316f8366bcbe2c56a8c4a0fa191796d51f5b37ae",
+    "infer_materialized.c": "db1220aacc7c604342e3c7b42b22756a01c0e267094b0d05aa0ba605fd3e143a"
+  },
+  "prior_measured_sha256": "18ec17f763c4b6870fe7258b096267ed9272656d62b3014bf855c18e83f4fb2d",
+  "binary_sha256": "16503ec9cc4655b09cc47aef97c11f0f9925d13a93ddc2ca1cea0e9037cbf959",
+  "binary_bytes": 20744,
+  "tasks": {
+    "adult": {
+      "uniform": {
+        "weights_sha256": "95d4ef441ae63028d02dc73eadec653654bf6389cd197f744851f056494167b6",
+        "weights_bytes": 21368,
+        "expanded_table_payload_bytes": 131072,
+        "pred_sha256": "928ec395bdcef274ff005237886b850fc50f312f3f298c062deb9da59033e7bc",
+        "ir_per_item": 282.19422693075387,
+        "counts": [
+          [
+            {
+              "Ir": 925609,
+              "I1mr": 1444,
+              "ILmr": 1415,
+              "Dr": 274453,
+              "D1mr": 2074,
+              "DLmr": 1455,
+              "Dw": 50731,
+              "D1mw": 2584,
+              "DLmw": 2506
+            },
+            {
+              "Ir": 925609,
+              "I1mr": 1444,
+              "ILmr": 1415,
+              "Dr": 274453,
+              "D1mr": 2074,
+              "DLmr": 1455,
+              "Dw": 50731,
+              "D1mw": 2584,
+              "DLmw": 2506
+            }
+          ],
+          [
+            {
+              "Ir": 2763540,
+              "I1mr": 1508,
+              "ILmr": 1465,
+              "Dr": 914421,
+              "D1mr": 4788,
+              "DLmr": 3290,
+              "Dw": 221201,
+              "D1mw": 2783,
+              "DLmw": 2572
+            },
+            {
+              "Ir": 2763540,
+              "I1mr": 1508,
+              "ILmr": 1465,
+              "Dr": 914421,
+              "D1mr": 4788,
+              "DLmr": 3290,
+              "Dw": 221201,
+              "D1mw": 2783,
+              "DLmw": 2572
+            }
+          ]
+        ]
+      },
+      "gated": {
+        "weights_sha256": "0eb8a9e32ee9efab54a629c9ffefb485a8131bcac66e3d58f23ddafd036ad712",
+        "weights_bytes": 460,
+        "expanded_table_payload_bytes": 0,
+        "pred_sha256": "a4223944fae507f8a356100bcfc903bad8e700d1b6ba8dd78452239ec7f4ecf9",
+        "ir_per_item": 225.47719944725932,
+        "counts": [
+          [
+            {
+              "Ir": 163591,
+              "I1mr": 1384,
+              "ILmr": 1356,
+              "Dr": 36692,
+              "D1mr": 1273,
+              "DLmr": 1130,
+              "Dw": 13111,
+              "D1mw": 443,
+              "DLmw": 420
+            },
+            {
+              "Ir": 163591,
+              "I1mr": 1384,
+              "ILmr": 1356,
+              "Dr": 36692,
+              "D1mr": 1273,
+              "DLmr": 1130,
+              "Dw": 13111,
+              "D1mw": 443,
+              "DLmw": 420
+            }
+          ],
+          [
+            {
+              "Ir": 1632124,
+              "I1mr": 1457,
+              "ILmr": 1428,
+              "Dr": 504529,
+              "D1mr": 3242,
+              "DLmr": 2956,
+              "Dw": 170440,
+              "D1mw": 529,
+              "DLmw": 485
+            },
+            {
+              "Ir": 1632124,
+              "I1mr": 1457,
+              "ILmr": 1428,
+              "Dr": 504529,
+              "D1mr": 3242,
+              "DLmr": 2956,
+              "Dw": 170440,
+              "D1mw": 529,
+              "DLmw": 485
+            }
+          ]
+        ]
+      }
+    },
+    "optdigits": {
+      "uniform": {
+        "weights_sha256": "8e5c19687fe49cbc1fc1b973316b66b1a3946cae35d8f21a62dc53d66ad7279c",
+        "weights_bytes": 27395,
+        "expanded_table_payload_bytes": 380928,
+        "pred_sha256": "a6b27dba763bb3caa9d943f750ac5f597fe57403826995946a4b7bc2028ba002",
+        "ir_per_item": 337.4121338912134,
+        "counts": [
+          [
+            {
+              "Ir": 1323949,
+              "I1mr": 1441,
+              "ILmr": 1412,
+              "Dr": 337406,
+              "D1mr": 2284,
+              "DLmr": 1548,
+              "Dw": 90964,
+              "D1mw": 6544,
+              "DLmw": 6414
+            },
+            {
+              "Ir": 1323949,
+              "I1mr": 1441,
+              "ILmr": 1412,
+              "Dr": 337406,
+              "D1mr": 2284,
+              "DLmr": 1548,
+              "Dw": 90964,
+              "D1mw": 6544,
+              "DLmw": 6414
+            }
+          ],
+          [
+            {
+              "Ir": 1646515,
+              "I1mr": 1502,
+              "ILmr": 1460,
+              "Dr": 457372,
+              "D1mr": 4490,
+              "DLmr": 2566,
+              "Dw": 116625,
+              "D1mw": 6683,
+              "DLmw": 6480
+            },
+            {
+              "Ir": 1646515,
+              "I1mr": 1502,
+              "ILmr": 1460,
+              "Dr": 457372,
+              "D1mr": 4490,
+              "DLmr": 2566,
+              "Dw": 116625,
+              "D1mw": 6683,
+              "DLmw": 6480
+            }
+          ]
+        ]
+      },
+      "gated": {
+        "weights_sha256": "a26ba2098227ebe79f1010a586822968b294e8f0ef45a609ee0899042e1dcba7",
+        "weights_bytes": 2331,
+        "expanded_table_payload_bytes": 28672,
+        "pred_sha256": "3631e0062a879104fe2719252e6d8db43df8d1157bb9717d0d5de6c9e5f57010",
+        "ir_per_item": 241.01359832635984,
+        "counts": [
+          [
+            {
+              "Ir": 245380,
+              "I1mr": 1421,
+              "ILmr": 1393,
+              "Dr": 56766,
+              "D1mr": 1338,
+              "DLmr": 1158,
+              "Dw": 18608,
+              "D1mw": 927,
+              "DLmw": 898
+            },
+            {
+              "Ir": 245380,
+              "I1mr": 1421,
+              "ILmr": 1393,
+              "Dr": 56766,
+              "D1mr": 1338,
+              "DLmr": 1158,
+              "Dw": 18608,
+              "D1mw": 927,
+              "DLmw": 898
+            }
+          ],
+          [
+            {
+              "Ir": 475789,
+              "I1mr": 1497,
+              "ILmr": 1461,
+              "Dr": 131824,
+              "D1mr": 2499,
+              "DLmr": 2139,
+              "Dw": 42459,
+              "D1mw": 1045,
+              "DLmw": 962
+            },
+            {
+              "Ir": 475789,
+              "I1mr": 1497,
+              "ILmr": 1461,
+              "Dr": 131824,
+              "D1mr": 2499,
+              "DLmr": 2139,
+              "Dw": 42459,
+              "D1mw": 1045,
+              "DLmw": 962
+            }
+          ]
+        ]
+      }
+    },
+    "text": {
+      "uniform": {
+        "weights_sha256": "59e4f45bf20dba5a52390fc3e8a841632ffb4bdc6ce4519e338a38f16663ee2b",
+        "weights_bytes": 148719,
+        "expanded_table_payload_bytes": 1626112,
+        "pred_sha256": "2f305d2369d562dcc700bfdd683e76dc7f8a16b4d7521baf55def55936fb5688",
+        "ir_per_item": 649.2666666666667,
+        "counts": [
+          [
+            {
+              "Ir": 1816328,
+              "I1mr": 1445,
+              "ILmr": 1415,
+              "Dr": 415166,
+              "D1mr": 4532,
+              "DLmr": 3447,
+              "Dw": 154775,
+              "D1mw": 26045,
+              "DLmw": 25881
+            },
+            {
+              "Ir": 1816328,
+              "I1mr": 1445,
+              "ILmr": 1415,
+              "Dr": 415166,
+              "D1mr": 4532,
+              "DLmr": 3447,
+              "Dw": 154775,
+              "D1mw": 26045,
+              "DLmw": 25881
+            }
+          ],
+          [
+            {
+              "Ir": 5711928,
+              "I1mr": 1510,
+              "ILmr": 1470,
+              "Dr": 2110494,
+              "D1mr": 44964,
+              "DLmr": 5324,
+              "Dw": 311572,
+              "D1mw": 26582,
+              "DLmw": 25947
+            },
+            {
+              "Ir": 5711928,
+              "I1mr": 1510,
+              "ILmr": 1470,
+              "Dr": 2110494,
+              "D1mr": 44964,
+              "DLmr": 5324,
+              "Dw": 311572,
+              "D1mw": 26582,
+              "DLmw": 25947
+            }
+          ]
+        ]
+      },
+      "gated": {
+        "weights_sha256": "001f6bf7706e6d10298593eb01eafef46752a89b285ead0ee3edddd14970c20d",
+        "weights_bytes": 103596,
+        "expanded_table_payload_bytes": 1138688,
+        "pred_sha256": "85eb8bc1eccbbe6b4121fafde7ccff9df28eac035a1d99bde518bbe42b0380d5",
+        "ir_per_item": 548.988,
+        "counts": [
+          [
+            {
+              "Ir": 1092136,
+              "I1mr": 1438,
+              "ILmr": 1410,
+              "Dr": 234477,
+              "D1mr": 3491,
+              "DLmr": 2737,
+              "Dw": 104006,
+              "D1mw": 18387,
+              "DLmw": 18255
+            },
+            {
+              "Ir": 1092136,
+              "I1mr": 1438,
+              "ILmr": 1410,
+              "Dr": 234477,
+              "D1mr": 3491,
+              "DLmr": 2737,
+              "Dw": 104006,
+              "D1mw": 18387,
+              "DLmw": 18255
+            }
+          ],
+          [
+            {
+              "Ir": 4386064,
+              "I1mr": 1497,
+              "ILmr": 1466,
+              "Dr": 1629085,
+              "D1mr": 25812,
+              "DLmr": 4598,
+              "Dw": 257961,
+              "D1mw": 18911,
+              "DLmw": 18319
+            },
+            {
+              "Ir": 4386064,
+              "I1mr": 1497,
+              "ILmr": 1466,
+              "Dr": 1629085,
+              "D1mr": 25812,
+              "DLmr": 4598,
+              "Dw": 257961,
+              "D1mw": 18911,
+              "DLmw": 18319
+            }
+          ]
+        ]
+      }
+    },
+    "anomaly": {
+      "uniform": {
+        "weights_sha256": "32b6ab54831f331c92f5e67887e5be3fb62ec6f70e989056d987fa7326716d98",
+        "weights_bytes": 9918,
+        "expanded_table_payload_bytes": 65536,
+        "pred_sha256": "88e196676b345b9f0fec4bb06c31ac407088a74fe95a82f9ba6fc7a4df997844",
+        "ir_per_item": 366.606,
+        "counts": [
+          [
+            {
+              "Ir": 542774,
+              "I1mr": 1441,
+              "ILmr": 1413,
+              "Dr": 155281,
+              "D1mr": 1621,
+              "DLmr": 1276,
+              "Dw": 31865,
+              "D1mw": 1520,
+              "DLmw": 1458
+            },
+            {
+              "Ir": 542774,
+              "I1mr": 1441,
+              "ILmr": 1413,
+              "Dr": 155281,
+              "D1mr": 1621,
+              "DLmr": 1276,
+              "Dw": 31865,
+              "D1mw": 1520,
+              "DLmw": 1458
+            }
+          ],
+          [
+            {
+              "Ir": 1275986,
+              "I1mr": 1512,
+              "ILmr": 1473,
+              "Dr": 428405,
+              "D1mr": 4132,
+              "DLmr": 3384,
+              "Dw": 84546,
+              "D1mw": 1714,
+              "DLmw": 1523
+            },
+            {
+              "Ir": 1275986,
+              "I1mr": 1512,
+              "ILmr": 1473,
+              "Dr": 428405,
+              "D1mr": 4132,
+              "DLmr": 3384,
+              "Dw": 84546,
+              "D1mw": 1714,
+              "DLmw": 1523
+            }
+          ]
+        ]
+      },
+      "gated": {
+        "weights_sha256": "9d1648322405471988a318212dae21e5e55f806aa354635120fe857d8038bc6c",
+        "weights_bytes": 460,
+        "expanded_table_payload_bytes": 0,
+        "pred_sha256": "4b6f74744cb1e08614b6e4dfbc5edace9ae458e64a427edf909f7f64e4092cf0",
+        "ir_per_item": 312.0265,
+        "counts": [
+          [
+            {
+              "Ir": 163590,
+              "I1mr": 1384,
+              "ILmr": 1356,
+              "Dr": 36692,
+              "D1mr": 1273,
+              "DLmr": 1130,
+              "Dw": 13111,
+              "D1mw": 443,
+              "DLmw": 420
+            },
+            {
+              "Ir": 163590,
+              "I1mr": 1384,
+              "ILmr": 1356,
+              "Dr": 36692,
+              "D1mr": 1273,
+              "DLmr": 1130,
+              "Dw": 13111,
+              "D1mw": 443,
+              "DLmw": 420
+            }
+          ],
+          [
+            {
+              "Ir": 787643,
+              "I1mr": 1463,
+              "ILmr": 1433,
+              "Dr": 259141,
+              "D1mr": 3525,
+              "DLmr": 3230,
+              "Dw": 61897,
+              "D1mw": 629,
+              "DLmw": 485
+            },
+            {
+              "Ir": 787643,
+              "I1mr": 1463,
+              "ILmr": 1433,
+              "Dr": 259141,
+              "D1mr": 3525,
+              "DLmr": 3230,
+              "Dw": 61897,
+              "D1mw": 629,
+              "DLmw": 485
+            }
+          ]
+        ]
+      }
+    }
+  }
+}
