@@ -1,0 +1,10 @@
+/home/runner/work/exagium/exagium/runner/candidates/prop-52188451617-1/infer.c: uses M_PI, which -std=c11 hides; compiled again with -DM_PI=3.14159265358979323846
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-52188451617-1/infer.c does not compile in the jail:
+/w/infer.c: In function 'feat64':
+/w/infer.c:105:16: warning: implicit declaration of function 'k_s' [-Wimplicit-function-declaration]
+  105 |     ft[o++] = (k_s(0, s1), 0.0); /* placeholder replaced below */
+      |                ^~~
+/usr/bin/ld: /tmp/ccnnMcFs.o: in function `main':
+infer.c:(.text.startup+0x9be): undefined reference to `k_s'
+collect2: error: ld returned 1 exit status
+
