@@ -89760,6 +89760,76 @@
    "value": "medium",
    "blocked_by": [],
    "batch": "B3"
+  },
+  {
+   "id": "K544",
+   "title": "Add the propose keyed job's real call sites to worker/callsites.py",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P33",
+   "generated_at": "2026-12-27T02:17:05Z",
+   "code": {
+    "files": [
+     "worker/callsites.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "runner/proposals/propose.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/callsites.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In runner/proposals/propose.py, find the lines that call engines.call, slots.call or anthropic_call (grep for these exact names; do not guess). Add one entry per real call to the call-site list in worker/callsites.py, using the file path, the line number and the call name exactly as they appear in propose.py, under the job name 'propose'. Use only engines.call, slots.call or anthropic_call as call names, and do not add a new helper or a KEYED mapping. In worker/test_worker.py, add a test that, for every 'propose' entry, opens the named file, reads the named line, and asserts that the line contains that call name. It also asserts that at least one 'propose' entry exists. The test shows the entries point at real calls.",
+   "refs": [
+    "queue P33",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K545",
+   "title": "Add the worker keyed job's real call sites to worker/callsites.py",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P33",
+   "generated_at": "2026-12-27T02:17:05Z",
+   "code": {
+    "files": [
+     "worker/callsites.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/drain.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/callsites.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/drain.py, find the lines that call engines.call, slots.call or anthropic_call that run in the keyed worker job (grep for these exact names; do not guess). Add one entry per real call under the job name 'worker' in the call-site list in worker/callsites.py, with the file path, line number and call name exactly as they appear in the source. Leave the 'propose' entries from the previous sub-item unchanged. Extend the test added by the previous sub-item so it checks every 'worker' entry the same way: the named file's named line contains the named call. It also asserts that both 'propose' and 'worker' appear among the job names. The test shows each keyed job has real call sites listed.",
+   "refs": [
+    "queue P33",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
