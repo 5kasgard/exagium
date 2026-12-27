@@ -1,0 +1,78 @@
+{
+  "dev_n": 6000,
+  "cal_n": 4800,
+  "overlap_excluded": 0,
+  "pins": "all 4 match",
+  "training_calibration": {
+    "kn_accuracy": 0.5214583333333334,
+    "linear_accuracy": 0.3310416666666667,
+    "oracle": 0.588125,
+    "input": {
+      "accuracy": 0.52375,
+      "gain_vs_best": 0.002291666666666692,
+      "win": 21,
+      "loss": 10,
+      "p_one_sided_when_positive": 0.0353777729906141,
+      "alt_fraction": 0.03916666666666667,
+      "decision_gate": false
+    },
+    "output": {
+      "accuracy": 0.5241666666666667,
+      "gain_vs_best": 0.0027083333333333126,
+      "win": 23,
+      "loss": 10,
+      "p_one_sided_when_positive": 0.017541016684845093,
+      "alt_fraction": 0.01,
+      "decision_gate": false
+    }
+  },
+  "frozen_gate": {
+    "one_suffix": [
+      "0a"
+    ],
+    "two_suffix": [],
+    "prediction_pairs": [
+      [
+        6,
+        1
+      ]
+    ]
+  },
+  "frozen_gate_sha256": "d8315d8c64d53875e0c711744fc9894c1ac67a6d8f58287496ca193faf0980f1",
+  "models": {
+    "label-kn-lut": {
+      "bytes": 528667,
+      "sha256": "c30579864a17df12e94e41a5c2f670d0f033cd4d7d50e5a71676ef76dd5ce11d"
+    },
+    "label-linear": {
+      "bytes": 1065236,
+      "sha256": "3657542edad143cba6a36df639aac95cdcb113c30db9edcead5fea7de64e6705"
+    }
+  },
+  "dev_kn_accuracy": 0.5156666666666667,
+  "dev_linear_accuracy": 0.3375,
+  "dev_oracle_accuracy": 0.5781666666666667,
+  "dev_linear_only_right": 375,
+  "dev_kn_only_right": 1444,
+  "dev_input_gate": {
+    "accuracy": 0.5168333333333334,
+    "gain_vs_best": 0.0011666666666666492,
+    "win": 19,
+    "loss": 12,
+    "p_one_sided_when_positive": 0.14052075752988405,
+    "alt_fraction": 0.036833333333333336,
+    "decision_gate": false
+  },
+  "dev_output_gate": {
+    "accuracy": 0.5161666666666667,
+    "gain_vs_best": 0.0004999999999999449,
+    "win": 15,
+    "loss": 12,
+    "p_one_sided_when_positive": 0.3505540192127253,
+    "alt_fraction": 0.006,
+    "decision_gate": false
+  },
+  "dev_input_gate_regions": 1,
+  "dev_output_gate_regions": 1,
+  "scope": "accuracy/selectivity experiment, not calibrated cost; sealed test split not sampled or scored"
+}
