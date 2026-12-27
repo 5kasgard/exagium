@@ -1,0 +1,200 @@
+{
+ "scope": "synthetic finite resource buffer; all enumerated episodes, not sealed data or a physical benchmark",
+ "episodes": 80,
+ "exact_trace_agreement": 80,
+ "trace_sha256": "768f124a1cbd9ebfa8249e4382e7cfc88d239a0f708e327aa685f039d0fe27bb",
+ "causal_intervention": {
+  "initial": 2,
+  "arrival": 0,
+  "a0_next": 2,
+  "a1_next": 1
+ },
+ "contingent_action": {
+  "initial": 0,
+  "time": 3,
+  "arrivals_a": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "arrivals_b": [
+   0,
+   2,
+   2,
+   0
+  ],
+  "observation_a": 0,
+  "observation_b": 4,
+  "action_a": 0,
+  "action_b": 2
+ },
+ "controls": {
+  "honest_scores_one": true,
+  "changed_valid_policy_scores_zero": true,
+  "truncated_frame": true,
+  "wrong_count": true,
+  "short_table": true,
+  "out_of_range_action": true,
+  "invalid_initial": true,
+  "invalid_arrival": true
+ },
+ "objectives": {
+  "0": {
+   "table_objective": [
+    "0",
+    "5/4",
+    "11/4"
+   ],
+   "recursive_optimum": [
+    "0",
+    "5/4",
+    "11/4"
+   ],
+   "compiled_value": [
+    "0",
+    "5/4",
+    "11/4"
+   ],
+   "open_loop_optimum": [
+    "0",
+    "4",
+    "5/4"
+   ],
+   "open_loop_actions": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "exact_optimum_agreement": true
+  },
+  "1": {
+   "table_objective": [
+    "0",
+    "17/8",
+    "23/8"
+   ],
+   "recursive_optimum": [
+    "0",
+    "17/8",
+    "23/8"
+   ],
+   "compiled_value": [
+    "0",
+    "17/8",
+    "23/8"
+   ],
+   "open_loop_optimum": [
+    "0",
+    "5",
+    "5/4"
+   ],
+   "open_loop_actions": [
+    0,
+    1,
+    2,
+    2
+   ],
+   "exact_optimum_agreement": true
+  },
+  "2": {
+   "table_objective": [
+    "0",
+    "3",
+    "3"
+   ],
+   "recursive_optimum": [
+    "0",
+    "3",
+    "3"
+   ],
+   "compiled_value": [
+    "0",
+    "3",
+    "3"
+   ],
+   "open_loop_optimum": [
+    "0",
+    "6",
+    "5/4"
+   ],
+   "open_loop_actions": [
+    0,
+    2,
+    2,
+    2
+   ],
+   "exact_optimum_agreement": true
+  },
+  "3": {
+   "table_objective": [
+    "0",
+    "4",
+    "3"
+   ],
+   "recursive_optimum": [
+    "0",
+    "4",
+    "3"
+   ],
+   "compiled_value": [
+    "0",
+    "4",
+    "3"
+   ],
+   "open_loop_optimum": [
+    "0",
+    "7",
+    "5/4"
+   ],
+   "open_loop_actions": [
+    1,
+    2,
+    2,
+    2
+   ],
+   "exact_optimum_agreement": true
+  },
+  "4": {
+   "table_objective": [
+    "0",
+    "5",
+    "3"
+   ],
+   "recursive_optimum": [
+    "0",
+    "5",
+    "3"
+   ],
+   "compiled_value": [
+    "0",
+    "5",
+    "3"
+   ],
+   "open_loop_optimum": [
+    "0",
+    "8",
+    "5/4"
+   ],
+   "open_loop_actions": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "exact_optimum_agreement": true
+  }
+ },
+ "meters": {
+  "policy_payload_bytes": 20,
+  "one_policy_record_bytes": 24,
+  "all_output_bytes": 1920,
+  "offline_compile_transition_evaluations": 120,
+  "recursive_online_transition_evaluations": 148800,
+  "recursive_reference_transition_evaluations": 7770,
+  "fixed_schedule_candidates_per_initial": 81,
+  "table_online_action_lookups": 320,
+  "environment_steps_per_form": 320
+ }
+}
