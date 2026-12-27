@@ -90166,7 +90166,7 @@
    "id": "K545",
    "title": "Add the worker keyed job's real call sites to worker/callsites.py",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-27T02:17:05Z",
@@ -90228,13 +90228,24 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-27T03:33:56Z",
+     "worker": "worker-52050922602",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.991
    },
    "work_types_key": "fe3291388a9e4c87",
-   "work_types_at": "2026-12-27T02:17:18Z"
+   "work_types_at": "2026-12-27T02:17:18Z",
+   "claimed_by": "worker-52050922602",
+   "claimed_at": "2026-12-27T03:33:56Z",
+   "lease_until": "2026-12-27T05:33:56Z"
   },
   {
    "id": "R224",
