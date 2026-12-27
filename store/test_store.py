@@ -897,5 +897,30 @@ class ActorsAndLoops(unittest.TestCase):
                 db.close()
 
 
+class Export(unittest.TestCase):
+    """K551: claims.json names the run and every evidence file it cites exists."""
+
+    def test_export_claims_run_and_evidence(self):
+        spec = importlib.util.spec_from_file_location(
+            "export", os.path.join(os.path.dirname(os.path.abspath(__file__)), "gnomon-trial", "export.py"))
+        export = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(export)
+        with tempfile.TemporaryDirectory() as r:
+            write(r, "store/gnomon-trial/QUESTIONS.md",
+                  "Q1: see runner/results/q/dev.json\nQ2: see runner/results/q/other.json\n"
+                  "Note: runner/results/q/none.json is not a question line\n")
+            write(r, "runner/results/q/dev.json", {"run_id": "44486290814"})
+            write(r, "runner/results/q/other.json", {"run_id": "1"})
+            write(r, "runner/results/q/none.json", {"run_id": "2"})
+            export.main(r)
+            with open(os.path.join(r, "store/gnomon-trial/claims.json")) as f:
+                claims = json.load(f)
+            self.assertTrue(any(c["run_id"] == "44486290814" for c in claims))
+            self.assertEqual(sorted(c["evidence_path"] for c in claims),
+                             ["runner/results/q/dev.json", "runner/results/q/other.json"])
+            for c in claims:
+                self.assertTrue(os.path.exists(os.path.join(r, c["evidence_path"])))
+
+
 if __name__ == "__main__":
     unittest.main()
