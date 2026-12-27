@@ -88107,7 +88107,7 @@
    "id": "K530",
    "title": "Add the propose and worker keyed jobs to worker/callsites.py as literal entries",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-26T12:39:27Z",
@@ -88207,6 +88207,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-27T02:16:05Z",
+     "worker": "drain-script-run52042927709",
+     "result": "closed by rule: failed sub-item of P33 (parent live); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The added entries are likely inaccurate, reference incorrect files/lines, and the test imports the module incorrectly, so the change does not reliably satisfy the item requirements.",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -88219,7 +88227,7 @@
    "id": "K531",
    "title": "Outside wrapper: run_outside(name, out_dir) runs experiments/run_one.py as a child and returns the record",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-26T12:39:27Z",
@@ -88351,6 +88359,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-27T02:16:05Z",
+     "worker": "drain-script-run52042927709",
+     "result": "closed by rule: failed sub-item of Q105 (parent live); last: tier: failed after its retry, parked for a smaller split; last: experiments/test_experiments.py rc 1: test_unknown_name_exits_nonzero_and_readings_are_honest: AssertionError: None is not true : signal",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -88527,7 +88543,7 @@
    "id": "K534",
    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records, with a test",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-26T12:39:27Z",
@@ -88639,6 +88655,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-27T02:16:05Z",
+     "worker": "drain-script-run52042927709",
+     "result": "closed by rule: failed sub-item of G7 (parent live); last: tier (claude-haiku-5-5): PR #857 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The item required reading runner/records.py for the exact field names before writing code, but the diff's own docstring says records.py has no field names and the code guesses 'at",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
