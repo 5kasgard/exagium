@@ -90072,7 +90072,7 @@
    "id": "R225",
    "title": "In published LLM cascade studies, does placing the highest-capability model first in a sequential model chain improve task success rate and reduce fallback cost",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K541",
    "generated_at": "2026-12-27T02:31:25Z",
@@ -90099,7 +90099,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-27T02:31:30Z",
+     "worker": "generator-run52044509076",
+     "result": "decision model p=0.664; controls 0.986/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
