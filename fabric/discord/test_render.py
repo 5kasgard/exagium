@@ -2,6 +2,9 @@ import os, sys, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import render
 
+# Run the system-view controls in the existing fabric visualization suite.
+from fabric.dash.test_system_view import ViewTests  # noqa: F401
+
 STREAM = """{"type": "agent_runtime_init", "timestamp": 1000, "data": {"topicId": "tpc_X1", "agentId": "a"}}
 {"type": "stream_start", "timestamp": 1001, "data": {"model": "gpt-oss-120b", "provider": "cerebras"}}
 {"type": "stream_end", "timestamp": 1003, "data": {"finalContent": "", "usage": {"totalTokens": 900}}}
