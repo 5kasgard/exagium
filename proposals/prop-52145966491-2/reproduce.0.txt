@@ -1,0 +1,12 @@
+FAILED: prop-52145966491-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 101, in <module>
+    main()
+  File "/w/train.py", line 90, in main
+    trees.append(build_tree(X, y[boot], rng, C))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 75, in build_tree
+    return (np.array(feat, np.int32), np.array(left, np.int32), np.array(right, np.int32),
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'
+
