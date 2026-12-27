@@ -89724,7 +89724,7 @@
    "id": "K543",
    "title": "Grep arm: print the repo hits for each of the 10 questions at the pinned commit, key withheld",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-26T21:36:16Z",
@@ -89811,6 +89811,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-27T02:30:51Z",
+     "worker": "tier-claude-haiku-5-5-run52044503312",
+     "result": "tier: one retry, told why: the change is 82 changed lines; the merge gate takes at most 80: keep only what the item's next step needs (shorter code, fewer and smaller tests)",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
