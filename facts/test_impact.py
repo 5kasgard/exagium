@@ -2,6 +2,9 @@
 import copy
 import datetime as dt
 import unittest
+import hashlib
+import json
+from pathlib import Path
 from unittest.mock import patch
 
 from facts.impact import reconcile
@@ -98,6 +101,52 @@ class Impact(unittest.TestCase):
         for bad in (float("nan"), float("inf"), 0, -1, True, "1"):
             self.register["facts"][0]["recheck_days"] = bad
             self.assertEqual(self.run_projection()["observations"]["dataset"]["state"], "unknown")
+
+    def test_recorded_status_against_checkout_graph(self):
+        """Replay recorded (not live) observations on the actual checkout tree."""
+        root = Path(__file__).resolve().parents[1]
+        raw = (root / "facts/register.json").read_bytes()
+        register = json.loads(raw)
+        fixture = (root / "experiments/fact_impact_replay/recorded-status.snapshot").read_bytes()
+        self.assertEqual(hashlib.sha1(b"blob " + str(len(fixture)).encode() + bytes([0]) + fixture).hexdigest(),
+                         "8e49aed5b117cba626cb6d0f9b6e870a6cc3b3aa")
+        status = json.loads(fixture)
+        as_of = dt.datetime(2026, 12, 27, 20, 15, tzinfo=dt.timezone.utc)
+        # All fixture entries are successful past observations. Assert that
+        # independently, then compare them with the current register.
+        for rec in status.values():
+            self.assertIs(type(rec["same"]), bool)
+            self.assertLessEqual(dt.datetime.fromisoformat(rec["at"]), as_of)
+            self.assertIn("value", rec)
+        roots = {f["id"] for f in register["facts"]
+                 if f["id"] in status and status[f["id"]]["value"] != f["value"]}
+        blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + bytes([0]) + raw).hexdigest()
+        if blob == "00b6806170dafed938f67011c37a5d406c50a5c8":
+            self.assertEqual(roots, {"or-particle1-free", "or-reranker-free"})
+        g = ProvenanceGraph.from_repo(root)
+        self.assertGreater(g.summary()["cards"], 0)
+        report = reconcile(register, status, g, as_of)
+        self.assertEqual(set(report["review_intents"]), roots)
+        all_targets = set()
+        for fid, row in report["review_intents"].items():
+            seed = "fact:" + fid
+            reached = {seed}
+            while True:
+                larger = reached | {dst for src, dests in g.edges.items()
+                                    if src in reached for dst in dests}
+                if larger == reached:
+                    break
+                reached = larger
+            other = reached - {seed}
+            self.assertEqual(set(row["review_targets"]), other)
+            self.assertEqual(set(row["paths"]), other)
+            for target, path in row["paths"].items():
+                self.assertEqual((path[0], path[-1]), (seed, target))
+                self.assertTrue(all(b in g.edges.get(a, {}) for a, b in zip(path, path[1:])))
+            all_targets |= other
+        self.assertEqual(set(report["distinct_review_targets"]), all_targets)
+        print("FACT_IMPACT_CHECKOUT", json.dumps({"graph": g.summary(), "roots": sorted(roots),
+                                                   "targets": len(all_targets)}, sort_keys=True))
 
     def test_missing_graph_root_fails_closed(self):
         self.graph.nodes.pop("fact:dataset")
