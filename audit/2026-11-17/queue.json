@@ -88499,7 +88499,7 @@
    "id": "K533",
    "title": "Run experiment outside_calibrate (Q105)",
    "kind": "test",
-   "status": "scheduled",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-26T12:39:27Z",
@@ -88538,6 +88538,14 @@
      "outcome": "dispatch",
      "from": "open",
      "to": "scheduled"
+    },
+    {
+     "at": "2026-12-27T02:19:02Z",
+     "worker": "experiment-run52043299331",
+     "result": "experiment outside_calibrate: holds: 20 runs of each kind read; no-op and burn wall_s/user_s non-null; burn p50 user_s within 0.1 s of 0.3 (https://github.com/5kasgard/exagium/actions/runs/52043299331; router-runs experiments/outside_calibrate/52043299331)",
+     "outcome": "verdict",
+     "from": "scheduled",
+     "to": "done"
     }
    ],
    "work_types": {
