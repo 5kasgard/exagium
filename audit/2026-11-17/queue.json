@@ -90024,6 +90024,72 @@
    },
    "work_types_key": "fe3291388a9e4c87",
    "work_types_at": "2026-12-27T02:17:18Z"
+  },
+  {
+   "id": "R224",
+   "title": "What published methods exist for extracting grep-style code matches (file, line, matched text) from a Git repository at a specific commit using only standard li",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K543",
+   "generated_at": "2026-12-27T02:31:25Z",
+   "research": {
+    "question": "What published methods exist for extracting grep-style code matches (file, line, matched text) from a Git repository at a specific commit using only standard library tools?",
+    "queries": [
+     "git grep parse output file line matched text Python",
+     "code search historical git commit reproducibility",
+     "extract repository hits at pinned commit standard library",
+     "Stack Overflow python subprocess git grep output parsing",
+     "mining software repositories grep hits commit"
+    ]
+   },
+   "touches": [
+    "research/cards/R224.md"
+   ],
+   "refs": [
+    "queue K543",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K543. Why: Published work on mining software repositories and code search can confirm whether parsing git grep at pinned commits is an established, reproducible technique for the trial.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
+  },
+  {
+   "id": "R225",
+   "title": "In published LLM cascade studies, does placing the highest-capability model first in a sequential model chain improve task success rate and reduce fallback cost",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K541",
+   "generated_at": "2026-12-27T02:31:25Z",
+   "research": {
+    "question": "In published LLM cascade studies, does placing the highest-capability model first in a sequential model chain improve task success rate and reduce fallback cost compared with other orderings?",
+    "queries": [
+     "LLM cascade model ordering task success",
+     "sequential LLM router strongest model first code generation",
+     "FrugalGPT model cascade ordering cost accuracy",
+     "LLM chain order code generation first pass success",
+     "mixture of agents model ordering coding benchmarks"
+    ]
+   },
+   "touches": [
+    "research/cards/R225.md"
+   ],
+   "refs": [
+    "queue K541",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K541. Why: Research on LLM cascades and model ordering indicates whether leading with the strongest coder model improves first-pass correctness and reduces expensive fallbacks, which supports putting Kimi K3.1 P",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
