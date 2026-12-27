@@ -88934,7 +88934,7 @@
    "id": "R221",
    "title": "What established test-oracle patterns exist for validating rule-based software verdicts against a known ground truth without duplicating the rule logic inside t",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "K537",
    "generated_at": "2026-12-26T14:33:38Z",
@@ -88983,11 +88983,25 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52031861400",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52031861400",
+     "edits": 0,
+     "kind": "no claims",
+     "why": [
+      "no claim survived both checks; the card was not written",
+      "stages: sources 12, reader_claims 10, script_dropped 4, script_kept 6, checker_kept 0"
+     ],
+     "worker": "worker-52031861400",
+     "at": "2026-12-27T00:36:55Z",
+     "lost_lease": false,
+     "outcome": "no_claims",
+     "from": "in progress",
+     "to": "escalated"
     }
-   ],
-   "claimed_by": "worker-52031861400",
-   "claimed_at": "2026-12-27T00:31:59Z",
-   "lease_until": "2026-12-27T02:31:59Z"
+   ]
   },
   {
    "id": "K539",
