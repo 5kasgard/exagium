@@ -91858,7 +91858,7 @@
    "id": "K553",
    "title": "Experiment: check that the ledger and router write the keys a Claude-tokens-per-finding helper needs",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-27T04:45:10Z",
@@ -91963,6 +91963,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The run() loop does not stop after the first file that contains a key, so found[key] records the last matching file rather than the first, and the test file's use of json is not shown to be imported."
+     ],
+     "at": "2026-12-27T10:15:20Z",
+     "worker": "tier-claude-haiku-5-5-run52093292906",
+     "result": "tier (claude-haiku-5-5): PR #886 not merged: model verdict: reject; model: The run() loop does not stop after the first file that contains a key, so found[key] records the last matching file rather than the first, and the test file's use of json is not shown to be imported.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
