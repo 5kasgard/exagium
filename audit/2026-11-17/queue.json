@@ -89810,7 +89810,7 @@
    "id": "K545",
    "title": "Add the worker keyed job's real call sites to worker/callsites.py",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-27T02:17:05Z",
@@ -89839,7 +89839,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-27T02:17:10Z",
+     "worker": "generator-run52042927709",
+     "result": "decision model p=0.977; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
