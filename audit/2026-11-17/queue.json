@@ -92013,7 +92013,7 @@
    "id": "K556",
    "title": "Q93: rule() in the verdict experiment recomputes verdict(row) from run()'s own rows, using the real row names",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-27T04:45:10Z",
@@ -92102,6 +92102,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-27T08:38:42Z",
+     "worker": "tier-claude-haiku-5-5-run52082375274",
+     "result": "tier: one retry, told why: experiments/test_experiments.py rc 1: test_file_has_plan_run_rule: KeyError: 'last_run_days'",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
