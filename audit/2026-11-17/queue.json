@@ -90684,7 +90684,7 @@
    "id": "K548",
    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-27T02:31:59Z",
@@ -90730,16 +90730,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52052268746",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52052268746",
+     "edits": 0,
+     "kind": "rejected",
+     "why": [
+      "reviewer: reject: The new test was added to the wrong class (DigestOwnerShare) instead of inside the existing class Digest as required"
+     ],
+     "worker": "worker-52052268746",
+     "at": "2026-12-27T04:03:09Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.991
    },
    "work_types_key": "4568aab3f4090655",
-   "work_types_at": "2026-12-27T02:32:17Z",
-   "claimed_by": "worker-52052268746",
-   "claimed_at": "2026-12-27T03:44:30Z",
-   "lease_until": "2026-12-27T05:44:30Z"
+   "work_types_at": "2026-12-27T02:32:17Z"
   },
   {
    "id": "K549",
