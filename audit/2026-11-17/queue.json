@@ -91347,7 +91347,7 @@
    "id": "K550",
    "title": "Grep arm: fix the git grep parser and record hits per question at the pinned commit",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-27T04:45:10Z",
@@ -91378,7 +91378,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B9"
+   "batch": "B9",
+   "runs": [
+    {
+     "at": "2026-12-27T06:12:39Z",
+     "worker": "generator-run52066775464",
+     "result": "decision model p=0.903; controls 0.997/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K551",
