@@ -91369,7 +91369,7 @@
    "id": "K550",
    "title": "Grep arm: fix the git grep parser and record hits per question at the pinned commit",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-27T04:45:10Z",
@@ -91435,6 +91435,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The test calls ga.hits(\"HEAD\", ...), which runs a subprocess git grep at HEAD rather than the pinned commit and was not requested, and the diff uses importlib.util without showing that test_store.py imports it, so the test may fail or behave differently from the item."
+     ],
+     "at": "2026-12-27T06:36:37Z",
+     "worker": "tier-claude-haiku-5-5-run52069625333",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #873 not merged: files a person merges, or not the item's own: store/gnomon-trial/grep_arm.py, store/test_store.py; model verdict: reject; model: The test calls ga.hits(\"HEAD\", ...), which runs a subprocess git grep at HEAD rather than the pinned commit and was not requested, and the diff uses importlib.util without showing that test_store.py ",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
