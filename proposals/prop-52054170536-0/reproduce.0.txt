@@ -1,0 +1,9 @@
+FAILED: prop-52054170536-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 107, in <module>
+    main()
+  File "/w/train.py", line 91, in main
+    centers, W, b = fit(Xa, ya, C, M, sigma, np.random.default_rng(SEED))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: fit() missing 1 required positional argument: 'rng'
+
