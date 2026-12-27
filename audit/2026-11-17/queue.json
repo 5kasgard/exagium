@@ -91558,6 +91558,38 @@
     "K556"
    ],
    "batch": "B3"
+  },
+  {
+   "id": "R227",
+   "title": "Does published evidence show that extracting operational facts such as moves and lease expiries from structured run records is more reliable than parsing unstru",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K549",
+   "generated_at": "2026-12-27T05:46:57Z",
+   "research": {
+    "question": "Does published evidence show that extracting operational facts such as moves and lease expiries from structured run records is more reliable than parsing unstructured Git commit subjects?",
+    "queries": [
+     "structured run records versus git commit messages reliability operational facts",
+     "extracting data from git commit messages parsing subject lines best practices",
+     "worker digest system run records version control fact extraction",
+     "lease expiry move tracking structured records vs commit log parsing"
+    ]
+   },
+   "touches": [
+    "research/cards/R227.md"
+   ],
+   "refs": [
+    "queue K549",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K549. Why: It establishes whether replacing commit-subject regex parsing with run-record lookup is supported by established practice before editing worker/digest.py and its tests.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
