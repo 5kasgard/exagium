@@ -45,7 +45,7 @@ def facts(main_wt, queue_wt, runs_wt, out, hours=24):
     changed = [(i["id"], old_status.get(i["id"], "new"), i.get("status"), i["title"][:110]) for i in q["items"]
                if old_status.get(i["id"], "new") != i.get("status")]
     runs = [(i["id"], r) for i in q["items"] for r in i.get("runs", []) if r.get("at", "") >= since]
-    commits = git(main_wt, "log", f"--since={since}", "--format=%h %s").strip().splitlines()
+
     ledgers = {}
     day = (t - dt.timedelta(hours=hours)).date()
     while day <= t.date():
@@ -66,7 +66,11 @@ def facts(main_wt, queue_wt, runs_wt, out, hours=24):
     lines += ["", f"## Worker runs ({len(runs)})"]
     lines += [f"- {a}: {r.get('result')} by {r.get('worker') or 'a chat'} at {r.get('at')}; {r.get('where', '')} {('(lease lost)' if r.get('lost_lease') else '')}".rstrip()
               for a, r in runs] or ["- none"]
-    lines += ["", f"## Commits on main ({len(commits)})"] + ([f"- {c}" for c in commits] or ["- none"])
+    moves, expired, escalations = moves_from_runs(runs, since)
+    lines += ["", f"## Moves from run records ({len(moves)}; lease expiries {len(expired)})"]
+    lines += [f"- {m}" for m in moves] or ["- none"]
+    lines += [f"- lease expired: {a}" for a in expired]
+    lines += [f"- escalated: {e}" for e in escalations]
     lines += ["", "## Budget used (ledger on worker-runs)"]
     lines += [f"- {d} {k}: {v}" for d, l in ledgers.items() for k, v in l.items()] or ["- no worker spend recorded"]
     lines += ["", f"## Models asked at least {SILENT_MIN} times that never answered"] + (silent_models(os.path.join(runs_wt, "ledger", "calls.jsonl"), since) or ["- none"])
@@ -85,6 +89,21 @@ def facts(main_wt, queue_wt, runs_wt, out, hours=24):
     open(os.path.join(out, "facts.md"), "w").write("\n".join(lines) + "\n")
     print("\n".join(lines[:40]))
     return 0
+
+
+def moves_from_runs(runs, since):
+    """K535: (moves, lease-expired item ids, escalations) taken only from run records, never from commit
+    subjects: a commit whose message says 'moved' with no run behind it must not change these counts."""
+    moves, expired, escalations = [], [], []
+    for a, r in runs:
+        if r.get("lost_lease"):
+            expired.append(a)
+        outcome = r.get("outcome")
+        if outcome == "escalate":
+            escalations.append(f"{a}: {r.get('result', '')}")
+        elif outcome not in (None, "claim"):
+            moves.append(f"{a}: {r.get('result', '')} ({outcome})")
+    return moves, expired, escalations
 
 
 SILENT_MIN = 5

@@ -4142,6 +4142,26 @@ class NoHumanTrend(unittest.TestCase):
         ])
 
 
+class DigestMovesFromRuns(unittest.TestCase):
+    """K535: facts() takes moves and lease expiries from run records, not from commit subjects."""
+
+    def test_moves_from_runs_counts_only_runs(self):
+        runs = [("K1", {"at": "2026-12-26T11:00:00Z", "result": "done", "outcome": "merged"}),
+                ("K2", {"at": "2026-12-26T11:30:00Z", "result": "x", "lost_lease": True}),
+                ("K3", {"at": "2026-12-26T11:40:00Z", "result": "needs a person", "outcome": "escalate"})]
+        moves, expired, escalations = digest.moves_from_runs(runs, "2026-12-26T10:00:00Z")
+        self.assertEqual(len(moves), 1)
+        self.assertEqual(expired, ["K2"])
+        self.assertEqual(len(escalations), 1)
+
+    def test_commit_subject_saying_moved_with_no_run_record_counts_nothing(self):
+        with unittest.mock.patch.object(digest, "git") as g:
+            g.return_value = "abc1234 K1 moved to done\n"   # the only 'moved' evidence is a commit subject
+            moves, expired, escalations = digest.moves_from_runs([], "2026-12-26T10:00:00Z")
+        self.assertEqual((moves, expired, escalations), ([], [], []))
+        g.assert_not_called()
+
+
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)
