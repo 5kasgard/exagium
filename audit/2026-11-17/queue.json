@@ -93277,7 +93277,7 @@
    "id": "K563",
    "title": "Writer-clustered SE helper in judge.py (function and tests only)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q81",
    "generated_at": "2026-12-27T12:11:56Z",
@@ -93352,11 +93352,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52112559599",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52112559599",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "runner/proposals/test_proposals.py rc 1: test_one_writer_per_item_matches_paired: AssertionError: Tuples differ: (0.3333333333333333, 0.3333333333333333) != (0.3333333333333333, 0.33333333333333337)"
+     ],
+     "worker": "worker-52112559599",
+     "at": "2026-12-27T13:16:19Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
-   ],
-   "claimed_by": "worker-52112559599",
-   "claimed_at": "2026-12-27T13:03:58Z",
-   "lease_until": "2026-12-27T15:03:58Z"
+   ]
   },
   {
    "id": "K564",
