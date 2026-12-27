@@ -1,0 +1,15 @@
+FAILED: prop-52107338604-2 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 97, in <module>
+    main()
+  File "/w/train.py", line 74, in main
+    W, Omega, bvec, scale = build(Ztr, ytr, d, D, C, gamma, lam,
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 34, in build
+    rng = make_rng(tag)
+          ^^^^^^^^^^^^^
+  File "/w/train.py", line 30, in make_rng
+    return np.random.default_rng([SEED] + [int(t) for t in tag])
+                                           ^^^^^^
+ValueError: invalid literal for int() with base 10: 'cfg'
+
