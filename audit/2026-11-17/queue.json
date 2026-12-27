@@ -91867,7 +91867,7 @@
    "id": "K556",
    "title": "Q93: rule() in the verdict experiment recomputes verdict(row) from run()'s own rows, using the real row names",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-27T04:45:10Z",
@@ -91939,11 +91939,25 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52071881900",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52071881900",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "experiments/test_experiments.py rc 1: test_file_has_plan_run_rule: KeyError: 'last_run_days'"
+     ],
+     "worker": "worker-52071881900",
+     "at": "2026-12-27T07:23:16Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
-   ],
-   "claimed_by": "worker-52071881900",
-   "claimed_at": "2026-12-27T07:01:32Z",
-   "lease_until": "2026-12-27T09:01:32Z"
+   ]
   },
   {
    "id": "K557",
