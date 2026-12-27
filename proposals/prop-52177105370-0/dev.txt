@@ -1,0 +1,9 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-52177105370-0/infer.c does not compile in the jail:
+/w/infer.c: In function 'main':
+/w/infer.c:52:54: error: assignment of read-only location '*(tnn + (sizetype)((long unsigned int)t * 4))'
+   52 |         tnodes[t] = w + off; off += 20L * nn; tnn[t] = nn;
+      |                                                      ^
+/w/infer.c:66:33: warning: initialization of 'const int32_t *' {aka 'const int *'} from incompatible pointer type 'const unsigned char *' [-Wincompatible-pointer-types]
+   66 |             const int32_t *nd = tnodes[t];
+      |                                 ^~~~~~
+

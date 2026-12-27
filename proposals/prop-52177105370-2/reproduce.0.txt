@@ -1,0 +1,12 @@
+FAILED: prop-52177105370-2 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 171, in <module>
+    main()
+  File "/w/train.py", line 153, in main
+    acc = float((predict(trees, Xtu, N_TUNE_TREES) == ytu).mean())
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 127, in predict
+    f = F[cur]
+        ~^^^^^
+IndexError: index 341 is out of bounds for axis 0 with size 341
+
