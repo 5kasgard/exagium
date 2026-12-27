@@ -89556,7 +89556,7 @@
    "id": "K542",
    "title": "Export the trial record as claims.json by discovering result files (no hard-coded dates, no subprocess)",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-26T21:36:16Z",
@@ -89683,6 +89683,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The export logic stays within the item's scope, but the test uses write , glob , importlib and tempfile without showing that they are defined or imported in test_store.py, and there is no evidence the file's tests pass on main as the item requires."
+     ],
+     "at": "2026-12-27T02:30:44Z",
+     "worker": "tier-claude-haiku-5-5-run52044503312",
+     "result": "tier (claude-haiku-5-5): PR #866 not merged: files a person merges, or not the item's own: store/gnomon-trial/export.py, store/test_store.py; model verdict: reject; model: The export logic stays within the item's scope, but the test uses `write`, `glob`, `importlib` and `tempfile` without showing that they are defined or imported in test_store.py, and there is no evidence the file's tests pass on main as the item requires.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
