@@ -92239,7 +92239,7 @@
    "id": "K559",
    "title": "Agreement rule for one run as a pure function, in a new experiment file with a stubbed rule",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-27T07:26:10Z",
@@ -92312,6 +92312,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/884",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52079894597",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-52079894597",
+     "at": "2026-12-27T08:36:11Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -92320,10 +92338,7 @@
     "analysis": 0.214
    },
    "work_types_key": "32282e41cf54cb62",
-   "work_types_at": "2026-12-27T07:32:31Z",
-   "claimed_by": "worker-52079894597",
-   "claimed_at": "2026-12-27T08:14:47Z",
-   "lease_until": "2026-12-27T10:14:47Z"
+   "work_types_at": "2026-12-27T07:32:31Z"
   }
  ],
  "batches": [
