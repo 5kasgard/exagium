@@ -1,0 +1,12 @@
+FAILED: prop-52150165157-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 120, in <module>
+    main()
+  File "/w/train.py", line 99, in main
+    F = features(S)
+        ^^^^^^^^^^^
+  File "/w/train.py", line 57, in features
+    resid = r - (a[:, None] * np.cos(ang[:, :, None].transpose(2, 0, 1)[0])[:, :] if False else
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: operands could not be broadcast together with shapes (4000,64) (64,10) 
+
