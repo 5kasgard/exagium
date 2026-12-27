@@ -92511,7 +92511,7 @@
    "id": "K558",
    "title": "Add the propose keyed job's real call sites to worker/callsites.py, checked against the source",
    "kind": "fix",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-27T05:47:14Z",
@@ -92703,6 +92703,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-27T17:42:30Z",
+     "worker": "claude-shift-1720Z",
+     "result": "Solved by #893 (9cab27b82, unit 52145932283): callsites.PATTERNS now includes engines.compat_call (runner/proposals/propose.py) and slots.run (worker jobs), so the propose and worker keyed jobs have call sites; the spec's 'only three names' rule could not be met.",
+     "outcome": "solved",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "work_types": {
