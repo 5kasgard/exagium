@@ -92788,6 +92788,39 @@
    },
    "work_types_key": "5b2980ad288fe299",
    "work_types_at": "2026-12-27T08:39:34Z"
+  },
+  {
+   "id": "R229",
+   "title": "How do published engineering practices define and calculate large language model token usage per successfully landed finding, including aggregation of prompt an",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K555",
+   "generated_at": "2026-12-27T09:42:49Z",
+   "research": {
+    "question": "How do published engineering practices define and calculate large language model token usage per successfully landed finding, including aggregation of prompt and completion tokens and handling of zero-landed cases?",
+    "queries": [
+     "LLM tokens per landed finding metric engineering",
+     "Claude prompt_tokens completion_tokens sum per accepted finding",
+     "token cost per accepted output open source digest pipeline",
+     "handling zero denominator tokens per landed None convention",
+     "source_ledger engine key Claude worker digest tokens per finding"
+    ]
+   },
+   "touches": [
+    "research/cards/R229.md"
+   ],
+   "refs": [
+    "queue K555",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K555. Why: This identifies established conventions for filtering by engine, summing token fields, and returning a safe None when no findings landed, directly shaping the helper implementation and its test assert",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
