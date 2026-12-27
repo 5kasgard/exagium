@@ -1,0 +1,26 @@
+{
+ "name": "prop-52122513206-2",
+ "task": "adult",
+ "model": "z-ai/glm-5.3-flash",
+ "extracted": true,
+ "extract": "extracted",
+ "reproduced": true,
+ "valid": false,
+ "beats_linear": false,
+ "arm": "history",
+ "assignment": {
+  "arm": "history",
+  "history_sha256": "d71554a2e32750c8f1b16c9d965d45a045d91068df537935dd0a07dbebbd4b54",
+  "policy": "history-trial 2026-12-25"
+ },
+ "attempts": [
+  {
+   "model": "z-ai/glm-5.3-flash",
+   "status": 200,
+   "latency_s": 174.22,
+   "usage": null
+  }
+ ],
+ "n_attempts": 1,
+ "failed_why": "FAILED: prop-52122513206-2: infer exited 139"
+}
