@@ -89063,7 +89063,7 @@
    "id": "R221",
    "title": "What established test-oracle patterns exist for validating rule-based software verdicts against a known ground truth without duplicating the rule logic inside t",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K537",
    "generated_at": "2026-12-26T14:33:38Z",
@@ -89162,6 +89162,14 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-27T02:30:02Z",
+     "worker": "tier-claude-haiku-5-5-run52044503312",
+     "result": "tier (claude-haiku-5-5, controls passed): null: null result: narrowed 1 time(s) and still no claim survived both checks; its next suggestion was: Do metamorphic relations for rule-based or supervised classifiers detect faults without needing labeled expected outputs?",
+     "outcome": "solved",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "research_history": [
