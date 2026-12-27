@@ -3214,6 +3214,24 @@ class TestSkippedBySource(unittest.TestCase):
             self.assertIn("missing branch worker-runs", m.run(p)["error"])
 
 
+class OutsideAgree(unittest.TestCase):
+    def test_agree_rule(self):
+        import run_outside as m
+        self_rep = {"wall_s": 1.0, "self_cpu_user_s": 0.4, "self_cpu_system_s": 0.1}
+        outside = {"wall_s": 1.5, "user_s": 0.4, "sys_s": 0.2}
+        self.assertEqual(m.agree(self_rep, outside, 0.1)["agree"], True)
+        cpu_bad = {"wall_s": 1.0, "self_cpu_user_s": 2.0, "self_cpu_system_s": 0.0}
+        self.assertEqual(m.agree(cpu_bad, outside, 0.1)["agree"], False)
+        self.assertIn("cpu", m.agree(cpu_bad, outside, 0.1)["why"])
+        wall_bad = {"wall_s": 2.0, "self_cpu_user_s": 0.4, "self_cpu_system_s": 0.1}
+        self.assertEqual(m.agree(wall_bad, outside, 0.1)["agree"], False)
+        self.assertIn("wall", m.agree(wall_bad, outside, 0.1)["why"])
+        none_rep = {"wall_s": None, "self_cpu_user_s": 0.4, "self_cpu_system_s": 0.1}
+        r = m.agree(none_rep, outside, 0.1)
+        self.assertIsNone(r["agree"])
+        self.assertIn("self wall_s", r["why"])
+
+
 class OutsideCalibrate(unittest.TestCase):
     def test_rule_all_nulls_is_invalid(self):
         import outside_calibrate as m

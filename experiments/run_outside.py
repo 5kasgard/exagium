@@ -50,6 +50,25 @@ def measure(argv, timeout_s):
     return r
 
 
+def agree(self_rep, outside, overhead_s):
+    """Does the run's own telemetry (run_one.Telemetry dict: self CPU, run() wall) agree with the outside measure() record?
+    True only if self CPU <= outside user_s + sys_s + overhead_s and self wall_s <= outside wall_s. Any missing reading: None, with the reason."""
+    s_wall = self_rep.get("wall_s")
+    su, ss = self_rep.get("self_cpu_user_s"), self_rep.get("self_cpu_system_s")
+    s_cpu = su + ss if su is not None and ss is not None else None
+    missing = [n for n, v in (("self wall_s", s_wall), ("self cpu", s_cpu), ("outside wall_s", outside.get("wall_s")),
+                              ("outside user_s", outside.get("user_s")), ("outside sys_s", outside.get("sys_s")),
+                              ("overhead_s", overhead_s)) if v is None]
+    if missing:
+        return {"agree": None, "why": "unreadable: " + ", ".join(missing)}
+    cpu_limit = outside["user_s"] + outside["sys_s"] + overhead_s
+    if s_cpu > cpu_limit:
+        return {"agree": False, "why": f"cpu disagrees: self {s_cpu} s > outside {cpu_limit} s (with overhead)"}
+    if s_wall > outside["wall_s"]:
+        return {"agree": False, "why": f"wall disagrees: self {s_wall} s > outside {outside['wall_s']} s"}
+    return {"agree": True, "why": "cpu and wall agree"}
+
+
 def run():
     return {"status": "not_run", "note": "measure() is a pure function; no experiment is run from here"}
 
