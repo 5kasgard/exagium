@@ -88960,7 +88960,7 @@
    "id": "K537",
    "title": "Q93: rule() in the verdict experiment recomputes verdict(row) for the known deploy and idle rows",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-26T13:53:37Z",
@@ -89032,6 +89032,14 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-27T02:35:35Z",
+     "worker": "worker-52044735399",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -89040,7 +89048,10 @@
     "experiment": 0.222
    },
    "work_types_key": "9d99991c3aaadd77",
-   "work_types_at": "2026-12-26T13:53:51Z"
+   "work_types_at": "2026-12-26T13:53:51Z",
+   "claimed_by": "worker-52044735399",
+   "claimed_at": "2026-12-27T02:35:35Z",
+   "lease_until": "2026-12-27T04:35:35Z"
   },
   {
    "id": "K538",
