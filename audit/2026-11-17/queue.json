@@ -91101,7 +91101,7 @@
    "id": "K548",
    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-27T02:31:59Z",
@@ -91221,6 +91221,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff never shows that runner/records.py was read, so the field names ('at', 'lost_lease'), the outcome values ('claim', 'merged', 'failed') and the timestamp format are unverified against the required source, and the move definition ('any non-claim outcome') is invented rather than taken from the item. The test run is also not shown as green."
+     ],
+     "at": "2026-12-27T06:36:21Z",
+     "worker": "tier-claude-haiku-5-5-run52069625333",
+     "result": "tier (claude-haiku-5-5): PR #871 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff never shows that runner/records.py was read, so the field names ('at', 'lost_lease'), the outcome values ('claim', 'merged', 'failed') and the timestamp format are unverified against the required source, and the move definition ('any non-claim outcome') is invented rather than taken from the item. The test run is also not shown as green.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
