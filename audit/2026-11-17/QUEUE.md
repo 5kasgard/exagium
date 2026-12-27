@@ -173,11 +173,9 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (0)
 
-| id | batch | unlocks | severity | value | kind | title | next | refs |
-|---|---|---|---|---|---|---|---|---|
-| K549 | B3 |  | minor | medium | fix | Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed | In worker/digest.py, find the code that reads `git(main_wt, "log", f"--since={since}", "--format=%h %s")` (line 48) and the regex that parses moves and lease expiries from those subjects. Replace it with a call to moves_from_runs over the run records read from runs_wt for the same window, and delete the subject regex. In worker/test_worker.py, update the existing Digest test that builds commit subjects so it writes matching run records instead, and add one test in class Digest that makes a commit whose subject says 'moved' with no matching run record and asserts the move count does not include it. The new test must fail on the current code and pass after the change. Run python3 -m unittest worker/test_worker.py and keep it green. Change nothing else. | queue G7; worker/split.py |
+No open item has a job a worker can claim.
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (77)
 
@@ -291,11 +289,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K548 | B3 |  | minor | medium | fix | Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records | Before writing code, read runner/records.py for the exact run-record field names, outcome values and timestamp format, and use only those. In worker/digest.py add a pure function moves_from_runs(runs, since) that takes the parsed run records and returns (moves, lease_expiries) counted from them for records at or after `since`. Do not change facts() or the git log call yet. In worker/test_worker.py add one test method inside the existing class Digest (grep for 'class Digest' and do not create a second class). It builds one move record and one lease-expiry record after `since` plus one record before `since`, and asserts exactly 1 move and 1 expiry. Run python3 -m unittest worker/test_worker.py and keep it green. | queue G7; worker/split.py |
 | R210 | B3 |  | minor | medium | test | What is the typical observer effect (measurement overhead) of runtime telemetry on CPU and wall-clock time, and what calibration thresholds are used when compar | Worker job (research): literature card for K501. Why: Established observer-effect magnitudes and calibration thresholds will inform the agreement rules and overhead limits implemented in outside_compare.py. | queue K501; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (1)
+## Escalated (a check failed; the next tier takes it) (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K411 | B3 |  | minor | high | test | Run experiment tier_recheck_rule (K408) | Runs experiments/tier_recheck_rule.py once K410 lands; its own rule decides. | queue K410; experiments/README.md |
+| K549 | B3 |  | minor | medium | fix | Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed | In worker/digest.py, find the code that reads `git(main_wt, "log", f"--since={since}", "--format=%h %s")` (line 48) and the regex that parses moves and lease expiries from those subjects. Replace it with a call to moves_from_runs over the run records read from runs_wt for the same window, and delete the subject regex. In worker/test_worker.py, update the existing Digest test that builds commit subjects so it writes matching run records instead, and add one test in class Digest that makes a commit whose subject says 'moved' with no matching run record and asserts the move count does not include it. The new test must fail on the current code and pass after the change. Run python3 -m unittest worker/test_worker.py and keep it green. Change nothing else. | queue G7; worker/split.py |
 
 ## Needs the owner (2)
 

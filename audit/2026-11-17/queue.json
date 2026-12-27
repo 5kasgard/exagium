@@ -91222,7 +91222,7 @@
    "id": "K549",
    "title": "Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-27T02:31:59Z",
@@ -91268,16 +91268,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52065472825",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52065472825",
+     "edits": 0,
+     "kind": "rejected",
+     "why": [
+      "reviewer: reject: The change adds a new test but does not modify the existing Digest test to use run records nor add the required test in the Digest class, so the item is not fully satisfied"
+     ],
+     "worker": "worker-52065472825",
+     "at": "2026-12-27T06:07:15Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.992
    },
    "work_types_key": "ddbe5c31741d1544",
-   "work_types_at": "2026-12-27T02:32:17Z",
-   "claimed_by": "worker-52065472825",
-   "claimed_at": "2026-12-27T05:55:41Z",
-   "lease_until": "2026-12-27T07:55:41Z"
+   "work_types_at": "2026-12-27T02:32:17Z"
   },
   {
    "id": "R226",
