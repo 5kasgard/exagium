@@ -89253,7 +89253,7 @@
    "id": "K539",
    "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py, taking plain rows",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-26T17:46:12Z",
@@ -89379,6 +89379,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff uses the keys kept and offered and the usage fields prompt_tokens and completion_tokens , but source_ledger.py and engines.py are not in the diff, so I cannot confirm these match what those files write, and the requested unittest output is not shown."
+     ],
+     "at": "2026-12-27T03:55:53Z",
+     "worker": "tier-claude-haiku-5-5-run52053326025",
+     "result": "tier (claude-haiku-5-5): PR #868 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff uses the keys `kept` and `offered` and the usage fields `prompt_tokens` and `completion_tokens`, but source_ledger.py and engines.py are not in the diff, so I cannot confirm these match what those files write, and the requested unittest output is not shown.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
