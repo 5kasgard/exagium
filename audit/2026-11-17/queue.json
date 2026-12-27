@@ -93288,7 +93288,7 @@
    "id": "K563",
    "title": "Writer-clustered SE helper in judge.py (function and tests only)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q81",
    "generated_at": "2026-12-27T12:11:56Z",
@@ -93387,11 +93387,25 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52116070712",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52116070712",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "coder gave no usable reply"
+     ],
+     "worker": "worker-52116070712",
+     "at": "2026-12-27T13:44:28Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
-   ],
-   "claimed_by": "worker-52116070712",
-   "claimed_at": "2026-12-27T13:32:53Z",
-   "lease_until": "2026-12-27T15:32:53Z"
+   ]
   },
   {
    "id": "K564",
