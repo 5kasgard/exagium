@@ -3231,5 +3231,35 @@ class OutsideCalibrate(unittest.TestCase):
         self.assertEqual(m.rule(r)["verdict"], "holds")
 
 
+class OutsideCompare(unittest.TestCase):
+    def test_key_names_are_telemetry_s(self):
+        import outside_compare as m
+        for k in m.SELF_KEYS:
+            self.assertIn(k, run_one.Telemetry.FIELDS)
+
+    def test_stub_rule_is_invalid(self):
+        import json, outside_compare as m
+        self.assertTrue(m.PLAN)
+        json.dumps(m.run())
+        self.assertEqual(m.rule(m.run())["verdict"], "invalid")
+
+    def test_agree(self):
+        import outside_compare as m
+        self_rec = {"wall_s": 1.0, "self_cpu_user_s": 0.5, "self_cpu_system_s": 0.1}
+        outside = {"wall_s": 1.2, "user_s": 0.6, "sys_s": 0.2}
+        ok, why = m.agree(self_rec, outside, 0.05)
+        self.assertIs(ok, True)
+        self.assertIsInstance(why, str)
+        heavy = dict(self_rec, self_cpu_user_s=2.0)
+        ok, why = m.agree(heavy, outside, 0.05)
+        self.assertIs(ok, False)
+        self.assertIn("CPU", why)
+        gone = dict(outside, user_s=None)
+        ok, why = m.agree(self_rec, gone, 0.05)
+        self.assertIsNone(ok)
+        self.assertIsInstance(why, str)
+        self.assertIn("user_s", why)
+
+
 if __name__ == "__main__":
     unittest.main()
