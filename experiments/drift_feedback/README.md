@@ -10,7 +10,7 @@ PA-I (C=1) beats train-selected fixed SGD (.4) on 5/6 but mean gain .003417 miss
 
 ## 2. A regulated rate, which passed
 
-Follow-up motivated by preceding measured tradeoff. Calibrate candidate rules on seed2026 training block0->1 alone; compare feedback error EWMA-controlled rate and dual-rate expert selection. Freeze one on calibration (calibration accuracy, stable smaller-state tie breaking). Evaluation uses **six fresh seeds 2032–2037**, none used in stage 1, same pinned generator and block2 protocol. No change-point indices supplied. The chosen law:
+Follow-up motivated by preceding measured tradeoff. Calibrate candidate rules on seed2026 training block0->1 alone; compare feedback error EWMA-controlled rate and dual-rate expert selection. Freeze one on calibration (calibration accuracy, stable smaller-state tie breaking). Evaluation uses **six seeds 2032–2037 not used by stage 1**, none used in stage 1, same pinned generator and block2 protocol. No change-point indices supplied. The chosen law:
 
 - Predict using current weights and flush the result.
 - After label arrives, update error state (e \leftarrow 0.95e + 0.05[\hat y \ne y]).
@@ -27,7 +27,7 @@ All six strictly beat the stronger fixed aggregate baseline, +1.5667 percentage 
 
 ## 3. Executable C candidate
 
-`runner/candidates/online-adaptive-logreg/` is the same existing labelled-feedback contract with only the extra error state and causal update rate. Direct local C predictions match frozen Python implementation on all 14,000 items (pinned 2026 dev + six fresh streams); existing reference warm weights match byte-for-byte. Pinned 2026 dev 95.85% vs 94.50%; weights reproduce byte-for-byte. Local exhaustive suffix-label-flip check (2,000 cuts) preserved every prefix through its cut; invalid initial error state rejected and zero-item control passed. Not a substitute for the production runner's own jail, counter and exhaustive guards. Neither test split nor any workflow dispatched; no wall-time/energy/Pareto claim.
+`experiments/drift_feedback/candidate/` preserves the exact previously tested candidate outside runner discovery; it implements the same existing labelled-feedback contract with only the extra error state and causal update rate. Direct local C predictions match frozen Python implementation on all 14,000 items (pinned 2026 dev + six fresh streams); existing reference warm weights match byte-for-byte. Pinned 2026 dev 95.85% vs 94.50%; weights reproduce byte-for-byte. Local exhaustive suffix-label-flip check (2,000 cuts) preserved every prefix through its cut; invalid initial error state rejected and zero-item control passed. Not a substitute for the production runner's own jail, counter and exhaustive guards. Neither test split nor any workflow dispatched; no wall-time/energy/Pareto claim.
 
 Reproduce from repo root using NumPy and C compiler:
 ```sh
@@ -37,3 +37,5 @@ OPENBLAS_NUM_THREADS=1 python3 experiments/drift_feedback/drift_candidate_check.
 ```
 
 Local x86_64 virtual AMD EPYC 9V74, GCC 14.2.0, NumPy 2.3.5. Source, rules and actual raw results in this directory. Remaining substantive questions: calibrated cost of adaptation vs fixed SGD, more realistic drift/noise/recurrence, generalization beyond this synthetic linearly separable stream; do not claim an architecture-wide change or unlock formal test without its ledger plan.
+
+Integration note: the candidate is archived with the experiment, not registered in the runner. The historical record and candidate sources remain replayable; activation and guarded validation will be a separate change. The rule and result were committed together; seed freshness is procedural, not independently attested.

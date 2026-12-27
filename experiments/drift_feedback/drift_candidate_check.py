@@ -11,7 +11,7 @@ def sha(b):return hashlib.sha256(b).hexdigest()
 def main():
     p=argparse.ArgumentParser();p.add_argument('--root',type=pathlib.Path,required=True);p.add_argument('--work',type=pathlib.Path,required=True)
     a=p.parse_args();root=a.root.resolve();work=a.work.resolve();work.mkdir(parents=True,exist_ok=True)
-    card=root/'tasks/drift/card.json';cfg=json.loads(card.read_text());cand=root/'runner/candidates/online-adaptive-logreg';ref=root/'runner/candidates/online-logreg'
+    card=root/'tasks/drift/card.json';cfg=json.loads(card.read_text());cand=pathlib.Path(__file__).resolve().parent/'candidate';ref=root/'runner/candidates/online-logreg'
     exe=work/'adaptive';base=work/'baseline'
     for e,c in [(exe,cand),(base,ref)]:subprocess.run(['cc','-O3','-std=c11','-Wall','-Wextra',str(c/'infer.c'),'-lm','-o',str(e)],check=True)
     env=dict(os.environ,OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',MKL_NUM_THREADS='1')
