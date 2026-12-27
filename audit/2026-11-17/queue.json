@@ -89362,7 +89362,7 @@
    "id": "K542",
    "title": "Export the trial record as claims.json by discovering result files (no hard-coded dates, no subprocess)",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-26T21:36:16Z",
@@ -89452,6 +89452,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The cards() function hard-codes the R1-R8 paths and only substring-checks QUESTIONS.md instead of reading the card paths named there, the test depends on helpers and imports (write, result, importlib, tempfile) that the diff does not show, and there is no evidence the existing tests pass on main."
+     ],
+     "at": "2026-12-27T01:53:56Z",
+     "worker": "tier-claude-haiku-5-5-run52040590846",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #863 not merged: files a person merges, or not the item's own: store/gnomon-trial/export.py, store/test_store.py; model verdict: reject; model: The cards() function hard-codes the R1-R8 paths and only substring-checks QUESTIONS.md instead of reading the card paths named there, the test depends on helpers and imports (write, result, importlib, ",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
