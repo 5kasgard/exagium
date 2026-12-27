@@ -1,0 +1,24 @@
+{
+ "name": "active_policy_contract",
+ "plan": "Follow experiments/active_policy_contract/PLAN.md, precommitted 5fb137e52dff4b4b0b6e6781d17ec0cb17b49bd7. H=4, capacity=4, actions 0/1/2, independent equiprobable arrivals 0/2. Lexicographically minimize expected lost units, requested effort, terminal occupancy. All 80 synthetic episodes: prove action-dependent next state, exact agreement of compiled table and uncached recursive causal policy traces and optimum, a same-initial-state contingent action witness, exact record framing and known-answer controls; report exhaustive open-loop optimum, operations and artifact sizes separately. Holds only if all controls and exact equivalence pass; no guarded scorer.",
+ "file": "experiments/active_policy_contract.py",
+ "file_commit": "39098b2b3365f0f8360b207c15c12a365a46052b 2026-12-28T06:47:30+10:00",
+ "content_sha256": "9c42123271bfa8ab061c3584b0c60fc0d6fb5bba80e22217ec1615c28c372480",
+ "started": "2026-12-27T20:47:30Z",
+ "telemetry": {
+  "version": 1,
+  "scope": "run() only",
+  "run": "returned",
+  "wall_s": 0.706813,
+  "self_cpu_user_s": 0.701389,
+  "self_cpu_system_s": 0.005238,
+  "waited_children_cpu_user_s": 0.0,
+  "waited_children_cpu_system_s": 0.0,
+  "unavailable": {}
+ },
+ "verdict": {
+  "verdict": "holds",
+  "why": "all declared finite record-contract criteria hold"
+ },
+ "finished": "2026-12-27T20:47:30Z"
+}
