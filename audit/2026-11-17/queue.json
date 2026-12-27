@@ -90358,18 +90358,18 @@
    "id": "R225",
    "title": "In published LLM cascade studies, does placing the highest-capability model first in a sequential model chain improve task success rate and reduce fallback cost",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K541",
    "generated_at": "2026-12-27T02:31:25Z",
    "research": {
-    "question": "In published LLM cascade studies, does placing the highest-capability model first in a sequential model chain improve task success rate and reduce fallback cost compared with other orderings?",
+    "question": "Do published LLM cascade studies report that ordering models from cheapest to most capable beats strongest-first ordering on cost or accuracy?",
     "queries": [
-     "LLM cascade model ordering task success",
-     "sequential LLM router strongest model first code generation",
-     "FrugalGPT model cascade ordering cost accuracy",
-     "LLM chain order code generation first pass success",
-     "mixture of agents model ordering coding benchmarks"
+     "FrugalGPT LLM cascade cost savings",
+     "LLM cascade ordering cheap to expensive",
+     "model cascade reverse order ablation accuracy",
+     "sequential LLM routing strongest model first",
+     "LLM cascade query order ablation study"
     ]
    },
    "touches": [
@@ -90443,13 +90443,33 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-27T03:55:24Z",
+     "worker": "tier-claude-haiku-5-5-run52053326025",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The job read no sources because the relevance filter hit an HTTP 429 rate limit, and the original multi-part question (success rate and fallback cost across orderings) is one the filter cannot pass, so a single-part question with new queries should retry the search rather than escalate.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
     "literature": 0.995
    },
    "work_types_key": "7b5633aa4702b892",
-   "work_types_at": "2026-12-27T02:32:17Z"
+   "work_types_at": "2026-12-27T02:32:17Z",
+   "research_history": [
+    {
+     "question": "In published LLM cascade studies, does placing the highest-capability model first in a sequential model chain improve task success rate and reduce fallback cost compared with other orderings?",
+     "queries": [
+      "LLM cascade model ordering task success",
+      "sequential LLM router strongest model first code generation",
+      "FrugalGPT model cascade ordering cost accuracy",
+      "LLM chain order code generation first pass success",
+      "mixture of agents model ordering coding benchmarks"
+     ]
+    }
+   ]
   },
   {
    "id": "K546",
