@@ -747,6 +747,15 @@ class DocSafety(unittest.TestCase):
 
 
 class Digest(unittest.TestCase):
+    def test_moves_from_runs_counts_after_since(self):
+        since = "2026-12-12T10:00:00Z"
+        runs = [
+            {"at": "2026-12-12T11:00:00Z", "outcome": "merged"},
+            {"at": "2026-12-12T11:30:00Z", "outcome": "failed", "lost_lease": True},
+            {"at": "2026-12-12T09:00:00Z", "outcome": "merged"},
+        ]
+        self.assertEqual(digest.moves_from_runs(runs, since), (1, 1))
+
     def test_flags_unpointed_numbers(self):
         s = "Q10 is done in run 44263440298. It saved 30 percent. Nothing else changed."
         self.assertEqual(digest.flag(s), ["It saved 30 percent."])
