@@ -88760,7 +88760,7 @@
    "id": "K536",
    "title": "Implement the source-domain credibility rule: AUC of domain ratio vs source kind, with the 0.05 pass rule",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "P26a",
    "generated_at": "2026-12-26T13:53:37Z",
@@ -88825,6 +88825,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-27T01:53:26Z",
+     "worker": "tier-claude-haiku-5-5-run52040590846",
+     "result": "tier (claude-haiku-5-5): PR #858 merged; model: The diff adds only the requested pure helpers and rule logic, leaves PLAN and run() unchanged, uses the existing ledger functions, adds no network, secrets, deletion, subprocess or eval, and its tests cover the invalid, holds and fails cases; the one unverified detail is whether test_experiments.py already imports json.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
