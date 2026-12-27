@@ -90978,7 +90978,7 @@
    "id": "K547",
    "title": "Draft comparison experiment outside_compare: paired runs, agreement share and missingness (rule stubbed)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-27T02:31:59Z",
@@ -91059,6 +91059,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/872",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52064024509",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-52064024509",
+     "at": "2026-12-27T05:59:26Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -91066,10 +91084,7 @@
     "experiment": 0.284
    },
    "work_types_key": "0b7894a4387145bc",
-   "work_types_at": "2026-12-27T02:32:17Z",
-   "claimed_by": "worker-52064024509",
-   "claimed_at": "2026-12-27T05:44:26Z",
-   "lease_until": "2026-12-27T07:44:26Z"
+   "work_types_at": "2026-12-27T02:32:17Z"
   },
   {
    "id": "K548",
