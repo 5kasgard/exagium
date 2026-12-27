@@ -91540,7 +91540,7 @@
    "id": "K551",
    "title": "Export the trial record as claims.json, tested for run 44486290814",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-27T04:45:10Z",
@@ -91588,6 +91588,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/877",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52071880117",
+     "edits": 3,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-52071880117",
+     "at": "2026-12-27T07:15:06Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -91596,10 +91614,7 @@
     "data": 0.219
    },
    "work_types_key": "7ea15868d1bb2396",
-   "work_types_at": "2026-12-27T06:13:02Z",
-   "claimed_by": "worker-52071880117",
-   "claimed_at": "2026-12-27T06:58:04Z",
-   "lease_until": "2026-12-27T08:58:04Z"
+   "work_types_at": "2026-12-27T06:13:02Z"
   },
   {
    "id": "K552",
