@@ -39,6 +39,22 @@ class Contract(unittest.TestCase):
                         if isinstance(k, ast.Constant) and k.value == "verdict" and isinstance(v, ast.Constant):
                             self.assertIn(v.value, run_one.VERDICTS, f"{n}:{v.lineno}")
 
+    def test_ledger_keys_run_and_rule(self):
+        """K553: the experiment reads the two record-writer files and speaks one of the runner's verdicts."""
+        import ledger_keys
+        self.assertTrue(ledger_keys.PLAN)
+        r = ledger_keys.run()
+        self.assertIsInstance(r, dict)
+        json.dumps(r)   # JSON-able
+        self.assertIn("found", r)
+        self.assertIn("missing", r)
+        v = ledger_keys.rule(r)
+        self.assertIsInstance(v, dict)
+        self.assertIn(v["verdict"], ("holds", "fails", "invalid"))
+        self.assertTrue(v["why"])
+        if v["verdict"] == "holds":
+            self.assertEqual(r["missing"], [])
+
     def test_source_domain_credibility_stub(self):
         import source_domain_credibility
         self.assertIsInstance(source_domain_credibility.PLAN, str)
