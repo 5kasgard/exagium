@@ -1,0 +1,26 @@
+{
+  "id": "2026-12-22-chatgpt-q101-gpu-preflight",
+  "started_at": "2026-12-22T23:12:39Z",
+  "finished_at": "2026-12-22T23:12:39Z",
+  "harness": "ChatGPT (OpenAI); capture timestamp, not session duration",
+  "context_segment": "Owner request to follow evidence of underused heterogeneous infrastructure",
+  "attribution_source": "unexposed-harness",
+  "summary": "Q101/K214 advisory GPU preflight. Pinned pilot queue 436193ac: 55 experiment entries, no profiles; three open and zero ready at main 802751fc (two blocked, K196 missing source). Local targeted 10 tests pass; disabling report fails regression. Independent agent reviewed original patch and verified nine invalid profiles; follow-up adds item identifiers and tests CPU route for a qualifying item. Read-only projected queue checksum unchanged. No GPU launch, spend, merge or queue edits. Profiles are declared, not authenticated; actual workload benchmark remains open.",
+  "participants": [
+    {
+      "author": "author:chatgpt-openai",
+      "role": "author",
+      "targets": [
+        "worker/dispatch_experiments.py",
+        "worker/test_worker.py",
+        "worker/README.md"
+      ]
+    }
+  ],
+  "commits": [],
+  "files": [
+    "worker/dispatch_experiments.py",
+    "worker/test_worker.py",
+    "worker/README.md"
+  ]
+}
