@@ -93791,7 +93791,7 @@
    "id": "K566",
    "title": "Count keyed-job hops as distinct job boundaries, not per call site, in worker/callsites.py",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-27T17:49:52Z",
@@ -93820,7 +93820,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-27T18:02:28Z",
+     "worker": "generator-run52148949795",
+     "result": "decision model p=0.357; controls 0.996/0.003",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
