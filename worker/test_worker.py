@@ -4111,6 +4111,37 @@ class CostPerAccepted(unittest.TestCase):
         })
 
 
+class CardCheckedBy(unittest.TestCase):
+    """The card names the model that decided which claims stay: the decision model when it answered, else the majority."""
+
+    def test_decider_named_when_it_decided(self):
+        line = R.checked_by({"keep": [0], "decider": {"keep": [0]}, "notes": "decided by " + R.DECIDER})
+        self.assertIn(R.DECIDER, line)
+        self.assertNotIn(R.CHECKER[1], line)
+
+    def test_majority_named_when_decider_failed_or_absent(self):
+        for check in ({"keep": [0], "grades": {}, "decider_error": "429"}, {"keep": []}, None):
+            line = R.checked_by(check)
+            self.assertIn(R.CHECKER[1], line)
+            self.assertNotIn(R.DECIDER, line)
+
+
+class NoHumanTrend(unittest.TestCase):
+    """K505: pure weekly no-human share trend (digest.no_human_trend)."""
+
+    def test_three_weeks_rise_then_empty(self):
+        weeks = [
+            ["owner or chat", "free worker"],                # week 0: 1 of 2 ran with no person present
+            ["free worker", "drain script", "free worker"],  # week 1: 3 of 3
+            [],                                              # week 2: nothing recorded
+        ]
+        self.assertEqual(digest.no_human_trend(weeks), [
+            {"week": 0, "no_human": 1, "total": 2, "share": 0.5},
+            {"week": 1, "no_human": 3, "total": 3, "share": 1.0},
+            {"week": 2, "no_human": 0, "total": 0, "share": None},
+        ])
+
+
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)
