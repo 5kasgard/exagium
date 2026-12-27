@@ -91590,6 +91590,41 @@
    "value": "medium",
    "blocked_by": [],
    "batch": "B3"
+  },
+  {
+   "id": "K558",
+   "title": "Add the propose keyed job's real call sites to worker/callsites.py, checked against the source",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P33",
+   "generated_at": "2026-12-27T05:47:14Z",
+   "code": {
+    "files": [
+     "worker/callsites.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "runner/proposals/propose.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/callsites.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/callsites.py, add literal entries for the propose keyed job only. For each model call in runner/proposals/propose.py, grep for engines.call, slots.call and anthropic_call and record the file, line and exact call name as they appear in the source. Use only those three call names; do not add helpers, a derived KEYED mapping, or any other name. Do not write a call name or line number from memory. In worker/test_worker.py, add a test that, for every propose entry, reads the named file, checks that the line given holds the named call, and checks that at least one entry exists. Import callsites the same way the existing imports in worker/test_worker.py do. Run python3 -m unittest worker/test_worker.py and confirm it passes.",
+   "refs": [
+    "queue P33",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
