@@ -93203,7 +93203,7 @@
    "id": "K562",
    "title": "Q93: rule() in the verdict experiment recomputes verdict(row) for each row run() returns, reading only keys run() sets",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-27T11:59:49Z",
@@ -93326,11 +93326,26 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/890",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52128571768",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-52128571768",
+     "at": "2026-12-27T15:37:12Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-52128571768",
-   "claimed_at": "2026-12-27T15:16:14Z",
-   "lease_until": "2026-12-27T17:16:14Z"
+   ]
   },
   {
    "id": "K563",
