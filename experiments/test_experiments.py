@@ -3,9 +3,20 @@ import glob, json, os, sys, tempfile, unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import run_one  # noqa: E402
+import json, run_one  # noqa: E402
 import aim_kinds  # noqa: E402
 import proposer_stall  # noqa: E402
+import ledger_keys  # noqa: E402
+
+
+class LedgerKeys(unittest.TestCase):
+    def test_rule_speaks_the_runner_s_words(self):
+        r = ledger_keys.run()
+        self.assertIsInstance(r, dict)
+        self.assertIsInstance(json.dumps(r), str)   # JSON-able
+        v = ledger_keys.rule(r)
+        self.assertIn(v["verdict"], ("holds", "fails"))
+        self.assertTrue(v["why"])
 
 
 class Contract(unittest.TestCase):
