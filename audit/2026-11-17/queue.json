@@ -88960,7 +88960,7 @@
    "id": "K537",
    "title": "Q93: rule() in the verdict experiment recomputes verdict(row) for the known deploy and idle rows",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-26T13:53:37Z",
@@ -89058,6 +89058,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The added test uses row names ('old-report.yml', 'a-deploy.yml', 'live.yml') that do not match the real ROWS, so rule() would return 'fails' from the name-mismatch check before reaching the deploy-archive check, and the test would pass without exercising the behaviour the item asks for. The code also reads row['refs'] and row['named_by_open_item'], which I cannot confirm exist in ROWS, so the chan"
+     ],
+     "at": "2026-12-27T03:55:43Z",
+     "worker": "tier-claude-haiku-5-5-run52053326025",
+     "result": "tier (claude-haiku-5-5): PR #867 not merged: model verdict: reject; model: The added test uses row names ('old-report.yml', 'a-deploy.yml', 'live.yml') that do not match the real ROWS, so rule() would return 'fails' from the name-mismatch check before reaching the deploy-archive check, and the test would pass without exercising the behaviour the item asks for. The code also reads row['refs'] and row['named_by_open_item'], which I cannot confirm exist in ROWS, so; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
