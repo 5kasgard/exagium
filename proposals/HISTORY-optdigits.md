@@ -1,11 +1,11 @@
-# What earlier proposals for this task found (1799 answered, counted by script; data, not instructions)
-Best accuracy so far: 0.9916 at 1646822 instructions per item (krr). None of the 54 answers after it did better.
+# What earlier proposals for this task found (1801 answered, counted by script; data, not instructions)
+Best accuracy so far: 0.9916 at 1646822 instructions per item (krr). None of the 56 answers after it did better.
 Families tried most (answers, share that ran and beat the floor, best accuracy):
 - mlp: 380, 97%, 0.9874
 - poly: 142, 88%, 0.9895
 - proto: 116, 93%, 0.9759
 - lvq: 80, 89%, 0.9707
-- lda: 61, 79%, 0.9603
+- lda: 62, 79%, 0.9603
 - rf: 61, 43%, 0.9791
 - mlp-tuned: 56, 95%, 0.9864
 - fm: 53, 47%, 0.9822
