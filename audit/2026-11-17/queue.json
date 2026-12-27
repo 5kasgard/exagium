@@ -90978,7 +90978,7 @@
    "id": "K547",
    "title": "Draft comparison experiment outside_compare: paired runs, agreement share and missingness (rule stubbed)",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-27T02:31:59Z",
@@ -91077,6 +91077,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The child invocation ( CHILD + [d] , argv convention and script path) is explicitly marked ASSUMED and not checked against outside_calibrate.py, so the experiment may not measure the specified no-op child, and the test then spawns five unverified subprocesses."
+     ],
+     "at": "2026-12-27T06:36:11Z",
+     "worker": "tier-claude-haiku-5-5-run52069625333",
+     "result": "tier (claude-haiku-5-5): PR #872 not merged: model verdict: reject; model: The child invocation (`CHILD + [d]`, argv convention and script path) is explicitly marked ASSUMED and not checked against outside_calibrate.py, so the experiment may not measure the specified no-op child, and the test then spawns five unverified subprocesses.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
