@@ -88219,7 +88219,7 @@
    "id": "K531",
    "title": "Outside wrapper: run_outside(name, out_dir) runs experiments/run_one.py as a child and returns the record",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-26T12:39:27Z",
@@ -88343,6 +88343,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-27T01:54:01Z",
+     "worker": "tier-claude-haiku-5-5-run52040590846",
+     "result": "tier: failed after its retry, parked for a smaller split; last: experiments/test_experiments.py rc 1: test_unknown_name_exits_nonzero_and_readings_are_honest: AssertionError: None is not true : signal",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
