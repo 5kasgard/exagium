@@ -92137,7 +92137,7 @@
    "id": "K559",
    "title": "Agreement rule for one run as a pure function, in a new experiment file with a stubbed rule",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-27T07:26:10Z",
@@ -92169,7 +92169,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-27T07:32:21Z",
+     "worker": "generator-run52075378652",
+     "result": "decision model p=0.858; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
