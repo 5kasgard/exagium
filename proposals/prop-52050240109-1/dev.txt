@@ -1,0 +1,10 @@
+/home/runner/work/exagium/exagium/runner/candidates/prop-52050240109-1/infer.c: uses M_PI, which -std=c11 hides; compiled again with -DM_PI=3.14159265358979323846
+anomaly / dev (2000 items, accuracy; floor majority = 0.8950; jail bwrap)
+  prop-52050240109-1 0.9730 ± 0.0036  Ir/item   118737.7  ns/item    8726.1  above floor: True
+  label-mlp2l    0.9500 ± 0.0049  Ir/item    33627.2  ns/item    3256.5  above floor: True
+  label-knn      0.9350 ± 0.0055  Ir/item  3121055.3  ns/item  158381.8  above floor: True
+  label-mlp16    0.9345 ± 0.0055  Ir/item     7724.6  ns/item     774.7  above floor: True
+  label-gbdt     0.9315 ± 0.0056  Ir/item     5098.1  ns/item     521.8  above floor: True
+  label-linear   0.9290 ± 0.0057  Ir/item     1920.3  ns/item     200.8  above floor: True
+  label-wisard   0.9215 ± 0.0060  Ir/item    28232.3  ns/item    1573.8  above floor: True
+  majority       0.8950 ± 0.0069  Ir/item      320.0  ns/item      74.0  above floor: None
