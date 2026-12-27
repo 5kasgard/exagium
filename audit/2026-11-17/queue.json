@@ -90105,7 +90105,7 @@
    "id": "K544",
    "title": "Add the propose keyed job's real call sites to worker/callsites.py",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-27T02:17:05Z",
@@ -90200,13 +90200,24 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-27T04:07:05Z",
+     "worker": "worker-52054252628",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.983
    },
    "work_types_key": "28a67e3b13a620fa",
-   "work_types_at": "2026-12-27T02:17:18Z"
+   "work_types_at": "2026-12-27T02:17:18Z",
+   "claimed_by": "worker-52054252628",
+   "claimed_at": "2026-12-27T04:07:05Z",
+   "lease_until": "2026-12-27T06:07:05Z"
   },
   {
    "id": "K545",
