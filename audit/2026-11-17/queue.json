@@ -90160,7 +90160,7 @@
    "id": "K547",
    "title": "Draft comparison experiment outside_compare: paired runs, agreement share and missingness (rule stubbed)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-27T02:31:59Z",
@@ -90192,7 +90192,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-27T02:32:04Z",
+     "worker": "generator-run52044509076",
+     "result": "decision model p=0.749; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K548",
