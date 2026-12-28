@@ -94597,7 +94597,7 @@
    "id": "K573",
    "title": "Q93: rule() in the verdict experiment checks run()'s own output against the fixed archive/merge/keep rule",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-28T01:59:24Z",
@@ -94634,7 +94634,17 @@
     "experiment": 0.338
    },
    "work_types_key": "149514e231385fb2",
-   "work_types_at": "2026-12-28T01:59:33Z"
+   "work_types_at": "2026-12-28T01:59:33Z",
+   "runs": [
+    {
+     "at": "2026-12-28T02:11:57Z",
+     "worker": "generator-run52207386018",
+     "result": "decision model p=0.925; controls 0.996/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K574",
