@@ -94342,7 +94342,7 @@
    "id": "K567",
    "title": "Experiment: confirm the record keys Claude spend is written with (engine, prompt_tokens, completion_tokens)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-28T01:59:24Z",
@@ -94485,6 +94485,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-28T04:04:04Z",
+     "worker": "drain-script-run52221139731",
+     "result": "closed by rule: failed sub-item of P9 (parent live); last: tier (claude-haiku-5-5): PR #902 not merged: model verdict: reject; model: In run(), when a file is unreadable `_string_constants` returns None, and the next line `read[rel].get(k, [])` raises AttributeError, so run() crashes instead of letting rule() return 'invalid' as the item requires.; parked for a smaller split",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -94492,7 +94500,7 @@
    "id": "K568",
    "title": "Run experiment claude_record_keys (P9)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-28T01:59:24Z",
@@ -94530,6 +94538,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-28T04:04:04Z",
+     "worker": "drain-script-run52221139731",
+     "result": "closed by rule: waited on K567 (directly or through a sibling), a failed sub-item of P9 closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ]
   },
@@ -94537,7 +94553,7 @@
    "id": "K569",
    "title": "Outside-vs-self paired comparison in outside_compare: run() collects paired records and agreement share, with the child invocation copied from outside_calibrate",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-28T01:59:24Z",
@@ -94656,6 +94672,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-28T04:04:04Z",
+     "worker": "drain-script-run52221139731",
+     "result": "closed by rule: failed sub-item of Q105 (parent live); last: tier (claude-haiku-5-5): PR #903 not merged: model verdict: reject; model: _noop_argv() calls the real outside_calibrate.run() in production, which spawns actual calibration child processes the item did not ask for, and it monkeypatches the global run_outside.measure to capture argv rather than copying it.; parked for a smaller split",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -94726,7 +94750,7 @@
    "id": "K571",
    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-28T01:59:24Z",
@@ -94867,6 +94891,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-28T04:04:04Z",
+     "worker": "drain-script-run52221139731",
+     "result": "closed by rule: failed sub-item of G7 (parent live); last: tier (claude-haiku-5-5): PR #901 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff does not include runner/records.py, so I cannot confirm that the field names (`at`, `outcome`), the outcome values (`move`, `lease_expiry`), the timestamp format, or the ",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -95076,7 +95108,7 @@
    "id": "R231",
    "title": "What published guidelines specify adoption or pass/fail rules for experimental records with unexplained missing readings and bounded wrapper overhead?",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K570",
    "generated_at": "2026-12-28T03:08:12Z",
@@ -95117,6 +95149,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-28T04:04:04Z",
+     "worker": "drain-script-run52221139731",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.487; controls 0.989/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -95124,7 +95164,7 @@
    "id": "R232",
    "title": "How do policy-as-code and static-analysis tools validate per-file decisions such as keep/merge/archive against an allowed set while applying pattern-based excep",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K573",
    "generated_at": "2026-12-28T03:08:12Z",
@@ -95165,6 +95205,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-28T04:04:04Z",
+     "worker": "drain-script-run52221139731",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.277; controls 0.989/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
