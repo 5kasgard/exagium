@@ -1580,6 +1580,193 @@ class RecordJob(unittest.TestCase):
                     self.assertEqual((v["extract"], v["assignment"]["policy"]), ("not scored", propose.POLICY), (k, v))
                     self.assertTrue(v["not_scored_why"].startswith("no reply recorded" if (k or "replies" not in have) else "no model reply"), v)
 
+class NativeConstruction(unittest.TestCase):
+    """Contract/producer controls; no candidate execution in unit tests."""
+
+    def setUp(self):
+        from runner.proposals import native_construct as NC
+        self.nc = NC
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        from pathlib import Path
+        self.root = Path(self.tmp.name)
+
+    def evidence(self, task, name, alter=None):
+        nc = self.nc
+        t, native = nc.contract(task)
+        code = nc.source(nc.REPO / "runner" / "candidates" / name, t["card"])
+        row = dict(code=nc.hashes(code), lane="pure", invalid=False,
+                   counter_exit=[0, 0], items=[dict(score=0)] * t["card"]["items"]["dev"])
+        d = dict(task=task, split="dev", n=t["card"]["items"]["dev"],
+                 metric=t["card"]["metric"], floor=dict(baseline=t["card"]["floor"]),
+                 candidates={name: row}, digests=native)
+        if alter:
+            alter(d)
+        p = self.root / (task + ".json")
+        p.write_text(json.dumps(d))
+        return p
+
+    def frozen(self, task="sat", name="sat-walksat", suffix="a"):
+        p = self.evidence(task, name)
+        out = self.root / suffix
+        m, sha = self.nc.freeze(task, [p], out, variants=2)
+        self.assertEqual(m["status"], "frozen")
+        return out, m, sha
+
+    def test_contracts_across_existing_cards(self):
+        nc = self.nc
+        expected = {
+            "optdigits": ("label", "majority", False, 1),
+            "adult": ("label", "majority", False, 1),
+            "text": ("label", "majority", False, 1),
+            "anomaly": ("label", "majority", False, 1),
+            "drift": ("label", "majority", True, 1),
+            "sat": ("check.py", "sat-zeros", False, 255),
+            "minif2f": ("check.py", "proof-unknown", False, 65536),
+            "minif2f_lean": ("check.py", "lean-sorry", False, 65536),
+        }
+        for name, want in expected.items():
+            with self.subTest(name=name):
+                t, native = nc.contract(name)
+                c = t["card"]
+                self.assertEqual((c["checker"], c["floor"], c.get("feedback", False),
+                                  c["output"]["max_len"]), want)
+                self.assertIn(c["floor"], c["baselines"])
+                self.assertIn(nc.R.rel(t["checker"]), {x["name"] for x in native})
+        with self.assertRaises(ValueError):
+            nc.contract("../sat")
+
+    def test_real_sat_and_feedback_artifacts_generate_distinct_bytes(self):
+        nc = self.nc
+        for task, name, prefix in (("sat", "sat-walksat", "native-"),
+                                   ("drift", "online-logreg", "online-native-"),
+                                   ("optdigits", "label-linear", "native-")):
+            with self.subTest(task=task):
+                out, m, _ = self.frozen(task, name, task)
+                self.assertEqual(len(m["mutations"]), 2)
+                self.assertEqual(m["parent"]["name"], name)
+                parent = m["candidates"][name]
+                children = [x["candidate"] for x in m["mutations"]]
+                self.assertEqual(len(set(children)), 2)
+                for child in children:
+                    self.assertTrue(child.startswith(prefix))
+                    code = nc.source(out / "candidates" / child, nc.contract(task)[0]["card"])
+                    self.assertEqual(nc.hashes(code), m["candidates"][child])
+                    self.assertEqual(m["candidates"][child]["infer.c"], parent["infer.c"])
+                    self.assertNotEqual(m["candidates"][child]["train.py"], parent["train.py"])
+
+    def test_deterministic_freeze_and_no_source_execution(self):
+        from unittest.mock import patch
+        p = self.evidence("sat", "sat-walksat")
+        with patch.object(self.nc.subprocess, "run", side_effect=AssertionError("executed")):
+            m, sha = self.nc.freeze("sat", [p], self.root / "a", variants=2)
+            n, sha2 = self.nc.freeze("sat", [p], self.root / "b", variants=2)
+        self.assertEqual(m, n)
+        self.assertEqual(sha, sha2)
+        self.assertEqual(m["status"], "frozen")
+        self.assertEqual([x["before"] for x in m["mutations"]], ["500", "200000"])
+
+    def test_mutation_ignores_index_and_does_not_execute(self):
+        code = {"train.py": b"x = f(sys.argv[4], 10)\nraise RuntimeError('never execute')\n",
+                "infer.c": b"untouched"}
+        edits = list(self.nc.mutations(code))
+        self.assertEqual(len(edits), 1)
+        self.assertIn(b"sys.argv[4], 5", edits[0][0]["train.py"])
+        self.assertEqual(edits[0][0]["infer.c"], code["infer.c"])
+
+    def test_stale_missing_and_sealed_evidence_abstain(self):
+        for idx, alter in enumerate((
+                lambda d: d.update(split="test"),
+                lambda d: d.update(task="drift"),
+                lambda d: d["digests"].append(d["digests"][0]),
+                lambda d: d.update(digests=[]),
+                lambda d: d["candidates"]["sat-walksat"]["code"].update({"train.py": "bad"}),
+                lambda d: d["candidates"]["sat-walksat"].update(invalid=True),
+                lambda d: d["candidates"]["sat-walksat"].update(counter_exit=[0, 1]))):
+            with self.subTest(idx=idx):
+                p = self.evidence("sat", "sat-walksat", alter)
+                m, sha = self.nc.freeze("sat", [p], self.root / str(idx), variants=2)
+                self.assertEqual(m["status"], "abstain")
+                self.assertEqual(m["candidates"], {})
+                with self.assertRaises(ValueError):
+                    self.nc.execute(self.root / str(idx), sha, self.root)
+
+    def test_proof_floor_without_mutable_mechanism_abstains(self):
+        for task, name in (("minif2f", "proof-unknown"), ("minif2f_lean", "lean-sorry")):
+            p = self.evidence(task, name)
+            m, _ = self.nc.freeze(task, [p], self.root / task, variants=2)
+            self.assertEqual(m["status"], "abstain")
+            self.assertEqual(m["reason"], "no compatible source with an applicable mutation")
+
+    def test_execute_only_native_runner_and_baselines(self):
+        from unittest.mock import patch
+        out, m, sha = self.frozen("drift", "online-logreg")
+        with patch.object(self.nc.subprocess, "run") as run:
+            self.nc.execute(out, sha, self.root / "built")
+        self.assertEqual(run.call_count, 2)
+        a, b = [x.args[0] for x in run.call_args_list]
+        self.assertEqual(a[2], str(self.nc.REPO / "runner" / "run.py"))
+        self.assertEqual(a[3], "reproduce")
+        self.assertEqual(b[3], "evaluate")
+        self.assertEqual(b[b.index("--split") + 1], "dev")
+        for name in m["candidates"]:
+            self.assertIn(str(out / "candidates" / name), a)
+            self.assertIn(str(out / "candidates" / name), b)
+        self.assertTrue(all(x.kwargs["check"] for x in run.call_args_list))
+
+    def test_failed_reproduction_halts_and_modified_bytes_refused(self):
+        from unittest.mock import patch
+        out, m, sha = self.frozen()
+        with patch.object(self.nc.subprocess, "run",
+                          side_effect=subprocess.CalledProcessError(1, "reproduce")) as run:
+            with self.assertRaises(subprocess.CalledProcessError):
+                self.nc.execute(out, sha, self.root)
+            self.assertEqual(run.call_count, 1)
+        with patch.object(self.nc.subprocess, "run") as run:
+            with self.assertRaisesRegex(ValueError, "manifest identity"):
+                self.nc.execute(out, "wrong", self.root)
+            p = out / "candidates" / m["mutations"][0]["candidate"] / "train.py"
+            p.write_bytes(p.read_bytes() + b"\n# changed")
+            with self.assertRaisesRegex(ValueError, "frozen candidate changed"):
+                self.nc.execute(out, sha, self.root)
+            run.assert_not_called()
+
+    def test_generated_artifact_can_be_next_source(self):
+        nc = self.nc
+        out, m, _ = self.frozen()
+        child = m["mutations"][0]["candidate"]
+        t, native = nc.contract("sat")
+        record = dict(task="sat", split="dev", n=t["card"]["items"]["dev"],
+                      metric=t["card"]["metric"], floor=dict(baseline=t["card"]["floor"]),
+                      candidates={child: dict(code=m["candidates"][child], lane="pure",
+                                              invalid=False, counter_exit=[0, 0],
+                                              items=[dict(score=0)] * t["card"]["items"]["dev"])},
+                      digests=native)
+        p = self.root / "next.json"
+        p.write_text(json.dumps(record))
+        n, _ = nc.freeze("sat", [p], self.root / "next", variants=1,
+                         roots=[out / "candidates"])
+        self.assertEqual(n["status"], "frozen")
+        self.assertEqual(n["parent"]["name"], child)
+        self.assertEqual(n["mutations"][0]["before"], "250")
+
+    def test_historical_records_report_compatibility_not_fresh_score(self):
+        nc = self.nc
+        for task, record in (
+            ("sat", "2026-11-19-p3-step1/ci/dev-sat.json"),
+            ("drift", "2026-12-03-k144/dryrun-dev-drift.json"),
+        ):
+            p = nc.REPO / "runner" / "results" / record
+            t, native = nc.contract(task)
+            d = nc.read_json(p)
+            same = nc.compatible(d, t, native)
+            m, _ = nc.freeze(task, [p], self.root / task, variants=2)
+            print("native-contract historical", task, "identity", same, "status", m["status"],
+                  "variants", len(m["mutations"]))
+            if not same:
+                self.assertEqual(m["status"], "abstain")
+
+
 
 if __name__ == "__main__":
     unittest.main()
