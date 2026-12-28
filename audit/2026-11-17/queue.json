@@ -96869,7 +96869,7 @@
    "id": "K585",
    "title": "Paired outside vs self-report runs of the calibration no-op, via run_outside, in outside_compare.run()",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-28T08:52:06Z",
@@ -96899,7 +96899,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-28T09:08:01Z",
+     "worker": "generator-run52262581275",
+     "result": "decision model p=0.911; controls 0.997/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
