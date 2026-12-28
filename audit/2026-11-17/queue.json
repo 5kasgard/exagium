@@ -97924,7 +97924,7 @@
    "id": "K593",
    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records, with one test",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-28T15:34:16Z",
@@ -97989,6 +97989,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff asserts that its key names ( at , outcome , lost_lease ) and outcome values ( claim , pr , release ) were copied from the writer in runner/run.py, but nothing in the change shows that writer was read, and the item required that copy. The lost_lease field and the string-compared ISO timestamp are therefore unverified, so I can't confirm the function reads real run records."
+     ],
+     "at": "2026-12-28T19:01:00Z",
+     "worker": "tier-claude-haiku-5-5-run52363604197",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #933 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff asserts that its key names (`at`, `outcome`, `lost_lease`) and outcome values (`claim`, `pr`, `release`) were copied from the writer in runner/run.py, but nothing in the change shows that writer was rea",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
