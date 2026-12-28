@@ -467,6 +467,12 @@ class TestProvenance(unittest.TestCase):
                 "worker/pkg.py": "class P: pass\n",
                 "worker/pkg/__init__.py": "class Q: pass\n",
                 "worker/test_ambiguous.py": "from worker import pkg\n",
+                "worker/router.py": "",
+                "router/__init__.py": "",
+                "worker/test_top_package.py": "import router\n",
+                "worker/pkg/submodule.py": "",
+                "worker/test_local_dotted.py": "from pkg import submodule\nimport pkg.submodule\nfrom pkg.submodule import obj\n",
+
             }
             for path, source in files.items():
                 p = root / path
@@ -480,9 +486,14 @@ class TestProvenance(unittest.TestCase):
             self.assertEqual(by["router/session.py"]["tested_by"], ["worker/test_qualified.py"])
             self.assertEqual(by["worker/sub/session.py"]["tested_by"], [])
             for path in ("worker/pkg.py", "worker/pkg/__init__.py"):
-                self.assertEqual(by[path]["test_imports"],
-                                 [{"path": "worker/test_ambiguous.py", "reference": "worker.pkg",
-                                   "kind": "member-ambiguous"}])
+                self.assertIn({"path": "worker/test_ambiguous.py", "reference": "worker.pkg",
+                               "kind": "member-ambiguous"}, by[path]["test_imports"])
+            self.assertIn({"path": "worker/test_top_package.py", "reference": "router",
+                           "kind": "bare-ambiguous"}, by["worker/router.py"]["test_imports"])
+            self.assertIn({"path": "worker/test_top_package.py", "reference": "router",
+                           "kind": "absolute-bare-ambiguous"}, by["router/__init__.py"]["test_imports"])
+            self.assertEqual({ref["kind"] for ref in by["worker/pkg/submodule.py"]["test_imports"]},
+                             {"local-member", "local-qualified"})
             detail = RI.show([by["worker/session.py"]], max_parts=2)
             self.assertIn("S.materialise_alternative(self, *, source)", detail)
             self.assertNotIn("S._private", detail)
