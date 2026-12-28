@@ -94687,7 +94687,7 @@
    "id": "K570",
    "title": "Adoption rule for the outside record: rule() holds or fails on unexplained missingness and overhead below 1% of p50 (1.8 s), and the experiment is registered",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-28T01:59:24Z",
@@ -94758,6 +94758,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-28T04:39:47Z",
+     "worker": "tier-claude-haiku-5-5-run52225592981",
+     "result": "tier (claude-haiku-5-5): PR #905 merged; model: The diff implements the item's pass rule (invalid below 20 pairs, fails on unexplained missingness or overhead at or above 1.8 s, holds otherwise), reports observer effect and cost per run as null with the required reason, adds the experiment key, states the rule in PLAN, and adds the specified tests without any network, secrets, deletion, subprocess, or eval; the one unverified point is ",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ]
   },
