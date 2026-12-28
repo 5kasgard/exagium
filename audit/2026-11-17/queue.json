@@ -93195,18 +93195,17 @@
    "id": "R229",
    "title": "How do published engineering practices define and calculate large language model token usage per successfully landed finding, including aggregation of prompt an",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K555",
    "generated_at": "2026-12-27T09:42:49Z",
    "research": {
-    "question": "How do published engineering practices define and calculate large language model token usage per successfully landed finding, including aggregation of prompt and completion tokens and handling of zero-landed cases?",
+    "question": "How do published LLM cost studies define tokens per accepted output, and how do they handle zero accepted outputs?",
     "queries": [
-     "LLM tokens per landed finding metric engineering",
-     "Claude prompt_tokens completion_tokens sum per accepted finding",
-     "token cost per accepted output open source digest pipeline",
-     "handling zero denominator tokens per landed None convention",
-     "source_ledger engine key Claude worker digest tokens per finding"
+     "cost per accepted output LLM tokens",
+     "tokens per accepted result LLM evaluation",
+     "LLM cost per correct answer prompt completion tokens",
+     "zero accepted outputs cost metric division"
     ]
    },
    "touches": [
@@ -93261,6 +93260,26 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-28T01:03:50Z",
+     "worker": "tier-claude-haiku-5-5-run52199287903",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The sources read cover agentic token accounting in general but do not define a per-accepted-finding metric or its zero-denominator handling, and the question's project-specific parts (source_ledger, landed findings) are not something the literature is likely to answer, so a narrower question about a",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
+    }
+   ],
+   "research_history": [
+    {
+     "question": "How do published engineering practices define and calculate large language model token usage per successfully landed finding, including aggregation of prompt and completion tokens and handling of zero-landed cases?",
+     "queries": [
+      "LLM tokens per landed finding metric engineering",
+      "Claude prompt_tokens completion_tokens sum per accepted finding",
+      "token cost per accepted output open source digest pipeline",
+      "handling zero denominator tokens per landed None convention",
+      "source_ledger engine key Claude worker digest tokens per finding"
+     ]
     }
    ]
   },
