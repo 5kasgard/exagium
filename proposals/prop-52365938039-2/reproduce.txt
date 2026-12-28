@@ -1,0 +1,15 @@
+FAILED: prop-52365938039-2 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 81, in <module>
+    main()
+  File "/w/train.py", line 64, in main
+    acc, _, _, _ = fit(X[:ntr], y[:ntr], X[ntr:], y[ntr:], sigma, mbudget, rng)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 41, in fit
+    A = np.linalg.solve(K + LAM * np.eye(m), Y)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py", line 463, in solve
+    r = gufunc(a, b, signature=signature)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: solve: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (m,m),(m,n)->(m,n) (size 2293 is different from 384)
+
