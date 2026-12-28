@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The repository by its parts, by script: every Python module's purpose line, its functions and classes with their
-signatures and first docstring lines, its imports of other repo modules, and the tests that import it.
+signatures and first docstring lines, its imports of other repo modules, and syntactic test-import references (not coverage).
 Retrieval picks the parts an item's text is about, so a job loads the slice it needs instead of a bare file list
 (owner 2026-11-21: z-axis partitioning for context; measured that day: worker prompts had a median of 512 tokens and
 the splitter saw only file names).
@@ -18,6 +18,52 @@ STOP = set("the and for with that this from not are was were has have its into w
 def words(text):
     return [w for w in WORD.findall(text.lower().replace("_", " ")) if w not in STOP]
 
+
+def method_parts(cls):
+    """Public class interface, including construction/call, without evaluating defaults or annotations."""
+    out = []
+    for n in cls.body:
+        if not isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        if n.name.startswith("_") and n.name not in ("__init__", "__call__"):
+            continue
+        a = n.args
+        names = [x.arg for x in a.posonlyargs] + (["/"] if a.posonlyargs else []) + [x.arg for x in a.args]
+        names += (["*" + a.vararg.arg] if a.vararg else ["*"] if a.kwonlyargs else [])
+        names += [x.arg for x in a.kwonlyargs] + (["**" + a.kwarg.arg] if a.kwarg else [])
+        out.append({"sig": f"def {cls.name}.{n.name}({', '.join(names)})",
+                    "doc": (ast.get_docstring(n) or "").strip().split("\n")[0][:160], "line": n.lineno})
+    return out
+
+
+def import_refs(tree, path):
+    """Lexical references only; a from-member may be an attribute rather than a submodule."""
+    package = os.path.dirname(path).replace(os.sep, "/").split("/")
+    package = [p for p in package if p]
+    refs = set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Import):
+            refs.update((x.name, "qualified" if "." in x.name else "bare") for x in n.names)
+        elif isinstance(n, ast.ImportFrom):
+            if n.level:
+                if n.level > len(package):
+                    continue
+                base = ".".join(package[:len(package) - n.level + 1] + ([n.module] if n.module else []))
+                kind = "relative"
+            else:
+                base = n.module or ""
+                kind = "qualified" if "." in base else "bare"
+            if not base:
+                continue
+            refs.add((base, kind))
+            refs.update((f"{base}.{x.name}", "relative-member" if n.level else "member")
+                        for x in n.names if x.name != "*")
+    return [{"name": name, "kind": kind} for name, kind in sorted(refs)]
+
+
+def qualified_name(path):
+    n = os.path.splitext(path)[0].replace(os.sep, ".").replace("/", ".")
+    return n[:-9] if n.endswith(".__init__") else n
 
 def module(repo, path):
     src = open(os.path.join(repo, path), encoding="utf-8", errors="replace").read()
@@ -37,7 +83,10 @@ def module(repo, path):
                     + [x.arg for x in a.kwonlyargs] + ([f"**{a.kwarg.arg}"] if a.kwarg else [])
                 sig = f"def {n.name}({', '.join(names)})"
             d = (ast.get_docstring(n) or "").strip().split("\n")[0][:160]
-            parts.append({"sig": sig, "doc": d, "line": n.lineno})
+            part = {"sig": sig, "doc": d, "line": n.lineno}
+            if isinstance(n, ast.ClassDef):
+                part["members"] = method_parts(n)
+            parts.append(part)
         elif isinstance(n, ast.Import):
             imports.update(x.name.split(".")[0] for x in n.names)
         elif isinstance(n, ast.ImportFrom) and n.module:
@@ -47,7 +96,7 @@ def module(repo, path):
             imports.update(x.name.split(".")[0] for x in n.names)
         elif isinstance(n, ast.ImportFrom) and n.module:
             imports.add(n.module.split(".")[0])
-    return {"path": path, "doc": doc, "lines": src.count("\n"), "parts": parts, "imports": sorted(imports)}
+    return {"path": path, "doc": doc, "lines": src.count("\n"), "parts": parts, "imports": sorted(imports), "import_refs": import_refs(tree, path)}
 
 
 def build(repo):
@@ -59,20 +108,40 @@ def build(repo):
                     m = module(repo, os.path.relpath(os.path.join(root, f), repo))
                     if m:
                         mods.append(m)
-    stem = {}
+    qualified = {}
     for m in mods:
-        stem.setdefault(os.path.splitext(os.path.basename(m["path"]))[0], []).append(m["path"])
-    for m in mods:   # which tests import this module (by module name, as the tests do)
-        name = os.path.splitext(os.path.basename(m["path"]))[0]
-        m["tested_by"] = sorted(t["path"] for t in mods if os.path.basename(t["path"]).startswith("test_") and name in t["imports"]
-                                and os.path.dirname(t["path"]).split("/")[0] == os.path.dirname(m["path"]).split("/")[0])
+        qualified.setdefault(qualified_name(m["path"]), []).append(m)
+        m["test_imports"] = []
+    # Attribute references are only candidate imports, and bare references in a
+    # test are only possible same-package imports; no sys.path execution.
+    for t in mods:
+        if not os.path.basename(t["path"]).startswith("test_"):
+            continue
+        package = os.path.dirname(t["path"]).replace(os.sep, ".").replace("/", ".")
+        for ref in t["import_refs"]:
+            kind, name = ref["kind"], ref["name"]
+            key = f"{package}.{name}" if kind == "bare" else name
+            candidates = qualified.get(key, [])
+            for m in candidates:
+                m["test_imports"].append({"path": t["path"], "reference": name,
+                                          "kind": kind + ("-ambiguous" if len(candidates) > 1 else "")})
+    for m in mods:
+        m["test_imports"].sort(key=lambda x: (x["path"], x["kind"], x["reference"]))
+        m["tested_by"] = sorted({x["path"] for x in m["test_imports"]})
     return mods
 
 
-def rank(mods, text, k=8):
-    """The k modules whose names, purpose lines and part names share the most rare words with the text (tf-idf)."""
-    docs = {m["path"]: words(m["path"] + " " + m["doc"] + " " + " ".join(p["sig"] + " " + p["doc"] for p in m["parts"]))
+
+def documents(mods, include_members=False):
+    """Historical rank input by default; callers can opt into method-level terms."""
+    return {m["path"]: words(m["path"] + " " + m["doc"] + " " + " ".join(
+        p["sig"] + " " + p["doc"] for p in
+        (m["parts"] + [s for p in m["parts"] for s in p.get("members", [])] if include_members else m["parts"])))
             for m in mods}
+
+def rank(mods, text, k=8, include_members=False):
+    """The k modules whose names, purpose lines and part names share the most rare words with the text (tf-idf)."""
+    docs = documents(mods, include_members)
     df = {}
     for ws in docs.values():
         for w in set(ws):
@@ -84,11 +153,10 @@ def rank(mods, text, k=8):
                   key=lambda m: (m["path"] not in named, -score[m["path"]]))[:k]
 
 
-def rank_bm25(mods, text, k=8, k1=1.5, b=0.75):
+def rank_bm25(mods, text, k=8, k1=1.5, b=0.75, include_members=False):
     """Okapi BM25 over the same per-module words (ported from RabbitHole rabbithole/search.py LocalCorpusProvider, owner's
     repo; P26). Kept beside rank() until experiments/retrieval_bm25.py decides which one the jobs use."""
-    docs = {m["path"]: words(m["path"] + " " + m["doc"] + " " + " ".join(p["sig"] + " " + p["doc"] for p in m["parts"]))
-            for m in mods}
+    docs = documents(mods, include_members)
     df = {}
     for ws in docs.values():
         for w in set(ws):
@@ -113,9 +181,14 @@ def show(ms, max_parts=25):
     out = []
     for m in ms:
         head = f"{m['path']} ({m['lines']} lines){' - ' + m['doc'] if m['doc'] else ''}"
-        tb = f"  tested by: {', '.join(m['tested_by'])}" if m["tested_by"] else "  tested by: (none found)"
-        body = [f"  {p['sig']}{'  # ' + p['doc'] if p['doc'] else ''}" for p in m["parts"][:max_parts]]
-        more = [f"  ... {len(m['parts']) - max_parts} more"] if len(m["parts"]) > max_parts else []
+        tb = ("  test import refs (syntactic, not coverage): " + ", ".join(m["tested_by"])
+              if m["tested_by"] else "  test import refs: (none found)")
+        # Keep existing top-level rows first; class interfaces fill only spare context slots.
+        take = max(0, max_parts)
+        members = [s for p in m["parts"] for s in p.get("members", [])]
+        parts = m["parts"] + members
+        body = [f"  {p['sig']}{'  # ' + p['doc'] if p['doc'] else ''}" for p in parts[:take]]
+        more = [f"  ... {len(parts) - take} more"] if len(parts) > take else []
         out.append("\n".join([head, tb] + body + more))
     return "\n\n".join(out)
 
