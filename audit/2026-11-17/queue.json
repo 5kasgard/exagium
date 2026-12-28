@@ -97460,7 +97460,7 @@
    "id": "K591",
    "title": "Add a tool spec and known-answer checker that a candidate cannot edit",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P13",
    "generated_at": "2026-12-28T11:53:54Z",
@@ -97509,11 +97509,26 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/927",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52289960236",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-52289960236",
+     "at": "2026-12-28T12:10:04Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-52289960236",
-   "claimed_at": "2026-12-28T12:00:41Z",
-   "lease_until": "2026-12-28T14:00:41Z"
+   ]
   },
   {
    "id": "K592",
