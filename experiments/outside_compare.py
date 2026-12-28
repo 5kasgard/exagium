@@ -30,6 +30,34 @@ def agree(self_rec, outside_rec, overhead_s):
     return True, "self-report agrees with the outside measurement"
 
 
+def _missing(rec, keys):
+    """Count of unreadable readings by the reason each carries; a null without a reason is its own bucket, never 0."""
+    counts = {}
+    reasons = rec.get("reasons") or {}
+    for k in keys:
+        if not _num(rec.get(k)):
+            why = reasons.get(k) or "<no reason>"
+            counts[why] = counts.get(why, 0) + 1
+    return counts
+
+
+def pair_runs(outside_recs, self_recs):
+    """Pure: pair records by run index, judge each with agree(), and return the per-pair results, the
+    agreement share (None with no pairs) and missingness counts by reason for each side. A missing
+    reading stays null, never 0."""
+    pairs, agreed = [], 0
+    for o, s in zip(outside_recs, self_recs):
+        ok, why = agree(s or {}, o or {}, 0.0)
+        pairs.append({"agree": ok, "why": why})
+        if ok is True:
+            agreed += 1
+    missing = {"self": {}, "outside": {}}
+    for name, recs, keys in (("self", self_recs, SELF_KEYS), ("outside", outside_recs, OUT_KEYS)):
+        for rec in recs:
+            for why, n in _missing(rec or {}, keys).items():
+                missing[name][why] = missing[name].get(why, 0) + n
+    return {"pairs": pairs, "agree_share": (agreed / len(pairs)) if pairs else None, "missing": missing}
+
 MIN_PAIRS = 20
 OVERHEAD_LIMIT_S = 0.01 * 180   # 1% of the 180 s run: 1.8 s
 NOT_BUILT = "telemetry-off runner not built"
@@ -43,9 +71,12 @@ def run():
 
 
 def rule(r):
+    """Decide on the pairs given: nulls are never read as 0, and a missing reading with no reason fails."""
     pairs = r.get("pairs") or []
     if len(pairs) < MIN_PAIRS:
         return {"verdict": "invalid", "why": f"{len(pairs)} pairs; {MIN_PAIRS} needed"}
+    judged = pair_runs([p.get("outside") or {} for p in pairs], [p.get("self") or {} for p in pairs])
+    share = judged["agree_share"]
     for i, pair in enumerate(pairs):
         for name, keys in (("self", SELF_KEYS), ("outside", OUT_KEYS)):
             rec = pair.get(name) or {}
@@ -58,5 +89,5 @@ def rule(r):
         return {"verdict": "fails", "why": f"overhead unknown: {r.get('calibration_reason') or 'no calibration record'}"}
     if overhead >= OVERHEAD_LIMIT_S:
         return {"verdict": "fails", "why": f"overhead {overhead} s is not below {OVERHEAD_LIMIT_S} s (1% of 180 s)"}
-    return {"verdict": "holds", "why": f"{len(pairs)} pairs; every missing reading explained; "
+    return {"verdict": "holds", "why": f"{len(pairs)} pairs; agreement share {share}; every missing reading explained; "
                                         f"overhead {overhead} s is below {OVERHEAD_LIMIT_S} s"}

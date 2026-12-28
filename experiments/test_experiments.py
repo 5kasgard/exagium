@@ -3278,6 +3278,34 @@ class OutsideCompare(unittest.TestCase):
         self.assertEqual(m.rule({"pairs": explained, "calibration": cal})["verdict"], "holds")
         self.assertEqual(m.rule({"pairs": pairs(20), "calibration": cal})["verdict"], "holds")
 
+    def test_pair_runs_and_rule(self):
+        import outside_compare as m
+        good = {"wall_s": 1.0, "self_cpu_user_s": 0.5, "self_cpu_system_s": 0.1}
+        out = {"wall_s": 1.2, "user_s": 0.6, "sys_s": 0.2}
+
+        def pairs(n):
+            return [{"self": dict(good), "outside": dict(out)} for _ in range(n)]
+        cal = {"overhead_wall_s_p50": 1.0}
+        j = m.pair_runs([dict(out)] * 19, [dict(good)] * 19)
+        self.assertEqual(j["agree_share"], 1.0)
+        self.assertEqual(j["missing"], {"self": {}, "outside": {}})
+        self.assertEqual(m.rule({"pairs": pairs(19), "calibration": cal})["verdict"], "invalid")
+        mixed = pairs(20)
+        mixed[0]["self"] = dict(good, self_cpu_user_s=2.0)   # one disagreement, every reading readable
+        v = m.rule({"pairs": mixed, "calibration": cal})
+        self.assertEqual(v["verdict"], "holds")
+        self.assertIn("0.95", v["why"])
+        nulled = pairs(20)
+        nulled[3]["outside"]["user_s"] = None   # null with no reason: fails, never read as 0
+        self.assertEqual(m.rule({"pairs": nulled, "calibration": cal})["verdict"], "fails")
+        explained = pairs(20)
+        explained[3]["outside"]["user_s"] = None
+        explained[3]["outside"]["reasons"] = {"user_s": "no wait4"}
+        self.assertEqual(m.rule({"pairs": explained, "calibration": cal})["verdict"], "holds")
+        jm = m.pair_runs([dict(out) for _ in range(20)], [dict(good, self_cpu_user_s=2.0) for _ in range(20)])
+        self.assertEqual(jm["agree_share"], 0.0)
+        self.assertEqual(jm["missing"]["self"], {})
+
 
 if __name__ == "__main__":
     unittest.main()
