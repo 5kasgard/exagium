@@ -109,7 +109,7 @@ def mutations(code):
 
 
 def compatible(record, t, native):
-    """Historical compatibility, not evidence of generalization or a ranking."""
+    """Caller-provided record compatibility, not authenticity, generalization or a ranking."""
     card, name = t["card"], t["name"]
     if (record["task"], record["split"], record["n"], record["metric"]) != (
             name, "dev", card["items"]["dev"], card["metric"]):
@@ -144,7 +144,10 @@ def references(evidence, t, native, roots, baselines):
                 if (row.get("lane", "pure") != "pure" or row.get("invalid", False) is not False
                         or (name.startswith("online-") and row.get("invalid") is not False)
                         or row.get("counter_exit") != [0, 0]
-                        or not isinstance(row.get("items"), list) or len(row["items"]) != record["n"]):
+                        or any(type(x) is not int for x in row["counter_exit"])
+                        or not isinstance(row.get("items"), list) or len(row["items"]) != record["n"]
+                        or any(not isinstance(x, dict) or type(x.get("score")) not in (int, float)
+                               or not 0 <= x["score"] <= 1 for x in row["items"])):
                     continue
                 for root in roots:
                     try:
@@ -170,7 +173,8 @@ def freeze(task, evidence, output, variants, roots=(), rounds=5):
     card = t["card"]
     baselines = {name: source(Path(R.CANDS) / name, card) for name in card["baselines"]}
     choices, refused = references(evidence, t, native, (R.CANDS, *roots), baselines)
-    manifest = dict(version=1, task=task, split="dev", native=native, rounds=rounds,
+    manifest = dict(version=1, producer_sha256=R.sha_file(__file__), task=task,
+                    split="dev", native=native, rounds=rounds,
                     budget=variants, baselines=card["baselines"], floor=card["floor"],
                     checker=card["checker"], output_bound=card["output"]["max_len"],
                     feedback=card.get("feedback", False), refused=refused,
@@ -226,32 +230,79 @@ def execute(output, expected_sha, data):
     m = json.loads(raw)
     if m["version"] != 1 or m["split"] != "dev" or m["status"] != "frozen":
         raise ValueError("no frozen dev plan")
-    t, native = contract(m["task"])
-    card = t["card"]
-    if native != m["native"] or card["baselines"] != m["baselines"] or card["floor"] != m["floor"]:
-        raise ValueError("task/native contract changed")
+    if m["producer_sha256"] != R.sha_file(__file__):
+        raise ValueError("construction producer changed")
     names = m["baselines"] + [m["parent"]["name"]] + [x["candidate"] for x in m["mutations"]]
     names = list(dict.fromkeys(names))
     if set(names) != set(m["candidates"]) or not m["mutations"]:
         raise ValueError("frozen candidate set mismatch")
-    paths = []
-    for name in names:
-        if not R.CAND_NAME_RE.fullmatch(name):
-            raise ValueError("invalid frozen candidate name")
-        p = out / "candidates" / name
-        if hashes(source(p, card)) != m["candidates"][name]:
-            raise ValueError("frozen candidate changed: " + name)
-        paths.append(str(p))
-    # The expected SHA is passed in separately by the caller. This isn't
-    # a signature or promotion gate; workspace/manifest authority stays with it.
-    rep, dev = out / "reproduce.json", out / "evaluation.json"
-    if rep.exists() or dev.exists():
+
+    def validate():
+        if digest(path.read_bytes()) != expected_sha:
+            raise ValueError("manifest identity mismatch")
+        t, native = contract(m["task"])
+        card = t["card"]
+        if native != m["native"] or card["baselines"] != m["baselines"] or card["floor"] != m["floor"]:
+            raise ValueError("task/native contract changed")
+        paths = []
+        for name in names:
+            if not R.CAND_NAME_RE.fullmatch(name):
+                raise ValueError("invalid frozen candidate name")
+            p = out / "candidates" / name
+            if hashes(source(p, card)) != m["candidates"][name]:
+                raise ValueError("frozen candidate changed: " + name)
+            paths.append(str(p))
+        return t, paths
+
+    def read_output(p):
+        if p.is_symlink() or not p.is_file():
+            raise ValueError("missing/nonregular runner output")
+        raw = p.read_bytes()
+        return json.loads(raw), digest(raw)
+
+    # Caller supplies the separately retained SHA. This is not a signature,
+    # and rechecks are not protection from a concurrent hostile workspace.
+    t, paths = validate()
+    rep, dev, status = out / "reproduce.json", out / "evaluation.json", out / "execution.json"
+    if any(p.exists() or p.is_symlink() for p in (rep, dev, status)):
         raise ValueError("run outputs already exist")
     common = ["--data", str(Path(data).resolve()), "--task", m["task"], "--cand", *paths]
     runner = [sys.executable, "-I", str(Path(R.HERE) / "run.py")]
     subprocess.run([*runner, "reproduce", *common, "--out", str(rep)], check=True)
+    r, rep_sha = read_output(rep)
+    weights = {}
+    if not isinstance(r, list):
+        raise ValueError("malformed reproduction output")
+    for row in r:
+        name = row["candidate"]
+        hs = row["sha256"]
+        if (name in weights or row["task"] != m["task"] or row["lane"] != "pure"
+                or row["identical"] is not True or not isinstance(hs, list) or len(hs) != 2
+                or hs[0] != hs[1] or not isinstance(hs[0], str) or len(hs[0]) != 64
+                or any(c not in "0123456789abcdef" for c in hs[0])):
+            raise ValueError("reproduction output does not match frozen plan")
+        weights[name] = hs[0]
+    if set(weights) != set(names):
+        raise ValueError("reproduction candidate set mismatch")
+    t, paths = validate()
+    if dev.exists() or dev.is_symlink():
+        raise ValueError("evaluation output already exists")
     subprocess.run([*runner, "evaluate", *common, "--split", "dev", "--rounds",
                     str(m["rounds"]), "--out", str(dev)], check=True)
+    t, paths = validate()
+    d, dev_sha = read_output(dev)
+    if (d["task"] != m["task"] or d["split"] != "dev" or d["n"] != t["card"]["items"]["dev"]
+            or d["metric"] != t["card"]["metric"] or d["floor"]["baseline"] != m["floor"]
+            or d["rounds"] != m["rounds"] or set(d["candidates"]) != set(names)
+            or d["digests"] != R.digests(t, [R.cand(p) for p in paths])
+            or R.sha_file(str(rep)) != rep_sha):
+        raise ValueError("evaluation output does not match frozen plan")
+    for name, row in d["candidates"].items():
+        if row["code"] != m["candidates"][name] or row["weights_sha256"] != weights[name]:
+            raise ValueError("evaluation artifact differs from reproduced candidate")
+    with status.open("x", encoding="utf-8") as f:
+        json.dump(dict(status="outputs_matched", manifest_sha256=expected_sha,
+                       reproduction_sha256=rep_sha, evaluation_sha256=dev_sha), f, sort_keys=True)
 
 
 def main():
