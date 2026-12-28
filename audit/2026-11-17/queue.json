@@ -94342,7 +94342,7 @@
    "id": "K567",
    "title": "Experiment: confirm the record keys Claude spend is written with (engine, prompt_tokens, completion_tokens)",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-28T01:59:24Z",
@@ -94440,6 +94440,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-28T03:16:48Z",
+     "worker": "tier-claude-haiku-5-5-run52215472879",
+     "result": "tier: one retry, told why: experiments/test_experiments.py rc 1: test_plan_run_rule_contract: AssertionError: 'holds' != 'fails'",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ]
   },
