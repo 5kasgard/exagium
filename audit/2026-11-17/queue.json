@@ -93763,7 +93763,7 @@
    "id": "K564",
    "title": "Experiment writer_cluster_verdicts: rule fixed before the run",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q81",
    "generated_at": "2026-12-27T12:11:56Z",
@@ -93897,8 +93897,19 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-28T01:30:36Z",
+     "worker": "worker-52202276259",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
-   ]
+   ],
+   "claimed_by": "worker-52202276259",
+   "claimed_at": "2026-12-28T01:30:36Z",
+   "lease_until": "2026-12-28T03:30:36Z"
   },
   {
    "id": "K565",
