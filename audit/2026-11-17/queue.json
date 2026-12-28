@@ -94789,7 +94789,7 @@
    "id": "K572",
    "title": "Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-28T01:59:24Z",
@@ -94832,8 +94832,19 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-28T03:21:35Z",
+     "worker": "worker-52215668440",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
-   ]
+   ],
+   "claimed_by": "worker-52215668440",
+   "claimed_at": "2026-12-28T03:21:35Z",
+   "lease_until": "2026-12-28T05:21:35Z"
   },
   {
    "id": "K573",
