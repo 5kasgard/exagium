@@ -95972,7 +95972,7 @@
    "id": "K578",
    "title": "Observer effect: outside wall of the no-telemetry runner versus telemetry-on, added in run() and rule()",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-28T04:45:07Z",
@@ -96025,11 +96025,26 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/921",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52250545417",
+     "edits": 4,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-52250545417",
+     "at": "2026-12-28T08:04:47Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-52250545417",
-   "claimed_at": "2026-12-28T07:46:38Z",
-   "lease_until": "2026-12-28T09:46:38Z"
+   ]
   },
   {
    "id": "R234",
