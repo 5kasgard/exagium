@@ -97191,7 +97191,7 @@
    "id": "K585",
    "title": "Paired outside vs self-report runs of the calibration no-op, via run_outside, in outside_compare.run()",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-28T08:52:06Z",
@@ -97279,6 +97279,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-28T19:01:11Z",
+     "worker": "tier-claude-haiku-5-5-run52363604197",
+     "result": "tier: one retry, told why: dry run of experiments/outside_compare.py: run() failed: AttributeError: module 'run_outside' has no attribute 'run_outside' rc 1: AttributeError: module 'run_outside' has no attribute 'run_outside'",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
