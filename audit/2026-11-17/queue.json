@@ -98530,7 +98530,7 @@
    "id": "K597",
    "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py, keyed from the ledger's written record format",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-28T19:36:43Z",
@@ -98619,6 +98619,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff cites specific writer keys and line numbers but gives no evidence the required reads of worker/source_ledger.py and router/engines.py happened, and it omits the requested unittest output, so the key names and test results cannot be verified."
+     ],
+     "at": "2026-12-28T22:25:34Z",
+     "worker": "tier-claude-haiku-5-5-run52398428616",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #938 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff cites specific writer keys and line numbers but gives no evidence the required reads of worker/source_ledger.py and router/engines.py happened, and it omits the requested unittest output, so the key nam",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
