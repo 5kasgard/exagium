@@ -96713,6 +96713,72 @@
    },
    "work_types_key": "ded9eea59b82b7bf",
    "work_types_at": "2026-12-28T07:46:01Z"
+  },
+  {
+   "id": "R237",
+   "title": "What published patterns exist for computing a per-landed-event token efficiency metric from structured ledger records that include engine identifiers, prompt/co",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K583",
+   "generated_at": "2026-12-28T08:51:47Z",
+   "research": {
+    "question": "What published patterns exist for computing a per-landed-event token efficiency metric from structured ledger records that include engine identifiers, prompt/completion token counts, and accepted or landed flags?",
+    "queries": [
+     "ledger record tokens per landed finding pattern",
+     "cost per accepted event structured ledger implementation",
+     "Claude prompt completion tokens accepted flag GitHub",
+     "aggregate metric from plain dict ledger rows helper",
+     "engine-specific token counting ledger digest"
+    ]
+   },
+   "touches": [
+    "research/cards/R237.md"
+   ],
+   "refs": [
+    "queue K583",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K583. Why: Published implementations show how to name and aggregate ledger fields so the new helper can mirror real-world conventions instead of guessing key names.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "R238",
+   "title": "What evidence supports replacing regex-parsed git commit subjects with structured CI/run records for deriving move counts and lease expirations in software dige",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K580",
+   "generated_at": "2026-12-28T08:51:47Z",
+   "research": {
+    "question": "What evidence supports replacing regex-parsed git commit subjects with structured CI/run records for deriving move counts and lease expirations in software digests?",
+    "queries": [
+     "git commit subject regex parsing software metrics",
+     "extract move count from CI run records",
+     "software digest generation from run records vs git log",
+     "lease expiry tracking in continuous integration records",
+     "replace commit message parsing with structured pipeline data"
+    ]
+   },
+   "touches": [
+    "research/cards/R238.md"
+   ],
+   "refs": [
+    "queue K580",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K580. Why: This question identifies whether published guidance and prior implementations favor structured run records over commit-subject regexes for the metrics targeted in facts().",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
