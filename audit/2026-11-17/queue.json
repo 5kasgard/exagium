@@ -97145,6 +97145,73 @@
      "to": "done"
     }
    ]
+  },
+  {
+   "id": "K586",
+   "title": "Measure the 1,707 proposals without per-item scores, by reason, as a recorded experiment",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P44",
+   "generated_at": "2026-12-28T10:37:46Z",
+   "code": {
+    "files": [
+     "experiments/peritem_gap.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "store/build.py",
+     "runner/proposals/judge.py"
+    ],
+    "new": [
+     "experiments/peritem_gap.py"
+    ],
+    "lane": "auto",
+    "experiment": "peritem_gap"
+   },
+   "touches": [
+    "experiments/peritem_gap.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/peritem_gap.py (under 80 lines) with PLAN, run() and rule(). PLAN: over the proposal records that store/build.py counts as skipped for missing per-item scores, count how many have a per-item file (K125/K208 format) that the parser in store/build.py fails to read, and how many have no per-item file at all (the pre-K125 case). run() must reuse the skipped-by-reason reporting that K187 added in store/build.py. Do not re-implement the ingestion, since K393 was refused for that. It returns a JSON-able dict of counts by reason. rule() returns holds if the counts sum to the 1,707 reported on 2026-12-22 and every record is in a named reason, fails if any record has a per-item file that the parser could read but was not ingested, and invalid otherwise. Add to experiments/test_experiments.py a known-answer case: a synthetic store with two records of each kind, where run() returns the expected counts and rule() returns the expected verdict. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today.",
+   "refs": [
+    "queue P44",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
+  },
+  {
+   "id": "K587",
+   "title": "Run experiment peritem_gap (P44)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P44",
+   "generated_at": "2026-12-28T10:37:46Z",
+   "experiment": {
+    "name": "peritem_gap"
+   },
+   "touches": [
+    "router-runs:experiments/peritem_gap/"
+   ],
+   "next": "Runs experiments/peritem_gap.py once K586 lands; its own rule decides.",
+   "refs": [
+    "queue K586",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K586"
+   ],
+   "batch": "B9"
   }
  ],
  "batches": [
