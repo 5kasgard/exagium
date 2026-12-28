@@ -92737,7 +92737,7 @@
    "id": "K559",
    "title": "Agreement rule for one run as a pure function, in a new experiment file with a stubbed rule",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-27T07:26:10Z",
@@ -92873,6 +92873,14 @@
      "outcome": "defer",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-28T01:04:18Z",
+     "worker": "tier-claude-haiku-5-5-run52199287903",
+     "result": "tier (claude-haiku-5-5): PR #887 merged; model: The diff adds only the requested pure agree() with null-on-missing-reading handling, a stub run()/rule() meeting the contract, and tests for the three required cases, with no network, secrets, deletion, subprocess, eval, or 'experiment' key; the one unverified point is that run_one is imported in test_experiments.py, which the diff does not show.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
