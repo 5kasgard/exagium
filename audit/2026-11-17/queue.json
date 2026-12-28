@@ -98724,7 +98724,7 @@
    "id": "K598",
    "title": "Outside wrapper for a named experiment: run_outside.run_one(name, out_dir) starts run_one.py as a measured child",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-28T22:47:35Z",
@@ -98759,7 +98759,17 @@
     "code_change": 0.988
    },
    "work_types_key": "f80e0d74f57d81f4",
-   "work_types_at": "2026-12-28T22:47:45Z"
+   "work_types_at": "2026-12-28T22:47:45Z",
+   "runs": [
+    {
+     "at": "2026-12-28T22:59:59Z",
+     "worker": "generator-run52403794671",
+     "result": "decision model p=0.973; controls 0.997/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K599",
