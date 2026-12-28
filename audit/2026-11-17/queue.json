@@ -94297,6 +94297,280 @@
      "to": "done"
     }
    ]
+  },
+  {
+   "id": "K567",
+   "title": "Experiment: confirm the record keys Claude spend is written with (engine, prompt_tokens, completion_tokens)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P9",
+   "generated_at": "2026-12-28T01:59:24Z",
+   "code": {
+    "files": [
+     "experiments/claude_record_keys.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "worker/source_ledger.py",
+     "router/engines.py"
+    ],
+    "new": [
+     "experiments/claude_record_keys.py"
+    ],
+    "lane": "auto",
+    "experiment": "claude_record_keys"
+   },
+   "touches": [
+    "experiments/claude_record_keys.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/claude_record_keys.py (under 80 lines, stdlib only). PLAN (a module string): 'Read worker/source_ledger.py and router/engines.py as text, parse each with ast, and collect every string constant with its line number. Check that the literals engine, anthropic, prompt_tokens and completion_tokens each occur in both files. Pass rule: all four occur in router/engines.py and worker/source_ledger.py; fails if any is missing from both; invalid if a file is unreadable.' run() reads both files relative to the repo root (Path(__file__).resolve().parents[1]), and returns a JSON-able dict {key: {file: [line numbers]}} plus a 'missing' list, with no secrets and no network. rule(result) returns {'verdict': 'holds'|'fails'|'invalid', 'why': '...'} from that dict, so a file that cannot be read gives 'invalid', not a crash. Do not stop the file loop early and do not hardcode any expected line numbers. Add to experiments/test_experiments.py: a test that PLAN is a non-empty string, that run() returns a dict that json.dumps accepts, and that rule(run()) gives a verdict in {'holds','fails','invalid'}. Done when the unittest run for experiments/test_experiments.py passes and the exp Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today.",
+   "refs": [
+    "queue P9",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K568",
+   "title": "Run experiment claude_record_keys (P9)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P9",
+   "generated_at": "2026-12-28T01:59:24Z",
+   "experiment": {
+    "name": "claude_record_keys"
+   },
+   "touches": [
+    "router-runs:experiments/claude_record_keys/"
+   ],
+   "next": "Runs experiments/claude_record_keys.py once K567 lands; its own rule decides.",
+   "refs": [
+    "queue K567",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K567"
+   ],
+   "batch": "B3"
+  },
+  {
+   "id": "K569",
+   "title": "Outside-vs-self paired comparison in outside_compare: run() collects paired records and agreement share, with the child invocation copied from outside_calibrate",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q105",
+   "generated_at": "2026-12-28T01:59:24Z",
+   "code": {
+    "files": [
+     "experiments/outside_compare.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/outside_calibrate.py",
+     "experiments/run_one.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/outside_compare.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In experiments/outside_compare.py, replace the stubbed run() with: for 20 runs of the no-op child, call run_outside.measure on the same argv that outside_calibrate.py uses for its no-op child (copy that argv exactly, do not guess it), read the self-report Telemetry fields that run_one.py writes for the same run, and pair them. For each pair compute agree() (from experiments/outside_compare.py's existing agree()). Return a JSON-able dict with per-run pairs, the agreement share (count of agree True over runs with both readings), and missingness counted by reason for each record. Keep rule() returning {\"verdict\": \"invalid\", \"why\": \"comparison not yet adopted\"} and do not add \"experiment\" yet. Test: in experiments/test_experiments.py, stub run_outside.measure to return fixed records, and assert that the argv passed equals the outside_calibrate.py no-op argv, that the agreement share is computed over only the pairs with both readings, and that a missing reading is counted under its reason and not as 0.",
+   "refs": [
+    "queue Q105",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K570",
+   "title": "Adoption rule for the outside record: rule() holds or fails on unexplained missingness and overhead below 1% of p50 (1.8 s), and the experiment is registered",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q105",
+   "generated_at": "2026-12-28T01:59:24Z",
+   "code": {
+    "files": [
+     "experiments/outside_compare.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/run_outside.py",
+     "experiments/outside_calibrate.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/outside_compare.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In experiments/outside_compare.py, make rule(result) return {\"verdict\": \"holds\" or \"fails\" or \"invalid\", \"why\": ...}: invalid when run() has fewer than 20 pairs; fails when any missing reading has no reason or the calibrated wrapper overhead (from the calibration record in the result, or a null-with-reason if absent) is not below 1% of 180 s; holds otherwise. Report the observer effect and cost per run as null with the reason \"telemetry-off runner not built\" until it is. Add \"experiment\": \"outside_compare\" to the sub-item's record. PLAN must state the pass rule in words, and the file must have PLAN, run() and rule() from its first commit. Test: in experiments/test_experiments.py, assert rule returns invalid for 19 pairs, fails for an unexplained missing reading, and holds when all 20 pairs are present, missingness is explained, and overhead is 1.0 s.",
+   "refs": [
+    "queue Q105",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K571",
+   "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G7",
+   "generated_at": "2026-12-28T01:59:24Z",
+   "code": {
+    "files": [
+     "worker/digest.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "runner/records.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/digest.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Read runner/records.py first and use only the field names, outcome values and timestamp format it defines; do not guess them from digest.py. In worker/digest.py add moves_from_runs(runs, since) that returns (moves, lease_expiries) counted from those run records dated at or after `since`, leaving facts() and the git log call unchanged. In worker/test_worker.py add one test method inside the existing class Digest that builds two in-window records (one move, one lease expiry, written in the format records.py defines) plus one record before `since`, then asserts exactly one move and one lease expiry. The test must fail if the function is missing and pass after the change.",
+   "refs": [
+    "queue G7",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K572",
+   "title": "Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G7",
+   "generated_at": "2026-12-28T01:59:24Z",
+   "code": {
+    "files": [
+     "worker/digest.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "runner/records.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/digest.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/digest.py, make facts() call moves_from_runs(runs, since) for the move count and lease expiries, and delete the `git log --format=%h %s` call (around line 48) and the regex that parses subjects. Keep the other facts unchanged. In worker/test_worker.py, update the existing Digest test that fed commit subjects so it supplies run records instead, and add one test in class Digest where a commit subject says 'moved' but there is no run record: facts() must count zero moves. Both tests must pass, and the test must fail on the old code.",
+   "refs": [
+    "queue G7",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K573",
+   "title": "Q93: rule() in the verdict experiment checks run()'s own output against the fixed archive/merge/keep rule",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q93",
+   "generated_at": "2026-12-28T01:59:24Z",
+   "code": {
+    "files": [
+     "experiments/workflow_verdict.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/workflow_code_refs.py",
+     "worker/workflow_guard.py"
+    ],
+    "new": [],
+    "lane": "auto",
+    "experiment": "workflow_verdict"
+   },
+   "touches": [
+    "experiments/workflow_verdict.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In experiments/workflow_verdict.py, change only rule(result). It must take the dict that run() returns and not a dict of its own. For each row in that dict, recompute verdict(row) using the existing pure verdict function. Return {\"verdict\": \"holds\"} only if every recomputed verdict is one of keep, merge, archive, and each *-deploy.yml row with shape_twin True gets merge, not archive, even with no refs and no runs. Otherwise return {\"verdict\": \"fails\", \"why\": ...} naming the first mismatched row. Return \"invalid\" if result has no rows. Do not edit ROWS, verdict(), or run()'s row keys, and do not match rows by hard-coded name. Add to experiments/test_experiments.py a test that calls rule(run()) and asserts the verdict is holds, and a second test that passes a result with one deploy row turned to archive and asserts fails. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today.",
+   "refs": [
+    "queue Q93",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K574",
+   "title": "Run experiment workflow_verdict (Q93)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q93",
+   "generated_at": "2026-12-28T01:59:24Z",
+   "experiment": {
+    "name": "workflow_verdict"
+   },
+   "touches": [
+    "router-runs:experiments/workflow_verdict/"
+   ],
+   "next": "Runs experiments/workflow_verdict.py once K573 lands; its own rule decides.",
+   "refs": [
+    "queue K573",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [
+    "K573"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
