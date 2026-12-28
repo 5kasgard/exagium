@@ -1,0 +1,31 @@
+{
+  "id": "2026-12-29-formulation-observation-lineage",
+  "started_at": "2026-12-28T23:29:01Z",
+  "finished_at": "2026-12-28T23:29:01Z",
+  "harness": "ChatGPT",
+  "summary": "Gemini review treated as hypotheses, not architecture. Existing provenance and resource mechanisms cover some questions; commit authorship/file counts do not identify causal triggers or net utility. Pinned queue 1088 items/5716 events, one explicit derived_from source ref, 575 split children across 87 parents. Replayed exact existing history: 571 resolving event refs, 4 no event, all 575 text lines unchanged. Extended draft #941 native splitter to preserve actual offered sources and stale/changed observations with shared manifest; median compact counterfactual 2524 B, max 8059 B, sibling ref 118 B. Independent 18 focused tests on 5e6ad8a; no live model run or causal/task improvement established. No merge/guard change.",
+  "participants": [
+    {
+      "author": "author:chatgpt-openai",
+      "role": "author",
+      "targets": [
+        "PR #941 formulation exposure follow-up",
+        "formulation-replay result and handoff"
+      ]
+    }
+  ],
+  "commits": [
+    "30517a67596862b40a19db3a9c4adc0ae2b69618",
+    "5e6ad8adf420495ae24a540a6e83d163ba95e801",
+    "bdbecdfa8daac3c2a8b9c544e48ea8865a3e74b8"
+  ],
+  "files": [
+    "worker/split.py",
+    "worker/test_backlog.py",
+    "worker/README.md",
+    "experiments/open_artifact_discovery/FORMULATION_PLAN.md",
+    "experiments/open_artifact_discovery/FORMULATION_RESULT.md",
+    "experiments/open_artifact_discovery/formulation-result.json",
+    "experiments/open_artifact_discovery/formulation_replay.py"
+  ]
+}
