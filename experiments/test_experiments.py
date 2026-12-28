@@ -3243,6 +3243,30 @@ class OutsideCompare(unittest.TestCase):
         json.dumps(m.run())
         self.assertEqual(m.rule(m.run())["verdict"], "invalid")
 
+    def test_paired_runs(self):
+        """K569: argv copied from outside_calibrate's no-op child, share over pairs with both readings, missing by reason."""
+        import outside_calibrate as oc
+        import outside_compare as m
+        import run_outside
+        from unittest import mock
+        rec = {"wall_s": 5.0, "user_s": 1.0, "sys_s": 1.0, "reasons": {}}
+        calls = []
+
+        def fake(argv, timeout):
+            calls.append((argv, timeout))
+            if len(calls) > 15:   # 5 of the 20 paired runs come back with a missing reading
+                return dict(rec, user_s=None, reasons={"user_s": "kernel left it out"})
+            return dict(rec)
+
+        with mock.patch.object(run_outside, "measure", fake):
+            r = m.run()
+        noop = ["python3", "-I", "-c", oc.SCRIPTS["noop"]]
+        self.assertEqual(calls, [(noop, 30)] * 20)   # outside_calibrate's no-op argv, captured not rebuilt
+        self.assertEqual(len(r["runs"]), 20)
+        self.assertEqual(r["n_both"], 15)
+        self.assertEqual(r["agree_share"], 1.0)   # 15 of 15 readable pairs, not 15 of 20
+        self.assertEqual(r["missing_by_reason"], {"outside": {"kernel left it out": 5}})
+
     def test_agree(self):
         import outside_compare as m
         self_rec = {"wall_s": 1.0, "self_cpu_user_s": 0.5, "self_cpu_system_s": 0.1}
