@@ -185,12 +185,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (2)
+## Can run now (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K599 | B3 |  | minor | medium | fix | Paired outside-vs-self comparison of run_one runs in outside_compare.run(), experiment field kept | In experiments/outside_compare.py make run(n) take its outside records from run_outside.run_one('outside_calibrate', tmpdir) for n runs, pair them with the self-report Telemetry records by run index via pair_runs(), and return a dict that includes the field 'experiment': 'outside_compare', plus the pairs, agreement share and per-side missingness by reason. Keep rule(r) reading only the pairs it is given, and keep the cached median path in _arm untouched. Test: run(n=2) returns a dict whose 'experiment' equals 'outside_compare', whose pair count is 2, and whose missingness buckets sum to the readings taken; rule() on that dict returns holds or fails, never a bare exception. | queue Q105; worker/split.py |
-| K601 | B3 |  | minor | medium | fix | Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed | In worker/digest.py, change facts() to get moves and lease expiries from moves_from_runs over the run records, not from the commit subjects. Remove the `git log --format=%h %s` subject parsing and its move regex. Keep the 'Commits on main' output unchanged by keeping the existing git log call for commit listing only if it is still needed for that line. In worker/test_worker.py, update the existing Digest test that counts moves from commit subjects so it builds run records instead. Add one test that a commit whose subject says 'moved' but has no run record is not counted as a move. Check that the new test fails on the code from before this step and passes after it. | queue G7; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (77)
 
@@ -305,12 +304,13 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | R210 | B3 |  | minor | medium | test | What is the typical observer effect (measurement overhead) of runtime telemetry on CPU and wall-clock time, and what calibration thresholds are used when compar | Worker job (research): literature card for K501. Why: Established observer-effect magnitudes and calibration thresholds will inform the agreement rules and overhead limits implemented in outside_compare.py. | queue K501; queue P27 (generator) |
 | R236 | B3 |  | minor | medium | test | What are published patterns for validating deterministic experiment outputs against fixed archive/merge/keep rules while safely handling missing fields and empt | Worker job (research): literature card for K581. Why: Published validation patterns will show how to recompute per-row verdicts, enforce known row categories, and return holds/fails/invalid without raising exceptions. | queue K581; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (2)
+## Escalated (a check failed; the next tier takes it) (3)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K411 | B3 |  | minor | high | test | Run experiment tier_recheck_rule (K408) | Runs experiments/tier_recheck_rule.py once K410 lands; its own rule decides. | queue K410; experiments/README.md |
 | K600 | B3 |  | minor | medium | fix | Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records | Before writing any code, read runner/run.py to find where the run record is written: its timestamp key, its outcome values, and how a lease expiry is marked. Use those exact names. Do not guess them from digest.py. Add moves_from_runs(runs, since) to worker/digest.py. It takes the parsed run records and returns (moves, lease_expiries) for records at or after `since`, ignoring records before it. Do not change facts() or the git log call in this step. Add one test in class Digest in worker/test_worker.py. It builds one run record that is a move and one that is a lease expiry, both after `since`, plus one record before `since`, and asserts moves_from_runs returns exactly (1, 1). The existing tests must still pass. | queue G7; worker/split.py |
+| K601 | B3 |  | minor | medium | fix | Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed | In worker/digest.py, change facts() to get moves and lease expiries from moves_from_runs over the run records, not from the commit subjects. Remove the `git log --format=%h %s` subject parsing and its move regex. Keep the 'Commits on main' output unchanged by keeping the existing git log call for commit listing only if it is still needed for that line. In worker/test_worker.py, update the existing Digest test that counts moves from commit subjects so it builds run records instead. Add one test that a commit whose subject says 'moved' but has no run record is not counted as a move. Check that the new test fails on the code from before this step and passes after it. | queue G7; worker/split.py |
 
 ## Needs the owner (5)
 
