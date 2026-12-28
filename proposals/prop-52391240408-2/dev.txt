@@ -1,0 +1,9 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-52391240408-2/infer.c does not compile in the jail:
+/w/infer.c: In function 'main':
+/w/infer.c:77:26: warning: implicit declaration of function 'cs_arr_pre' [-Wimplicit-function-declaration]
+   77 |             double pre = cs_arr_pre(X, t); /* placeholder replaced below */
+      |                          ^~~~~~~~~~
+/usr/bin/ld: /tmp/ccbxynpD.o: in function `main':
+infer.c:(.text.startup+0x467): undefined reference to `cs_arr_pre'
+collect2: error: ld returned 1 exit status
+
