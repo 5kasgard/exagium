@@ -95983,7 +95983,7 @@
    "id": "K578",
    "title": "Observer effect: outside wall of the no-telemetry runner versus telemetry-on, added in run() and rule()",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-28T04:45:07Z",
@@ -96054,6 +96054,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-28T08:36:44Z",
+     "worker": "tier-claude-haiku-5-5-run52257925667",
+     "result": "tier (claude-haiku-5-5): PR #921 merged; model: The diff implements the requested bare and wrapped timing arms with measure(), medians, observer effect and cost in run(), the 1% gate and reporting in rule(), and an n=2 test with a fake bare argv, with no extra network, secrets, deletion, or eval; the stale 'no experiment is run from here (K559)' docstring is a minor inconsistency, not a scope violation.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ]
   },
