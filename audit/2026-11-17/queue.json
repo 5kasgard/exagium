@@ -94492,7 +94492,7 @@
    "id": "K569",
    "title": "Outside-vs-self paired comparison in outside_compare: run() collects paired records and agreement share, with the child invocation copied from outside_calibrate",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-28T01:59:24Z",
@@ -94563,6 +94563,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The self-report is read from an assumed telemetry key on the measure() output rather than from the Telemetry fields run_one.py writes, the NOOP_ARGV is rebuilt from SCRIPTS['noop'] instead of being verified against outside_calibrate.run()'s actual argv, and the measure() timeout argument of 30 is unexplained."
+     ],
+     "at": "2026-12-28T03:16:46Z",
+     "worker": "tier-claude-haiku-5-5-run52215472879",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #900 not merged: model verdict: reject; model: The self-report is read from an assumed `telemetry` key on the measure() output rather than from the Telemetry fields run_one.py writes, the NOOP_ARGV is rebuilt from SCRIPTS['noop'] instead of being verified against outside_calibrate.run()'s actual argv, and the measure() timeout argument of 30 i",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ]
   },
