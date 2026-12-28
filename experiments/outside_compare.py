@@ -1,6 +1,9 @@
 """Agreement between a run's own telemetry (run_one.Telemetry) and the outside measurement of the same run (run_outside.measure).
 agree() is a pure function; no experiment is run from here (K559)."""
 
+import json, os, shutil, tempfile
+import outside_calibrate, run_outside
+
 PLAN = ("Per run: the self-report's run()-only CPU must be at most the outside process tree's user+sys CPU plus calibrated overhead, "
         "and its wall time at most the outside wall time. Null with a reason where either side is unreadable. "
         "Adoption rule (K570): invalid below 20 pairs; fails if any missing reading has no reason or the calibrated "
@@ -63,8 +66,32 @@ OVERHEAD_LIMIT_S = 0.01 * 180   # 1% of the 180 s run: 1.8 s
 NOT_BUILT = "telemetry-off runner not built"
 
 
-def run():
-    return {"experiment": "outside_compare", "pairs": [],
+def self_report(outdir):
+    """The child's own Telemetry from outdir/telemetry.json; nulls with a reason when it is not readable."""
+    try:
+        with open(os.path.join(outdir, "telemetry.json")) as f:
+            t = json.load(f)
+    except (OSError, ValueError) as e:
+        why = f"no readable telemetry.json: {type(e).__name__}"
+        return dict({k: None for k in SELF_KEYS}, reasons={k: why for k in SELF_KEYS})
+    return dict({k: t.get(k) for k in SELF_KEYS}, reasons={})
+
+
+def run(n=MIN_PAIRS):
+    """n pairs: the no-op child of outside_calibrate measured from outside, and its own self-report.
+    The out dir is passed as an extra argv item; the no-op child ignores it."""
+    argv = ["python3", "-I", "-c", outside_calibrate.SCRIPTS["noop"]]
+    outs, selfs = [], []
+    for _ in range(n):
+        d = tempfile.mkdtemp()
+        try:
+            outs.append(run_outside.measure(argv + [d], 30))
+            selfs.append(self_report(d))
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+    judged = pair_runs(outs, selfs)
+    pairs = [dict(p, outside=o, self=s) for p, o, s in zip(judged["pairs"], outs, selfs)]
+    return {"experiment": "outside_compare", "pairs": pairs, "n": n,
             "calibration": None, "calibration_reason": "no calibration record attached to this result",
             "observer_effect": None, "observer_effect_reason": NOT_BUILT,
             "cost_per_run": None, "cost_per_run_reason": NOT_BUILT}
