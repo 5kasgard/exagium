@@ -149,6 +149,16 @@ def objective_digest(parent):
     return text_digest(json.dumps([parent["id"], parent["title"], parent.get("next", "")[:3000]], ensure_ascii=True))
 
 
+def observation_path(path):
+    """Git permits non-UTF-8 path bytes; use a lossless explicit alternate
+    spelling rather than introducing lone surrogates into the queue JSON."""
+    try:
+        path.encode("utf-8")
+        return {"path": path}
+    except UnicodeEncodeError:
+        return {"path_bytes_hex": os.fsencode(path).hex()}
+
+
 def formulation_inputs(parent, history, selected, prompt):
     """Record sources offered to this invocation without inferring causation.
     History contains (item_id, rendered line, exact event ref or None).
@@ -159,9 +169,9 @@ def formulation_inputs(parent, history, selected, prompt):
             "prompt_sha256": text_digest(prompt),
             "history": [{"item": iid, "line_sha256": text_digest(line), "event": ref}
                         for iid, line, ref in history],
-            "artifacts": [{"path": m["path"], "commit": m["artifact"]["commit"],
+            "artifacts": [{**observation_path(m["path"]), "commit": m["artifact"]["commit"],
                            "blob": m["artifact"]["blob"], "view": m["view"]}
-                          if "artifact" in m else {"path": m["path"], "commit": None, "blob": None, "view": "unpinned"}
+                          if "artifact" in m else {**observation_path(m["path"]), "commit": None, "blob": None, "view": "unpinned"}
                           for m in selected]}
 
 
@@ -179,12 +189,32 @@ def formulation_snapshot_check(manifest, q):
         matches = current.get(h["item"], [])
         if len(matches) != 1 or text_digest(matches[0][0]) != h["line_sha256"] or matches[0][1] != h["event"]:
             history_changed.append(n)
-    return {"objective_matches": len(parents) == 1 and objective_digest(parents[0]) == manifest["objective_sha256"],
+    return {"exposed_objective_matches": len(parents) == 1 and objective_digest(parents[0]) == manifest["objective_sha256"],
             "history_without_event": [n for n, h in enumerate(manifest["history"]) if h["event"] is None],
             "unresolved_history": [n for n, h in enumerate(manifest["history"])
                                    if h["event"] is not None and G.resolve_event(q, h["event"]) is None],
             "history_changed": history_changed, "new_history_items": [iid for iid in current if iid not in old_ids],
             "history_order_matches": list(current) == old_ids}
+
+
+def formulation_digest(manifest):
+    return text_digest(json.dumps(manifest, sort_keys=True, separators=(",", ":"), ensure_ascii=True))
+
+
+def resolve_formulation_inputs(item, q):
+    """Resolve one same-invocation manifest, not an arbitrary chain or a grant.
+    A sibling shares the original observation record without copying it.
+    """
+    direct, ref = item.get("formulation_inputs"), item.get("formulation_inputs_ref")
+    if isinstance(direct, dict) and ref is None:
+        return direct
+    if direct is not None or not isinstance(ref, dict) or set(ref) != {"item", "sha256"}:
+        return None
+    matches = [i for i in q["items"] if i.get("id") == ref["item"]]
+    if len(matches) != 1 or matches[0].get("formulation_inputs_ref") is not None:
+        return None
+    manifest = matches[0].get("formulation_inputs")
+    return manifest if isinstance(manifest, dict) and formulation_digest(manifest) == ref["sha256"] else None
 
 
 def check(sub, lines, tests):
@@ -574,11 +604,21 @@ def run(wt, repo, out, ask=None, decide_fn=None):
             q = Q.load(wt)
             n = max([int(m.group(1)) for i in q["items"] for m in [re.fullmatch(r"K(\d+)", str(i["id"]))] if m] or [0]) + 1
             made, runs = [], {}
+            # Evaluate once per parent on the reloaded record, before this batch inserts siblings.
+            checked = {pid: dict(offered[pid], at_enqueue=formulation_snapshot_check(offered[pid], q))
+                       for pid in {p["id"] for p, _ in subs}}
+            stored = {}
             for p, s in subs:
                 kid = f"K{n}"; n += 1
+                pid = p["id"]
+                if pid in stored:
+                    source = {"formulation_inputs_ref": stored[pid]}
+                else:
+                    source = {"formulation_inputs": checked[pid]}
+                    stored[pid] = {"item": kid, "sha256": formulation_digest(checked[pid])}
                 q["items"].append({"id": kid, "title": s["title"], "kind": "fix", "status": "proposed", "origin": "generated",
                                    "split_from": p["id"], "generated_at": Q.iso(Q.now()),
-                                   "formulation_inputs": dict(offered[p["id"]], at_enqueue=formulation_snapshot_check(offered[p["id"]], q)),
+                                   **source,
                                    "code": {"files": s["files"], "test": s["test"], "context": s["context"], "new": s["new"], "lane": s["lane"],
                                             **({"experiment": s["experiment"]} if s.get("experiment") else {})},   # code_job.dry_run: its run starts when this lands
                                    "touches": list(s["files"]) + [s["test"]],

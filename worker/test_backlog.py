@@ -213,8 +213,9 @@ class FormulationInputs(unittest.TestCase):
             seen.append(prompt)
             parent["next"] = "Revised after ask"
             kid["runs"][0]["result"] = "changed after ask"
-            return json.dumps({"subitems": [{"title": "Measure example mechanism", "files": ["worker/example.py"],
-                                  "test": "worker/test_example.py", "next": "Measure the existing mechanism without editing the guard."}]})
+            sub = {"title": "Measure example mechanism", "files": ["worker/example.py"],
+                   "test": "worker/test_example.py", "next": "Measure the existing mechanism without editing the guard."}
+            return json.dumps({"subitems": [sub, dict(sub, title="Measure another property")]})
         with tempfile.TemporaryDirectory() as out, \
                 mock.patch.object(SP, "regate", return_value=[]), \
                 mock.patch.object(SP.Q, "sync"), mock.patch.object(SP.Q, "load", return_value=q), \
@@ -223,22 +224,26 @@ class FormulationInputs(unittest.TestCase):
                 mock.patch.object(SP.Q, "commit_push", return_value=True), \
                 mock.patch.object(SP.G, "move_all", return_value=[]) as move, \
                 mock.patch.object(SP.G, "move_derived", return_value=[]):
-            self.assertEqual(SP.run("wt", str(root), out, ask=ask, decide_fn=lambda _: ([1.0, 0.0, 1.0], None)), 0)
+            self.assertEqual(SP.run("wt", str(root), out, ask=ask, decide_fn=lambda _: ([1.0, 0.0, 1.0, 1.0], None)), 0)
         self.assertEqual(len(seen), 1)
         self.assertIn("observed prior", seen[0])
         self.assertIn("Original objective", seen[0])
         proposal = q["items"][-1]
-        self.assertEqual(proposal["id"], "K3")
+        self.assertEqual(proposal["id"], "K4")
+        self.assertNotIn("formulation_inputs", proposal)
+        self.assertEqual(SP.resolve_formulation_inputs(proposal, q), q["items"][-2]["formulation_inputs"])
         move.assert_called_once()
-        m = proposal["formulation_inputs"]
+        m = SP.resolve_formulation_inputs(proposal, q)
         self.assertEqual(m["prompt_sha256"], hashlib.sha256(seen[0].encode()).hexdigest())
-        self.assertEqual(m["at_enqueue"], {"objective_matches": False, "history_without_event": [1], "unresolved_history": [0],
+        self.assertEqual(m["at_enqueue"], {"exposed_objective_matches": False, "history_without_event": [1], "unresolved_history": [0],
                                            "history_changed": [0], "new_history_items": [], "history_order_matches": True})
         self.assertEqual(m["history"][0]["event"]["ordinal"], 0)
         self.assertIsNone(m["history"][1]["event"])
         self.assertIn({"path": "new_medium/dynamic.qform", "commit": git("rev-parse", "HEAD"),
                        "blob": git("rev-parse", "HEAD:new_medium/dynamic.qform"), "view": "metadata-only"}, m["artifacts"])
         self.assertEqual(proposal["code"]["files"], ["worker/example.py"])
+        q["items"][-2]["formulation_inputs"]["prompt_sha256"] = "tampered"
+        self.assertIsNone(SP.resolve_formulation_inputs(proposal, q))
 
     def test_newer_outcomes_are_changes_even_if_old_event_resolves(self):
         import split as SP
@@ -254,13 +259,23 @@ class FormulationInputs(unittest.TestCase):
         self.assertEqual(c["new_history_items"], ["K2"])
         self.assertFalse(c["history_order_matches"])
 
+    def test_non_utf8_path_is_losslessly_serializable(self):
+        import json
+        import split as SP
+        parent = {"id": "P1", "title": "Objective"}
+        path = os.fsdecode(b"raw-\xff.bin")
+        m = SP.formulation_inputs(parent, [], [{"path": path, "artifact": {"commit": "c", "blob": "b"},
+                                                   "view": "metadata-only"}], "prompt")
+        restored = json.loads(json.dumps(m, ensure_ascii=False).encode("utf-8"))
+        self.assertEqual(bytes.fromhex(restored["artifacts"][0]["path_bytes_hex"]), b"raw-\xff.bin")
+
     def test_unpinned_and_empty_observations(self):
         import split as SP
         parent = {"id": "P1", "title": "An objective"}
         m = SP.formulation_inputs(parent, [], [{"path": "worker/x.py"}], "prompt")
         self.assertEqual(m["artifacts"], [{"path": "worker/x.py", "commit": None, "blob": None, "view": "unpinned"}])
         self.assertEqual(SP.formulation_snapshot_check(m, {"items": [parent]}),
-                         {"objective_matches": True, "history_without_event": [], "unresolved_history": [],
+                         {"exposed_objective_matches": True, "history_without_event": [], "unresolved_history": [],
                           "history_changed": [], "new_history_items": [], "history_order_matches": True})
 
 
