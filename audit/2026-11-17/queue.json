@@ -97214,7 +97214,7 @@
    "id": "K587",
    "title": "Run experiment peritem_gap (P44)",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-28T10:37:46Z",
@@ -97243,7 +97243,17 @@
     "held": 0.29
    },
    "work_types_key": "b172fed99d28ab59",
-   "work_types_at": "2026-12-28T10:37:55Z"
+   "work_types_at": "2026-12-28T10:37:55Z",
+   "runs": [
+    {
+     "at": "2026-12-28T11:03:12Z",
+     "worker": "generator-run52280996660",
+     "result": "decision model p=1.000; controls 1.000/0.000",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
