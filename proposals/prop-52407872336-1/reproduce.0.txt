@@ -1,0 +1,12 @@
+FAILED: prop-52407872336-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 147, in <module>
+    main()
+  File "/w/train.py", line 123, in main
+    Ft = feats(X[:cut])
+         ^^^^^^^^^^^^^^
+  File "/w/train.py", line 57, in feats
+    Fx[:, 9] = Fx[:, 8] / (mad + 1e-6)
+    ~~^^^^^^
+ValueError: could not broadcast input array from shape (3200,3200) into shape (3200,)
+
