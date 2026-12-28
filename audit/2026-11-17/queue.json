@@ -96124,7 +96124,7 @@
    "id": "R235",
    "title": "How much additional wall-clock time does a telemetry or monitoring wrapper impose on short-lived child process execution, and what standard methods exist to iso",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "K578",
    "generated_at": "2026-12-28T06:39:36Z",
@@ -96205,6 +96205,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52257935736",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52257935736",
+     "edits": 0,
+     "kind": "no claims",
+     "why": [
+      "no claim survived both checks; the card was not written",
+      "stages: sources 4, reader_claims 0, script_dropped 0, script_kept 0, checker_kept 0"
+     ],
+     "worker": "worker-52257935736",
+     "at": "2026-12-28T08:44:25Z",
+     "lost_lease": false,
+     "outcome": "no_claims",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "research_history": [
@@ -96217,10 +96234,7 @@
       "measuring instrumentation overhead in runner process invocation"
      ]
     }
-   ],
-   "claimed_by": "worker-52257935736",
-   "claimed_at": "2026-12-28T08:40:17Z",
-   "lease_until": "2026-12-28T10:40:17Z"
+   ]
   },
   {
    "id": "K579",
