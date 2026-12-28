@@ -171,12 +171,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (2)
+## Can run now (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K564 | B3 | 1 | minor | medium | fix | Experiment writer_cluster_verdicts: rule fixed before the run | Create experiments/writer_cluster_verdicts.py (under 80 lines) with PLAN, run() and rule() present from its first commit. PLAN states: for the plan-2 and P5 comparisons on optdigits, recompute each per-item SE with writers as clusters, and report which keep-or-switch verdicts change. run() reads the existing per-item comparison records from the repository, groups items by writer id, and returns for each comparison the paired mean, the item-level SE, the clustered SE, and the verdict under each. Inline the clustered-SE formula (G/(G-1) correction, None under 2 writers) so the file does not depend on judge.py. rule() returns 'invalid' with a why when writer ids are absent from the data, 'holds' when no verdict changes, and 'fails' when at least one verdict changes. In experiments/test_experiments.py, add a test that calls rule() on a hand-made result with no writer ids and expects 'invalid', and one with a changed verdict that expects 'fails'. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today. | queue Q81; worker/split.py |
-| R230 | B3 |  | minor | medium | test | How does the G/(G-1) degrees-of-freedom correction in cluster-robust standard errors change inference for paired mean differences compared with item-level stand | Worker job (research): literature card for K564. Why: It validates the inline clustered-SE formula and verdict logic before implementing run() and rule(). | queue K564; queue P27 (generator) |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (77)
 
@@ -290,11 +289,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K563 | B3 |  | minor | medium | fix | Writer-clustered SE helper in judge.py (function and tests only) | In runner/proposals/judge.py, next to paired(a, b), add clustered_se(diffs, writers): the mean of the per-item differences and its standard error when items are grouped by writer id. Use the same mean-and-SE convention as paired() so the two are comparable. Each writer's sum of deviations is one cluster; use the G/(G-1) small-sample correction, and return None when there are fewer than 2 writers. In runner/proposals/test_proposals.py, which already imports judge, add three tests: (1) with one writer per item, clustered_se equals paired()'s SE; (2) with several items per writer and identical values inside each writer, the clustered SE is larger than paired()'s SE; (3) with fewer than 2 writers, it returns None. | queue Q81; worker/split.py |
 | R210 | B3 |  | minor | medium | test | What is the typical observer effect (measurement overhead) of runtime telemetry on CPU and wall-clock time, and what calibration thresholds are used when compar | Worker job (research): literature card for K501. Why: Established observer-effect magnitudes and calibration thresholds will inform the agreement rules and overhead limits implemented in outside_compare.py. | queue K501; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (1)
+## Escalated (a check failed; the next tier takes it) (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K411 | B3 |  | minor | high | test | Run experiment tier_recheck_rule (K408) | Runs experiments/tier_recheck_rule.py once K410 lands; its own rule decides. | queue K410; experiments/README.md |
+| R230 | B3 |  | minor | medium | test | How does the G/(G-1) degrees-of-freedom correction in cluster-robust standard errors change inference for paired mean differences compared with item-level stand | Worker job (research): literature card for K564. Why: It validates the inline clustered-SE formula and verdict logic before implementing run() and rule(). | queue K564; queue P27 (generator) |
 
 ## Needs the owner (2)
 
