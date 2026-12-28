@@ -95085,7 +95085,7 @@
    "id": "K573",
    "title": "Q93: rule() in the verdict experiment checks run()'s own output against the fixed archive/merge/keep rule",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-28T01:59:24Z",
@@ -95194,6 +95194,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff depends on run() returning a dict with a 'verdicts' key, but that shape is not shown in the diff, so I cannot confirm rule(run()) returns 'holds' rather than 'invalid' (the test's KeyError risk is also unverified), and the item says to reject when in doubt."
+     ],
+     "at": "2026-12-28T06:33:30Z",
+     "worker": "tier-claude-haiku-5-5-run52240160288",
+     "result": "tier (claude-haiku-5-5): PR #909 not merged: model verdict: reject; model: The diff depends on run() returning a dict with a 'verdicts' key, but that shape is not shown in the diff, so I cannot confirm rule(run()) returns 'holds' rather than 'invalid' (the test's KeyError risk is also unverified), and the item says to reject when in doubt.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ]
   },
