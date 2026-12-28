@@ -3214,6 +3214,21 @@ class TestSkippedBySource(unittest.TestCase):
             self.assertIn("missing branch worker-runs", m.run(p)["error"])
 
 
+class ClaudeRecordKeys(unittest.TestCase):
+    def test_plan_run_rule_contract(self):
+        import json
+        import claude_record_keys as m
+        self.assertIsInstance(m.PLAN, str)
+        self.assertTrue(m.PLAN)
+        r = m.run()
+        json.dumps(r)   # JSON-able
+        for k in ("engine", "anthropic", "prompt_tokens", "completion_tokens"):
+            self.assertIsInstance(r[k], dict)
+        v = m.rule(r)
+        self.assertIn(v["verdict"], {"holds", "fails", "invalid"})
+        self.assertTrue(v["why"])
+
+
 class OutsideCalibrate(unittest.TestCase):
     def test_rule_all_nulls_is_invalid(self):
         import outside_calibrate as m
