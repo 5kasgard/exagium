@@ -94872,6 +94872,72 @@
      "to": "open"
     }
    ]
+  },
+  {
+   "id": "R231",
+   "title": "What published guidelines specify adoption or pass/fail rules for experimental records with unexplained missing readings and bounded wrapper overhead?",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K570",
+   "generated_at": "2026-12-28T03:08:12Z",
+   "research": {
+    "question": "What published guidelines specify adoption or pass/fail rules for experimental records with unexplained missing readings and bounded wrapper overhead?",
+    "queries": [
+     "adoption rule experiment missing readings reason",
+     "wrapper overhead threshold benchmark calibration",
+     "observer effect telemetry off runner missing data",
+     "registered experiment pass fail missingness overhead",
+     "GitHub rule function missing reads overhead validation"
+    ]
+   },
+   "touches": [
+    "research/cards/R231.md"
+   ],
+   "refs": [
+    "queue K570",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K570. Why: Published conventions for validating outside experiment records will shape the pass rule wording and the handling of unexplained missingness and overhead in experiments/outside_compare.py.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "R232",
+   "title": "How do policy-as-code and static-analysis tools validate per-file decisions such as keep/merge/archive against an allowed set while applying pattern-based excep",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K573",
+   "generated_at": "2026-12-28T03:08:12Z",
+   "research": {
+    "question": "How do policy-as-code and static-analysis tools validate per-file decisions such as keep/merge/archive against an allowed set while applying pattern-based exceptions for file globs and boolean flags?",
+    "queries": [
+     "policy as code configuration validation keep merge archive",
+     "static analysis YAML file pattern-based exception rule engine",
+     "recompute per-row verdict against allowlist configuration validation",
+     "GitHub Actions workflow YAML linting policy enforcement deploy",
+     "rule based validation exception file glob boolean flag configuration"
+    ]
+   },
+   "touches": [
+    "research/cards/R232.md"
+   ],
+   "refs": [
+    "queue K573",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K573. Why: Existing policy-as-code and static-analysis literature describes how to recompute per-item decisions and apply file-pattern exceptions without hardcoding names, which directly informs the new rule() i",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
