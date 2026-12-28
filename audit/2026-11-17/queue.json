@@ -92895,7 +92895,7 @@
    "id": "R228",
    "title": "Which documented, standard-library-only Python patterns exist for generating a reproducible JSON claims manifest (claim, run_id, evidence_path) from a manifest ",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K551",
    "generated_at": "2026-12-27T08:39:06Z",
@@ -93016,6 +93016,14 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-28T01:19:11Z",
+     "worker": "worker-52201225491",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "research_history": [
@@ -93029,7 +93037,10 @@
       "avoid subprocess file listing pathlib standard library Python"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-52201225491",
+   "claimed_at": "2026-12-28T01:19:11Z",
+   "lease_until": "2026-12-28T03:19:11Z"
   },
   {
    "id": "K560",
