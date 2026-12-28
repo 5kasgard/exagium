@@ -43,3 +43,23 @@ contract failed for that kind of task: record it.
 **Limits.** Fixed output bound per task; one checker call per split; no per-item time limit; the SAT task is easy;
 weights reproduce across x86 hosts only with the kernel pinned (ARM untested); in confine mode the counter's run has
 the filter but not the rlimits.
+
+
+**Opt-in native source construction (experimental).** [The predeclared scope and controls](proposals/NATIVE_CONSTRUCTION_PLAN.md)
+cover a no-provider producer that uses task-card contracts and compatible historical dev records to make source variants.
+It does not change the paid proposer trial. It freezes a lineage, comparators, code hashes and native input identities;
+a separate run invokes the existing reproduce/evaluate commands only after revalidation. One eligible mutation
+operator is implemented, not general program synthesis. Historical records may be incompatible; abstention is expected.
+No fresh task utility is asserted by construction alone.
+
+```sh
+python3 -I runner/proposals/native_construct.py freeze --task sat \
+  --evidence runner/results/2026-11-19-p3-step1/ci/dev-sat.json \
+  --variants 2 --out /tmp/sat-construction
+# Only if status=frozen, with the exact manifest_sha256 printed by freeze:
+python3 -I runner/proposals/native_construct.py run --out /tmp/sat-construction \
+  --manifest-sha MANIFEST_SHA --data /tmp/built
+```
+
+The `--source-root` option can name a previous construction's candidates directory along with that run's dev evidence.
+This makes a new lineage possible, not a guarantee of improvement or authorization to adapt on a reused dev set.
