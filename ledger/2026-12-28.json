@@ -9,6 +9,7 @@
    "gen-52194370707": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
    "gen-52195873072": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
    "propose-52191143594": "8121390710fedcae1bcb90c52fd0b37843177610c3c227babf6efe4cb16e02b0",
+   "propose-52193375477": "b81e6d221c8d32f94850731f7d87caac5425e1ed7c1e37c477942f7f4f837f50",
    "split-52192836303": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
    "split-52194370707": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
    "split-52195873072": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
@@ -44,16 +45,14 @@
  "nvidia": {
   "by_dept": {
    "propose": {
-    "calls": 4,
+    "calls": 8,
     "neurons": 0.0
    }
   },
-  "calls": 4,
+  "calls": 8,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "propose-52193375477": 3
-  },
+  "pending_calls": {},
   "reserved": 3,
   "runs": [
    "propose-52193375477"
@@ -61,12 +60,16 @@
   "tokens": 0
  },
  "openrouter": {
-  "calls": 0,
+  "by_dept": {
+   "propose": {
+    "calls": 1,
+    "neurons": 0.0
+   }
+  },
+  "calls": 1,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "propose-52193375477": 3
-  },
+  "pending_calls": {},
   "reserved": 30,
   "runs": [
    "gen-52192836303",
@@ -80,6 +83,6 @@
    "split-52195873072",
    "classify-52195873072"
   ],
-  "tokens": 0
+  "tokens": 21176
  }
 }
