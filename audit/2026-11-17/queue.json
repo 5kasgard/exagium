@@ -96414,7 +96414,7 @@
    "id": "R236",
    "title": "What are published patterns for validating deterministic experiment outputs against fixed archive/merge/keep rules while safely handling missing fields and empt",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K581",
    "generated_at": "2026-12-28T07:45:42Z",
@@ -96440,7 +96440,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-28T07:45:45Z",
+     "worker": "generator-run52250190878",
+     "result": "decision model p=0.682; controls 0.986/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
