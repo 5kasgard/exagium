@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The repository by its parts, by script: every Python module's purpose line, its functions and classes with their
-signatures and first docstring lines, its imports of other repo modules, and syntactic test-import references (not coverage).
+approximate signatures (names only) and first docstring lines, its imports of other repo modules, and syntactic test-import references (not coverage).
 Retrieval picks the parts an item's text is about, so a job loads the slice it needs instead of a bare file list
 (owner 2026-11-21: z-axis partitioning for context; measured that day: worker prompts had a median of 512 tokens and
 the splitter saw only file names).
@@ -66,7 +66,8 @@ def qualified_name(path):
     return n[:-9] if n.endswith(".__init__") else n
 
 def module(repo, path):
-    src = open(os.path.join(repo, path), encoding="utf-8", errors="replace").read()
+    with open(os.path.join(repo, path), encoding="utf-8", errors="replace") as f:
+        src = f.read()
     try:
         tree = ast.parse(src)
     except SyntaxError:
@@ -112,19 +113,24 @@ def build(repo):
     for m in mods:
         qualified.setdefault(qualified_name(m["path"]), []).append(m)
         m["test_imports"] = []
-    # Attribute references are only candidate imports, and bare references in a
-    # test are only possible same-package imports; no sys.path execution.
+    # Attribute references are only candidate imports. Absolute syntax can
+    # resolve from the repo root or a script/test directory on sys.path;
+    # relative syntax has a lexical package base. Do not execute imports.
     for t in mods:
         if not os.path.basename(t["path"]).startswith("test_"):
             continue
         package = os.path.dirname(t["path"]).replace(os.sep, ".").replace("/", ".")
         for ref in t["import_refs"]:
             kind, name = ref["kind"], ref["name"]
-            key = f"{package}.{name}" if kind == "bare" else name
-            candidates = qualified.get(key, [])
-            for m in candidates:
+            candidates = {m["path"]: (m, "absolute-bare" if kind == "bare" else kind)
+                          for m in qualified.get(name, [])}
+            if not kind.startswith("relative"):
+                local_kind = "bare" if kind == "bare" else "local-" + kind
+                for m in qualified.get(f"{package}.{name}", []):
+                    candidates.setdefault(m["path"], (m, local_kind))
+            for m, resolved_kind in candidates.values():
                 m["test_imports"].append({"path": t["path"], "reference": name,
-                                          "kind": kind + ("-ambiguous" if len(candidates) > 1 else "")})
+                                          "kind": resolved_kind + ("-ambiguous" if len(candidates) > 1 else "")})
     for m in mods:
         m["test_imports"].sort(key=lambda x: (x["path"], x["kind"], x["reference"]))
         m["tested_by"] = sorted({x["path"] for x in m["test_imports"]})
@@ -180,7 +186,7 @@ def rank_bm25(mods, text, k=8, k1=1.5, b=0.75, include_members=False):
 def show(ms, max_parts=25):
     out = []
     for m in ms:
-        head = f"{m['path']} ({m['lines']} lines){' - ' + m['doc'] if m['doc'] else ''}"
+        head = f"{m['path']} ({m['lines']} lines; approximate signatures){' - ' + m['doc'] if m['doc'] else ''}"
         kinds = {}
         for ref in m.get("test_imports", []):
             kinds.setdefault(ref["path"], set()).add(ref["kind"])
