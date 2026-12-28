@@ -55,4 +55,20 @@ def run():
 
 
 def rule(result):
-    return {"verdict": "invalid", "why": "stub until the trap rows are checked"}
+    v = result.get("verdicts") if isinstance(result, dict) else None
+    if not isinstance(v, dict) or not v:
+        return {"verdict": "invalid", "why": "no rows: run() gave no verdicts"}
+    rows = {r["name"]: r for r in ROWS}
+    for name, got in v.items():
+        row = rows.get(name)
+        if row is None:
+            return {"verdict": "fails", "why": f"{name}: no row in ROWS has this name"}
+        want = verdict(row)
+        if want not in ("keep", "merge", "archive"):
+            return {"verdict": "fails", "why": f"{name}: verdict() gives {want!r}, not keep, merge or archive"}
+        if got != want:
+            return {"verdict": "fails", "why": f"{name}: run gave {got!r}, verdict() of its row gives {want!r}"}
+    for name, row in rows.items():
+        if name.endswith("-deploy.yml") and row["shape_twin"] and v.get(name) != "merge":
+            return {"verdict": "fails", "why": f"{name}: a shape twin must get merge, got {v.get(name)!r}"}
+    return {"verdict": "holds", "why": f"{len(v)} rows recomputed; deploy twins get merge"}

@@ -3261,5 +3261,19 @@ class OutsideCompare(unittest.TestCase):
         self.assertIn("user_s", why)
 
 
+class WorkflowVerdictRule(unittest.TestCase):
+    def test_rule_of_run_holds(self):
+        import workflow_verdict as m
+        self.assertEqual(m.rule(m.run())["verdict"], "holds")
+
+    def test_deploy_twin_turned_to_archive_fails(self):
+        import workflow_verdict as m
+        r = m.run()
+        r["verdicts"]["a-deploy.yml"] = "archive"
+        v = m.rule(r)
+        self.assertEqual(v["verdict"], "fails")
+        self.assertIn("a-deploy.yml", v["why"])
+
+
 if __name__ == "__main__":
     unittest.main()
