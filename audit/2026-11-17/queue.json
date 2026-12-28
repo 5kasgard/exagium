@@ -1957,11 +1957,12 @@
     "audit/periodic/",
     ".github/workflows/whole-audit.yml"
    ],
-   "next": "CONNECTORS 9/11 & GRAVITY DRIFT_FIRES LANDED 2026-12-07 (PR #409, main 759b38c14, unit run 47798197070): audit/periodic/connectors.json refreshed from 5/11 to 9/11 with verified evidence paths (composition P12 and distillation P19 remain honest 'not yet'); audit/periodic/indicators.py gravity() adds MIN_RESULT_SHARE=0.20, closed, result_share, ops_outgrows_core, and drift_fires (tracked in delta() as gravity_drift_fires) closing the 1-result masking loophole; worker/generate.py and worker/split.py prioritize GROUPS['core'] items first. Tier 1 live 2026-11-19 (main, .github/workflows/whole-audit.yml): weekly cron Mondays 21:43 UTC plus dispatch; runs indicators.py against last week's JSON on ci-runs (audit/periodic/), pushes the new JSON there and opens an issue to the owner (first: issue #1, run 44397643836; vs baseline: duplication 4.3% to 3.8%, workflow lines that swallow failures 31 to 34, CI not-success runs 11 to 13). Remaining: (2) direction check by a free model of another family over churn_7d and completed items against the README's purpose; (3) deferred indicators: coverage, lint, dependency freshness; (4) monthly deep audit by Claude agents or on a tripped indicator. Note: GitHub's scheduler may delay or drop the weekly cron (Q57).  Added 2026-11-19 (main 9ddee11): flow_7d (arrivals by origin, closures, median time to done, Little's-law wait: about 6 days on the first reading) and connectors used by a real part (5 of 11). Whole-system review, 2026-11-19 (owner asked to look past current work; adds, does not change how anything works): add indicator findings_7d against infra_7d: object-level findings (ledger verdicts, new result folders with a pass/fail) per week against infrastructure commits per week; the risk is a system that mostly runs itself. Also hold the project's stop rules (which result would change its direction), written by the owner, checked each audit. Outside review 2026-11-19 (gpt-oss-120b, router-runs reviews/44470377631; llama-4-scout timed out): finding 4 accepted in part (cross-host runs already exist for loop, counter and Q55, but nothing re-checks old results): add a decay check, a small random sample of past results re-run monthly on another runner type, flagged when outside its recorded interval. Data for the 'complexity inversion' worry (Gemini summary, 2026-11-20): file changes on main since 2026-11-18: runner 132, router 79, loop 55, .github 40, worker 38, record 32 of 515; worker/facts and their workflows 53 (10%). Churn does not show worker/ absorbing the work; this chat's attention since 2026-11-19 did go mostly to worker faults. Watch: the indicator's split of changes between parts that build and test AI and the rest, weekly. 2026-12-28 follow-up to the system's own periodic audit, not a new GPT-designed mechanism: ci-runs:audit/periodic/2026-12-22.json (issue #689, auditor commit 420a431) recorded gravity_7d.drift_fires=true, 5 result closures of 44 substantive closures (0.114), 115 administrative drains, 48 human-block events, ops net +5310 and core net +3045. These are the auditor's measurements under its own definitions, not proof of causation. The present whole-audit.yml publishes the JSON and creates an issue for the owner; it has no step that consumes this evidence in the existing work loop. Owner's current direction: Exagium should investigate and respond to its own observations, decide whether they indicate a genuine constraint/opportunity, and initiate, evaluate and record appropriate follow-up or evidenced abstention without GPT/Claude chat/the owner designing the response. Determine from existing mechanisms and constraints whether any capability or connection is missing; do not assume a particular representation, metric, controller, universal automation rule or new workflow is needed. Do not treat the drift flag, issue creation, task generation or a merged PR as proof of progress. Preserve independent evaluation, prior evidence, budget/guard/credential and owner-only boundaries. Link any actual resulting decisions and outcomes to the originating audit evidence so that the investigation can be continued by the system itself.",
+   "next": "Active owner objective (2026-12-28): the whole-system auditor must investigate and respond to its own observations, decide whether they indicate a genuine constraint or opportunity, and initiate, evaluate and record an appropriate follow-up or evidenced abstention through existing governed mechanisms. Current evidence: auditor output ci-runs:audit/periodic/2026-12-22.json (issue #689; commit 420a431) recorded gravity_7d.drift_fires=true, 5 result closures of 44 substantive closures, 115 administrative drains, 48 human-block events, ops net +5310 and core net +3045. The existing whole-audit.yml publishes a report to the owner; this does not establish an evidence-to-work connection. The flagged measurements are not causal proof. Determine whether a missing capability or connection exists without assuming any particular representation, metric, controller, universal automation rule or new workflow is required. Preserve independent evaluation, prior evidence, budget, guard, credential and owner-only boundaries. Link actual decisions and outcomes to their source evidence. The original direction-check and deferred audit investigations remain on record in the prior specification; this revision does not close them.",
    "refs": [
     "audit/2026-11-17/README.md, S2-verification.md, S4-final-review.md (this branch)",
     "README.md 'What this is for' on main",
-    "skills: adversarial-review, one-queue"
+    "skills: adversarial-review, one-queue",
+    "Prior full specification preserved: https://github.com/5kasgard/exagium/blob/6cf6b139a9d853ccda0fbc7a748567f2f9e1c668/audit/2026-11-17/queue.json (item P10, next sha256 b402d7faa2ee87f48adcda2bc5bb3c30347bc5bdb5bed70e2ca9a69a69b35d31)"
    ],
    "split_tried": "2026-12-23T18:30:17Z",
    "work_types": {
@@ -1972,7 +1973,17 @@
    },
    "work_types_key": "04c3e2fae692f549",
    "work_types_at": "2026-12-28T09:30:55Z",
-   "aged_from": "2026-11-25T22:00:00Z"
+   "aged_from": "2026-11-25T22:00:00Z",
+   "runs": [
+    {
+     "at": "2026-12-28T11:35:06Z",
+     "worker": "gpt-6.2-chat-2026-12-28",
+     "result": "Current objective separated from historical instructions after the 09:30:55Z reclassification. Prior full spec in 6cf6b139a9d853ccda0fbc7a748567f2f9e1c668 (sha256 b402d7faa2ee87f48adcda2bc5bb3c30347bc5bdb5bed70e2ca9a69a69b35d31). Existing work_types, status, retry state and authority unchanged; native classifier must re-evaluate.",
+     "outcome": "note",
+     "from": "open",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "Q103",
@@ -2660,7 +2671,8 @@
    "severity": "none",
    "refs": [
     "chat 2026-11-19 (ten-ability map plus abilities 11 and 12)",
-    "project doc claude/forge-next-item-2026-11-18.md"
+    "project doc claude/forge-next-item-2026-11-18.md",
+    "Prior full specification preserved: https://github.com/5kasgard/exagium/blob/6cf6b139a9d853ccda0fbc7a748567f2f9e1c668/audit/2026-11-17/queue.json (item P13, next sha256 8dd81c05a1fe9a4bd8efaf4b0bf1798940392a63e7c7a58b64b1a4befc43bf20)"
    ],
    "id": "P13",
    "title": "Tool-making: a missing tool goes through the same pipeline as any candidate (spec card, checker from known answers, record)",
@@ -2672,14 +2684,24 @@
    "touches": [
     "tools/"
    ],
-   "next": "Owner, 2026-11-19: add to the queue only, no work yet. Evidence: AlphaEvolve-style loops (LLM proposes, evaluator scores, archive keeps diversity) found published kernel and algorithm gains; the evaluator is the load-bearing part. Rule that cannot bend: a tool never writes or changes the check that judges it (same split as API key vs generated code). First test: pick one gap the store shows (e.g. a meter for memory traffic) and see whether the free proposer can build it to pass checks against known answers. 2026-12-28 owner direction via GPT-6.2: the original 2026-11-19 queue-only/no-work-yet instruction for P13 is superseded; P11 and P5 are both recorded done. The goal is active, not held. Exagium itself is to identify an actual unmet capability from its own evidence, determine whether an existing or newly constructed form of computation is appropriate, and decide, perform, independently evaluate and record its next work through its existing governed execution paths. Do not ask GPT, Claude chat or the owner to supply the mechanism, representation, design, per-step instructions, or the result when the system can determine these. P13 is one opportunity to demonstrate this, not a universal tool-making architecture; a null result or an evidenced alternative is valid. Keep existing independent evaluator, isolation, credentials, spending and approval boundaries. The system must own the selection and follow-up; do not count a generated PR, a closure, or a manually supplied recipe alone as demonstrated capability.",
+   "next": "Active owner objective (2026-12-28): develop and demonstrate Exagium's own ability to identify an unmet computational capability from its existing evidence, determine whether an existing or newly constructed form of computation is appropriate, and own the resulting investigation, evaluation and follow-up. P11 and P5 are recorded done. Do not require GPT, Claude chat or the owner to supply a mechanism, representation, implementation, experiment or per-step instructions when the system can determine them. Use its existing governed execution paths; independently evaluate a candidate against meaningful evidence. A tool must not change the check that judges it. A null result or evidenced alternative is valid. Preserve isolation, credentials, spending and approval boundaries. A generated PR, administrative closure or manually supplied recipe alone does not establish the capability. P13 is an opportunity, not a universal architecture.",
    "origin": "new",
    "work_types": {
     "held": 0.979
    },
    "work_types_key": "88171ec5622ff942",
    "work_types_at": "2026-12-28T09:30:55Z",
-   "aged_from": "2026-11-25T22:00:00Z"
+   "aged_from": "2026-11-25T22:00:00Z",
+   "runs": [
+    {
+     "at": "2026-12-28T11:35:06Z",
+     "worker": "gpt-6.2-chat-2026-12-28",
+     "result": "Current objective separated from historical instructions after the 09:30:55Z reclassification. Prior full spec in 6cf6b139a9d853ccda0fbc7a748567f2f9e1c668 (sha256 8dd81c05a1fe9a4bd8efaf4b0bf1798940392a63e7c7a58b64b1a4befc43bf20). Existing work_types, status, retry state and authority unchanged; native classifier must re-evaluate.",
+     "outcome": "note",
+     "from": "open",
+     "to": "open"
+    }
+   ]
   },
   {
    "kind": "test",
