@@ -97207,7 +97207,7 @@
    "id": "K585",
    "title": "Paired outside vs self-report runs of the calibration no-op, via run_outside, in outside_compare.run()",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-28T08:52:06Z",
@@ -97327,6 +97327,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-28T22:25:37Z",
+     "worker": "tier-claude-haiku-5-5-run52398428616",
+     "result": "tier: failed after its retry, parked for a smaller split; last: reviewer: reject: run() no longer includes the required \"experiment\" field and may break rule() and existing tests",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
