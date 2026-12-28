@@ -36,6 +36,14 @@ def queue_at(wt, since):
     return None, "none found"
 
 
+def moves_from_runs(runs, since):
+    """K561: (moves, lease expiries) from the run records the digest already reads through runs_wt items, not parsed
+    from commit subjects on main."""
+    recs = [(i, r) for i, r in runs if str(r.get("at") or "") >= since]
+    return (sum(1 for _, r in recs if not r.get("lost_lease")),
+            sum(1 for _, r in recs if r.get("lost_lease")))
+
+
 def facts(main_wt, queue_wt, runs_wt, out, hours=24):
     t = Q.now()
     since = Q.iso(t - dt.timedelta(hours=hours))
@@ -45,7 +53,7 @@ def facts(main_wt, queue_wt, runs_wt, out, hours=24):
     changed = [(i["id"], old_status.get(i["id"], "new"), i.get("status"), i["title"][:110]) for i in q["items"]
                if old_status.get(i["id"], "new") != i.get("status")]
     runs = [(i["id"], r) for i in q["items"] for r in i.get("runs", []) if r.get("at", "") >= since]
-    commits = git(main_wt, "log", f"--since={since}", "--format=%h %s").strip().splitlines()
+    moves, expired = moves_from_runs(runs, since)
     ledgers = {}
     day = (t - dt.timedelta(hours=hours)).date()
     while day <= t.date():
@@ -66,7 +74,7 @@ def facts(main_wt, queue_wt, runs_wt, out, hours=24):
     lines += ["", f"## Worker runs ({len(runs)})"]
     lines += [f"- {a}: {r.get('result')} by {r.get('worker') or 'a chat'} at {r.get('at')}; {r.get('where', '')} {('(lease lost)' if r.get('lost_lease') else '')}".rstrip()
               for a, r in runs] or ["- none"]
-    lines += ["", f"## Commits on main ({len(commits)})"] + ([f"- {c}" for c in commits] or ["- none"])
+    lines += ["", f"## Moves and lease expiries (from run records): {moves} moves, {expired} lease expiries"]
     lines += ["", "## Budget used (ledger on worker-runs)"]
     lines += [f"- {d} {k}: {v}" for d, l in ledgers.items() for k, v in l.items()] or ["- no worker spend recorded"]
     lines += ["", f"## Models asked at least {SILENT_MIN} times that never answered"] + (silent_models(os.path.join(runs_wt, "ledger", "calls.jsonl"), since) or ["- none"])

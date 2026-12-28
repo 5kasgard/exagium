@@ -4170,6 +4170,29 @@ class NoHumanTrend(unittest.TestCase):
         ])
 
 
+class DigestFactsMoves(unittest.TestCase):
+    """K561: facts() takes moves and lease expiries from run records; commit subjects are not parsed."""
+
+    def facts(self, items):
+        out = tempfile.mkdtemp()
+        with unittest.mock.patch.object(digest, "git", return_value=""), \
+                unittest.mock.patch.object(digest.Q, "load", return_value={"items": items}):
+            digest.facts("m", "q", tempfile.mkdtemp(), out, hours=24)
+        return open(os.path.join(out, "facts.md")).read()
+
+    def test_moves_and_lease_expiries_come_from_run_records(self):
+        now = Q.iso(Q.now())
+        text = self.facts([{"id": "Q1", "title": "t", "status": "in progress",
+                            "runs": [{"at": now, "result": "merged", "worker": "worker-1"},
+                                     {"at": now, "result": "x", "worker": "worker-1", "lost_lease": True}]}])
+        self.assertIn("1 moves, 1 lease expiries", text)
+        self.assertNotIn("Commits on main", text)
+
+    def test_subject_looking_like_a_move_without_a_run_record_counts_zero(self):
+        text = self.facts([])
+        self.assertIn("0 moves, 0 lease expiries", text)
+
+
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)
