@@ -1,0 +1,12 @@
+FAILED: prop-52373549421-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 120, in <module>
+    main()
+  File "/w/train.py", line 91, in main
+    Xall = np.array([feats(X[i]) for i in range(len(X))])
+                     ^^^^^^^^^^^
+  File "/w/train.py", line 42, in feats
+    z2 = int(np.sum(sg[32:] * sg[33:] < 0))
+                    ~~~~~~~~^~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (31,) (30,) 
+
