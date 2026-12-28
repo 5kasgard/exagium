@@ -1,0 +1,12 @@
+FAILED: prop-52388627421-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 90, in <module>
+    main()
+  File "/w/train.py", line 54, in main
+    A = feats(X)
+        ^^^^^^^^
+  File "/w/train.py", line 44, in feats
+    np.abs(m4 - x[:, :d - 4]).max(1),
+           ~~~^~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (4000,59) (4000,60) 
+
