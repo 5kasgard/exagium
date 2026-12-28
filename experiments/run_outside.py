@@ -43,11 +43,21 @@ def measure(argv, timeout_s):
         r["reasons"]["exit_code"] = "killed by signal"
     else:
         r["exit_code"] = os.WEXITSTATUS(status)
+        r["reasons"]["signal"] = "not signalled"   # a normal exit: signal is null with its reason, never 0 or a bare None
     if ru is None:
         r["reasons"].update(user_s="no wait4", sys_s="no wait4", peak_rss_kb="no wait4")
     else:
         r.update(user_s=round(ru.ru_utime, 6), sys_s=round(ru.ru_stime, 6), peak_rss_kb=ru.ru_maxrss)
     return r
+
+
+RUN_ONE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "run_one.py")
+TIMEOUT_S = 60.0
+
+
+def run_one(name, out_dir, timeout_s=TIMEOUT_S):
+    """K598: run one named experiment from outside as a measured child; measure's record, unchanged."""
+    return measure(["python3", "-I", RUN_ONE, name, out_dir], timeout_s)
 
 
 def run():

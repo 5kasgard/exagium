@@ -3327,6 +3327,28 @@ class OutsideCompare(unittest.TestCase):
             self.assertIsInstance(r[k], (int, float))
         self.assertAlmostEqual(r["observer_effect"], r["telemetry_on_median_s"] - r["telemetry_off_median_s"], places=5)
 
+class RunOutsideRunOne(unittest.TestCase):
+    def test_unknown_name_exits_nonzero_and_readings_are_honest(self):
+        import run_outside
+        with tempfile.TemporaryDirectory() as out:
+            r = run_outside.run_one("no_such_experiment", out)
+            self.assertIsInstance(r["exit_code"], int)
+            self.assertNotEqual(r["exit_code"], 0)
+            self.assertIsInstance(r["wall_s"], (int, float))
+            self.assertGreaterEqual(r["wall_s"], 0)
+            self.assertIsNone(r["signal"])
+            self.assertEqual(r["reasons"].get("signal"), "not signalled")   # never 0 and never a bare None
+            self.assertFalse(r["killed"])
+
+    def test_real_small_experiment_has_numeric_cpu(self):
+        import run_outside
+        with tempfile.TemporaryDirectory() as out:
+            r = run_outside.run_one("noop_experiment" if os.path.exists(
+                os.path.join(HERE, "noop_experiment.py")) else "aim_kinds", out)
+            self.assertEqual(r["exit_code"], 0)
+            self.assertIsInstance(r["user_s"], (int, float))
+            self.assertIsInstance(r["sys_s"], (int, float))
+
 
 if __name__ == "__main__":
     unittest.main()
