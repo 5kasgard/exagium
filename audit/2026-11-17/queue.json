@@ -92876,18 +92876,17 @@
    "id": "R228",
    "title": "Which documented, standard-library-only Python patterns exist for generating a reproducible JSON claims manifest (claim, run_id, evidence_path) from a manifest ",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K551",
    "generated_at": "2026-12-27T08:39:06Z",
    "research": {
-    "question": "Which documented, standard-library-only Python patterns exist for generating a reproducible JSON claims manifest (claim, run_id, evidence_path) from a manifest of committed result files, using repo-relative paths, avoiding date-derived paths and subprocess calls?",
+    "question": "Which Python standard-library techniques produce a deterministic JSON file listing claims with repo-relative evidence paths?",
     "queries": [
-     "Python standard library JSON manifest evidence path reproducibility",
-     "repo-relative file path JSON export trial run id best practices",
-     "pytest temporary directory copy input files test export script",
-     "claims.json evidence path run_id reproducibility schema",
-     "avoid subprocess file listing pathlib standard library Python"
+     "Python json.dumps sort_keys deterministic output",
+     "pathlib relative_to repository root paths",
+     "reproducible JSON output Python standard library",
+     "Python os.walk sorted deterministic file listing"
     ]
    },
    "touches": [
@@ -92966,6 +92965,26 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-28T01:03:43Z",
+     "worker": "tier-claude-haiku-5-5-run52199287903",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The job read no sources because of an HTTP 429 rate-limit error, and the relevance filter rejected a multi-part question, so a narrower single-topic question should retry cleanly.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
+    }
+   ],
+   "research_history": [
+    {
+     "question": "Which documented, standard-library-only Python patterns exist for generating a reproducible JSON claims manifest (claim, run_id, evidence_path) from a manifest of committed result files, using repo-relative paths, avoiding date-derived paths and subprocess calls?",
+     "queries": [
+      "Python standard library JSON manifest evidence path reproducibility",
+      "repo-relative file path JSON export trial run id best practices",
+      "pytest temporary directory copy input files test export script",
+      "claims.json evidence path run_id reproducibility schema",
+      "avoid subprocess file listing pathlib standard library Python"
+     ]
     }
    ]
   },
