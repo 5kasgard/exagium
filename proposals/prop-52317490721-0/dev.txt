@@ -1,0 +1,9 @@
+FAILED: prop-52317490721-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 86, in <module>
+    main()
+  File "/w/train.py", line 74, in main
+    hv = (A * (p * (1 - p))).T @ A + np.diag(reg)
+          ~~^~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (4000,8) (4000,) 
+

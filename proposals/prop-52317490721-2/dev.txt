@@ -1,0 +1,12 @@
+FAILED: prop-52317490721-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 105, in <module>
+    main()
+  File "/w/train.py", line 69, in main
+    Z = features(X)
+        ^^^^^^^^^^^
+  File "/w/train.py", line 49, in features
+    cs += VB[:, :, j] * ct[None, :, j]
+                        ~~^^^^^^^^^^^^
+IndexError: too many indices for array: array is 1-dimensional, but 2 were indexed
+
