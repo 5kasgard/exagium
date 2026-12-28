@@ -97778,7 +97778,7 @@
    "id": "K592",
    "title": "File an unmet capability as a research item only after its checker passes",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "P13",
    "generated_at": "2026-12-28T11:53:54Z",
@@ -97869,6 +97869,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-28T19:01:14Z",
+     "worker": "tier-claude-haiku-5-5-run52363604197",
+     "result": "tier: one retry, told why: worker/test_backlog.py rc 1: test_failing_checker_not_file_passing_filed_once: ValueError: too many values to unpack (expected 2)",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
