@@ -93717,7 +93717,7 @@
    "id": "K563",
    "title": "Writer-clustered SE helper in judge.py (function and tests only)",
    "kind": "fix",
-   "status": "review",
+   "status": "waiting on the owner",
    "origin": "generated",
    "split_from": "Q81",
    "generated_at": "2026-12-27T12:11:56Z",
@@ -93867,6 +93867,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-28T02:37:15Z",
+     "worker": "tier-claude-haiku-5-5-run52210667385",
+     "result": "owner-only: keyed-merge: tier (claude-haiku-5-5): PR #898 not merged: files a person merges, or not the item's own: runner/proposals/judge.py, runner/proposals/test_proposals.py; model: The helper implements the requested cluster-sum SE with the G/(G-1) correction and None for fewer than 2 writers, the three tests match the spec and check out arithmetically (test 2 gives 0.5 vs about 0.224), and nothing adds network, secrets, deletion, subprocess, or eval; the only extra is a length-mismatch ValueError, whose message is misleading for empty input.",
+     "outcome": "escalate",
+     "from": "review",
+     "to": "waiting on the owner"
     }
    ]
   },
