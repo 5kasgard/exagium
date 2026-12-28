@@ -97066,7 +97066,7 @@
    "id": "K584",
    "title": "Outside wrapper for a named experiment: run_outside(name, out_dir) starts run_one.py as a child and returns its record",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-28T08:52:06Z",
@@ -97168,6 +97168,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff changes run() 's return note, which the item did not ask for, and it passes an absolute os.path.join(HERE, ...) path instead of the specified 'experiments/run_one.py' argv, so it does not match the item exactly."
+     ],
+     "at": "2026-12-28T19:00:41Z",
+     "worker": "tier-claude-haiku-5-5-run52363604197",
+     "result": "tier (claude-haiku-5-5): PR #931 not merged: model verdict: reject; model: The diff changes `run()`'s return note, which the item did not ask for, and it passes an absolute `os.path.join(HERE, ...)` path instead of the specified `'experiments/run_one.py'` argv, so it does not match the item exactly.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
