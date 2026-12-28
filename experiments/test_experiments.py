@@ -3279,5 +3279,21 @@ class OutsideCompare(unittest.TestCase):
         self.assertEqual(m.rule({"pairs": pairs(20), "calibration": cal})["verdict"], "holds")
 
 
+class WorkflowVerdictRule(unittest.TestCase):
+    def test_rule_on_run_holds(self):
+        import workflow_verdict as m
+        self.assertTrue(m.PLAN)
+        self.assertEqual(m.rule(m.run())["verdict"], "holds")
+
+    def test_rule_fails_when_a_deploy_twin_is_archive(self):
+        import workflow_verdict as m
+        r = m.run()
+        twin = next(x["name"] for x in m.ROWS if x["name"].endswith("-deploy.yml") and x["shape_twin"])
+        r["verdicts"][twin] = "archive"
+        out = m.rule(r)
+        self.assertEqual(out["verdict"], "fails")
+        self.assertIn(twin, out["why"])
+
+
 if __name__ == "__main__":
     unittest.main()
