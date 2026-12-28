@@ -96009,7 +96009,7 @@
    "id": "R234",
    "title": "For a no-op child process, how do externally measured wall-clock and user CPU times compare to self-reported telemetry, and what paired-run calibration method i",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K577",
    "generated_at": "2026-12-28T06:39:36Z",
@@ -96049,6 +96049,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-28T07:44:54Z",
+     "worker": "drain-script-run52250190878",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.453; controls 0.969/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
