@@ -96779,6 +96779,78 @@
    "value": "medium",
    "blocked_by": [],
    "batch": "B3"
+  },
+  {
+   "id": "K584",
+   "title": "Outside wrapper for a named experiment: run_outside(name, out_dir) starts run_one.py as a child and returns its record",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q105",
+   "generated_at": "2026-12-28T08:52:06Z",
+   "code": {
+    "files": [
+     "experiments/run_outside.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/run_one.py",
+     "experiments/outside_calibrate.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/run_outside.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Add run_outside(name, out_dir) to experiments/run_outside.py. It calls measure([sys.executable, '-I', 'experiments/run_one.py', name, out_dir], timeout_s) and returns the measure() record plus the exit code. When the child exits normally, signal is null with the reason 'not signalled' (never a bare None). When it is killed, signal is the number and the reason is null. An unknown name must exit nonzero, and the record must have exit_code as an int and signal either an int or null with its reason. Add test_run_outside_unknown_name to experiments/test_experiments.py: it runs run_outside('no_such_experiment', tmpdir) and asserts exit_code != 0 and that every null field has a reason. This is the fix for the K531 failure ('None is not true : signal').",
+   "refs": [
+    "queue Q105",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K585",
+   "title": "Paired outside vs self-report runs of the calibration no-op, via run_outside, in outside_compare.run()",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q105",
+   "generated_at": "2026-12-28T08:52:06Z",
+   "code": {
+    "files": [
+     "experiments/outside_compare.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/run_outside.py",
+     "experiments/run_one.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/outside_compare.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Change run(n) in experiments/outside_compare.py so that each of the n pairs calls run_outside.run_outside('outside_calibrate', tmpdir) for the outside record, and reads the self-report that run_one.py wrote next to its verdict in that same tmpdir (null with reason 'no self-report file' if it is missing). Pass the pairs to pair_runs() and return its result. Do not delete any folder and do not change the existing rule() logic. Add test_run_pairs_uses_run_outside to experiments/test_experiments.py: it monkeypatches run_outside.run_outside to return a fixed record and asserts that run(n=2) returns two pairs with a null reason when the self-report file is absent. Set 'experiment': 'outside_compare' on this sub-item, so that run() and rule() are checked once before it lands.",
+   "refs": [
+    "queue Q105",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
