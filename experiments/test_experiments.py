@@ -3260,6 +3260,24 @@ class OutsideCompare(unittest.TestCase):
         self.assertIsInstance(why, str)
         self.assertIn("user_s", why)
 
+    def test_rule(self):
+        import outside_compare as m
+        good = {"wall_s": 1.0, "self_cpu_user_s": 0.5, "self_cpu_system_s": 0.1}
+        out = {"wall_s": 1.2, "user_s": 0.6, "sys_s": 0.2}
+
+        def pairs(n):
+            return [{"self": dict(good), "outside": dict(out)} for _ in range(n)]
+        cal = {"overhead_wall_s_p50": 1.0}
+        self.assertEqual(m.rule({"pairs": pairs(19), "calibration": cal})["verdict"], "invalid")
+        bad = pairs(20)
+        bad[3]["outside"]["user_s"] = None
+        self.assertEqual(m.rule({"pairs": bad, "calibration": cal})["verdict"], "fails")
+        explained = pairs(20)
+        explained[3]["outside"]["user_s"] = None
+        explained[3]["outside"]["reasons"] = {"user_s": "no wait4"}
+        self.assertEqual(m.rule({"pairs": explained, "calibration": cal})["verdict"], "holds")
+        self.assertEqual(m.rule({"pairs": pairs(20), "calibration": cal})["verdict"], "holds")
+
 
 if __name__ == "__main__":
     unittest.main()
