@@ -98492,7 +98492,7 @@
    "id": "K597",
    "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py, keyed from the ledger's written record format",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-28T19:36:43Z",
@@ -98563,16 +98563,31 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/938",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52382350335",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-52382350335",
+     "at": "2026-12-28T20:58:33Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.995
    },
    "work_types_key": "2ec9c6b6210444be",
-   "work_types_at": "2026-12-28T19:36:56Z",
-   "claimed_by": "worker-52382350335",
-   "claimed_at": "2026-12-28T20:48:13Z",
-   "lease_until": "2026-12-28T22:48:13Z"
+   "work_types_at": "2026-12-28T19:36:56Z"
   }
  ],
  "batches": [
