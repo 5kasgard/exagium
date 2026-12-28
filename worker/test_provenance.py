@@ -277,6 +277,9 @@ class TestProvenance(unittest.TestCase):
             probe.compare({}, missing, "K517", now)
         with self.assertRaises(ValueError):
             probe.compare(present, missing, "", now)
+        for bad in ("K515", {"K515": True}, [""], [515], None):
+            with self.subTest(blockers=bad), self.assertRaises(ValueError):
+                probe.compare({"items": [{**target, "blocked_by": bad}]}, missing, "K517", now)
 
 
 if __name__ == "__main__":
