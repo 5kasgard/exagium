@@ -96376,7 +96376,7 @@
    "id": "K581",
    "title": "Q93: rule() in the verdict experiment checks run()'s own output against the fixed archive/merge/keep rule",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-28T06:39:58Z",
@@ -96447,6 +96447,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The item requires a test that rule(run()) returns \"holds\", but the added test asserts \"fails\" and the comment says a-deploy.yml is a shape twin, so the diff tunes the test to the current data instead of meeting the spec, and the rule's KeyError risk on rows with missing fields also conflicts with the never-raise requirement."
+     ],
+     "at": "2026-12-28T08:37:04Z",
+     "worker": "tier-claude-haiku-5-5-run52257925667",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #922 not merged: model verdict: reject; model: The item requires a test that rule(run()) returns \"holds\", but the added test asserts \"fails\" and the comment says a-deploy.yml is a shape twin, so the diff tunes the test to the current data instead of meeting the spec, and the rule's KeyError risk on rows with missing fields also conflicts with ",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ]
   },
