@@ -93068,7 +93068,7 @@
    "id": "K560",
    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records, with one test",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-27T08:39:21Z",
@@ -93193,6 +93193,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The item required taking field names, outcome values and timestamp format from runner/records.py, but the diff's docstring says records.py defines no fields and borrows the names from digest.facts and loop_metrics instead, so the required source was not used and the field names are unverified."
+     ],
+     "at": "2026-12-28T01:35:35Z",
+     "worker": "tier-claude-haiku-5-5-run52203140520",
+     "result": "tier (claude-haiku-5-5): PR #895 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The item required taking field names, outcome values and timestamp format from runner/records.py, but the diff's docstring says records.py defines no fields and borrows the names from digest.facts and loop_metrics instead, so the required source was not used and the field names are unverified.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
