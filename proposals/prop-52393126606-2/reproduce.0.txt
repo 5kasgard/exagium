@@ -1,0 +1,11 @@
+FAILED: prop-52393126606-2 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 131, in <module>
+    main()
+  File "/w/train.py", line 113, in main
+    acc = float((predict(Tr, b1, W2, b2, X[cut:], C, E, H) == y[cut:]).mean())
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 89, in predict
+    acc += h @ W2s[e] + b2s[e]
+ValueError: operands could not be broadcast together with shapes (574,16) (574,10) (574,16) 
+
