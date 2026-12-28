@@ -36,6 +36,15 @@ def queue_at(wt, since):
     return None, "none found"
 
 
+def moves_from_runs(runs, since):
+    """K572: (moves, lease expiries) from run records in the window: a move is a run that records an
+    outcome other than 'claim' (a claim is not an action taken, P37b); a lease expiry is a run marked lost_lease.
+    Commit subjects are no longer read for this: a commit message saying 'moved' with no run record counts nothing."""
+    rs = [(i, r) for i, r in runs if str(r.get("at") or "") >= since]
+    return (sum(1 for _, r in rs if r.get("outcome") not in (None, "claim")),
+            sum(1 for _, r in rs if r.get("lost_lease")))
+
+
 def facts(main_wt, queue_wt, runs_wt, out, hours=24):
     t = Q.now()
     since = Q.iso(t - dt.timedelta(hours=hours))
@@ -45,7 +54,8 @@ def facts(main_wt, queue_wt, runs_wt, out, hours=24):
     changed = [(i["id"], old_status.get(i["id"], "new"), i.get("status"), i["title"][:110]) for i in q["items"]
                if old_status.get(i["id"], "new") != i.get("status")]
     runs = [(i["id"], r) for i in q["items"] for r in i.get("runs", []) if r.get("at", "") >= since]
-    commits = git(main_wt, "log", f"--since={since}", "--format=%h %s").strip().splitlines()
+    moves, leases = moves_from_runs(runs, since)   # K572: moves and lease expiries come from run records
+    commits = git(main_wt, "log", f"--since={since}", "--format=%h").strip().splitlines()
     ledgers = {}
     day = (t - dt.timedelta(hours=hours)).date()
     while day <= t.date():
@@ -63,7 +73,7 @@ def facts(main_wt, queue_wt, runs_wt, out, hours=24):
     share = owner_share(q, since)
     lines = lines[:2] + [f"## Waiting on your merge ({len(merges)}: tested and approved code on paths only a person merges; [card] = a research card from text anyone can write)"] + (
         merges or ["- none"]) + [f"- Owner-merge share of new code items: {share[0]}/{share[1]}"] + [""] + lines[2:]
-    lines += ["", f"## Worker runs ({len(runs)})"]
+    lines += ["", f"## Worker runs ({len(runs)}; {moves} moves, {leases} lease expiries from run records)"]
     lines += [f"- {a}: {r.get('result')} by {r.get('worker') or 'a chat'} at {r.get('at')}; {r.get('where', '')} {('(lease lost)' if r.get('lost_lease') else '')}".rstrip()
               for a, r in runs] or ["- none"]
     lines += ["", f"## Commits on main ({len(commits)})"] + ([f"- {c}" for c in commits] or ["- none"])

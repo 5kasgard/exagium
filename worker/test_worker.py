@@ -4169,6 +4169,33 @@ class NoHumanTrend(unittest.TestCase):
             {"week": 2, "no_human": 0, "total": 0, "share": None},
         ])
 
+class Digest(unittest.TestCase):
+    """K572: facts() takes the move count and lease expiries from run records (moves_from_runs), not
+    from commit subjects; the git log --format=%h %s call and its subject parsing are gone."""
+
+    def _facts(self, items, commit_lines=""):
+        d = tempfile.mkdtemp()
+        real_git = digest.git
+        with unittest.mock.patch.object(digest.Q, "load", return_value={"items": items}), \
+                unittest.mock.patch.object(digest, "git",
+                                           side_effect=lambda wt, *a: commit_lines if "--format=%h" in a
+                                           else real_git(wt, *a)):
+            digest.facts(d, d, d, d)
+        return open(os.path.join(d, "facts.md")).read()
+
+    def test_moves_and_lease_expiries_come_from_run_records(self):
+        now = Q.iso(Q.now())
+        out = self._facts([{"id": "Q99", "title": "t", "status": "done", "runs": [
+            {"at": now, "outcome": "merged", "result": "merged", "worker": "worker-1"},
+            {"at": now, "outcome": "claim", "worker": "worker-2", "lost_lease": True}]}])
+        self.assertIn("(2; 1 moves, 1 lease expiries from run records)", out)
+
+    def test_commit_subject_saying_moved_without_run_records_counts_zero(self):
+        out = self._facts([{"id": "Q99", "title": "t", "status": "open"}],
+                          commit_lines="abc1234 moved Q99 to done\n")
+        self.assertIn("(0; 0 moves, 0 lease expiries from run records)", out)
+        self.assertNotIn("1 moves", out)
+
 
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
