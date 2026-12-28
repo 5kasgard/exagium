@@ -95670,7 +95670,7 @@
    "id": "K577",
    "title": "run() collects 20 paired runs of the calibration no-op child, outside and self-report, from the calibration's own child argv",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-28T04:45:07Z",
@@ -95765,6 +95765,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The child argv never receives the temp out dir, so the child cannot write telemetry.json there and self_report() always returns the missing-file null, which fails the item's requirement to read the child's self-report; SELF_KEYS is also referenced but not defined in the diff."
+     ],
+     "at": "2026-12-28T06:33:49Z",
+     "worker": "tier-claude-haiku-5-5-run52240160288",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #912 not merged: model verdict: reject; model: The child argv never receives the temp out dir, so the child cannot write telemetry.json there and self_report() always returns the missing-file null, which fails the item's requirement to read the child's self-report; SELF_KEYS is also referenced but not defined in the diff.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ]
   },
