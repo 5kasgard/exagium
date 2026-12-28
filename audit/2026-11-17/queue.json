@@ -95948,6 +95948,140 @@
    "value": "medium",
    "blocked_by": [],
    "batch": "B3"
+  },
+  {
+   "id": "K579",
+   "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G7",
+   "generated_at": "2026-12-28T06:39:58Z",
+   "code": {
+    "files": [
+     "worker/digest.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "runner/records.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/digest.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Read runner/records.py first and use only the field names, outcome values and timestamp format it defines (if it defines none, say so in a comment and take them from the record writer, not from guesses). In worker/digest.py add a pure function moves_from_runs(runs, since) that takes the already-loaded run records and returns (moves, lease_expiries) counted from records at or after `since`, excluding records before `since`. Do not change facts() or remove the git log call in this sub-item. In worker/test_worker.py add one test in class Digest that builds one move record and one lease-expiry record inside the window and one record before `since`, and asserts moves_from_runs returns exactly one move and one lease expiry. The test must fail before the function exists and pass after. Keep all existing tests passing.",
+   "refs": [
+    "queue G7",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K580",
+   "title": "Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G7",
+   "generated_at": "2026-12-28T06:39:58Z",
+   "code": {
+    "files": [
+     "worker/digest.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "runner/records.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/digest.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/digest.py, in facts(), replace the move count and lease-expiry count that come from the git log subject regex with the result of moves_from_runs(runs, since) over the run records, and delete the subject regex and its parsing code. Keep the 'Commits on main' output unchanged by still running git log with the same format for the commit list only if that list is needed; otherwise drop it. In worker/test_worker.py update the existing Digest test that counts commit subjects so it supplies run records instead of subjects, and add one test that a commit with subject 'moved' and no run record counts as zero moves. Add a test that fails on the old code and passes now. Change nothing else.",
+   "refs": [
+    "queue G7",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K581",
+   "title": "Q93: rule() in the verdict experiment checks run()'s own output against the fixed archive/merge/keep rule",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q93",
+   "generated_at": "2026-12-28T06:39:58Z",
+   "code": {
+    "files": [
+     "experiments/workflow_verdict.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/workflow_code_refs.py"
+    ],
+    "new": [],
+    "lane": "auto",
+    "experiment": "workflow_verdict"
+   },
+   "touches": [
+    "experiments/workflow_verdict.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In experiments/workflow_verdict.py, implement rule(result) so it returns {\"verdict\": \"holds\"|\"fails\"|\"invalid\", \"why\": \"...\"}. Read run()'s return shape in that file first and use only the keys it sets. Recompute verdict(row) for each row in result, using the row name and fields exactly as run() gives them. Return \"holds\" when every recomputed verdict equals the one run() reported and the known deploy rows (the *-deploy.yml files) come out \"keep\" and the known idle rows come out \"archive\". Return \"fails\" on any mismatch, and \"invalid\" (never an exception) when a key is missing or the result is empty. In experiments/test_experiments.py, add a test that rule(run()) gives \"holds\", and a test that rule() on a copy of run()'s output with one row's verdict changed gives \"fails\". Do not edit ROWS, verdict(), or the PLAN text. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today.",
+   "refs": [
+    "queue Q93",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K582",
+   "title": "Run experiment workflow_verdict (Q93)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q93",
+   "generated_at": "2026-12-28T06:39:58Z",
+   "experiment": {
+    "name": "workflow_verdict"
+   },
+   "touches": [
+    "router-runs:experiments/workflow_verdict/"
+   ],
+   "next": "Runs experiments/workflow_verdict.py once K581 lands; its own rule decides.",
+   "refs": [
+    "queue K581",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [
+    "K581"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
