@@ -1,0 +1,12 @@
+FAILED: prop-52410292337-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 106, in <module>
+    main()
+  File "/w/train.py", line 61, in main
+    Fv = feats(X)
+         ^^^^^^^^
+  File "/w/train.py", line 40, in feats
+    res = np.abs(X[:, 2:62] - ma)                # centered residual
+                 ~~~~~~~~~~~^~~~
+ValueError: operands could not be broadcast together with shapes (4000,60) (4000,59) 
+

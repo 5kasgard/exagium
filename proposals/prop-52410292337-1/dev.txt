@@ -1,0 +1,12 @@
+FAILED: prop-52410292337-1 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 118, in <module>
+    main()
+  File "/w/train.py", line 95, in main
+    p = fit(Z[:nt], y[:nt], K, lr, SEED)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 67, in fit
+    z.T @ (g * q) - (z * g).T @ V + L2 * V]
+                    ~~~~~~~~~~^~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 500 is different from 512)
+
