@@ -26,6 +26,8 @@ class Event:
 
 
 class Session:
+    """Capture, copy, read and apply caller-chosen transformations to state snapshots with ordered lineage."""
+
     def __init__(self, *, max_bytes, max_states, max_events):
         if any(type(n) is not int or n < 0 for n in (max_bytes, max_states, max_events)):
             raise ValueError("retention budgets must be nonnegative integers")
