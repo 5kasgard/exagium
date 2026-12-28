@@ -4139,6 +4139,25 @@ class CostPerAccepted(unittest.TestCase):
         })
 
 
+class ClaudeTokensPerLanded(unittest.TestCase):
+    """K583: pure Claude tokens per landed finding (digest.claude_tokens_per_landed). Rows are built with the exact
+    keys the sources write: 'engine' = "anthropic" (router/engines.py anthropic_call), 'usage' with 'total_tokens'
+    (= prompt_tokens + completion_tokens, anthropic_call), and 'kept' as the landed flag (source_ledger.py record)."""
+
+    def test_totals_and_per_landed(self):
+        rows = [
+            {"engine": "anthropic", "usage": {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15}, "kept": 1},
+            {"engine": "anthropic", "usage": {"prompt_tokens": 20, "completion_tokens": 10, "total_tokens": 30}, "kept": 0},
+            {"engine": "groq", "usage": {"total_tokens": 999}, "kept": 1},
+        ]
+        out = digest.claude_tokens_per_landed(rows)
+        self.assertEqual(out, {"tokens": 45, "landed": 1, "per_landed": 45.0})
+
+    def test_none_when_nothing_landed(self):
+        rows = [{"engine": "anthropic", "usage": {"total_tokens": 7}, "kept": 0}]
+        self.assertEqual(digest.claude_tokens_per_landed(rows), {"tokens": 7, "landed": 0, "per_landed": None})
+
+
 class CardCheckedBy(unittest.TestCase):
     """The card names the model that decided which claims stay: the decision model when it answered, else the majority."""
 

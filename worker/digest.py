@@ -318,6 +318,22 @@ def cost_per_accepted(rows):
     return out
 
 
+def claude_tokens_per_landed(rows):
+    """K583: pure Claude-tokens-per-landed-finding, keyed from the ledger's own record format. Rows are plain dicts,
+    one per ledger record. Keys, copied not guessed: 'engine' with the value "anthropic" — the exact engine string
+    router/engines.py writes in anthropic_call (and the pool claude_cost bills); 'usage' with 'prompt_tokens' /
+    'completion_tokens' / 'total_tokens' — the exact usage keys anthropic_call records; 'kept' — the exact accepted/
+    landed flag source_ledger.py's record() writes into its ledger entries. Returns {'tokens': total Claude tokens,
+    'landed': count of landed rows, 'per_landed': tokens/landed, or None when landed is 0}."""
+    tokens = landed = 0
+    for r in rows:
+        if r.get("engine") != "anthropic":   # engines.py anthropic_call: "engine": "anthropic"
+            continue
+        tokens += int((r.get("usage") or {}).get("total_tokens") or 0)   # engines.py: "total_tokens": inp + out
+        landed += 1 if r.get("kept") else 0   # source_ledger.py record(): entry["kept"] is the landed flag
+    return {"tokens": tokens, "landed": landed, "per_landed": tokens / landed if landed else None}
+
+
 def flag(summary):
     out = []
     for s in re.split(r"(?<=[.!?])\s+", summary or ""):
