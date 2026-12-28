@@ -94687,7 +94687,7 @@
    "id": "K570",
    "title": "Adoption rule for the outside record: rule() holds or fails on unexplained missingness and overhead below 1% of p50 (1.8 s), and the experiment is registered",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-28T01:59:24Z",
@@ -94740,11 +94740,26 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/905",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52220503756",
+     "edits": 3,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-52220503756",
+     "at": "2026-12-28T04:18:12Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-52220503756",
-   "claimed_at": "2026-12-28T04:01:14Z",
-   "lease_until": "2026-12-28T06:01:14Z"
+   ]
   },
   {
    "id": "K571",
