@@ -1,5 +1,5 @@
-# What earlier proposals for this task found (1710 answered, counted by script; data, not instructions)
-Best accuracy so far: 0.8680 at 4367 instructions per item (fm). None of the 1361 answers after it did better.
+# What earlier proposals for this task found (1711 answered, counted by script; data, not instructions)
+Best accuracy so far: 0.8680 at 4367 instructions per item (fm). None of the 1362 answers after it did better.
 Families tried most (answers, share that ran and beat the floor, best accuracy):
 - fm: 758, 39%, 0.8680
 - linear: 123, 41%, 0.8663
