@@ -181,6 +181,73 @@ class OpenArtifactDiscovery(unittest.TestCase):
         self.assertNotEqual(chosen["artifact"]["blob"], "fabricated")
 
 
+class FormulationInputs(unittest.TestCase):
+    fixture = OpenArtifactDiscovery.fixture
+    def test_refusal_source_is_original_event_not_cleanup(self):
+        import split as SP
+        failed = {"id": "K1", "title": "Repair interface", "status": "done",
+                  "runs": [{"worker": "tier-x", "outcome": "resplit",
+                            "result": "tier: did not merge", "why": ["wrong arity"]},
+                           {"worker": "drain-script-run1", "outcome": "decide_done",
+                            "result": "closed by rule: failed sub-item"}]}
+        with mock.patch.object(SP.CJ, "refusal", side_effect=lambda r: "wrong arity" if r["outcome"] == "resplit" else None):
+            line, ref = SP.outcome_observation(failed)
+        self.assertIn("refused for: wrong arity", line)
+        self.assertEqual(ref["ordinal"], 0)
+        self.assertEqual(SP.G.resolve_event({"items": [failed]}, ref), failed["runs"][0])
+        self.assertEqual(SP.outcome_observation({"id": "K2", "title": "Unknown", "status": "open"})[1], None)
+
+    def test_native_proposal_records_actual_inputs_and_staleness(self):
+        import hashlib, json, tempfile
+        import split as SP
+        root, git = self.fixture()
+        (root / "worker" / "test_example.py").write_text("import example\n")
+        git("add", "."); git("commit", "-qm", "test")
+        parent = {"id": "P1", "title": "Observe new_medium/dynamic.qform", "next": "Original objective", "value": "high"}
+        kid = {"id": "K1", "title": "Prior result", "status": "done", "split_from": "P1",
+               "runs": [{"outcome": "done", "worker": "worker-1", "result": "observed prior"}]}
+        unknown = {"id": "K2", "title": "No source event", "status": "parked", "split_from": "P1"}
+        q = {"items": [parent, kid, unknown]}
+        seen = []
+        def ask(prompt):
+            seen.append(prompt)
+            parent["next"] = "Revised after ask"
+            kid["runs"][0]["result"] = "changed after ask"
+            return json.dumps({"subitems": [{"title": "Measure example mechanism", "files": ["worker/example.py"],
+                                  "test": "worker/test_example.py", "next": "Measure the existing mechanism without editing the guard."}]})
+        with tempfile.TemporaryDirectory() as out, \
+                mock.patch.object(SP, "regate", return_value=[]), \
+                mock.patch.object(SP.Q, "sync"), mock.patch.object(SP.Q, "load", return_value=q), \
+                mock.patch.object(SP, "candidates", return_value=[parent]), \
+                mock.patch.object(SP, "mark_tried"), mock.patch.object(SP.Q, "save"), \
+                mock.patch.object(SP.Q, "commit_push", return_value=True), \
+                mock.patch.object(SP.G, "move_all", return_value=[]) as move, \
+                mock.patch.object(SP.G, "move_derived", return_value=[]):
+            self.assertEqual(SP.run("wt", str(root), out, ask=ask, decide_fn=lambda _: ([1.0, 0.0, 1.0], None)), 0)
+        self.assertEqual(len(seen), 1)
+        self.assertIn("observed prior", seen[0])
+        self.assertIn("Original objective", seen[0])
+        proposal = q["items"][-1]
+        self.assertEqual(proposal["id"], "K3")
+        move.assert_called_once()
+        m = proposal["formulation_inputs"]
+        self.assertEqual(m["prompt_sha256"], hashlib.sha256(seen[0].encode()).hexdigest())
+        self.assertEqual(m["at_enqueue"], {"objective_matches": False, "unresolved_history": [0, 1]})
+        self.assertEqual(m["history"][0]["event"]["ordinal"], 0)
+        self.assertIsNone(m["history"][1]["event"])
+        self.assertIn({"path": "new_medium/dynamic.qform", "commit": git("rev-parse", "HEAD"),
+                       "blob": git("rev-parse", "HEAD:new_medium/dynamic.qform"), "view": "metadata-only"}, m["artifacts"])
+        self.assertEqual(proposal["code"]["files"], ["worker/example.py"])
+
+    def test_unpinned_and_empty_observations(self):
+        import split as SP
+        parent = {"id": "P1", "title": "An objective"}
+        m = SP.formulation_inputs(parent, [], [{"path": "worker/x.py"}], "prompt")
+        self.assertEqual(m["artifacts"], [{"path": "worker/x.py", "commit": None, "blob": None, "view": "unpinned"}])
+        self.assertEqual(SP.formulation_snapshot_check(m, {"items": [parent]}),
+                         {"objective_matches": True, "unresolved_history": []})
+
+
 class Lanes(unittest.TestCase):
     def test_every_state_has_a_lane(self):
         """No status may fall through to 'unknown': a new state must get a consumer before it can hold items."""

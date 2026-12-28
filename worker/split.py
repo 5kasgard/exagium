@@ -12,7 +12,7 @@ Pipeline, the generator's pattern (worker/generate.py):
 4. born "proposed"; the decision model (another family) gates them with two frozen controls, as the generator does.
 Nothing the model writes is executed here; a sub-item's code runs only in the code job's no-secrets test job.
 """
-import json, os, re, subprocess, sys
+import hashlib, json, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -120,18 +120,58 @@ def first_json(text):
     return {}
 
 
-def outcome_line(k):
-    """One earlier sub-item for the prompt: its state, title and, if it failed, the reason its newest refused attempt was
-    given. It showed the last log line instead, which is the drain's "closed by rule: ... last: no accepted edit": of the 10
-    sub-items cut from P44 for one step (2026-12-08..14), 4 died on the same existing test, and no split was told."""
+def outcome_observation(k):
+    """Rendered history plus the exact source event, if any. These are offered
+    observations, not proof of why a proposal was subsequently chosen."""
     runs = k.get("runs") or []
-    # a sub-item worker/drain.py closed is a failure, not done work: the prompt says "do not repeat a done one"
     failed = str((runs or [{}])[-1].get("worker") or "").startswith("drain-script") or k.get("status") == "parked"
     line = f"- {k['id']} ({'failed, closed' if failed and k['status'] == 'done' else k['status']}): {k['title'][:120]}"
-    why = next((w for w in (CJ.refusal(r) for r in reversed(runs)) if w), None) if failed else None
-    if why:
-        return line + f" | refused for: {' '.join(why.split())[:300]}"
-    return line + (f" | last: {str(runs[-1].get('result') or '')[:200]}" if runs else "")
+    if failed:
+        for n in range(len(runs) - 1, -1, -1):
+            why = CJ.refusal(runs[n])
+            if why:
+                return line + f" | refused for: {' '.join(why.split())[:300]}", G.event_ref(k, n)
+    if runs:
+        return line + f" | last: {str(runs[-1].get('result') or '')[:200]}", G.event_ref(k, len(runs) - 1)
+    return line, None
+
+
+def outcome_line(k):
+    """Prior history text; distinguish administrative closure from completion."""
+    return outcome_observation(k)[0]
+
+
+def text_digest(text):
+    return hashlib.sha256(text.encode("utf-8", errors="surrogatepass")).hexdigest()
+
+
+def objective_digest(parent):
+    return text_digest(json.dumps([parent["id"], parent["title"], parent.get("next", "")[:3000]], ensure_ascii=True))
+
+
+def formulation_inputs(parent, history, selected, prompt):
+    """Record sources offered to this invocation without inferring causation.
+    History contains (item_id, rendered line, exact event ref or None).
+    The prompt hash is identity only; the full prompt is not retained here.
+    """
+    return {"kind": "split-input-v1", "run": os.environ.get("GITHUB_RUN_ID"),
+            "parent": parent["id"], "objective_sha256": objective_digest(parent),
+            "prompt_sha256": text_digest(prompt),
+            "history": [{"item": iid, "line_sha256": text_digest(line), "event": ref}
+                        for iid, line, ref in history],
+            "artifacts": [{"path": m["path"], "commit": m["artifact"]["commit"],
+                           "blob": m["artifact"]["blob"], "view": m["view"]}
+                          if "artifact" in m else {"path": m["path"], "commit": None, "blob": None, "view": "unpinned"}
+                          for m in selected]}
+
+
+def formulation_snapshot_check(manifest, q):
+    """Re-resolve original references, never substitute newer evidence.
+    This annotation does not grant or deny authority to the proposal."""
+    parents = [i for i in q["items"] if i.get("id") == manifest["parent"]]
+    return {"objective_matches": len(parents) == 1 and objective_digest(parents[0]) == manifest["objective_sha256"],
+            "unresolved_history": [n for n, h in enumerate(manifest["history"])
+                                   if h["event"] is None or G.resolve_event(q, h["event"]) is None]}
 
 
 def check(sub, lines, tests):
@@ -465,14 +505,20 @@ def run(wt, repo, out, ask=None, decide_fn=None):
             mods = [m for m in mods if m["path"] in preferred]  # preserve legacy fallback
         listing = "\n".join(f"{p} ({n})" for p, n in sorted(lines.items()) if CJ.allowed(p))
         subs, achieved = [], []
+        offered = {}
         tried = set()
         for parent in candidates(q)[:MAX_PARENTS]:
             query, explicit = RI.context_query(parent, inventory)
-            parts = RI.show_context(RI.context_rank(mods, inventory, query, 8, preferred=preferred, explicit=explicit))
-            hist = [outcome_line(k) for k in q["items"] if k.get("split_from") == parent["id"]]
-            reply = ask(PROMPT.format(id=parent["id"], title=parent["title"], next=parent.get("next", "")[:3000],
-                                      files=listing, tests=", ".join(tests), parts=parts or "(none matched)",
-                                      history="\n".join(hist) or "(none)"))
+            selected = RI.context_rank(mods, inventory, query, 8, preferred=preferred, explicit=explicit)
+            parts = RI.show_context(selected)
+            history = [(k["id"], *outcome_observation(k)) for k in q["items"] if k.get("split_from") == parent["id"]]
+            hist = [line for _, line, _ in history]
+            prompt = PROMPT.format(id=parent["id"], title=parent["title"], next=parent.get("next", "")[:3000],
+                                   files=listing, tests=", ".join(tests), parts=parts or "(none matched)",
+                                   history="\n".join(hist) or "(none)")
+            manifest = formulation_inputs(parent, history, selected, prompt)
+            offered[parent["id"]] = manifest
+            reply = ask(prompt)
             d = first_json(reply or "")
             if isinstance(d, dict) and d.get("achieved") is True:
                 ev = evidence(parent, q)
@@ -519,6 +565,7 @@ def run(wt, repo, out, ask=None, decide_fn=None):
                 kid = f"K{n}"; n += 1
                 q["items"].append({"id": kid, "title": s["title"], "kind": "fix", "status": "proposed", "origin": "generated",
                                    "split_from": p["id"], "generated_at": Q.iso(Q.now()),
+                                   "formulation_inputs": dict(offered[p["id"]], at_enqueue=formulation_snapshot_check(offered[p["id"]], q)),
                                    "code": {"files": s["files"], "test": s["test"], "context": s["context"], "new": s["new"], "lane": s["lane"],
                                             **({"experiment": s["experiment"]} if s.get("experiment") else {})},   # code_job.dry_run: its run starts when this lands
                                    "touches": list(s["files"]) + [s["test"]],
