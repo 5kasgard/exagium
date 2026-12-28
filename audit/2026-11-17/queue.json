@@ -96105,17 +96105,17 @@
    "id": "R235",
    "title": "How much additional wall-clock time does a telemetry or monitoring wrapper impose on short-lived child process execution, and what standard methods exist to iso",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K578",
    "generated_at": "2026-12-28T06:39:36Z",
    "research": {
-    "question": "How much additional wall-clock time does a telemetry or monitoring wrapper impose on short-lived child process execution, and what standard methods exist to isolate this observer effect from baseline variation?",
+    "question": "What is the median wall-clock overhead added by eBPF or ptrace-based tracing when launching short-lived processes, compared with an uninstrumented baseline?",
     "queries": [
-     "telemetry overhead short lived process spawn benchmark",
-     "observer effect monitoring wrapper process execution latency",
-     "median wall time instrumented vs uninstrumented child process",
-     "measuring instrumentation overhead in runner process invocation"
+     "eBPF tracing overhead process exec latency",
+     "ptrace strace overhead short-lived process benchmark",
+     "measuring tracer overhead fork exec wall time",
+     "hyperfine benchmark wrapper overhead baseline comparison"
     ]
    },
    "touches": [
@@ -96170,6 +96170,25 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-28T08:36:13Z",
+     "worker": "tier-claude-haiku-5-5-run52257925667",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The retrieved sources are off-topic (kernel syscall telemetry design, AI agent security, and network measurement theory) and none reports wrapper overhead on short-lived process spawns, so a narrower question about specific tracing mechanisms with measured baselines should be searchable in the publi",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
+    }
+   ],
+   "research_history": [
+    {
+     "question": "How much additional wall-clock time does a telemetry or monitoring wrapper impose on short-lived child process execution, and what standard methods exist to isolate this observer effect from baseline variation?",
+     "queries": [
+      "telemetry overhead short lived process spawn benchmark",
+      "observer effect monitoring wrapper process execution latency",
+      "median wall time instrumented vs uninstrumented child process",
+      "measuring instrumentation overhead in runner process invocation"
+     ]
     }
    ]
   },

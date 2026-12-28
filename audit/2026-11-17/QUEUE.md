@@ -174,11 +174,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K583 | B3 |  | minor | high | fix | Add a pure Claude-tokens-per-landed-finding helper to digest.py, keyed from the ledger's own record format | In worker/digest.py, add claude_tokens_per_landed(rows): rows are plain dicts, one per ledger record. Before writing any code, read worker/source_ledger.py and copy the exact key names it writes for the pool or engine, the token counts (prompt and completion, or total), and the accepted or landed flag. Also copy the Claude engine value from router/engines.py (claude_cost / anthropic_call). Use those keys exactly; do not guess. Return {'tokens': total Claude tokens, 'landed': count of landed rows, 'per_landed': tokens/landed, or None when landed is 0}. Follow the shape of cost_per_accepted(rows) in the same file. In worker/test_worker.py add a class ClaudeTokensPerLanded with a test that builds rows with the keys copied from source_ledger.py, asserts the totals, and asserts None when nothing landed. Show the output of python3 -m unittest worker/test_worker.py in the reply. | queue P9; worker/split.py |
+| R235 | B3 |  | minor | medium | test | How much additional wall-clock time does a telemetry or monitoring wrapper impose on short-lived child process execution, and what standard methods exist to iso | Worker job (research): literature card for K578. Why: Published benchmarks and discussions of instrumentation overhead provide the baseline methods and acceptable thresholds needed to define, measure, and fail on the observer effect in run() and rule(). | queue K578; queue P27 (generator) |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (77)
 
@@ -296,13 +297,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | R210 | B3 |  | minor | medium | test | What is the typical observer effect (measurement overhead) of runtime telemetry on CPU and wall-clock time, and what calibration thresholds are used when compar | Worker job (research): literature card for K501. Why: Established observer-effect magnitudes and calibration thresholds will inform the agreement rules and overhead limits implemented in outside_compare.py. | queue K501; queue P27 (generator) |
 | R236 | B3 |  | minor | medium | test | What are published patterns for validating deterministic experiment outputs against fixed archive/merge/keep rules while safely handling missing fields and empt | Worker job (research): literature card for K581. Why: Published validation patterns will show how to recompute per-row verdicts, enforce known row categories, and return holds/fails/invalid without raising exceptions. | queue K581; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (3)
+## Escalated (a check failed; the next tier takes it) (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K411 | B3 |  | minor | high | test | Run experiment tier_recheck_rule (K408) | Runs experiments/tier_recheck_rule.py once K410 lands; its own rule decides. | queue K410; experiments/README.md |
 | K580 | B3 |  | minor | medium | fix | Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed | In worker/digest.py, in facts(), replace the move count and lease-expiry count that come from the git log subject regex with the result of moves_from_runs(runs, since) over the run records, and delete the subject regex and its parsing code. Keep the 'Commits on main' output unchanged by still running git log with the same format for the commit list only if that list is needed; otherwise drop it. In worker/test_worker.py update the existing Digest test that counts commit subjects so it supplies run records instead of subjects, and add one test that a commit with subject 'moved' and no run record counts as zero moves. Add a test that fails on the old code and passes now. Change nothing else. | queue G7; worker/split.py |
-| R235 | B3 |  | minor | medium | test | How much additional wall-clock time does a telemetry or monitoring wrapper impose on short-lived child process execution, and what standard methods exist to iso | Worker job (research): literature card for K578. Why: Published benchmarks and discussions of instrumentation overhead provide the baseline methods and acceptable thresholds needed to define, measure, and fail on the observer effect in run() and rule(). | queue K578; queue P27 (generator) |
 
 ## Needs the owner (3)
 
