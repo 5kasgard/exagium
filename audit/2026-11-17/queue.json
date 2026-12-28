@@ -98116,7 +98116,7 @@
    "id": "K595",
    "title": "Q93: workflow_verdict rule() fails on any deploy row not kept and on any verdict word outside keep/merge/archive",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-28T15:34:16Z",
@@ -98204,6 +98204,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-28T19:01:16Z",
+     "worker": "tier-claude-haiku-5-5-run52363604197",
+     "result": "tier: one retry, told why: experiments/test_experiments.py rc 1: test_rule: AssertionError: 'fails' != 'holds'",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
