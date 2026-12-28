@@ -1,0 +1,32 @@
+{
+ "name": "prop-52196457947-0",
+ "task": "optdigits",
+ "model": "z-ai/glm-5.3-flash",
+ "extracted": true,
+ "extract": "extracted",
+ "reproduced": false,
+ "valid": false,
+ "beats_linear": false,
+ "arm": "history",
+ "assignment": {
+  "arm": "history",
+  "history_sha256": "ad3fef47828b03ca87c0734dbe1d3e0e2ea455c71c8994a349ef1ed58a73cc40",
+  "policy": "history-trial 2026-12-25"
+ },
+ "attempts": [
+  {
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "status": 404,
+   "latency_s": 0.17,
+   "usage": null
+  },
+  {
+   "model": "z-ai/glm-5.3-flash",
+   "status": 200,
+   "latency_s": 66.93,
+   "usage": null
+  }
+ ],
+ "n_attempts": 2,
+ "failed_why": "FAILED: prop-52196457947-0 on optdigits: train.py exited 1:"
+}

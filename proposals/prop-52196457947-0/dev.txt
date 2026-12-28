@@ -1,0 +1,9 @@
+FAILED: prop-52196457947-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 113, in <module>
+    main()
+  File "/w/train.py", line 102, in main
+    T = (encT[:, :, None] * W1[None, None, :])  # (d, 256, H) = enc[j][v] * W1[j]
+         ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (64,256,1) (1,1,64,16) 
+
