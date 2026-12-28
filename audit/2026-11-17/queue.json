@@ -98424,6 +98424,42 @@
    },
    "work_types_key": "a1fd793392b8fb31",
    "work_types_at": "2026-12-28T15:34:35Z"
+  },
+  {
+   "id": "K597",
+   "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py, keyed from the ledger's written record format",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P9",
+   "generated_at": "2026-12-28T19:36:43Z",
+   "code": {
+    "files": [
+     "worker/digest.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/source_ledger.py",
+     "router/engines.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/digest.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Before writing any code, read worker/source_ledger.py and the function in router/engines.py that writes a Claude call's usage record (the claude_cost and anthropic_call area). Copy the exact key names and nesting from those writers into the helper: the engine label, the token fields, and whether the record is marked kept or accepted. Do not infer them from digest.py. Add a function claude_tokens_per_landed(rows) in digest.py. It takes plain rows, sums total tokens over Claude rows, and divides by the count of landed rows, returning None when there are none. In worker/test_worker.py, add a test class ClaudeTokensPerLanded with one case that builds rows using the exact keys copied from the writers (the test's comment names the file and line each key came from), and one empty case that must return None. Run python3 -m unittest worker/test_worker.py and report its output.",
+   "refs": [
+    "queue P9",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
