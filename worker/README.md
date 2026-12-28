@@ -82,3 +82,5 @@ after a lease expiry, a lenient pointer check; the first two fixed), 5 rejected 
 
 
 **Evidence-conditioned generated decisions.** `generate.move_derived` resolves exact queue-event references and recomputes the trusted relation on each compare-and-push retry. `split.paired_gate` uses it for generated code/run siblings at creation and regate; it records inherited evidence instead of inventing a model score. Missing or incompatible histories abstain. See `experiments/relationship_evidence/RESULT.md` for retrospective limitations; this does not change dispatcher readiness or imply autonomous relation synthesis.
+
+**Experiment observations (experimental):** `result_evidence.py` resolves recorded experiment events to data at a pinned `router-runs` snapshot, retaining exact event/result digests. The splitter uses bounded observation history but preserves invalid/unavailable and newer diagnostic messages. It neither validates measurement truth nor changes the admission/closure gates. See `experiments/native_result_feedback/PLAN.md` and `RESULT.md` for scope and historical replay.

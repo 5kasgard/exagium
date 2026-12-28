@@ -134,7 +134,11 @@ def outcome_line(k, observation=None):
     if why:
         return line + f" | refused for: {' '.join(why.split())[:300]}"
     if observation is not None:
-        return line + " | last: " + E.projection(observation)
+        # An older experiment cannot erase a newer administrative diagnosis.
+        last = str((runs or [{}])[-1].get("result") or "")
+        if observation.get("event", {}).get("ordinal") == len(runs) - 1:
+            return line + " | last: " + E.history_projection(observation, last)
+        return line + " | last: " + E.history_projection(observation, last, allow_full=False)
     return line + (f" | last: {str(runs[-1].get('result') or '')[:200]}" if runs else "")
 
 

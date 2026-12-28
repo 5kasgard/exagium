@@ -1,12 +1,14 @@
 """Resolve recorded experiment observations. Data only, never a scoring/admission rule.
 See experiments/native_result_feedback/PLAN.md and .github/workflows/experiment.yml.
 """
+import base64
 import hashlib
 import json
 import math
 import os
 import re
 import subprocess
+import time
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -57,9 +59,11 @@ def locator(q, ref):
     if (row.get("outcome"), row.get("to")) != expected:
         return None
     folder = f"experiments/{name}/{run_id}"
-    if not result.endswith(f" (https://github.com/5kasgard/exagium/actions/runs/{run_id}; router-runs {folder})"):
+    suffix = f" (https://github.com/5kasgard/exagium/actions/runs/{run_id}; router-runs {folder})"
+    if not result.endswith(suffix):
         return None
-    return dict(event=ref, name=name, run_id=run_id, folder=folder, verdict=verdict)
+    return dict(event=ref, name=name, run_id=run_id, folder=folder, verdict=verdict,
+                recorded_reason=result[match.end():-len(suffix)])
 
 
 def sha(data):
@@ -89,6 +93,7 @@ def observe(q, ref, commit, read):
     loc = locator(q, ref)
     if loc is None:
         return dict(event=ref, status="unresolved", reason="event identity or artifact link inconsistent")
+    recorded_reason = loc.pop("recorded_reason")
     out = dict(loc, commit=commit)
     if not isinstance(commit, str) or not SHA.fullmatch(commit):
         return dict(out, status="unavailable", reason="no pinned artifact snapshot")
@@ -106,7 +111,9 @@ def observe(q, ref, commit, read):
         out["verdict_sha256"] = sha(vraw)
         if (not isinstance(v, dict) or v.get("name") != loc["name"] or
                 v.get("file") != f"experiments/{loc['name']}.py" or
-                not isinstance(v.get("verdict"), dict) or v["verdict"].get("verdict") != loc["verdict"]):
+                not isinstance(v.get("verdict"), dict) or v["verdict"].get("verdict") != loc["verdict"] or
+                not isinstance(v["verdict"].get("why"), str) or
+                v["verdict"]["why"][:300].rstrip("\n") != recorded_reason):
             return dict(out, status="incompatible", reason="artifact identity/verdict mismatch")
         recorded = {"file": v["file"]}
         file_commit = v.get("file_commit")
@@ -123,7 +130,7 @@ def observe(q, ref, commit, read):
             out.update(result_sha256=sha(rraw), data=result)
         # "recorded" means the association was resolved; not that the tool was correct.
         return dict(out, status="recorded_invalid" if loc["verdict"] == "invalid" else "recorded")
-    except (OSError, ValueError, TypeError, RecursionError, UnicodeError):
+    except (OSError, ValueError, KeyError, AttributeError, TypeError, RecursionError, UnicodeError):
         return dict(out, status="incompatible", reason="artifact read/format/size error")
 
 
@@ -132,18 +139,72 @@ def run_git(repo, *args):
 
 
 def snapshot(repo, refresh=False):
-    """One fixed router-runs snapshot. Fetch only the named branch, read only its git objects."""
+    """Read an already present local router-runs ref; never fetch the entire results tree."""
+    if refresh:
+        raise ValueError("use remote_snapshot for live retrieval")
     try:
-        if refresh:
-            r = run_git(repo, "fetch", "--quiet", "--no-tags", "--depth=1", "--no-write-fetch-head",
-                        "origin", "+refs/heads/router-runs:" + RESULT_REF)
-            if r.returncode:
-                return None
         r = run_git(repo, "rev-parse", "--verify", RESULT_REF + "^{commit}")
         s = r.stdout.decode("ascii").strip()
         return s if r.returncode == 0 and SHA.fullmatch(s) else None
     except (OSError, UnicodeError):
         return None
+
+
+# Initial optional-read deadline: reuse generate.py's existing 120-second
+# network request allowance as a total budget, not 120 seconds per artifact.
+# This is a conservative trial limit, not evidence of an optimal timeout.
+REMOTE_SECONDS = 120
+REPOSITORY = "repos/5kasgard/exagium"
+
+
+def remote_snapshot(repo):
+    """Return one pinned commit and a bounded keyless/read-only artifact reader.
+    Uses the workflow's existing GitHub read access, not another provider.
+    """
+    deadline = time.monotonic() + REMOTE_SECONDS
+    def get(path, raw=False):
+        left = deadline - time.monotonic()
+        if left <= 0:
+            return None
+        args = ["gh", "api", "--method", "GET", REPOSITORY + "/" + path]
+        if raw:
+            args += ["-H", "Accept: application/vnd.github.raw+json"]
+        try:
+            r = subprocess.run(args, cwd=repo, capture_output=True, timeout=left)
+            return r.stdout if r.returncode == 0 else None
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+    try:
+        ref = get("git/ref/heads/router-runs")
+        commit = strict_json(ref)["object"]["sha"] if ref is not None else None
+        if not isinstance(commit, str) or not SHA.fullmatch(commit):
+            commit = None
+    except (KeyError, TypeError, ValueError):
+        commit = None
+
+    def reader(revision, path):
+        if revision != commit or commit is None:
+            return None
+        endpoint = "contents/" + path + "?ref=" + commit
+        raw = get(endpoint)
+        if raw is None:
+            return None
+        meta = strict_json(raw)
+        size = meta.get("size")
+        if (meta.get("type") != "file" or meta.get("path") != path or
+                type(size) is not int or not 0 <= size <= MAX_ARTIFACT):
+            raise ValueError("remote artifact metadata mismatch/size")
+        if meta.get("encoding") == "base64":
+            body = base64.b64decode("".join(meta["content"].split()), validate=True)
+        else:
+            body = get(endpoint, raw=True)
+            if body is None:
+                return None
+        git_hash = hashlib.sha1(b"blob " + str(len(body)).encode() + b"\0" + body).hexdigest()
+        if len(body) != size or meta.get("sha") != git_hash:
+            raise ValueError("remote artifact blob mismatch")
+        return body
+    return commit, reader
 
 
 def git_read(repo, commit, path):
@@ -159,14 +220,18 @@ def git_read(repo, commit, path):
     return r.stdout if r.returncode == 0 else None
 
 
-def for_parents(q, parents, repo, refresh=False, pin=snapshot, reader=git_read):
+def for_parents(q, parents, repo, refresh=False, pin=None, reader=None):
     """Use the native planner's selected parents; no fetch if there is no experiment observation."""
     refs = [latest(i) for i in q["items"] if i.get("split_from") in parents and i.get("experiment")]
     refs = [r for r in refs if r is not None]
     if not refs:
         return {}
-    commit = pin(repo, refresh)
-    return {r["item"]: observe(q, r, commit, lambda c, p: reader(repo, c, p)) for r in refs}
+    if refresh and pin is None and reader is None:
+        commit, read = remote_snapshot(repo)
+    else:
+        commit = (pin or snapshot)(repo, refresh)
+        read = lambda c, p: (reader or git_read)(repo, c, p)
+    return {r["item"]: observe(q, r, commit, read) for r in refs}
 
 
 def compact(value):
@@ -198,3 +263,20 @@ def projection(observation, budget=HISTORY_CHARS):
     except (ValueError, TypeError, RecursionError):
         pass
     return (outcome + " (result too large; query exact artifact)")[:budget]
+
+
+def history_projection(observation, original, budget=HISTORY_CHARS, allow_full=True):
+    """Keep the actual verdict reason when data is invalid, unavailable, or too large."""
+    shown = projection(observation, budget)
+    if allow_full and observation["status"] == "recorded" and shown.startswith(observation["verdict"] + " data:"):
+        return shown
+    # The exact artifact is retained in the separate observation record.
+    # Remove a verbose link only from a recorded experiment sentence.
+    old = original.split(" (https://github.com/5kasgard/exagium/actions/runs/", 1)[0]
+    tag = " [" + observation["status"]
+    if observation.get("run_id"):
+        tag += "; run " + observation["run_id"]
+    tag += "]"
+    if len(tag) >= budget:
+        return tag[:budget]
+    return old[:budget - len(tag)] + tag

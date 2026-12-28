@@ -25,7 +25,7 @@ class NativeResultFeedback(unittest.TestCase):
         child = dict(id="K1", title="Experiment", status=row["to"], split_from="P1",
                      experiment={"name": "probe"}, runs=[row])
         q = {"items": [dict(id="P1", title="Parent", next="Investigate"), child]}
-        record = dict(name="probe", file="experiments/probe.py", verdict=dict(verdict=verdict))
+        record = dict(name="probe", file="experiments/probe.py", verdict=dict(verdict=verdict, why="a recorded verdict"))
         blobs = {folder + "/verdict.json": json.dumps(record).encode(),
                  folder + "/result.json": json.dumps({"new_observation": [2, 4]} if data is None else data).encode()}
         return E, q, child, E.latest(child), blobs
@@ -78,13 +78,25 @@ class NativeResultFeedback(unittest.TestCase):
         import json
         E, q, child, ref, blobs = self.fixture()
         for broken in ({"name": "other", "file": "experiments/probe.py", "verdict": {"verdict": "holds"}},
-                       {"name": "probe", "file": "experiments/probe.py", "verdict": {"verdict": "fails"}}):
+                       {"name": "probe", "file": "experiments/probe.py", "verdict": {"verdict": "fails"}},
+                       {"name": "probe", "file": "experiments/probe.py", "verdict": {"verdict": "holds", "why": "different reason"}}):
             blobs["experiments/probe/1234/verdict.json"] = json.dumps(broken).encode()
             self.assertEqual(E.observe(q, ref, "a" * 40, lambda c, p: blobs.get(p))["status"], "incompatible")
         E, q, child, ref, blobs = self.fixture()
         for raw in (b"{not json", b'{"x":1,"x":2}', b'{"x":1e999}', b"x" * (E.MAX_ARTIFACT + 1)):
             blobs["experiments/probe/1234/result.json"] = raw
             self.assertEqual(E.observe(q, ref, "a" * 40, lambda c, p: blobs.get(p))["status"], "incompatible")
+
+    def test_history_preserves_reason_and_later_note(self):
+        import split as SP
+        E, q, child, ref, blobs = self.fixture(data={"huge": "x" * 2000})
+        obs = E.observe(q, ref, "a" * 40, lambda c, p: blobs.get(p))
+        line = SP.outcome_line(child, obs)
+        self.assertIn("a recorded verdict", line)
+        self.assertIn("run 1234", line)
+        child["runs"].append({"outcome": "note", "result": "newer diagnosis"})
+        self.assertIn("newer diagnosis", SP.outcome_line(child, obs))
+        self.assertNotIn("huge", SP.outcome_line(child, obs))
 
     def test_projection_budget_and_no_fetch_for_unrelated_parent(self):
         import json
@@ -101,6 +113,33 @@ class NativeResultFeedback(unittest.TestCase):
         self.assertEqual(json.loads(shown.split("index:", 1)[1]), {"keys": ["small", "big"], "count": 2})
         self.assertEqual(obs["data"]["big"], "x" * 2000)
         self.assertLessEqual(len(E.projection(obs, 12)), 12)
+
+    def test_remote_reads_exact_ref_and_blob_no_whole_fetch(self):
+        import base64, hashlib, json
+        E, q, child, ref, blobs = self.fixture()
+        commit = "a" * 40
+        def gh(args, cwd=None, capture_output=None, timeout=None):
+            self.assertGreater(timeout, 0)
+            self.assertEqual(args[:4], ["gh", "api", "--method", "GET"])
+            endpoint = args[4]
+            if endpoint.endswith("git/ref/heads/router-runs"):
+                value = {"object": {"sha": commit}}
+            else:
+                path, pinned = endpoint.split("/contents/")[1].split("?ref=")
+                self.assertEqual(pinned, commit)
+                raw = blobs[path]
+                obj = b"blob " + str(len(raw)).encode() + b"\0" + raw
+                value = {"type": "file", "path": path, "size": len(raw),
+                         "sha": hashlib.sha1(obj).hexdigest(), "encoding": "base64",
+                         "content": base64.b64encode(raw).decode()}
+            return subprocess.CompletedProcess(args, 0, json.dumps(value).encode(), b"")
+        with mock.patch.object(E.subprocess, "run", side_effect=gh) as call:
+            obs = E.for_parents(q, {"P1"}, ".", refresh=True)["K1"]
+            self.assertEqual(obs["status"], "recorded")
+            self.assertEqual(call.call_count, 3)
+        with mock.patch.object(E.subprocess, "run", side_effect=subprocess.TimeoutExpired("gh", 1)):
+            obs = E.for_parents(q, {"P1"}, ".", refresh=True)["K1"]
+            self.assertEqual(obs["status"], "unavailable")
 
     def test_native_git_snapshot_pinned_not_worktree(self):
         import pathlib, tempfile

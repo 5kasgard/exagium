@@ -23,21 +23,26 @@ def replay(q, commit, read):
                 continue
             ref = E.G.event_ref(item, ordinal)
             obs = E.observe(q, ref, commit, read)
-            old = split.outcome_line(dict(item, runs=item["runs"][:ordinal + 1], status=event.get("to")))
+            historical = dict(item, runs=item["runs"][:ordinal + 1], status=event.get("to"))
+            old = split.outcome_line(historical)
             view = E.projection(obs)
             row = {k: v for k, v in obs.items() if k != "data"}
             row["old_context"] = old
             row["projection"] = view
+            row["native_history"] = split.outcome_line(historical, obs)
             if "data" in obs:
                 data = obs["data"]
                 row["data_type"] = type(data).__name__
                 row["data_bytes_compact"] = len(E.compact(data).encode("ascii"))
-                row["complete_projection"] = view == obs["verdict"] + " data:" + E.compact(data)
+                exact = obs["verdict"] + " data:" + E.compact(data)
+                row["complete_projection"] = view == exact
+                row["complete_native_history"] = row["native_history"].endswith(" | last: " + exact)
             rows.append(row)
     return dict(items=len({r["event"]["item"] for r in rows}), events=len(rows),
                 statuses=dict(collections.Counter(r["status"] for r in rows)),
                 with_data=sum("data_type" in r for r in rows),
                 complete_projections=sum(r.get("complete_projection", False) for r in rows),
+                complete_native_history=sum(r.get("complete_native_history", False) for r in rows),
                 rows=rows)
 
 
