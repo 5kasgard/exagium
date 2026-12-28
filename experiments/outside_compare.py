@@ -1,7 +1,7 @@
 """Agreement between a run's own telemetry (run_one.Telemetry) and the outside measurement of the same run (run_outside.measure).
 agree() is a pure function; no experiment is run from here (K559)."""
 from statistics import median
-import os
+import json, os, tempfile
 import run_outside
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -80,8 +80,31 @@ def _arm(argv, n):
     return walls, (median(ok) if len(ok) == n else None)
 
 
+SELF_RECORD = ("import subprocess, sys, json\nsys.path.insert(0, %r)\nimport run_one\n"
+               "t = run_one.Telemetry()\nt.start()\nsubprocess.run(%r)\nrec = t.stop('returned')\n"
+               "rec['reasons'] = rec.get('unavailable') or {}\nopen(%r, 'w').write(json.dumps(rec))\n")
+
+
+def _paired(n, bare_argv):
+    """n runs of bare_argv, each measured from outside and reporting its own Telemetry record; paired by run index."""
+    outside_recs, self_recs = [], []
+    with tempfile.TemporaryDirectory() as tmp:
+        for i in range(n):
+            path = os.path.join(tmp, f"self{i}.json")
+            outside_recs.append(run_outside.measure(["python3", "-I", "-c", SELF_RECORD % (HERE, bare_argv, path)], 30))
+            try:
+                with open(path) as f:
+                    self_recs.append(json.load(f))
+            except (OSError, ValueError):
+                self_recs.append(None)
+    judged = pair_runs(outside_recs, self_recs)
+    pairs = [{"self": s or {}, "outside": o or {}} for o, s in zip(outside_recs, self_recs)]
+    return pairs, judged
+
+
 def run(n=20, bare_argv=BARE_ARGV):
     bare_argv = list(bare_argv)
+    pairs, judged = _paired(n, bare_argv)
     off, off_med = _arm(bare_argv, n)
     on, on_med = _arm(["python3", "-I", "-c", WRAPPED % (HERE, bare_argv)], n)
     if off_med is None or on_med is None:
@@ -90,7 +113,7 @@ def run(n=20, bare_argv=BARE_ARGV):
         effect = round(on_med - off_med, 6)
         cost = round(sum(b - a for a, b in zip(off, on)) / n, 6)
         reason = None
-    return {"experiment": "outside_compare", "pairs": [],
+    return {"experiment": "outside_compare", "pairs": pairs, "agree_share": judged["agree_share"], "missing": judged["missing"],
             "calibration": None, "calibration_reason": "no calibration record attached to this result",
             "telemetry_off_median_s": off_med, "telemetry_on_median_s": on_med,
             "observer_effect": effect, "observer_effect_reason": reason,
