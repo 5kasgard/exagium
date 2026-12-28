@@ -93882,7 +93882,7 @@
    "id": "K564",
    "title": "Experiment writer_cluster_verdicts: rule fixed before the run",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q81",
    "generated_at": "2026-12-27T12:11:56Z",
@@ -94073,6 +94073,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-28T02:44:39Z",
+     "worker": "drain-script-run52211169901",
+     "result": "closed by rule: failed sub-item of Q81 (parent live); last: tier: failed after its retry, parked for a smaller split; last: dry run of experiments/writer_cluster_verdicts.py: gives no verdict, and its run would start as soon as this lands: writer ids are absent from the optdigits comparison data, or none were read rc 1",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -94080,7 +94088,7 @@
    "id": "K565",
    "title": "Run experiment writer_cluster_verdicts (Q81)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q81",
    "generated_at": "2026-12-27T12:11:56Z",
@@ -94118,6 +94126,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-28T02:44:39Z",
+     "worker": "drain-script-run52211169901",
+     "result": "closed by rule: waited on K564 (directly or through a sibling), a failed sub-item of Q81 closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ]
   },
