@@ -95595,7 +95595,7 @@
    "id": "K576",
    "title": "Pure pairing and agreement counts for outside vs self-report records, with the rule on given pairs",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-28T04:45:07Z",
@@ -95663,6 +95663,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-28T06:33:52Z",
+     "worker": "tier-claude-haiku-5-5-run52240160288",
+     "result": "tier: one retry, told why: reviewer: reject: The updated rule() never checks for null readings without a reason, so it never returns a 'fails' verdict as required.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ]
   },
