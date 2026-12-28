@@ -4179,3 +4179,5 @@ from worker.test_graph_q_view import TestGraphView  # noqa: E402, F401   # GPT #
 from worker.test_provenance import TestProvenance  # noqa: E402, F401
 from worker.test_spine import TestSpine  # noqa: E402, F401
 
+
+from worker.test_relation_gate import EvidenceRelation  # noqa: E402, F401
