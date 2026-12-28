@@ -94929,7 +94929,7 @@
    "id": "K572",
    "title": "Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-28T01:59:24Z",
@@ -95078,6 +95078,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-28T06:38:59Z",
+     "worker": "drain-script-run52240836019",
+     "result": "closed by rule: failed sub-item of G7 (parent live); last: tier (claude-haiku-5-5): PR #908 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The item says to delete the `git log --format=%h %s` call, but the diff keeps a git log call and changes its format to `--format=%h`, which alters the 'Commits on main' output and",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -95085,7 +95093,7 @@
    "id": "K573",
    "title": "Q93: rule() in the verdict experiment checks run()'s own output against the fixed archive/merge/keep rule",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-28T01:59:24Z",
@@ -95205,6 +95213,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-28T06:38:59Z",
+     "worker": "drain-script-run52240836019",
+     "result": "closed by rule: failed sub-item of Q93 (parent live); last: tier (claude-haiku-5-5): PR #909 not merged: model verdict: reject; model: The diff depends on run() returning a dict with a 'verdicts' key, but that shape is not shown in the diff, so I cannot confirm rule(run()) returns 'holds' rather than 'invalid' (the test's KeyError risk is also unverified), and the item says to reject when in doubt",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -95212,7 +95228,7 @@
    "id": "K574",
    "title": "Run experiment workflow_verdict (Q93)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-28T01:59:24Z",
@@ -95250,6 +95266,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-28T06:38:59Z",
+     "worker": "drain-script-run52240836019",
+     "result": "closed by rule: waited on K573 (directly or through a sibling), a failed sub-item of Q93 closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ]
   },
