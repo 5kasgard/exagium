@@ -96215,7 +96215,7 @@
    "id": "K579",
    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-28T06:39:58Z",
@@ -96284,6 +96284,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The test is placed in a new class MovesFromRuns instead of the required class Digest, and it asserts (2, 1) instead of the required one move and one lease expiry, since its lease-lost record is also counted as a move. The function also counts every in-window record as a move, an unrequested semantic, and the diff does not show that runner/records.py was read."
+     ],
+     "at": "2026-12-28T08:36:53Z",
+     "worker": "tier-claude-haiku-5-5-run52257925667",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #919 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The test is placed in a new class MovesFromRuns instead of the required class Digest, and it asserts (2, 1) instead of the required one move and one lease expiry, since its lease-lost record is also counted as a",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ]
   },
