@@ -94445,7 +94445,7 @@
    "id": "K570",
    "title": "Adoption rule for the outside record: rule() holds or fails on unexplained missingness and overhead below 1% of p50 (1.8 s), and the experiment is registered",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-28T01:59:24Z",
@@ -94481,7 +94481,17 @@
     "experiment": 0.481
    },
    "work_types_key": "2080bd033a1fd079",
-   "work_types_at": "2026-12-28T01:59:33Z"
+   "work_types_at": "2026-12-28T01:59:33Z",
+   "runs": [
+    {
+     "at": "2026-12-28T02:11:50Z",
+     "worker": "generator-run52207386018",
+     "result": "decision model p=0.890; controls 0.996/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K571",
