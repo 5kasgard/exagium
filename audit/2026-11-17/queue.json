@@ -93011,7 +93011,7 @@
    "id": "K560",
    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records, with one test",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-27T08:39:21Z",
@@ -93099,6 +93099,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The item required reading runner/records.py for the exact field names, outcome values and timestamp format before writing code, but nothing in the diff shows that was done: 'at', 'outcome', 'lost_lease', 'merged', 'failed' and the ISO Z timestamp are unverified guesses, so the function and test may not match the real run records."
+     ],
+     "at": "2026-12-28T01:04:30Z",
+     "worker": "tier-claude-haiku-5-5-run52199287903",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #889 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The item required reading runner/records.py for the exact field names, outcome values and timestamp format before writing code, but nothing in the diff shows that was done: 'at', 'outcome', 'lost_lease', 'merged",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
