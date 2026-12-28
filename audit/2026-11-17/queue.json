@@ -96738,7 +96738,7 @@
    "id": "K583",
    "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py, keyed from the ledger's own record format",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-28T07:17:35Z",
@@ -96860,6 +96860,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The helper's keys ('engine' = \"anthropic\", 'usage' with 'total_tokens', 'kept') are asserted in comments but not verified against worker/source_ledger.py or router/engines.py, which the item required reading first, and the requested python3 -m unittest output is missing."
+     ],
+     "at": "2026-12-28T19:00:30Z",
+     "worker": "tier-claude-haiku-5-5-run52363604197",
+     "result": "tier (claude-haiku-5-5): PR #932 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The helper's keys ('engine' = \"anthropic\", 'usage' with 'total_tokens', 'kept') are asserted in comments but not verified against worker/source_ledger.py or router/engines.py, which the item required reading first, and the requested python3 -m unittest output is missing.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
