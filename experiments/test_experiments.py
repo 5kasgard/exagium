@@ -3306,6 +3306,14 @@ class OutsideCompare(unittest.TestCase):
         self.assertEqual(jm["agree_share"], 0.0)
         self.assertEqual(jm["missing"]["self"], {})
 
+    def test_observer_arms(self):
+        import outside_compare as m
+        bare = ["python3", "-I", "-c", "import subprocess,sys\nsubprocess.run([sys.executable,'-I','-c','pass'])"]
+        r = m.run(n=2, bare_argv=bare)
+        for k in ("telemetry_off_median_s", "telemetry_on_median_s"):
+            self.assertIsInstance(r[k], (int, float))
+        self.assertAlmostEqual(r["observer_effect"], r["telemetry_on_median_s"] - r["telemetry_off_median_s"], places=5)
+
 
 if __name__ == "__main__":
     unittest.main()

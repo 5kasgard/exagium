@@ -1,5 +1,10 @@
 """Agreement between a run's own telemetry (run_one.Telemetry) and the outside measurement of the same run (run_outside.measure).
 agree() is a pure function; no experiment is run from here (K559)."""
+from statistics import median
+import os
+import run_outside
+
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 PLAN = ("Per run: the self-report's run()-only CPU must be at most the outside process tree's user+sys CPU plus calibrated overhead, "
         "and its wall time at most the outside wall time. Null with a reason where either side is unreadable. "
@@ -63,11 +68,33 @@ OVERHEAD_LIMIT_S = 0.01 * 180   # 1% of the 180 s run: 1.8 s
 NOT_BUILT = "telemetry-off runner not built"
 
 
-def run():
+BARE_ARGV = ["python3", "-I", "-c", "pass"]
+WRAPPED = ("import subprocess, sys\nsys.path.insert(0, %r)\nimport run_one\n"
+           "t = run_one.Telemetry()\nt.start()\nsubprocess.run(%r)\nt.stop('returned')\n")
+
+
+def _arm(argv, n):
+    """(walls, median of the n outside wall_s readings); the median is None unless every reading is numeric."""
+    walls = [run_outside.measure(argv, 30)["wall_s"] for _ in range(n)]
+    ok = [w for w in walls if _num(w)]
+    return walls, (median(ok) if len(ok) == n else None)
+
+
+def run(n=20, bare_argv=BARE_ARGV):
+    bare_argv = list(bare_argv)
+    off, off_med = _arm(bare_argv, n)
+    on, on_med = _arm(["python3", "-I", "-c", WRAPPED % (HERE, bare_argv)], n)
+    if off_med is None or on_med is None:
+        effect, cost, reason = None, None, "an outside wall_s reading was unreadable in one arm"
+    else:
+        effect = round(on_med - off_med, 6)
+        cost = round(sum(b - a for a, b in zip(off, on)) / n, 6)
+        reason = None
     return {"experiment": "outside_compare", "pairs": [],
             "calibration": None, "calibration_reason": "no calibration record attached to this result",
-            "observer_effect": None, "observer_effect_reason": NOT_BUILT,
-            "cost_per_run": None, "cost_per_run_reason": NOT_BUILT}
+            "telemetry_off_median_s": off_med, "telemetry_on_median_s": on_med,
+            "observer_effect": effect, "observer_effect_reason": reason,
+            "cost_per_run": cost, "cost_per_run_reason": reason}
 
 
 def rule(r):
@@ -89,5 +116,14 @@ def rule(r):
         return {"verdict": "fails", "why": f"overhead unknown: {r.get('calibration_reason') or 'no calibration record'}"}
     if overhead >= OVERHEAD_LIMIT_S:
         return {"verdict": "fails", "why": f"overhead {overhead} s is not below {OVERHEAD_LIMIT_S} s (1% of 180 s)"}
+    extra = ""
+    if "observer_effect" in r:
+        obs, off = r["observer_effect"], r.get("telemetry_off_median_s")
+        if not _num(obs) or not _num(off) or not off:
+            return {"verdict": "fails", "why": f"observer effect unknown: {r.get('observer_effect_reason')!r}"}
+        if obs >= 0.01 * off:
+            return {"verdict": "fails", "why": f"observer effect {obs} s is at or above 1% of the telemetry-off median {off} s"}
+        extra = (f"; observer effect {obs} s ({100 * obs / off:.2f}% of telemetry-off median {off} s); "
+                 f"added cost per run {r.get('cost_per_run')} s")
     return {"verdict": "holds", "why": f"{len(pairs)} pairs; agreement share {share}; every missing reading explained; "
-                                        f"overhead {overhead} s is below {OVERHEAD_LIMIT_S} s"}
+                                        f"overhead {overhead} s is below {OVERHEAD_LIMIT_S} s" + extra}
