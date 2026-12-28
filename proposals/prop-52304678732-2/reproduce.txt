@@ -1,0 +1,12 @@
+FAILED: prop-52304678732-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 119, in <module>
+    main()
+  File "/w/train.py", line 75, in main
+    F = features(v)
+        ^^^^^^^^^^^
+  File "/w/train.py", line 61, in features
+    count3 = (ar > 3.0 * sd_r).sum(axis=1).astype(np.float64)
+              ^^^^^^^^^^^^^^^
+ValueError: operands could not be broadcast together with shapes (4000,64) (4000,) 
+
