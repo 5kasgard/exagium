@@ -1,0 +1,35 @@
+{
+  "id": "2026-12-29-open-artifact-discovery",
+  "started_at": "2026-12-28T23:15:48Z",
+  "finished_at": "2026-12-28T23:15:48Z",
+  "harness": "ChatGPT",
+  "summary": "Proposed repository-wide pinned artifact observation independent of edit allowlist, while preserving alternate rankers. 1,259 vs 994 explicit paths retrieved; 531 vs 532 masked final; early mixed 477. Independent reviewer confirmed 8 focused tests on 58150b8. Recorded scoped authority transition based on 34 keyed holds across 32 items; median 21.64h across 31 recorded exits, descriptive. No guard change, keyed merge, or paid call.",
+  "participants": [
+    {
+      "author": "author:chatgpt-openai",
+      "role": "author",
+      "targets": [
+        "PR #941",
+        "audit/notes/2026-12-29/2026-12-29-owner-scope-transition.md"
+      ]
+    }
+  ],
+  "commits": [
+    "bef7107d4574d6fe54b079b4ba79924b141dd210",
+    "58150b8be1262fa9e15e205820d53d5959e18e4a",
+    "24cdf99bbb2a6f5747598bab9f19ae93923b3ba2",
+    "f1fc1fb84425105d790e45bee0390b2e52166834"
+  ],
+  "files": [
+    "worker/repo_index.py",
+    "worker/split.py",
+    "worker/code_job.py",
+    "worker/test_backlog.py",
+    "worker/README.md",
+    "experiments/open_artifact_discovery/PLAN.md",
+    "experiments/open_artifact_discovery/replay.py",
+    "experiments/open_artifact_discovery/RESULT.md",
+    "experiments/open_artifact_discovery/result.json",
+    "audit/notes/2026-12-29/2026-12-29-owner-scope-transition.md"
+  ]
+}
