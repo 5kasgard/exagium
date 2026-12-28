@@ -42,8 +42,8 @@ the new step so that this reason cannot recur, e.g. name the existing test to up
 as context, and cut smaller only when size was the reason):
 {history}
 
-THE PARTS MOST RELATED TO THIS ITEM (module purpose, functions with their first docstring line, and the tests that
-cover them; from worker/repo_index.py):
+THE PARTS MOST RELATED TO THIS ITEM (module purpose, approximate callable signatures and first docstring lines,
+and syntactic test import references, not test coverage; from worker/repo_index.py):
 {parts}
 
 ALL CODE FILES (path, lines):
