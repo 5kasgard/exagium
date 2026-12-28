@@ -1682,7 +1682,8 @@ class NativeConstruction(unittest.TestCase):
                 lambda d: d.update(digests=[]),
                 lambda d: d["candidates"]["sat-walksat"]["code"].update({"train.py": "bad"}),
                 lambda d: d["candidates"]["sat-walksat"].update(invalid=True),
-                lambda d: d["candidates"]["sat-walksat"].update(counter_exit=[0, 1]))):
+                lambda d: d["candidates"]["sat-walksat"].update(counter_exit=[0, 1]),
+                lambda d: d["candidates"]["sat-walksat"]["items"][0].update(score="invalid"))):
             with self.subTest(idx=idx):
                 p = self.evidence("sat", "sat-walksat", alter)
                 m, sha = self.nc.freeze("sat", [p], self.root / str(idx), variants=2)
@@ -1698,11 +1699,39 @@ class NativeConstruction(unittest.TestCase):
             self.assertEqual(m["status"], "abstain")
             self.assertEqual(m["reason"], "no compatible source with an applicable mutation")
 
+    def mock_runner(self, args, check=True):
+        from pathlib import Path
+        nc = self.nc
+        task = args[args.index("--task") + 1]
+        t, _ = nc.contract(task)
+        tail = args[args.index("--cand") + 1:]
+        paths = []
+        for arg in tail:
+            if arg.startswith("--"):
+                break
+            paths.append(arg)
+        cs = [nc.R.cand(p) for p in paths]
+        out = Path(args[args.index("--out") + 1])
+        if args[3] == "reproduce":
+            value = [dict(candidate=c["name"], task=task, lane="pure",
+                          identical=True, sha256=["1" * 64] * 2) for c in cs]
+        else:
+            value = dict(task=task, split="dev", n=t["card"]["items"]["dev"],
+                         metric=t["card"]["metric"], floor=dict(baseline=t["card"]["floor"]),
+                         rounds=int(args[args.index("--rounds") + 1]),
+                         digests=nc.R.digests(t, cs),
+                         candidates={c["name"]: dict(code=nc.hashes(nc.source(c["dir"], t["card"])),
+                                                     weights_sha256="1" * 64) for c in cs})
+        out.write_text(json.dumps(value))
+
     def test_execute_only_native_runner_and_baselines(self):
         from unittest.mock import patch
         out, m, sha = self.frozen("drift", "online-logreg")
-        with patch.object(self.nc.subprocess, "run") as run:
+        with patch.object(self.nc.subprocess, "run", side_effect=self.mock_runner) as run:
             self.nc.execute(out, sha, self.root / "built")
+        result = self.nc.read_json(out / "execution.json")
+        self.assertEqual(result["status"], "outputs_matched")
+        self.assertEqual(result["evaluation_sha256"], self.nc.R.sha_file(str(out / "evaluation.json")))
         self.assertEqual(run.call_count, 2)
         a, b = [x.args[0] for x in run.call_args_list]
         self.assertEqual(a[2], str(self.nc.REPO / "runner" / "run.py"))
@@ -1728,6 +1757,40 @@ class NativeConstruction(unittest.TestCase):
             p = out / "candidates" / m["mutations"][0]["candidate"] / "train.py"
             p.write_bytes(p.read_bytes() + b"\n# changed")
             with self.assertRaisesRegex(ValueError, "frozen candidate changed"):
+                self.nc.execute(out, sha, self.root)
+            run.assert_not_called()
+
+
+    def test_output_identity_and_between_stage_mutation_fail_closed(self):
+        from unittest.mock import patch
+        out, m, sha = self.frozen()
+        def bad_weights(args, check=True):
+            self.mock_runner(args, check)
+            if args[3] == "evaluate":
+                p = out / "evaluation.json"
+                d = self.nc.read_json(p)
+                d["candidates"][m["parent"]["name"]]["weights_sha256"] = "2" * 64
+                p.write_text(json.dumps(d))
+        with patch.object(self.nc.subprocess, "run", side_effect=bad_weights):
+            with self.assertRaisesRegex(ValueError, "differs from reproduced"):
+                self.nc.execute(out, sha, self.root)
+        self.assertFalse((out / "execution.json").exists())
+        out, m, sha = self.frozen(suffix="b")
+        def changed(args, check=True):
+            self.mock_runner(args, check)
+            p = out / "candidates" / m["parent"]["name"] / "train.py"
+            p.write_bytes(p.read_bytes() + b"\n# changed between stages")
+        with patch.object(self.nc.subprocess, "run", side_effect=changed) as run:
+            with self.assertRaisesRegex(ValueError, "frozen candidate changed"):
+                self.nc.execute(out, sha, self.root)
+            self.assertEqual(run.call_count, 1)
+
+    def test_dangling_output_symlink_is_refused(self):
+        from unittest.mock import patch
+        out, _, sha = self.frozen()
+        (out / "evaluation.json").symlink_to(self.root / "not-created")
+        with patch.object(self.nc.subprocess, "run") as run:
+            with self.assertRaisesRegex(ValueError, "outputs already exist"):
                 self.nc.execute(out, sha, self.root)
             run.assert_not_called()
 
