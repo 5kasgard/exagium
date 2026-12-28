@@ -97207,7 +97207,7 @@
    "id": "K585",
    "title": "Paired outside vs self-report runs of the calibration no-op, via run_outside, in outside_compare.run()",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-28T08:52:06Z",
@@ -97335,6 +97335,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-28T22:46:56Z",
+     "worker": "drain-script-run52401786331",
+     "result": "closed by rule: failed sub-item of Q105 (parent live); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: run() no longer includes the required \"experiment\" field and may break rule() and existing tests",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -98058,7 +98066,7 @@
    "id": "K593",
    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records, with one test",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-28T15:34:16Z",
@@ -98171,6 +98179,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-28T22:46:56Z",
+     "worker": "drain-script-run52401786331",
+     "result": "closed by rule: failed sub-item of G7 (parent live); last: tier (claude-haiku-5-5): PR #935 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The docstring says the keys, outcome values and timestamp format were copied from runner/run.py, but the diff shows no evidence of that and the writer is not in the change, so the",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -98183,7 +98199,7 @@
    "id": "K594",
    "title": "Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-28T15:34:16Z",
@@ -98315,6 +98331,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-28T22:46:56Z",
+     "worker": "drain-script-run52401786331",
+     "result": "closed by rule: failed sub-item of G7 (parent live); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: Existing Digest test still expects moves counted from commit subjects and hasn't been updated to use run records, so the test suite will fail",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -98327,7 +98351,7 @@
    "id": "K595",
    "title": "Q93: workflow_verdict rule() fails on any deploy row not kept and on any verdict word outside keep/merge/archive",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-28T15:34:16Z",
@@ -98484,6 +98508,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-28T22:46:56Z",
+     "worker": "drain-script-run52401786331",
+     "result": "closed by rule: failed sub-item of Q93 (parent live); last: tier (claude-haiku-5-5): PR #937 not merged: model verdict: reject; model: The item says fails when a -deploy.yml row has any verdict other than keep, but rule() also accepts merge for deploy rows, which contradicts the spec and is justified only by a docstring rationale.; parked for a smaller split",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -98496,7 +98528,7 @@
    "id": "K596",
    "title": "Run experiment workflow_verdict (Q93)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-28T15:34:16Z",
@@ -98534,6 +98566,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-28T22:46:56Z",
+     "worker": "drain-script-run52401786331",
+     "result": "closed by rule: waited on K595 (directly or through a sibling), a failed sub-item of Q93 closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "work_types": {
