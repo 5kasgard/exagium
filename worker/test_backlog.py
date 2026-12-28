@@ -513,3 +513,28 @@ class Drain(unittest.TestCase):
             r = subprocess.run([sys.executable, "-I", os.path.join(here, "drain.py"), wt, "--apply"], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr[-600:])
             self.assertEqual(json.loads(r.stdout)["closes"], 0)
+
+
+class GapFiling(unittest.TestCase):
+    def test_failing_checker_not_file_passing_filed_once(self):
+        """K592: a gap is filed as a research item only when its checker passes on the spec card's reference tool."""
+        import generate as G
+        q = {"items": []}
+        gap = lambda ref: {"id": "G1", "question": "Does tool X beat Y on small tables?", "spec": {"reference_tool": ref}}
+        calls = []
+        ct = lambda ref: (calls.append(ref), {"pass": ref == "tool-a", "reason": "boom" if ref != "tool-a" else ""})[1]
+        with mock.patch.object(G.Q, "sync"), mock.patch.object(G.Q, "load", return_value=q), \
+                mock.patch.object(G.Q, "save"), mock.patch.object(G.Q, "commit_push", return_value=True):
+            filed, why = G.file_gap("wt", gap("tool-b"), check_tool=ct)
+            self.assertIsNone(filed)
+            self.assertIn("checker failed", why)
+            self.assertEqual(calls, ["tool-b"])
+            self.assertEqual(q["items"], [])
+            filed, why = G.file_gap("wt", gap("tool-a"), check_tool=ct)
+            self.assertEqual(filed, "R1")
+            self.assertIsNone(why)
+            filed, why = G.file_gap("wt", gap("tool-a"), check_tool=ct)
+            self.assertIsNone(filed)
+            self.assertEqual(why, "already filed")
+        self.assertEqual(len(q["items"]), 1)
+        self.assertEqual(calls.count("tool-a"), 2)

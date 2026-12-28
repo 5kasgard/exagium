@@ -125,6 +125,37 @@ def next_rid(q):
     return max(n, default=0) + 1
 
 
+def file_gap(wt, gap, check_tool=None):
+    """K592: a gap record from the scan is filed as a research item only after its checker (tool_gap.check_tool) passes
+    on the spec card's reference tool. Otherwise the gap stays unfiled and the failure reason is returned (and printed)."""
+    if not isinstance(gap, dict) or not isinstance(gap.get("spec"), dict):
+        return None, "no spec card"
+    if check_tool is None:
+        import tool_gap
+        check_tool = tool_gap.check_tool
+    result = check_tool(gap["spec"].get("reference_tool"))
+    if not isinstance(result, dict) or not result.get("pass"):
+        why = "checker failed: " + str(result.get("reason") if isinstance(result, dict) else result)
+        print(f"file_gap: {gap.get('id')} not filed ({why})")
+        return None, why
+    Q.sync(wt)
+    q = Q.load(wt)
+    if any((i.get("research") or {}).get("question") == gap.get("question") for i in q["items"]):
+        return None, "already filed"
+    rid = f"R{next_rid(q)}"
+    q["items"].append({"id": rid, "title": gap["question"][:160], "kind": "test", "status": "proposed",
+                       "origin": "generated", "research": {"question": gap["question"], "queries": gap.get("queries", [])},
+                       "touches": [f"research/cards/{rid}.md"], "refs": [f"gap {gap.get('id')}", "queue K592"],
+                       "next": f"Worker job (research): literature card for gap {gap.get('id')}",
+                       "severity": "minor", "needs": "free", "cost": 0, "value": gap.get("value", "medium"),
+                       "blocked_by": [], "batch": gap.get("batch", "B3")})
+    Q.save(wt, q)
+    if not Q.commit_push(wt, f"generator: {rid} filed from gap {gap.get('id')} (K592)"):
+        return None, "push failed"
+    print(f"file_gap: {gap.get('id')} filed as {rid}")
+    return rid, None
+
+
 ASK_RESEARCH = ("Pair {k}: would published research that answers its QUESTION directly inform or change its ITEM's NEXT STEP? "
                 "Off-topic, too vague to search, or about something the item does not need: no.")
 
