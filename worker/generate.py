@@ -16,7 +16,7 @@ it: "accept" -> open, "reject" -> parked. Steps:
 Caps: MAX_PER_DAY generated items per UTC day. Nothing here runs model text; the queue changes go through
 queue_ops' compare-and-push and render.py's transition check.
 """
-import datetime as dt, json, os, re, sys, time, urllib.request
+import datetime as dt, hashlib, json, os, re, sys, time, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 import importlib.util
@@ -180,25 +180,82 @@ def _actor():
     return f"generator-run{os.environ.get('GITHUB_RUN_ID', 'local')}"
 
 
+def event_ref(item, ordinal):
+    """Content-address one queue event, without claiming that the logger was correct."""
+    if type(ordinal) is not int or ordinal < 0:
+        return None
+    iid, runs = item.get("id"), item.get("runs")
+    if not isinstance(iid, str) or not iid or not isinstance(runs, list) or ordinal >= len(runs):
+        return None
+    if not isinstance(runs[ordinal], dict):
+        return None
+    try:
+        encoded = json.dumps(runs[ordinal], sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+                             allow_nan=False).encode("utf-8")
+    except (ValueError, TypeError, UnicodeError):
+        return None
+    return {"item": iid, "ordinal": ordinal, "sha256": hashlib.sha256(encoded).hexdigest()}
+
+
+def resolve_event(q, ref):
+    """Resolve only an exact, unambiguous observation in this snapshot."""
+    if not isinstance(ref, dict) or set(ref) != {"item", "ordinal", "sha256"}:
+        return None
+    matches = [i for i in q["items"] if i.get("id") == ref["item"]]
+    if len(matches) != 1 or event_ref(matches[0], ref["ordinal"]) != ref:
+        return None
+    return matches[0]["runs"][ref["ordinal"]]
+
+
+def move_derived(wt, ids, derive):
+    """Trusted caller supplies a pure relation (q, item) -> (outcome, reason, refs) or None.
+    Re-evaluate after every sync; an unresolved source or ambiguous target cannot advance.
+    This is a queue decision operation, not authority to execute submitted code."""
+    def decision(q, i, _k):
+        candidate = derive(q, i)
+        if not isinstance(candidate, (list, tuple)) or len(candidate) != 3:
+            return None
+        outcome, reason, refs = candidate
+        if (outcome not in ("accept", "reject") or not isinstance(reason, str) or not reason.strip()
+                or not isinstance(refs, (list, tuple)) or not refs):
+            return None
+        if any(resolve_event(q, ref) is None or ref["item"] == i["id"] for ref in refs):
+            return None
+        if len({(ref["item"], ref["ordinal"]) for ref in refs}) != len(refs):
+            return None
+        return outcome, "derived decision: " + reason, {"derived_from": list(refs)}
+    return _move_decisions(wt, ids, decision)
+
+
 def move_all(wt, ids, outcomes, ps):
+    def decision(_q, _i, k):
+        return outcomes[k], f"decision model p={ps[k + 2]:.3f}; controls {ps[0]:.3f}/{ps[1]:.3f}", {}
+    return _move_decisions(wt, ids, decision)
+
+
+def _move_decisions(wt, ids, decision):
     moved = []
     for k, rid in enumerate(ids):
         for _ in range(Q.TRIES):
             Q.sync(wt)
             q = Q.load(wt)
-            i = next(x for x in q["items"] if x["id"] == rid)
-            if i["status"] != "proposed":
+            matches = [x for x in q["items"] if x.get("id") == rid]
+            if len(matches) != 1 or matches[0]["status"] != "proposed":
                 break
+            i = matches[0]
+            verdict = decision(q, i, k)
+            if verdict is None:
+                break
+            outcome, reason, extra = verdict
             old = i["status"]
-            new = T.next_status(old, outcomes[k])
+            new = T.next_status(old, outcome)
             i["status"] = new
-            if i.get("experiment") and not i.get("touches"):   # run items born with touches [] (K71): render.py refused opening
-                i["touches"] = [run_touches(i["experiment"]["name"])]   # them, and every split run crashed (2026-11-25 idle logs)
-            Q.event(i, _actor(), outcomes[k], old, new,
-                    f"decision model p={ps[k + 2]:.3f}; controls {ps[0]:.3f}/{ps[1]:.3f}")
+            if i.get("experiment") and not i.get("touches"):   # K71: render.py refused opening run items with no touches
+                i["touches"] = [run_touches(i["experiment"]["name"])]
+            Q.event(i, _actor(), outcome, old, new, reason, **extra)
             Q.save(wt, q)
-            if Q.commit_push(wt, f"generator gate: {rid} {outcomes[k]} -> {i['status']}"):
-                moved.append((rid, outcomes[k]))
+            if Q.commit_push(wt, f"generator gate: {rid} {outcome} -> {i['status']}"):
+                moved.append((rid, outcome))
                 break
     return moved
 

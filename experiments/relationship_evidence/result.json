@@ -1,0 +1,75 @@
+{
+  "pairs": 70,
+  "run_statuses": {
+    "open": 2,
+    "parked": 4,
+    "done": 63,
+    "escalated": 1
+  },
+  "counterfactual": {
+    "accept->abstain": 64,
+    "reject->abstain": 1,
+    "accept->reject": 3,
+    "accept->accept": 2
+  },
+  "abstention_first_diagnostic": {
+    "missing_or_mismatched_code_experiment": 48,
+    "other_history_or_pair_condition": 17
+  },
+  "reversals": [
+    {
+      "run": "K458",
+      "source": "K457",
+      "old": "accept",
+      "derived": "reject",
+      "refs": [
+        {
+          "item": "K457",
+          "ordinal": 0,
+          "sha256": "d26b71ba1dc18f8a5ad4b5ab39b48b9338f2753037a0e67bc452e441c7c69d64"
+        },
+        {
+          "item": "K457",
+          "ordinal": 1,
+          "sha256": "de0d15cb26f681c685917be569bd7a75dfd5c3eb5be34e8f74efb05d00a495f3"
+        }
+      ]
+    },
+    {
+      "run": "K484",
+      "source": "K483",
+      "old": "accept",
+      "derived": "reject",
+      "refs": [
+        {
+          "item": "K483",
+          "ordinal": 0,
+          "sha256": "5783ff0ecd7a8916862ce846ce405f09beed30f7dbb3faca47e62aeeeba8530a"
+        },
+        {
+          "item": "K483",
+          "ordinal": 1,
+          "sha256": "002ec9e2dda0b43d9d1ab1eb2ea4ee5589cd941930c2b5c5569639021c5516b9"
+        }
+      ]
+    },
+    {
+      "run": "K587",
+      "source": "K586",
+      "old": "accept",
+      "derived": "reject",
+      "refs": [
+        {
+          "item": "K586",
+          "ordinal": 0,
+          "sha256": "12e47072ae6c21e6187b09b8de5af362a5637cebbb57a12002db0ee992b87789"
+        },
+        {
+          "item": "K586",
+          "ordinal": 1,
+          "sha256": "427e556f60e07fafd02058909eb9b6329ca0423984eafaa828e00f30b323c0bc"
+        }
+      ]
+    }
+  ]
+}

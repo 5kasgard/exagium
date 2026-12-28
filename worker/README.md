@@ -79,3 +79,6 @@ the `worker-runs` branch (`ledger/`, `digest/`).
 a failed push counted as done; unchecked model text could land on main; a failing item burnt budget hourly), all fixed;
 gpt-oss-120b (router-runs `reviews/44290632002`): 3 of 8 points held (neuron cap not projected, false double claims
 after a lease expiry, a lenient pointer check; the first two fixed), 5 rejected with reasons in the queue's P8 notes.
+
+
+**Evidence-conditioned generated decisions.** `generate.move_derived` resolves exact queue-event references and recomputes the trusted relation on each compare-and-push retry. `split.paired_gate` uses it for generated code/run siblings at creation and regate; it records inherited evidence instead of inventing a model score. Missing or incompatible histories abstain. See `experiments/relationship_evidence/RESULT.md` for retrospective limitations; this does not change dispatcher readiness or imply autonomous relation synthesis.

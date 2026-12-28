@@ -343,18 +343,91 @@ def gate_fn_achieved(calls):
     return lambda pr: G.decide(pr, calls, ask=ASK_ACHIEVED, label="OUTCOMES", next_len=3000)   # the pass rules sit past 600 chars
 
 
+def paired_gate(q, run):
+    """Derive the run's gate from its exact generated code sibling, not mutable status.
+    Missing/contradictory history and later owner overrides are not new model verdicts."""
+    blockers, exp, parent = run.get("blocked_by"), run.get("experiment"), run.get("split_from")
+    if (run.get("origin") != "generated" or run.get("code") or not isinstance(parent, str) or not parent
+            or not isinstance(exp, dict) or not isinstance(exp.get("name"), str) or not exp["name"]
+            or not isinstance(blockers, list) or len(blockers) != 1 or blockers[0] == run.get("id")):
+        return None
+    matches = [i for i in q["items"] if i.get("id") == blockers[0]]
+    if len(matches) != 1:
+        return None
+    source = matches[0]
+    code, history = source.get("code"), source.get("runs")
+    if (source.get("origin") != "generated" or source.get("split_from") != parent or source.get("experiment")
+            or not isinstance(code, dict) or code.get("experiment") != exp["name"]
+            or not isinstance(history, list) or any(not isinstance(e, dict) for e in history)):
+        return None
+    gates = [(n, e) for n, e in enumerate(history) if e.get("outcome") in ("accept", "reject")]
+    if len(gates) != 1:
+        return None
+    n, gate = gates[0]
+    outcome = gate["outcome"]
+    target = T.next_status("proposed", outcome)
+    if (gate.get("from") != "proposed" or gate.get("to") != target
+            or not str(gate.get("worker", "")).startswith("generator-run")
+            or not str(gate.get("result", "")).startswith("decision model p=")):
+        return None
+    refs = [G.event_ref(source, n)]
+    status = source.get("status")
+    # Follow the recorded transition chain after the gate. Notes without a
+    # transition do not change state, but partial/contradictory chains abstain.
+    state = target
+    last = None
+    for j, e in enumerate(history[n + 1:], n + 1):
+        frm, to, action = e.get("from"), e.get("to"), e.get("outcome")
+        if action is not None and not isinstance(action, str):
+            return None
+        known = any(action == o for _, o in T.TABLE)
+        if frm is None and to is None:
+            if known:
+                return None
+            continue
+        if frm != state or to not in T.STATES:
+            return None
+        expected = T.TABLE.get((frm, action))
+        if to != expected and (known or to != frm):
+            if not (expected == "open" and to == "escalated" and action in ("failed", "lease_expired", "lost")):
+                return None
+        if to != frm:
+            last = (j, e)
+            refs.append(G.event_ref(source, j))
+        state = to
+    if state != status:
+        return None
+    if outcome == "reject":
+        if status == "parked" and last is None:
+            return "reject", "source code gate rejected", refs
+        if (status == "done" and last is not None and last[1].get("from") == "parked"
+                and str(last[1].get("worker", "")).startswith("drain-script")
+                and all(e.get("to") in (None, "parked", "done") for e in history[n + 1:])):
+            return "reject", "source code gate rejected; later administratively drained", refs
+        return None
+    if status == "parked" and last is not None:
+        return "reject", "source code gate accepted but subsequently parked", refs
+    if status == "done":
+        if last is None or last[1].get("outcome") not in ("merged", "confirm", "solved"):
+            return None
+    elif status not in ("open", "in progress", "review", "escalated", "waiting on the owner", "blocked", "scheduled"):
+        return None
+    # An intervening park or owner settlement invalidates inherited acceptance.
+    if any(e.get("to") in ("parked", "proposed") or e.get("outcome") in
+           ("decide_done", "decide_open", "park", "decide_blocked", "decide_scheduled", "decide_owner")
+           for e in history[n + 1:]):
+        return None
+    return "accept", "source code gate accepted", refs
+
+
 def regate(wt, decide_fn, calls):
     """Sub-items still 'proposed' (a withheld gate) are gated again."""
     Q.sync(wt)
     q = Q.load(wt)
     by = {i["id"]: i for i in q["items"]}
-    follow = []   # a run item follows its code item's gate: accepted with it, rejected with it
-    for i in q["items"]:
-        if i.get("status") == "proposed" and i.get("experiment") and i.get("blocked_by"):
-            st = by.get(i["blocked_by"][0], {}).get("status")
-            if st and st != "proposed":
-                follow.append((i["id"], "reject" if st == "parked" else "accept"))
-    moved = G.move_all(wt, [a for a, _ in follow], [o for _, o in follow], [1.0, 0.0] + [1.0] * len(follow)) if follow else []
+    follow = [i["id"] for i in q["items"] if i.get("status") == "proposed"
+              and i.get("experiment") and i.get("blocked_by")]
+    moved = G.move_derived(wt, follow, paired_gate)
     pend = [i for i in q["items"] if i.get("status") == "proposed" and i.get("split_from") in by and i.get("code")][:6]
     if not pend:
         return moved
@@ -431,6 +504,7 @@ def run(wt, repo, out, ask=None, decide_fn=None):
         ps, err = (decide_fn or gate_fn(calls))(pairs)
         outcomes = G.gate_outcomes(ps, len(subs))
         made, runs = [], {}
+        proposed = False
         for _ in range(Q.TRIES):
             Q.sync(wt)
             q = Q.load(wt)
@@ -458,12 +532,13 @@ def run(wt, repo, out, ask=None, decide_fn=None):
                     runs[kid] = rid
             Q.save(wt, q)
             if Q.commit_push(wt, f"splitter: {', '.join(made)} proposed from {', '.join(sorted({p['id'] for p, _ in subs}))}"):
+                proposed = True
                 break
-        if outcomes:   # a run item takes its code item's gate outcome
-            ids = made + [runs[k] for k in made if k in runs]
-            outs = outcomes + [outcomes[made.index(k)] for k in made if k in runs]
-            pss = list(ps[:2]) + list(ps[2:]) + [ps[2 + made.index(k)] for k in made if k in runs]
-            moved = G.move_all(wt, ids, outs, pss)
+        if not proposed:  # the last failed snapshot's IDs may belong to another writer
+            made, runs = [], {}
+        if proposed and outcomes:
+            moved = G.move_all(wt, made, outcomes, ps)
+            moved += G.move_derived(wt, [runs[k] for k in made if k in runs], paired_gate)
         else:
             moved = []
         log.append({"gate": {"p": ps, "error": err, "controls_ok": outcomes is not None}, "made": made, "moved": moved})
