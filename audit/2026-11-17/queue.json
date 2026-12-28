@@ -95680,7 +95680,7 @@
    "id": "K576",
    "title": "Pure pairing and agreement counts for outside vs self-report records, with the rule on given pairs",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-28T04:45:07Z",
@@ -95786,6 +95786,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-28T07:10:25Z",
+     "worker": "tier-claude-haiku-5-5-run52245306952",
+     "result": "tier (claude-haiku-5-5): PR #915 merged; model: The diff adds the requested pure pair_runs with per-pair agree() results, share, and per-side missingness by reason, makes rule() decide on the pairs it is given, leaves run() untouched, and adds the three specified tests with no network, secrets, deletion, subprocess, or eval.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ]
   },
