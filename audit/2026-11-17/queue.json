@@ -96327,7 +96327,7 @@
    "id": "K581",
    "title": "Q93: rule() in the verdict experiment checks run()'s own output against the fixed archive/merge/keep rule",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-28T06:39:58Z",
@@ -96380,11 +96380,26 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/922",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52253295104",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "second",
+     "worker": "worker-52253295104",
+     "at": "2026-12-28T08:35:05Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-52253295104",
-   "claimed_at": "2026-12-28T08:10:38Z",
-   "lease_until": "2026-12-28T10:10:38Z"
+   ]
   },
   {
    "id": "K582",
