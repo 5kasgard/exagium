@@ -208,5 +208,76 @@ class TestProvenance(unittest.TestCase):
             self.assertTrue(os.path.isfile(op))
 
 
+    def _admission_fixture(self):
+        import copy
+        import datetime as dt
+        from pathlib import Path
+        from worker import admission_probe
+
+        source = json.loads((Path(REPO) / "experiments/admission_counterfactual/recorded.snapshot").read_text())
+        by = {i["id"]: i for i in source["items"]}
+        target = copy.deepcopy(by["K517"])
+        target["status"] = "open"
+        return admission_probe, by, target, dt.datetime.fromisoformat(source["as_of"])
+
+    def test_admission_counterfactual_recorded_q103(self):
+        import copy
+        from unittest.mock import patch
+
+        probe, by, target, now = self._admission_fixture()
+        loader = {**by["K515"], "status": "open"}
+        actual = {"items": [target, loader]}
+        dependent = {"items": [{**target, "blocked_by": ["K515"]}, loader]}
+        drained = {"items": [{**target, "blocked_by": ["K515"]}, by["K515"]]}
+        merged = {"items": [{**target, "blocked_by": ["K496"]}, by["K496"]]}
+        missing = {"items": [{**target, "blocked_by": ["MISSING"]}]}
+        snapshots = (actual, dependent, drained, merged, missing)
+        before_bytes = json.dumps(snapshots, sort_keys=True)
+        original = copy.deepcopy(snapshots)
+        with patch("socket.create_connection", side_effect=AssertionError("network")), \
+                patch("subprocess.run", side_effect=AssertionError("process")), \
+                patch("builtins.open", side_effect=AssertionError("file IO")):
+            observed = [probe.compare(actual, q, "K517", now) for q in snapshots]
+            self.assertEqual(observed, [probe.compare(actual, q, "K517", now) for q in snapshots])
+        self.assertEqual(snapshots, original)
+        self.assertEqual(json.dumps(snapshots, sort_keys=True), before_bytes)
+        self.assertEqual([r["after"]["item"]["ready"] for r in observed], [True, False, True, True, False])
+        self.assertIn("K517", observed[1]["no_longer_ready"])
+        self.assertEqual(observed[2]["after"]["item"]["blockers"][0]["closure_class"], "admin_drained")
+        self.assertEqual(observed[3]["after"]["item"]["blockers"][0]["closure_class"], "verified")
+        self.assertEqual(observed[4]["after"]["item"]["blockers"], [
+            {"id": "MISSING", "present": False, "status": None, "closure_class": None}])
+        self.assertEqual(sum(provenance.classify_closure(i) == "admin_drained" for i in by.values()), 6)
+
+    def test_admission_counterfactual_live_claim(self):
+        probe, by, target, now = self._admission_fixture()
+        target = {**target, "blocked_by": ["K496"]}
+        held = {**by["K515"], "status": "in progress", "claimed_by": "worker-test",
+                "lease_until": "2026-12-28T01:00:00Z"}
+        expired = {**held, "lease_until": "2026-12-27T23:00:00Z"}
+        before = {"items": [target, by["K496"], held]}
+        after = {"items": [target, by["K496"], expired]}
+        r = probe.compare(before, after, "K517", now)
+        self.assertFalse(r["before"]["item"]["ready"])
+        self.assertTrue(r["after"]["item"]["ready"])
+        self.assertIn("K517", r["newly_ready"])
+
+    def test_admission_counterfactual_invalid_and_missing(self):
+        probe, by, target, now = self._admission_fixture()
+        present, missing = {"items": [target]}, {"items": []}
+        r = probe.compare(present, missing, "K517", now)
+        self.assertFalse(r["after"]["item"]["present"])
+        self.assertFalse(r["after"]["item"]["ready"])
+        self.assertIn("K517", r["no_longer_ready"])
+        with self.assertRaises(ValueError):
+            probe.compare({"items": [target, target]}, missing, "K517", now)
+        with self.assertRaises(ValueError):
+            probe.compare(present, missing, "K517", now.replace(tzinfo=None))
+        with self.assertRaises(ValueError):
+            probe.compare({}, missing, "K517", now)
+        with self.assertRaises(ValueError):
+            probe.compare(present, missing, "", now)
+
+
 if __name__ == "__main__":
     unittest.main()
