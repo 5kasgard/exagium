@@ -3227,6 +3227,22 @@ class TestSkippedBySource(unittest.TestCase):
             self.assertIn("missing branch worker-runs", m.run(p)["error"])
 
 
+class RunOutside(unittest.TestCase):
+    def test_run_outside_unknown_name(self):
+        """K584: an unknown name exits nonzero, and every null field carries a reason ('None is not true : signal', K531)."""
+        import run_outside
+        with tempfile.TemporaryDirectory() as out:
+            r = run_outside.run_outside("no_such_experiment", out)
+        self.assertNotEqual(r["exit_code"], 0)
+        for f in run_outside.FIELDS:
+            if r[f] is None:
+                self.assertTrue(r["reasons"].get(f), f)
+        if r["signal"] is None:
+            self.assertEqual(r["reasons"]["signal"], "not signalled")
+        else:
+            self.assertIsInstance(r["signal"], int)
+
+
 class OutsideCalibrate(unittest.TestCase):
     def test_rule_all_nulls_is_invalid(self):
         import outside_calibrate as m
