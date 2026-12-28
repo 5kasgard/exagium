@@ -302,6 +302,19 @@ def loop_metrics(q, since, ledgers):
             f"after nothing but calls without an answer or runs that died: {share(retry_yield(q, fortnight, False))} (before: 9, 0.11, 0.00)"]
 
 
+def claude_tokens_per_landed(rows):
+    """K597: pure Claude-tokens-per-landed-finding helper. Takes plain rows in the ledger's written record format:
+    'engine' and 'usage'/'total_tokens' exactly as router/engines.py anthropic_call writes them (engine "anthropic",
+    usage dict holding total_tokens), and the 'kept' flag as worker/source_ledger.py record() writes it (the ledger
+    marks a finding kept, not accepted). Sums total_tokens over rows with engine "anthropic" and divides by the count
+    of those Claude rows that are kept (landed); None when no Claude row landed. Reads no file, makes no call."""
+    claude = [r for r in rows if r.get("engine") == "anthropic"]
+    landed = [r for r in claude if r.get("kept")]
+    if not landed:
+        return None
+    return sum(int((r.get("usage") or {}).get("total_tokens") or 0) for r in claude) / len(landed)
+
+
 def cost_per_accepted(rows):
     """K490: per pool, the total usd, the count of accepted rows, and usd per accepted item (None when none was accepted).
     Takes plain rows {'pool', 'usd', 'accepted'}; reads no file and makes no call. Sorted by pool name."""
