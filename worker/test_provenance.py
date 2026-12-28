@@ -399,7 +399,16 @@ class TestProvenance(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     session.apply((a,), "bad", op)
                 self.assertEqual((session.events, session.state_count, session.retained_bytes), before)
+            class MisleadingLength(list):
+                def __len__(self): return 0
+            with self.assertRaises(ValueError):
+                session.apply((a,), "subclass", lambda _: MisleadingLength([b"ab"] * 4))
+            with self.assertRaises(ValueError):
+                session.apply(MisleadingLength([a]), "subclass", lambda _: self.fail("input subclass invoked"))
+            self.assertEqual((session.events, session.state_count, session.retained_bytes), before)
             foreign = Session(max_bytes=2, max_states=1, max_events=1).capture(b"ab")
+            self.assertNotEqual(a, foreign)
+            self.assertEqual(len({a, foreign}), 2)
             with self.assertRaises(ValueError):
                 session.read(foreign)
             with self.assertRaises(ValueError):
