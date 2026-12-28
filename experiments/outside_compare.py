@@ -2,7 +2,9 @@
 agree() is a pure function; no experiment is run from here (K559)."""
 
 PLAN = ("Per run: the self-report's run()-only CPU must be at most the outside process tree's user+sys CPU plus calibrated overhead, "
-        "and its wall time at most the outside wall time. Null with a reason where either side is unreadable.")
+        "and its wall time at most the outside wall time. Null with a reason where either side is unreadable. "
+        "Adoption rule (K570): invalid below 20 pairs; fails if any missing reading has no reason or the calibrated "
+        "wrapper overhead is not below 1% of 180 s (1.8 s); holds otherwise.")
 SELF_KEYS = ("wall_s", "self_cpu_user_s", "self_cpu_system_s")   # run_one.Telemetry.FIELDS, checked in test_experiments.py
 OUT_KEYS = ("wall_s", "user_s", "sys_s")                        # run_outside.measure()
 
@@ -28,9 +30,33 @@ def agree(self_rec, outside_rec, overhead_s):
     return True, "self-report agrees with the outside measurement"
 
 
+MIN_PAIRS = 20
+OVERHEAD_LIMIT_S = 0.01 * 180   # 1% of the 180 s run: 1.8 s
+NOT_BUILT = "telemetry-off runner not built"
+
+
 def run():
-    return {}
+    return {"experiment": "outside_compare", "pairs": [],
+            "calibration": None, "calibration_reason": "no calibration record attached to this result",
+            "observer_effect": None, "observer_effect_reason": NOT_BUILT,
+            "cost_per_run": None, "cost_per_run_reason": NOT_BUILT}
 
 
 def rule(r):
-    return {"verdict": "invalid", "why": "not yet measured"}
+    pairs = r.get("pairs") or []
+    if len(pairs) < MIN_PAIRS:
+        return {"verdict": "invalid", "why": f"{len(pairs)} pairs; {MIN_PAIRS} needed"}
+    for i, pair in enumerate(pairs):
+        for name, keys in (("self", SELF_KEYS), ("outside", OUT_KEYS)):
+            rec = pair.get(name) or {}
+            for k in keys:
+                why = (rec.get("reasons") or {}).get(k) or (pair.get("reasons") or {}).get(k)
+                if not _num(rec.get(k)) and not why:
+                    return {"verdict": "fails", "why": f"pair {i}: {name} {k} is missing with no reason"}
+    overhead = (r.get("calibration") or {}).get("overhead_wall_s_p50")
+    if not _num(overhead):
+        return {"verdict": "fails", "why": f"overhead unknown: {r.get('calibration_reason') or 'no calibration record'}"}
+    if overhead >= OVERHEAD_LIMIT_S:
+        return {"verdict": "fails", "why": f"overhead {overhead} s is not below {OVERHEAD_LIMIT_S} s (1% of 180 s)"}
+    return {"verdict": "holds", "why": f"{len(pairs)} pairs; every missing reading explained; "
+                                        f"overhead {overhead} s is below {OVERHEAD_LIMIT_S} s"}
