@@ -174,7 +174,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (7)
+## Can run now (6)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
@@ -184,7 +184,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K578 | B3 |  | minor | medium | fix | Observer effect: outside wall of the no-telemetry runner versus telemetry-on, added in run() and rule() | In run(n) also run the same no-op child n times without the telemetry wrapper (the bare child, as a runner without it would start it), and time each with measure(). Return the median outside wall of each arm, the observer effect as the difference of medians, and the added cost per run. Have rule() report the observer effect and added cost in why, and fail when the observer effect is at or above 1% of the telemetry-off median. Test with n=2 and a fake bare-child argv that spawns a trivial script: check that both arms return numeric medians and that the difference equals telemetry-on minus telemetry-off. | queue Q105; worker/split.py |
 | K579 | B3 |  | minor | medium | fix | Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records | Read runner/records.py first and use only the field names, outcome values and timestamp format it defines (if it defines none, say so in a comment and take them from the record writer, not from guesses). In worker/digest.py add a pure function moves_from_runs(runs, since) that takes the already-loaded run records and returns (moves, lease_expiries) counted from records at or after `since`, excluding records before `since`. Do not change facts() or remove the git log call in this sub-item. In worker/test_worker.py add one test in class Digest that builds one move record and one lease-expiry record inside the window and one record before `since`, and asserts moves_from_runs returns exactly one move and one lease expiry. The test must fail before the function exists and pass after. Keep all existing tests passing. | queue G7; worker/split.py |
 | K580 | B3 |  | minor | medium | fix | Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed | In worker/digest.py, in facts(), replace the move count and lease-expiry count that come from the git log subject regex with the result of moves_from_runs(runs, since) over the run records, and delete the subject regex and its parsing code. Keep the 'Commits on main' output unchanged by still running git log with the same format for the commit list only if that list is needed; otherwise drop it. In worker/test_worker.py update the existing Digest test that counts commit subjects so it supplies run records instead of subjects, and add one test that a commit with subject 'moved' and no run record counts as zero moves. Add a test that fails on the old code and passes now. Change nothing else. | queue G7; worker/split.py |
-| R235 | B3 |  | minor | medium | test | How much additional wall-clock time does a telemetry or monitoring wrapper impose on short-lived child process execution, and what standard methods exist to iso | Worker job (research): literature card for K578. Why: Published benchmarks and discussions of instrumentation overhead provide the baseline methods and acceptable thresholds needed to define, measure, and fail on the observer effect in run() and rule(). | queue K578; queue P27 (generator) |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (77)
 
@@ -296,11 +295,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 |---|---|---|---|---|---|---|---|---|
 | R210 | B3 |  | minor | medium | test | What is the typical observer effect (measurement overhead) of runtime telemetry on CPU and wall-clock time, and what calibration thresholds are used when compar | Worker job (research): literature card for K501. Why: Established observer-effect magnitudes and calibration thresholds will inform the agreement rules and overhead limits implemented in outside_compare.py. | queue K501; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (1)
+## Escalated (a check failed; the next tier takes it) (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K411 | B3 |  | minor | high | test | Run experiment tier_recheck_rule (K408) | Runs experiments/tier_recheck_rule.py once K410 lands; its own rule decides. | queue K410; experiments/README.md |
+| R235 | B3 |  | minor | medium | test | How much additional wall-clock time does a telemetry or monitoring wrapper impose on short-lived child process execution, and what standard methods exist to iso | Worker job (research): literature card for K578. Why: Published benchmarks and discussions of instrumentation overhead provide the baseline methods and acceptable thresholds needed to define, measure, and fail on the observer effect in run() and rule(). | queue K578; queue P27 (generator) |
 
 ## Needs the owner (3)
 
