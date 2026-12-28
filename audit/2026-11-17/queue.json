@@ -97008,7 +97008,7 @@
    "id": "K584",
    "title": "Outside wrapper for a named experiment: run_outside(name, out_dir) starts run_one.py as a child and returns its record",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-28T08:52:06Z",
@@ -97092,16 +97092,31 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/931",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52324535367",
+     "edits": 3,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-52324535367",
+     "at": "2026-12-28T15:31:10Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.992
    },
    "work_types_key": "a6884f67766ac698",
-   "work_types_at": "2026-12-28T09:08:11Z",
-   "claimed_by": "worker-52324535367",
-   "claimed_at": "2026-12-28T15:20:45Z",
-   "lease_until": "2026-12-28T17:20:45Z"
+   "work_types_at": "2026-12-28T09:08:11Z"
   },
   {
    "id": "K585",
