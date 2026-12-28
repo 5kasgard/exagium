@@ -4,6 +4,7 @@ import datetime as dt, json, os, sys, unittest, unittest.mock, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import citations as C  # noqa: E402
 import digest  # noqa: E402
+import records as REC  # noqa: E402   runner/records.py (runner is on sys.path via test_change_facts import below; add it here)
 import grade_sample as GS  # noqa: E402
 import research_job as R  # noqa: E402
 import doc_job as D  # noqa: E402
@@ -4122,6 +4123,19 @@ class ReaderBakeZeroBaseline(unittest.TestCase):
             summary = json.load(open(os.path.join(out, "summary.json")))
         self.assertEqual(summary["readers"]["base,m0"]["decider_kept"], 0)
         self.assertFalse(summary["readers"]["alt,m1"]["qualifies"])
+
+
+class MovesFromRuns(unittest.TestCase):
+    """K571: moves and lease expiries counted from run records framed by runner/records.py; records before `since` are ignored."""
+
+    def test_one_move_one_lease_expiry_before_since_ignored(self):
+        since = "2026-12-28T00:00:00Z"
+        recs = REC.pack([
+            json.dumps({"at": "2026-12-28T10:00:00Z", "outcome": "move"}).encode("utf-8"),
+            json.dumps({"at": "2026-12-28T11:00:00Z", "outcome": "lease_expiry"}).encode("utf-8"),
+            json.dumps({"at": "2026-12-27T23:00:00Z", "outcome": "move"}).encode("utf-8"),
+        ])
+        self.assertEqual(digest.moves_from_runs(REC.unpack(recs), since), (1, 1))
 
 
 class CostPerAccepted(unittest.TestCase):

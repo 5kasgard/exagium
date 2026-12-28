@@ -12,7 +12,9 @@ import datetime as dt, json, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), "runner"))
 import queue_ops as Q  # noqa: E402
+import records as REC  # noqa: E402   runner/records.py: the run-record framing (4-byte LE length + bytes)
 
 SUMMARY_MODEL = ("cloudflare", "@cf/openai/gpt-oss-120b")
 POINTER = re.compile(r"(\b[QP]\d+\b|\brun \d{6,}|\b\d{8,}\b|\b[0-9a-f]{7,40}\b|[\w./-]+/[\w.-]+|\w+\.(md|py|json|c|yml)\b)")
@@ -20,6 +22,20 @@ POINTER = re.compile(r"(\b[QP]\d+\b|\brun \d{6,}|\b\d{8,}\b|\b[0-9a-f]{7,40}\b|[
 
 def git(wt, *a):
     return subprocess.run(["git", "-C", wt, *a], capture_output=True, text=True).stdout
+
+
+def moves_from_runs(runs, since):
+    """K571: (moves, lease expiries) counted from run records as runner/records.py frames them (its unpack gives the
+    records); each record's bytes are a JSON object with `at` (ISO timestamp, compared as text, like digest facts)
+    and `outcome` ("move" or "lease_expiry"). Records dated before `since` are not counted."""
+    moves = expiries = 0
+    for rec in runs:
+        r = json.loads(bytes(rec).decode("utf-8"))
+        if str(r.get("at") or "") < since:
+            continue
+        moves += r.get("outcome") == "move"
+        expiries += r.get("outcome") == "lease_expiry"
+    return moves, expiries
 
 
 def queue_at(wt, since):
