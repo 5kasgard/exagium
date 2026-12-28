@@ -98311,7 +98311,7 @@
    "id": "K595",
    "title": "Q93: workflow_verdict rule() fails on any deploy row not kept and on any verdict word outside keep/merge/archive",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-28T15:34:16Z",
@@ -98457,6 +98457,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The item says fails when a -deploy.yml row has any verdict other than keep, but rule() also accepts merge for deploy rows, which contradicts the spec and is justified only by a docstring rationale."
+     ],
+     "at": "2026-12-28T22:25:23Z",
+     "worker": "tier-claude-haiku-5-5-run52398428616",
+     "result": "tier (claude-haiku-5-5): PR #937 not merged: model verdict: reject; model: The item says fails when a -deploy.yml row has any verdict other than keep, but rule() also accepts merge for deploy rows, which contradicts the spec and is justified only by a docstring rationale.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
