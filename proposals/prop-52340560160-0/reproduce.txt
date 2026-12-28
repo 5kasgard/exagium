@@ -1,0 +1,15 @@
+FAILED: prop-52340560160-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 115, in <module>
+    main()
+  File "/w/train.py", line 73, in main
+    Fv = features(V)
+         ^^^^^^^^^^^
+  File "/w/train.py", line 54, in features
+    out.append(lagcorr(h, d))
+               ^^^^^^^^^^^^^
+  File "/w/train.py", line 50, in lagcorr
+    num = (xm * ym).sum(axis=1)
+           ~~~^~~~
+ValueError: operands could not be broadcast together with shapes (4000,32) (4000,31) 
+

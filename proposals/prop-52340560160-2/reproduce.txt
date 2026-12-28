@@ -1,0 +1,14 @@
+FAILED: prop-52340560160-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 117, in <module>
+    main()
+  File "/w/train.py", line 76, in main
+    Fraw = features(X)
+           ^^^^^^^^^^^
+  File "/w/train.py", line 34, in features
+    nb = np.stack([p[:, 0:d], p[:, 1:d + 1], p[:, d + 1:d + 3], p[:, d + 2:d + 4]], axis=2)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/_core/shape_base.py", line 458, in stack
+    raise ValueError('all input arrays must have the same shape')
+ValueError: all input arrays must have the same shape
+
