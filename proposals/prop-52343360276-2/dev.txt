@@ -1,0 +1,11 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-52343360276-2/infer.c does not compile in the jail:
+/w/infer.c: In function 'main':
+/w/infer.c:72:44: error: 'prevd' undeclared (first use in this function); did you mean 'prev'?
+   72 |                 if (have2) f3 += fabs(dv - prevd); else have2 = 1;
+      |                                            ^~~~~
+      |                                            prev
+/w/infer.c:72:44: note: each undeclared identifier is reported only once for each function it appears in
+/w/infer.c:77:9: error: 'f1_gap' undeclared (first use in this function)
+   77 |         f1_gap = fabs(s2 / (d - d / 2) - s1 / (d / 2));
+      |         ^~~~~~
+
