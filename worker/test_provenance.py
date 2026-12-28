@@ -282,5 +282,141 @@ class TestProvenance(unittest.TestCase):
                 probe.compare({"items": [{**target, "blocked_by": bad}]}, missing, "K517", now)
 
 
+    def test_state_session_branches_q103(self):
+        from worker.state_session import Session
+        probe, by, target, now = self._admission_fixture()
+        baseline = {"items": [target, *(row for iid, row in by.items() if iid != target["id"])]}
+        def encode(obj):
+            return json.dumps(obj, sort_keys=True, separators=(",", ":")).encode()
+        raw = encode(baseline)
+        # Test-specific retention budget; not a proposed operational cap.
+        session = Session(max_bytes=len(raw) * 32, max_states=64, max_events=64)
+        root = session.capture(raw)
+        copied = session.copy(root)
+        fresh, = session.apply((), "independent construction", lambda _: (encode(baseline),))
+        self.assertEqual(root.sha256, copied.sha256)
+        self.assertEqual(root.sha256, fresh.sha256)
+        self.assertNotEqual(root, copied)
+        self.assertNotEqual(root, fresh)
+        self.assertEqual(session.retained_bytes, len(raw))
+
+        def alternatives(data):
+            q = json.loads(data[0])
+            ids = [row["id"] for row in q["items"] if row["id"] != target["id"]]
+            return tuple(encode({"items": [
+                {**row, "blocked_by": [bid]} if row["id"] == target["id"] else row
+                for row in q["items"]]}) for bid in ids)
+        branches = session.apply((root,), "caller-generated alternatives", alternatives)
+        self.assertEqual(len(branches), len(by) - 1)
+        branch_event = session.events[-1]
+        self.assertEqual(branch_event.inputs, (root.ordinal,))
+        self.assertEqual(branch_event.outputs, tuple(b.ordinal for b in branches))
+        results = []
+        for branch in branches:
+            def compare(data):
+                return (encode(probe.compare(json.loads(data[0]), json.loads(data[1]), target["id"], now)),)
+            evaluated, = session.apply((root, branch), "existing admission comparison", compare)
+            self.assertEqual(session.events[-1].inputs, (root.ordinal, branch.ordinal))
+            self.assertEqual(json.loads(session.read(evaluated)),
+                             probe.compare(baseline, json.loads(session.read(branch)), target["id"], now))
+            results.append(evaluated)
+        self.assertEqual(session.read(root), raw)
+        all_refs = (root, copied, fresh, *branches, *results)
+        self.assertEqual(session.state_count, len(all_refs))
+        self.assertEqual(session.retained_bytes, sum(len(p) for p in set(session.read(r) for r in all_refs)))
+
+    def test_state_session_representation_loss(self):
+        from runner import records
+        from worker.state_session import Session
+        probe, by, target, now = self._admission_fixture()
+        target = {**target, "blocked_by": ["K515"]}
+        original = {"items": [target, by["K515"]]}
+        def encode(obj):
+            return json.dumps(obj, sort_keys=True, separators=(",", ":")).encode()
+        raw = encode(original)
+        session = Session(max_bytes=len(raw) * 32 + 65536, max_states=16, max_events=16)
+        source = session.capture(raw)
+
+        def to_db(data):
+            q = json.loads(data[0])
+            db = sqlite3.connect(":memory:")
+            try:
+                db.execute("CREATE TABLE items (ordinal INTEGER PRIMARY KEY, payload TEXT)")
+                db.executemany("INSERT INTO items VALUES (?,?)",
+                               [(i, encode(row).decode()) for i, row in enumerate(q["items"])])
+                db.commit()
+                return (db.serialize(),)
+            finally:
+                db.close()
+
+        def from_db(data):
+            db = sqlite3.connect(":memory:")
+            try:
+                db.deserialize(data[0])
+                return (encode({"items": [json.loads(r[0]) for r in
+                                          db.execute("SELECT payload FROM items ORDER BY ordinal")]}),)
+            finally:
+                db.close()
+
+        sql, = session.apply((source,), "caller SQLite representation", to_db)
+        restored, = session.apply((sql,), "caller decode", from_db)
+        self.assertEqual(json.loads(session.read(restored)), original)
+        self.assertEqual(session.read(restored), raw)
+        self.assertNotEqual(restored.ordinal, source.ordinal)
+        unchanged = probe.compare(original, json.loads(session.read(restored)), target["id"], now)
+        self.assertEqual(unchanged["before"], unchanged["after"])
+        payloads = [session.read(source), session.read(sql)]
+        self.assertEqual(records.unpack(records.pack(payloads), count=2), payloads)
+
+        def discard_history(data):
+            q = json.loads(data[0])
+            for row in q["items"]:
+                if row["id"] == "K515":
+                    row.pop("runs", None)
+            return (encode(q),)
+        lossy, = session.apply((restored,), "caller projection omitting history", discard_history)
+        comparison = probe.compare(original, json.loads(session.read(lossy)), target["id"], now)
+        self.assertEqual(comparison["before"]["ready"], comparison["after"]["ready"])
+        self.assertEqual(comparison["before"]["item"]["blockers"][0]["closure_class"], "admin_drained")
+        self.assertEqual(comparison["after"]["item"]["blockers"][0]["closure_class"], "verified")
+        self.assertNotEqual(lossy.sha256, source.sha256)
+
+    def test_state_session_retention_controls(self):
+        from worker.state_session import Session, StateRef
+        from unittest.mock import patch
+        session = Session(max_bytes=4, max_states=5, max_events=6)
+        with patch("builtins.open", side_effect=AssertionError("IO")), \
+                patch("subprocess.run", side_effect=AssertionError("process")), \
+                patch("socket.create_connection", side_effect=AssertionError("network")):
+            a = session.capture(b"ab")
+            b, c = session.apply((a,), "multi-output", lambda data: (data[0], b"cd"))
+            self.assertNotEqual(a, b)
+            self.assertEqual(session.retained_bytes, 4)
+            self.assertEqual(session.state_count, 3)
+            before = (session.events, session.state_count, session.retained_bytes)
+            for op in (lambda _: (b"ab", b"e"), lambda _: b"ab", lambda _: (bytearray(b"ab"),),
+                       lambda _: session.capture(b"ab"), lambda _: (b"ab", b"ab", b"ab")):
+                with self.assertRaises(ValueError):
+                    session.apply((a,), "bad", op)
+                self.assertEqual((session.events, session.state_count, session.retained_bytes), before)
+            foreign = Session(max_bytes=2, max_states=1, max_events=1).capture(b"ab")
+            with self.assertRaises(ValueError):
+                session.read(foreign)
+            with self.assertRaises(ValueError):
+                session.read(StateRef(a.ordinal, a.sha256, a.nbytes, a.event))
+            with self.assertRaises(ValueError):
+                session.apply((a,), "", lambda data: data)
+            self.assertEqual(session.apply((a,), "no artifacts", lambda _: ()), ())
+            self.assertEqual(session.events[-1].outputs, ())
+            self.assertEqual(session.state_count, 3)
+            self.assertEqual(session.read(c), b"cd")
+        for bad in (-1, True, 1.5):
+            with self.assertRaises(ValueError):
+                Session(max_bytes=bad, max_states=1, max_events=1)
+        no_events = Session(max_bytes=10, max_states=1, max_events=0)
+        with self.assertRaises(ValueError):
+            no_events.apply((), "never invoked", lambda _: self.fail("event budget should refuse before call"))
+
+
 if __name__ == "__main__":
     unittest.main()
