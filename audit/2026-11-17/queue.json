@@ -98212,7 +98212,7 @@
    "id": "K595",
    "title": "Q93: workflow_verdict rule() fails on any deploy row not kept and on any verdict word outside keep/merge/archive",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-28T15:34:16Z",
@@ -98308,13 +98308,24 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-28T19:30:45Z",
+     "worker": "worker-52368433285",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.989
    },
    "work_types_key": "2fe5bc61d9ee9f86",
-   "work_types_at": "2026-12-28T15:34:35Z"
+   "work_types_at": "2026-12-28T15:34:35Z",
+   "claimed_by": "worker-52368433285",
+   "claimed_at": "2026-12-28T19:30:45Z",
+   "lease_until": "2026-12-28T21:30:45Z"
   },
   {
    "id": "K596",
