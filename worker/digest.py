@@ -36,6 +36,37 @@ def queue_at(wt, since):
     return None, "none found"
 
 
+def load_runs(runs_wt):
+    """Run records from runs.jsonl on the runs worktree (one JSON object per line); a broken line costs only itself."""
+    out = []
+    try:
+        for l in open(os.path.join(runs_wt, "runs.jsonl"), encoding="utf-8", errors="replace"):
+            try:
+                r = json.loads(l)
+            except ValueError:
+                continue
+            if isinstance(r, dict):
+                out.append(r)
+    except OSError:
+        pass
+    return out
+
+
+def moves_from_runs(runs, since):
+    """K594: (moves, lease expiries) from the run records in the window. A move is any recorded run that is not a
+    claim; a lease expiry is a run that lost its lease. Counts used to come from commit subjects, which missed runs
+    whose commit message was worded differently or never made it to main."""
+    moves = expiries = 0
+    for r in runs:
+        if str(r.get("at") or "") < since or r.get("outcome") == "claim":
+            continue
+        if r.get("lost_lease") or r.get("outcome") == "lease_expired":
+            expiries += 1
+        else:
+            moves += 1
+    return moves, expiries
+
+
 def facts(main_wt, queue_wt, runs_wt, out, hours=24):
     t = Q.now()
     since = Q.iso(t - dt.timedelta(hours=hours))
@@ -45,7 +76,10 @@ def facts(main_wt, queue_wt, runs_wt, out, hours=24):
     changed = [(i["id"], old_status.get(i["id"], "new"), i.get("status"), i["title"][:110]) for i in q["items"]
                if old_status.get(i["id"], "new") != i.get("status")]
     runs = [(i["id"], r) for i in q["items"] for r in i.get("runs", []) if r.get("at", "") >= since]
-    commits = git(main_wt, "log", f"--since={since}", "--format=%h %s").strip().splitlines()
+    run_recs = load_runs(runs_wt)
+    moves, expiries = moves_from_runs(run_recs, since)
+    commits = sorted({str(r["commit"])[:7] for r in run_recs
+                      if str(r.get("at") or "") >= since and r.get("commit")})
     ledgers = {}
     day = (t - dt.timedelta(hours=hours)).date()
     while day <= t.date():
@@ -66,7 +100,8 @@ def facts(main_wt, queue_wt, runs_wt, out, hours=24):
     lines += ["", f"## Worker runs ({len(runs)})"]
     lines += [f"- {a}: {r.get('result')} by {r.get('worker') or 'a chat'} at {r.get('at')}; {r.get('where', '')} {('(lease lost)' if r.get('lost_lease') else '')}".rstrip()
               for a, r in runs] or ["- none"]
-    lines += ["", f"## Commits on main ({len(commits)})"] + ([f"- {c}" for c in commits] or ["- none"])
+    lines += ["", f"## Commits on main ({len(commits)}); {moves} moves, {expiries} lease expiries (from run records, K594)"] \
+        + ([f"- {c}" for c in commits] or ["- none"])
     lines += ["", "## Budget used (ledger on worker-runs)"]
     lines += [f"- {d} {k}: {v}" for d, l in ledgers.items() for k, v in l.items()] or ["- no worker spend recorded"]
     lines += ["", f"## Models asked at least {SILENT_MIN} times that never answered"] + (silent_models(os.path.join(runs_wt, "ledger", "calls.jsonl"), since) or ["- none"])

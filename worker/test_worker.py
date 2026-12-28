@@ -4154,6 +4154,27 @@ class CardCheckedBy(unittest.TestCase):
             self.assertNotIn(R.DECIDER, line)
 
 
+class MovesFromRuns(unittest.TestCase):
+    """K594: moves and lease expiries now come from run records, not commit subjects."""
+
+    def test_counts_moves_and_expiries_since(self):
+        runs = [{"at": "2026-01-01T10:00:00Z", "outcome": "pr"},
+                {"at": "2026-01-01T11:00:00Z", "outcome": "claim"},
+                {"at": "2026-01-01T12:00:00Z", "lost_lease": True},
+                {"at": "2026-01-01T09:00:00Z", "outcome": "merged"}]
+        self.assertEqual(digest.moves_from_runs(runs, "2026-01-01T09:30:00Z"), (1, 1))
+
+    def test_move_like_subject_with_no_run_record_adds_no_move(self):
+        # a commit whose subject reads like a move ("move Q1 to done") counts nothing without a run record
+        self.assertEqual(digest.moves_from_runs([], "2026-01-01T00:00:00Z"), (0, 0))
+
+    def test_load_runs_skips_broken_lines(self):
+        with tempfile.TemporaryDirectory() as t:
+            with open(os.path.join(t, "runs.jsonl"), "w") as f:
+                f.write('{"at": "2026-01-01T10:00:00Z", "outcome": "pr"}\nnot json\n')
+            self.assertEqual(digest.load_runs(t), [{"at": "2026-01-01T10:00:00Z", "outcome": "pr"}])
+
+
 class NoHumanTrend(unittest.TestCase):
     """K505: pure weekly no-human share trend (digest.no_human_trend)."""
 
