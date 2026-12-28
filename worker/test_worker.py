@@ -747,6 +747,14 @@ class DocSafety(unittest.TestCase):
 
 
 class Digest(unittest.TestCase):
+    def test_moves_from_runs(self):
+        """K571: one move, one lease expiry, and one record before `since` not counted."""
+        runs = [
+            {"at": "2026-12-24T12:00:00Z", "outcome": "pr", "worker": "worker-1"},
+            {"at": "2026-12-24T13:00:00Z", "outcome": "claim", "worker": "worker-2", "lost_lease": True},
+            {"at": "2026-12-24T09:00:00Z", "outcome": "pr", "worker": "worker-1"},
+        ]
+        self.assertEqual(digest.moves_from_runs(runs, "2026-12-24T10:00:00Z"), (1, 1))
     def test_flags_unpointed_numbers(self):
         s = "Q10 is done in run 44263440298. It saved 30 percent. Nothing else changed."
         self.assertEqual(digest.flag(s), ["It saved 30 percent."])
