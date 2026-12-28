@@ -97008,7 +97008,7 @@
    "id": "K584",
    "title": "Outside wrapper for a named experiment: run_outside(name, out_dir) starts run_one.py as a child and returns its record",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-28T08:52:06Z",
@@ -97084,13 +97084,24 @@
      "outcome": "redo",
      "from": "review",
      "to": "open"
+    },
+    {
+     "at": "2026-12-28T15:20:45Z",
+     "worker": "worker-52324535367",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.992
    },
    "work_types_key": "a6884f67766ac698",
-   "work_types_at": "2026-12-28T09:08:11Z"
+   "work_types_at": "2026-12-28T09:08:11Z",
+   "claimed_by": "worker-52324535367",
+   "claimed_at": "2026-12-28T15:20:45Z",
+   "lease_until": "2026-12-28T17:20:45Z"
   },
   {
    "id": "K585",
