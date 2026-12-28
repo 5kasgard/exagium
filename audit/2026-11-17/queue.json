@@ -93342,7 +93342,7 @@
    "id": "R229",
    "title": "How do published engineering practices define and calculate large language model token usage per successfully landed finding, including aggregation of prompt an",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K555",
    "generated_at": "2026-12-27T09:42:49Z",
@@ -93440,6 +93440,14 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-28T01:35:22Z",
+     "worker": "tier-claude-haiku-5-5-run52203140520",
+     "result": "tier (claude-haiku-5-5, controls passed): null: null result: narrowed 1 time(s) and still no claim survived both checks; its next suggestion was: How do LLM code generation papers define total tokens per verifier-accepted function?",
+     "outcome": "solved",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "research_history": [
