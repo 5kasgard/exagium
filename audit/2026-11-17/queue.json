@@ -97362,7 +97362,7 @@
    "id": "K589",
    "title": "Measure which worker modules have no test, as the first evidence of an unmet capability",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P13",
    "generated_at": "2026-12-28T11:53:54Z",
@@ -97412,11 +97412,26 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/928",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52289498738",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-52289498738",
+     "at": "2026-12-28T12:12:37Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-52289498738",
-   "claimed_at": "2026-12-28T11:55:19Z",
-   "lease_until": "2026-12-28T13:55:19Z"
+   ]
   },
   {
    "id": "K590",
