@@ -96818,7 +96818,7 @@
    "id": "R237",
    "title": "What published patterns exist for computing a per-landed-event token efficiency metric from structured ledger records that include engine identifiers, prompt/co",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K583",
    "generated_at": "2026-12-28T08:51:47Z",
@@ -96859,6 +96859,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-28T10:37:17Z",
+     "worker": "drain-script-run52277068343",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.144; controls 0.974/0.003",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
