@@ -7,7 +7,7 @@ the splitter saw only file names).
 
     python3 -I worker/repo_index.py REPO "item text" [K]   -> the K most relevant parts, as the prompt would show them
 Nothing is executed: modules are read with ast."""
-import ast, hashlib, json, math, os, re, subprocess, sys
+import ast, copy, hashlib, json, math, os, re, subprocess, sys
 
 DIRS = ("worker", "router", "runner", "facts", "transfer", "record", "counter", "probe", "loop", "audit", "tasks", "experiments")
 WORD = re.compile(r"[a-z][a-z0-9]{2,}")
@@ -130,7 +130,8 @@ def artifact_inventory(repo):
     Return None when unavailable rather than claim the repository is empty.
     """
     try:
-        git = lambda *a: subprocess.run(["git", "-C", str(repo), *a], capture_output=True, check=True).stdout
+        git = lambda *a: subprocess.run(["git", "--no-replace-objects", "-C", str(repo), *a],
+                                       env=dict(os.environ, GIT_NO_LAZY_FETCH="1"), capture_output=True, check=True).stdout
         top = git("rev-parse", "--show-toplevel").decode("utf-8", errors="surrogateescape").rstrip("\n")
         if os.path.realpath(top) != os.path.realpath(repo):
             return None
@@ -183,27 +184,67 @@ def observations(inventory, modules, projectors=()):
             row["doc"] = " ".join([row["doc"], *terms]).strip()
             row["view"] += "+caller-projected"
         rows.append(row)
+    matched_paths = {m["path"] for m in rows if m["view"].startswith("python-ast")}
+    for m in rows:
+        # Static import proxy only; do not attribute untracked or changed tests to pinned bytes.
+        m["tested_by"] = [p for p in m["tested_by"] if p in matched_paths]
     return rows
 
 
 def exact_path(path, query):
     """Complete path occurrence; a prefix of another path is not an exact reference."""
-    return bool(re.search(r"(?<![\w./-])" + re.escape(path) + r"(?![\w./-])", query))
+    return path in query and bool(re.search(r"(?<![\w./@+-])" + re.escape(path) + r"(?![\w./@+-])", query))
 
 
-def context_rank(modules, inventory, query, k=8, skip=(), projectors=()):
-    """Same ranker and caller's slot budget. Exact tracked paths first, then
-    lexical relevance over module observations plus all other artifact paths.
+def context_query(item, inventory):
+    """Task text plus existing explicit main-artifact relationships, not branch annotations."""
+    query = item["title"] + " " + item.get("next", "")
+    if inventory is None:
+        return query
+    paths = {a["path"] for a in inventory["artifacts"]}
+    return query + " " + " ".join(p for p in (item.get("touches") or []) if isinstance(p, str) and p in paths)
+
+
+def context_rank(modules, inventory, query, k=8, skip=(), projectors=(), preferred=None, ranker=None):
+    """Exact tracked paths first. Default preserves the existing AST ranking
+    before using other metadata in spare slots; a caller may supply a different
+    trusted ranker for the remaining observations (e.g. rank, mixed relevance).
+    This is a local policy choice, not a general claim about computational fitness.
     """
     rows = observations(inventory, modules, projectors)
     if rows is None:
-        # Existing index is still available if Git is absent.
-        return rank([m for m in modules if m["path"] not in skip], query, k)
-    rows = [m for m in rows if m["path"] not in skip]
-    exact = [m for m in rows if exact_path(m["path"], query)]
+        return [m for m in rank(modules, query, k + len(skip)) if m["path"] not in skip][:k]
+    exact = [m for m in rows if m["path"] not in skip and exact_path(m["path"], query)]
     named = {m["path"] for m in exact}
-    ranked = rank([m for m in rows if m["path"] not in named], query, k)
-    return (exact + ranked)[:k]
+    remaining = [m for m in rows if m["path"] not in named and m["path"] not in skip]
+    room = max(0, k - len(exact))
+    if not room:
+        return exact[:k]
+    if ranker is None:
+        # Use the same original module corpus for IDF and then map to pinned
+        # observations. A prior selection preference is not an access guard.
+        pri = {m["path"]: m for m in remaining if m["view"].startswith("python-ast")
+               and (preferred is None or m["path"] in preferred)}
+        legacy = rank([m for m in rows if m["view"].startswith("python-ast")
+                       and (preferred is None or m["path"] in preferred)],
+                      query, k + len(named) + len(skip))
+        first = [pri[m["path"]] for m in legacy if m["path"] in pri][:room]
+        used = {m["path"] for m in first}
+        selected = first + rank([m for m in remaining if m["path"] not in used],
+                                query, room - len(first)) if len(first) < room else first
+    else:
+        # Never accept fabricated artifact metadata from a caller-supplied
+        # selection strategy: resolve its chosen paths back to this snapshot.
+        current = {m["path"]: m for m in remaining}
+        selected, used = [], set()
+        for m in ranker(copy.deepcopy(remaining), query, room):
+            path = m.get("path") if isinstance(m, dict) else None
+            if isinstance(path, str) and path in current and path not in used:
+                selected.append(current[path])
+                used.add(path)
+                if len(selected) == room:
+                    break
+    return exact[:k] + selected[:room]
 
 
 def show_context(rows, max_parts=25):
@@ -217,7 +258,9 @@ def show_context(rows, max_parts=25):
         path = json.dumps(artifact["path"], ensure_ascii=True)
         identity = f"{path} ({artifact['bytes']} bytes; blob {artifact['blob']}; mode {artifact['mode']})"
         if m["view"].startswith("python-ast"):
-            chunks.append(identity + "\n" + show([m], max_parts=max_parts))
+            safe = dict(m, path=path, tested_by=[json.dumps(p, ensure_ascii=True) for p in m["tested_by"]])
+            desc = show([safe], max_parts=max_parts).replace("tested by:", "static test import proxy:")
+            chunks.append(identity + "\n" + desc)
         else:
             # Only bounded metadata is shown for an unknown representation.
             chunks.append(identity + " — metadata only; contents/semantics not inspected" +
@@ -228,4 +271,9 @@ def show_context(rows, max_parts=25):
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    print(show(rank(build(a[0]), a[1], int(a[2]) if len(a) > 2 else 8)))
+    if a and a[0] == "--mixed-artifacts":
+        _, repo, query, *rest = a
+        print(show_context(context_rank(build(repo), artifact_inventory(repo), query,
+                                        int(rest[0]) if rest else 8, ranker=rank)))
+    else:
+        print(show(rank(build(a[0]), a[1], int(a[2]) if len(a) > 2 else 8)))

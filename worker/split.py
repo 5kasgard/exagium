@@ -460,13 +460,14 @@ def run(wt, repo, out, ask=None, decide_fn=None):
         import repo_index as RI
         mods = RI.build(repo)
         inventory = RI.artifact_inventory(repo)
+        preferred = {m["path"] for m in mods if CJ.allowed(m["path"])}
         if inventory is None:
-            mods = [m for m in mods if CJ.allowed(m["path"])]  # preserve legacy fallback
+            mods = [m for m in mods if m["path"] in preferred]  # preserve legacy fallback
         listing = "\n".join(f"{p} ({n})" for p, n in sorted(lines.items()) if CJ.allowed(p))
         subs, achieved = [], []
         tried = set()
         for parent in candidates(q)[:MAX_PARENTS]:
-            parts = RI.show_context(RI.context_rank(mods, inventory, parent["title"] + " " + parent.get("next", ""), 8))
+            parts = RI.show_context(RI.context_rank(mods, inventory, RI.context_query(parent, inventory), 8, preferred=preferred))
             hist = [outcome_line(k) for k in q["items"] if k.get("split_from") == parent["id"]]
             reply = ask(PROMPT.format(id=parent["id"], title=parent["title"], next=parent.get("next", "")[:3000],
                                       files=listing, tests=", ".join(tests), parts=parts or "(none matched)",

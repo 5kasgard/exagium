@@ -115,6 +115,61 @@ class OpenArtifactDiscovery(unittest.TestCase):
         self.assertEqual(row["artifact"]["mode"], "120000")
 
 
+    def test_pinned_import_proxy_ignores_untracked_and_dirty_tests(self):
+        import repo_index as RI
+        root, git = self.fixture()
+        (root / "worker" / "test_untracked.py").write_text("import example\n")
+        inv = RI.artifact_inventory(root)
+        obs = next(m for m in RI.observations(inv, RI.build(root)) if m["path"] == "worker/example.py")
+        self.assertEqual(obs["tested_by"], [])
+        p = root / "worker" / "test_tracked.py"
+        p.write_text("import example\n")
+        git("add", "worker/test_tracked.py"); git("commit", "-qm", "tracked test")
+        inv = RI.artifact_inventory(root)
+        obs = next(m for m in RI.observations(inv, RI.build(root)) if m["path"] == "worker/example.py")
+        self.assertEqual(obs["tested_by"], ["worker/test_tracked.py"])
+        p.write_text("import example\n# dirty")
+        obs = next(m for m in RI.observations(inv, RI.build(root)) if m["path"] == "worker/example.py")
+        self.assertEqual(obs["tested_by"], [])
+
+    def test_replaced_git_object_does_not_change_pinned_inventory(self):
+        import repo_index as RI
+        root, git = self.fixture()
+        before = git("rev-parse", "HEAD")
+        (root / "new_medium" / "extra.new").write_text("new")
+        git("add", "."); git("commit", "-qm", "extra")
+        head = git("rev-parse", "HEAD")
+        git("replace", head, before)
+        inv = RI.artifact_inventory(root)
+        self.assertEqual(inv["commit"], head)
+        self.assertIn("new_medium/extra.new", {x["path"] for x in inv["artifacts"]})
+
+    def test_ambiguous_metadata_does_not_replace_legacy_ast(self):
+        import repo_index as RI
+        root, git = self.fixture()
+        (root / "worker" / "example.py").write_text('"""synthesis validation experiments."""\ndef a(): return 1\n')
+        (root / "worker" / "other.py").write_text('"""unrelated paint."""\ndef paint(): return 0\n')
+        for i in range(12):
+            d = root / "results" / str(i)
+            d.mkdir(parents=True)
+            (d / "result.json").write_text("{}")
+        git("add", "."); git("commit", "-qm", "ambiguous metadata")
+        inv, mods = RI.artifact_inventory(root), RI.build(root)
+        query = "Measure synthesis validation experiments and report result.json"
+        self.assertEqual(RI.context_rank(mods, inv, query, k=1)[0]["path"], "worker/example.py")
+        # Mixed rank remains available as a caller choice; no claim it is universally better.
+        mixed = RI.context_rank(mods, inv, query, k=8, ranker=RI.rank)
+        self.assertTrue(all(m["path"].endswith("result.json") for m in mixed))
+        self.assertFalse(RI.exact_path("a", "a@b"))
+        self.assertEqual(RI.context_rank(mods, inv, query, k=1,
+                                        ranker=lambda rows, q, k: [{"path": "invented"}]), [])
+        def changing(rows, q, k):
+            rows[0]["artifact"]["blob"] = "fabricated"
+            return [rows[0]]
+        chosen = RI.context_rank(mods, inv, query, k=1, ranker=changing)[0]
+        self.assertNotEqual(chosen["artifact"]["blob"], "fabricated")
+
+
 class Lanes(unittest.TestCase):
     def test_every_state_has_a_lane(self):
         """No status may fall through to 'unknown': a new state must get a consumer before it can hold items."""
