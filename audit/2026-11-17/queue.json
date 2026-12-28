@@ -96155,7 +96155,7 @@
    "id": "R235",
    "title": "How much additional wall-clock time does a telemetry or monitoring wrapper impose on short-lived child process execution, and what standard methods exist to iso",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K578",
    "generated_at": "2026-12-28T06:39:36Z",
@@ -96253,6 +96253,14 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-28T15:14:09Z",
+     "worker": "tier-claude-haiku-5-5-run52323289203",
+     "result": "tier (claude-haiku-5-5, controls passed): null: null result: narrowed 1 time(s) and still no claim survived both checks; its next suggestion was: In published benchmarks, how much does ptrace-based tracing (e.g., strace or a provenance collector) increase wall-clock time for fork+exec of a short-lived command relative to an untraced run?",
+     "outcome": "solved",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "research_history": [
