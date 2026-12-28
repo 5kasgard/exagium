@@ -1,0 +1,38 @@
+{
+  "id": "2026-12-29-native-experiment-feedback",
+  "started_at": "2026-12-28T21:03:09Z",
+  "finished_at": "2026-12-28T21:03:09Z",
+  "harness": "chatgpt",
+  "attribution_source": "unexposed-harness",
+  "summary": "Native P13 chain K589/K590 completed: run 52327277082 measured 7/46 by a flawed import-name proxy; two direct counterexamples in worker/test_provenance.py. Exact findings on #928 #927 #936, no queue changes. #939 submitted, code/test/replay artifacts in experiments/native_result_feedback. 25 pinned observations resolved (11 substantive, 14 invalid, 24 with data; 2 complete native history views); 9 focused tests passed. Whole-branch fetch replaced by bounded exact read-only artifact lookup after independent review. Fresh guarded candidate benchmarks still unavailable (bubblewrap NETLINK_ROUTE denied, valgrind absent).",
+  "participants": [
+    {
+      "author": "author:chatgpt-openai",
+      "role": "author",
+      "targets": [
+        "PR #939",
+        "experiments/native_result_feedback/RESULT.md"
+      ]
+    },
+    {
+      "author": "author:chatgpt-openai",
+      "role": "verifier",
+      "targets": [
+        "K590 recorded result and counterexamples",
+        "native result feedback local replay"
+      ]
+    }
+  ],
+  "commits": [
+    "5d020281468c0e5191314cc9f89c55eef0538388",
+    "97bdcff70e1eba929f88da5aa87d258bd6ec704a"
+  ],
+  "files": [
+    "worker/result_evidence.py",
+    "worker/split.py",
+    "worker/test_backlog.py",
+    "experiments/native_result_feedback/PLAN.md",
+    "experiments/native_result_feedback/RESULT.md",
+    "experiments/native_result_feedback/result.json"
+  ]
+}
