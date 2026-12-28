@@ -302,6 +302,20 @@ def loop_metrics(q, since, ledgers):
             f"after nothing but calls without an answer or runs that died: {share(retry_yield(q, fortnight, False))} (before: 9, 0.11, 0.00)"]
 
 
+def moves_from_runs(runs, since):
+    """K560: (moves, lease expiries) among the run records at or after `since`. Field names, outcome values and
+    the ISO Z timestamp are the ones the run records already carry (runner/records.py packs only length-prefixed
+    bytes and defines no fields): digest.facts and loop_metrics read 'at', 'outcome' and 'lost_lease', and the
+    landed outcomes are LANDED above ('merged', 'confirm', 'solved', 'decide_done'). A claim is not a move (P37b)."""
+    moves = expiries = 0
+    for r in runs:
+        if str(r.get("at") or "") < since:
+            continue
+        moves += r.get("outcome") in LANDED
+        expiries += 1 if r.get("lost_lease") else 0
+    return moves, expiries
+
+
 def cost_per_accepted(rows):
     """K490: per pool, the total usd, the count of accepted rows, and usd per accepted item (None when none was accepted).
     Takes plain rows {'pool', 'usd', 'accepted'}; reads no file and makes no call. Sorted by pool name."""
