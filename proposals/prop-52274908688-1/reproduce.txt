@@ -1,0 +1,11 @@
+FAILED: prop-52274908688-1 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 78, in <module>
+    main()
+  File "/w/train.py", line 36, in main
+    np.lib.stride_tricks.sliding_window_view(Xr, (KS, KS)).reshape(n, PPOS, KS * KS))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/lib/_stride_tricks_impl.py", line 422, in sliding_window_view
+    raise ValueError(f'Since axis is `None`, must provide '
+ValueError: Since axis is `None`, must provide window_shape for all dimensions of `x`; got 2 window_shape elements and `x.ndim` is 3.
+
