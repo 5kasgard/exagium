@@ -1,0 +1,31 @@
+{
+  "id": "2026-12-28-evidence-conditioned-native-relationships",
+  "started_at": "2026-12-28T11:59:17Z",
+  "finished_at": "2026-12-28T11:59:17Z",
+  "harness": "ChatGPT",
+  "attribution_source": "unexposed-harness",
+  "summary": "Draft #926 integrates an event-conditioned relationship operation into native generated run decisions. The K587 false model score was derived from K586 status, not a model call. Exact source evidence and retry re-evaluation replace that attribution; no queue items changed. This is a bounded transfer of capability, not independent relation synthesis or a task-level gain.",
+  "participants": [
+    {
+      "author": "author:chatgpt-openai",
+      "role": "author",
+      "targets": [
+        "https://github.com/5kasgard/exagium/pull/926"
+      ]
+    }
+  ],
+  "commits": [
+    "5b2f3f60844517b1c4ab2e00b40eb5ac8610a534",
+    "cc1a33dddd1e8570ebdce861b2bcf011bf0e8c4c"
+  ],
+  "files": [
+    "worker/generate.py",
+    "worker/split.py",
+    "worker/test_relation_gate.py",
+    "experiments/relationship_evidence/replay.py",
+    "experiments/relationship_evidence/RESULT.md",
+    "experiments/relationship_evidence/result.json",
+    "worker/test_worker.py",
+    "worker/README.md"
+  ]
+}
