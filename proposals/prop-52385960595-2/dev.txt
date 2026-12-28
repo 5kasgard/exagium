@@ -1,0 +1,12 @@
+FAILED: prop-52385960595-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 96, in <module>
+    main()
+  File "/w/train.py", line 61, in main
+    F = features(X)
+        ^^^^^^^^^^^
+  File "/w/train.py", line 52, in features
+    return np.stack([f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10], axis=1)
+                             ^^
+NameError: name 'f2' is not defined. Did you mean: 'f0'?
+

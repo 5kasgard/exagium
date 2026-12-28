@@ -1,0 +1,15 @@
+FAILED: prop-52385960595-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 115, in <module>
+    main()
+  File "/w/train.py", line 71, in main
+    Zr = feats(X)
+         ^^^^^^^^
+  File "/w/train.py", line 61, in feats
+    f[:, 14] = np.abs(ac1(r[:, :32]) - ac1(r[:, 32:]))
+                      ^^^^^^^^^^^^^^
+  File "/w/train.py", line 60, in ac1
+    return (A0[:, 1:] * A0[:, :-1]).sum(1) / (31.0 * A0.var(1)[:, 0] + 1e-9)
+                                                     ~~~~~~~~~^^^^^^
+IndexError: too many indices for array: array is 1-dimensional, but 2 were indexed
+
