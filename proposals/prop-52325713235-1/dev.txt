@@ -1,0 +1,9 @@
+FAILED: prop-52325713235-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 102, in <module>
+    main()
+  File "/w/train.py", line 79, in main
+    logits = T[:, X, :].sum(0) + Fz @ S
+             ~~~~~~~~~~~~~~~~~~^~~~~~~~
+ValueError: operands could not be broadcast together with shapes (4000,64,2) (4000,2) 
+

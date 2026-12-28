@@ -1,0 +1,9 @@
+FAILED: prop-52325713235-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 95, in <module>
+    main()
+  File "/w/train.py", line 50, in main
+    cols = np.stack([pad[:, r:r + 8, c:c + 8].reshape(n, 64)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: cannot reshape array of size 1444968 into shape (25803,64)
+
