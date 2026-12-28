@@ -96973,7 +96973,7 @@
    "id": "K584",
    "title": "Outside wrapper for a named experiment: run_outside(name, out_dir) starts run_one.py as a child and returns its record",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-28T08:52:06Z",
@@ -97038,6 +97038,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff depends on measure() returning a 'reasons' dict and run_one.py exiting nonzero on unknown names, and neither is shown or verified, so the new code could raise KeyError or fail the test for reasons outside the diff."
+     ],
+     "at": "2026-12-28T15:14:41Z",
+     "worker": "tier-claude-haiku-5-5-run52323289203",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #925 not merged: model verdict: reject; model: The diff depends on measure() returning a 'reasons' dict and run_one.py exiting nonzero on unknown names, and neither is shown or verified, so the new code could raise KeyError or fail the test for reasons outside the diff.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
