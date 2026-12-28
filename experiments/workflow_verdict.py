@@ -55,4 +55,15 @@ def run():
 
 
 def rule(result):
-    return {"verdict": "invalid", "why": "stub until the trap rows are checked"}
+    if not isinstance(result, dict) or not isinstance(result.get("verdicts"), dict) or "triggers" not in result or not result["verdicts"]:
+        return {"verdict": "invalid", "why": "run() gave no verdicts (missing key or empty)"}
+    got = result["verdicts"]
+    rows = {r["name"]: r for r in ROWS}
+    wrong = sorted(n for n in set(rows) | set(got) if n not in rows or n not in got or got[n] != verdict(rows[n]))
+    if wrong:
+        return {"verdict": "fails", "why": f"verdict differs from verdict(row) for {wrong}"}
+    deploy = sorted(n for n in rows if n.endswith("-deploy.yml") and got[n] != "keep")
+    idle = sorted(n for n in rows if rows[n]["idle_days"] >= 14 and got[n] != "archive")
+    if deploy or idle:
+        return {"verdict": "fails", "why": f"deploy rows not keep {deploy}, idle rows not archive {idle}"}
+    return {"verdict": "holds", "why": f"{len(rows)} rows: verdicts recomputed, deploy rows keep, idle rows archive"}

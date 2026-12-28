@@ -3214,6 +3214,29 @@ class TestSkippedBySource(unittest.TestCase):
             self.assertIn("missing branch worker-runs", m.run(p)["error"])
 
 
+class WorkflowVerdict(unittest.TestCase):
+    def test_rule_checks_run_output(self):
+        import json, workflow_verdict as m
+        r = m.run()
+        json.dumps(r)
+        v = m.rule(r)
+        # a-deploy.yml is a shape twin, so verdict() gives "merge", not the "keep" the rule requires
+        self.assertEqual(v["verdict"], "fails")
+        self.assertIn("a-deploy.yml", v["why"])
+
+    def test_rule_fails_on_a_changed_verdict(self):
+        import workflow_verdict as m
+        r = m.run()
+        r["verdicts"]["live.yml"] = "archive"
+        self.assertEqual(m.rule(r)["verdict"], "fails")
+
+    def test_rule_is_invalid_without_verdicts(self):
+        import workflow_verdict as m
+        self.assertEqual(m.rule({})["verdict"], "invalid")
+        self.assertEqual(m.rule({"verdicts": {}, "triggers": {}})["verdict"], "invalid")
+        self.assertEqual(m.rule({"verdicts": {"live.yml": "keep"}})["verdict"], "invalid")
+
+
 class OutsideCalibrate(unittest.TestCase):
     def test_rule_all_nulls_is_invalid(self):
         import outside_calibrate as m
