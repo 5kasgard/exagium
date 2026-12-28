@@ -95985,7 +95985,7 @@
    "id": "R234",
    "title": "For a no-op child process, how do externally measured wall-clock and user CPU times compare to self-reported telemetry, and what paired-run calibration method i",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K577",
    "generated_at": "2026-12-28T06:39:36Z",
@@ -96016,7 +96016,17 @@
     "literature": 0.995
    },
    "work_types_key": "9b63886ee0b334cc",
-   "work_types_at": "2026-12-28T06:40:07Z"
+   "work_types_at": "2026-12-28T06:40:07Z",
+   "runs": [
+    {
+     "at": "2026-12-28T07:17:06Z",
+     "worker": "generator-run52245314737",
+     "result": "decision model p=0.453; controls 0.969/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "R235",
