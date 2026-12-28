@@ -94996,7 +94996,7 @@
    "id": "R232",
    "title": "How do policy-as-code and static-analysis tools validate per-file decisions such as keep/merge/archive against an allowed set while applying pattern-based excep",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K573",
    "generated_at": "2026-12-28T03:08:12Z",
@@ -95028,7 +95028,17 @@
     "literature": 0.996
    },
    "work_types_key": "a9452a74020987a4",
-   "work_types_at": "2026-12-28T03:08:25Z"
+   "work_types_at": "2026-12-28T03:08:25Z",
+   "runs": [
+    {
+     "at": "2026-12-28T03:24:30Z",
+     "worker": "generator-run52215983862",
+     "result": "decision model p=0.277; controls 0.989/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
