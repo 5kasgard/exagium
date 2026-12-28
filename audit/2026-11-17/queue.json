@@ -97254,6 +97254,44 @@
      "to": "parked"
     }
    ]
+  },
+  {
+   "id": "K588",
+   "title": "Measure the 1,707 proposals without per-item scores, grouped by reason, as an experiment",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P44",
+   "generated_at": "2026-12-28T11:03:27Z",
+   "code": {
+    "files": [
+     "experiments/unscored_by_reason.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "store/build.py",
+     "runner/proposals/judge.py"
+    ],
+    "new": [
+     "experiments/unscored_by_reason.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/unscored_by_reason.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/unscored_by_reason.py (under 80 lines) with PLAN (the proposals that store/build.py counts as skipped for lacking per-item scores, grouped by the reason it reports, with the pass rule: holds if the reason groups sum exactly to that skipped count, else fails), run() that calls the existing skipped-by-source reporting in store/build.py (K187) and does not re-implement ingestion, and rule(result) returning {\"verdict\": ..., \"why\": ...}. Set \"experiment\": \"unscored_by_reason\" on this sub-item. Add a test in experiments/test_experiments.py that loads the file and checks that rule() returns holds for a known-answer input where the groups sum to the count and fails when one group is dropped. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine.",
+   "refs": [
+    "queue P44",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
   }
  ],
  "batches": [
