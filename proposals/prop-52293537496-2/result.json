@@ -1,0 +1,67 @@
+{
+ "name": "prop-52293537496-2",
+ "task": "anomaly",
+ "model": "z-ai/glm-5.3-flash",
+ "extracted": true,
+ "extract": "extracted",
+ "reproduced": true,
+ "valid": false,
+ "beats_linear": false,
+ "arm": "history",
+ "assignment": {
+  "arm": "history",
+  "history_sha256": "e8e2aa40bf34a757f878e40bce96b45714e53e54f6dc1bd2522fa32cef27d6d6",
+  "policy": "history-trial 2026-12-25"
+ },
+ "attempts": [
+  {
+   "model": "z-ai/glm-5.3-flash",
+   "status": 200,
+   "latency_s": 278.59,
+   "usage": null
+  }
+ ],
+ "n_attempts": 1,
+ "mean": 0.611,
+ "se": 0.010904079487730147,
+ "ir_per_item": 68162.816,
+ "ns_per_item": 4469.4695,
+ "over_floor": -0.284,
+ "over_floor_se": 0.014080878366344333,
+ "ir_per_item_with_startup": 68247.621,
+ "ns_per_item_with_startup": 4814.299333333333,
+ "over_linear": -0.318,
+ "over_linear_se": 0.013096708055116004,
+ "refs": {
+  "label-gbdt": {
+   "mean": 0.9315,
+   "se": 0.005649764147064789,
+   "ir_per_item": 5098.134
+  },
+  "label-knn": {
+   "mean": 0.935,
+   "se": 0.005513864466114064,
+   "ir_per_item": 3121055.327
+  },
+  "label-linear": {
+   "mean": 0.929,
+   "se": 0.005744214306500019,
+   "ir_per_item": 1920.254
+  },
+  "label-mlp16": {
+   "mean": 0.9345,
+   "se": 0.005533550857500658,
+   "ir_per_item": 7724.5525
+  },
+  "label-mlp2l": {
+   "mean": 0.95,
+   "se": 0.004874615978769019,
+   "ir_per_item": 33627.232
+  },
+  "label-wisard": {
+   "mean": 0.9215,
+   "se": 0.006015560529513615,
+   "ir_per_item": 28232.256
+  }
+ }
+}
