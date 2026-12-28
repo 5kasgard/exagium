@@ -1,0 +1,15 @@
+FAILED: prop-52405446801-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 116, in <module>
+    main()
+  File "/w/train.py", line 100, in main
+    acc = float((predict(build_forest(X[:cut], y[:cut], md, nt, SEED, C), Xt, C) == yt).mean())
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 71, in build_forest
+    return [build_tree(X, y, np.arange(len(y)), rng, maxdepth, C) for _ in range(ntrees)]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 65, in build_tree
+    np.array(left, np.int32), np.array(right, np.int32),
+    ^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'
+
