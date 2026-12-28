@@ -92895,7 +92895,7 @@
    "id": "R228",
    "title": "Which documented, standard-library-only Python patterns exist for generating a reproducible JSON claims manifest (claim, run_id, evidence_path) from a manifest ",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K551",
    "generated_at": "2026-12-27T08:39:06Z",
@@ -93041,6 +93041,14 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-28T01:35:16Z",
+     "worker": "tier-claude-haiku-5-5-run52203140520",
+     "result": "tier (claude-haiku-5-5, controls passed): null: null result: narrowed 1 time(s) and still no claim survived both checks; its next suggestion was: What practices do published reproducibility studies recommend for making research code artifacts regenerate identical output files across runs?",
+     "outcome": "solved",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "research_history": [
