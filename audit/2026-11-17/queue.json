@@ -97357,6 +97357,146 @@
      "to": "done"
     }
    ]
+  },
+  {
+   "id": "K589",
+   "title": "Measure which worker modules have no test, as the first evidence of an unmet capability",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P13",
+   "generated_at": "2026-12-28T11:53:54Z",
+   "code": {
+    "files": [
+     "experiments/tool_gap_scan.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "worker/repo_index.py",
+     "experiments/aim_kinds.py"
+    ],
+    "new": [
+     "experiments/tool_gap_scan.py"
+    ],
+    "lane": "auto",
+    "experiment": "tool_gap_scan"
+   },
+   "touches": [
+    "experiments/tool_gap_scan.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/tool_gap_scan.py with PLAN (list the worker/*.py modules that no test file imports or names, as a measure of capability with no check of its own), run() returning {\"files\": n_checked, \"untested\": [paths]} by scanning the repo with the standard library only, and rule(result) returning {\"verdict\": \"holds\" if untested is non-empty and every listed path exists, \"fails\" if it is empty, \"invalid\" if n_checked is 0, \"why\": ...}. In experiments/test_experiments.py, add a test that loads this experiment and asserts rule() returns one of the three verdicts on run()'s output. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today.",
+   "refs": [
+    "queue P13",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
+  },
+  {
+   "id": "K590",
+   "title": "Run experiment tool_gap_scan (P13)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P13",
+   "generated_at": "2026-12-28T11:53:54Z",
+   "experiment": {
+    "name": "tool_gap_scan"
+   },
+   "touches": [
+    "router-runs:experiments/tool_gap_scan/"
+   ],
+   "next": "Runs experiments/tool_gap_scan.py once K589 lands; its own rule decides.",
+   "refs": [
+    "queue K589",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K589"
+   ],
+   "batch": "B9"
+  },
+  {
+   "id": "K591",
+   "title": "Add a tool spec and known-answer checker that a candidate cannot edit",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P13",
+   "generated_at": "2026-12-28T11:53:54Z",
+   "code": {
+    "files": [
+     "worker/tool_gap.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/generate.py",
+     "worker/split.py"
+    ],
+    "new": [
+     "worker/tool_gap.py"
+    ],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/tool_gap.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Create worker/tool_gap.py (under 80 lines) with spec_card(gap) returning {name, purpose, inputs, known_answers} from a gap record, and check_tool(tool_fn, spec) that runs tool_fn on each known answer and returns {\"pass\": bool, \"failures\": [...]}. The known answers come from the spec and are never read from the tool's own files. Add a test in worker/test_worker.py showing that a tool returning a wrong answer on one known case fails, a correct tool passes, and a tool that rewrites the spec's known_answers list still gets checked against the original list.",
+   "refs": [
+    "queue P13",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
+  },
+  {
+   "id": "K592",
+   "title": "File an unmet capability as a research item only after its checker passes",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P13",
+   "generated_at": "2026-12-28T11:53:54Z",
+   "code": {
+    "files": [
+     "worker/generate.py"
+    ],
+    "test": "worker/test_backlog.py",
+    "context": [
+     "worker/classify.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/generate.py",
+    "worker/test_backlog.py"
+   ],
+   "next": "In worker/generate.py, when a gap record from the scan has a spec card, call tool_gap.check_tool on a reference tool and only file the question as a research item if the checker run returns pass. Otherwise leave the gap unfiled and record the failure reason. Add a test in worker/test_backlog.py showing that a gap with a failing checker is not filed and one with a passing checker is filed once.",
+   "refs": [
+    "queue P13",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
   }
  ],
  "batches": [
