@@ -153,6 +153,24 @@ def owner_share(q, since):
     return owner, total
 
 
+def moves_from_runs(runs, since):
+    """(moves, lease_expiries) among run records at or after `since`.
+    runner/records.py defines no record field names, outcome values or timestamp format. It only frames bytes as
+    length-prefixed records, so it cannot be the source. The names used here are the ones this file already reads from
+    queue run records in facts(), metrics() and loop_metrics(): 'at' (ISO text, compared as text), 'outcome' (a claim is
+    not an action taken, P37b) and 'lost_lease'. The record writer was not among the files provided, so these were not
+    checked against it. A lease expiry is counted once, not also as a move."""
+    moves = expiries = 0
+    for r in runs:
+        if str(r.get("at") or "") < since:
+            continue
+        if r.get("lost_lease"):
+            expiries += 1
+        elif r.get("outcome") != "claim":
+            moves += 1
+    return moves, expiries
+
+
 def metrics(queue_wt, since, q):
     """From the queue branch's own history: claims, double claims (an item claimed while another worker holds it),
     releases, expired leases; and from the items' run notes: results by kind and job type."""
