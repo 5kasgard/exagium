@@ -1,0 +1,9 @@
+FAILED: prop-52277938553-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 84, in <module>
+    main()
+  File "/w/train.py", line 49, in main
+    X = np.frombuffer(b"".join(records(sys.argv[2])), dtype=np.uint8).reshape(-1, -1)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: can only specify one unknown dimension
+
