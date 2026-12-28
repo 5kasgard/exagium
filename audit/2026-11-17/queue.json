@@ -94715,7 +94715,7 @@
    "id": "K571",
    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-28T01:59:24Z",
@@ -94845,6 +94845,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff does not include runner/records.py, so I cannot confirm that the field names ( at , outcome ), the outcome values ( move , lease_expiry ), the timestamp format, or the pack/unpack return types match what that module defines, as the item's NEXT STEP requires; the digest.py import of records as REC is also unused, which is an unrequested change."
+     ],
+     "at": "2026-12-28T03:58:35Z",
+     "worker": "tier-claude-haiku-5-5-run52220496472",
+     "result": "tier (claude-haiku-5-5): PR #901 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff does not include runner/records.py, so I cannot confirm that the field names (`at`, `outcome`), the outcome values (`move`, `lease_expiry`), the timestamp format, or the pack/unpack return types match what that module defines, as the item's NEXT STEP requires; the digest.py import of `records as REC` is also unused, which is an unrequested change.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ]
   },
