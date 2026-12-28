@@ -1,5 +1,5 @@
 """Outside wrapper: measure one child process tree from the parent. measure(argv, timeout_s) is a pure function; no experiment yet."""
-import os, signal, subprocess, time
+import os, signal, subprocess, sys, time
 
 PLAN = "Measure one child process tree from outside: wall time, CPU, peak memory and exit or signal of argv, killed on timeout. Measurement only, no claim."
 FIELDS = ("wall_s", "user_s", "sys_s", "peak_rss_kb", "exit_code", "signal", "kill_s")
@@ -47,6 +47,17 @@ def measure(argv, timeout_s):
         r["reasons"].update(user_s="no wait4", sys_s="no wait4", peak_rss_kb="no wait4")
     else:
         r.update(user_s=round(ru.ru_utime, 6), sys_s=round(ru.ru_stime, 6), peak_rss_kb=ru.ru_maxrss)
+    return r
+
+
+TIMEOUT_S = 60   # the child's own wall limit, measured from outside
+
+
+def run_outside(name, out_dir):
+    """measure() of run_one.py for one named experiment, with the reasons a null needs (a normal exit is 'not signalled')."""
+    r = measure([sys.executable, '-I', 'experiments/run_one.py', name, out_dir], TIMEOUT_S)
+    if r["signal"] is None:
+        r["reasons"]["signal"] = "not signalled"   # assigned, never left missing or None: a normal exit always says why signal is null
     return r
 
 

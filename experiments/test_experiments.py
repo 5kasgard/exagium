@@ -3315,5 +3315,20 @@ class OutsideCompare(unittest.TestCase):
         self.assertAlmostEqual(r["observer_effect"], r["telemetry_on_median_s"] - r["telemetry_off_median_s"], places=5)
 
 
+class RunOutside(unittest.TestCase):
+    def test_run_outside_unknown_name(self):
+        import run_outside as m
+        with tempfile.TemporaryDirectory() as tmp:
+            r = m.run_outside("no_such_experiment", tmp)
+        self.assertNotEqual(r["exit_code"], 0)
+        self.assertIsInstance(r["exit_code"], int)
+        self.assertTrue(r["signal"] is None or isinstance(r["signal"], int))
+        if r["signal"] is None:
+            self.assertEqual(r["reasons"].get("signal"), "not signalled")
+        for k in m.FIELDS:
+            if r[k] is None:
+                self.assertTrue(r["reasons"].get(k), k)
+
+
 if __name__ == "__main__":
     unittest.main()
