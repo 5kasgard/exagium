@@ -96738,7 +96738,7 @@
    "id": "K583",
    "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py, keyed from the ledger's own record format",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-28T07:17:35Z",
@@ -96871,6 +96871,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-28T19:36:23Z",
+     "worker": "drain-script-run52369835035",
+     "result": "closed by rule: failed sub-item of P9 (parent live); last: tier (claude-haiku-5-5): PR #932 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The helper's keys ('engine' = \"anthropic\", 'usage' with 'total_tokens', 'kept') are asserted in comments but not verified against worker/source_ledger.py or router/engines.py, whi",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -97066,7 +97074,7 @@
    "id": "K584",
    "title": "Outside wrapper for a named experiment: run_outside(name, out_dir) starts run_one.py as a child and returns its record",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-28T08:52:06Z",
@@ -97179,6 +97187,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-28T19:36:23Z",
+     "worker": "drain-script-run52369835035",
+     "result": "closed by rule: failed sub-item of Q105 (parent live); last: tier (claude-haiku-5-5): PR #931 not merged: model verdict: reject; model: The diff changes `run()`'s return note, which the item did not ask for, and it passes an absolute `os.path.join(HERE, ...)` path instead of the specified `'experiments/run_one.py'` argv, so it does not match the item exactly.; parked for a smaller split",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
