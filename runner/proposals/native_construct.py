@@ -8,7 +8,6 @@ import ast
 import hashlib
 import json
 import math
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -144,7 +143,7 @@ def references(evidence, t, native, roots, baselines):
                     continue
                 if (row.get("lane", "pure") != "pure" or row.get("invalid", False) is not False
                         or (name.startswith("online-") and row.get("invalid") is not False)
-                        or type(row.get("counter_exit")) is not int or row["counter_exit"] != 0
+                        or row.get("counter_exit") != [0, 0]
                         or not isinstance(row.get("items"), list) or len(row["items"]) != record["n"]):
                     continue
                 for root in roots:
