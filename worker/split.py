@@ -467,7 +467,8 @@ def run(wt, repo, out, ask=None, decide_fn=None):
         subs, achieved = [], []
         tried = set()
         for parent in candidates(q)[:MAX_PARENTS]:
-            parts = RI.show_context(RI.context_rank(mods, inventory, RI.context_query(parent, inventory), 8, preferred=preferred))
+            query, explicit = RI.context_query(parent, inventory)
+            parts = RI.show_context(RI.context_rank(mods, inventory, query, 8, preferred=preferred, explicit=explicit))
             hist = [outcome_line(k) for k in q["items"] if k.get("split_from") == parent["id"]]
             reply = ask(PROMPT.format(id=parent["id"], title=parent["title"], next=parent.get("next", "")[:3000],
                                       files=listing, tests=", ".join(tests), parts=parts or "(none matched)",

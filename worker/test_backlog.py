@@ -115,6 +115,17 @@ class OpenArtifactDiscovery(unittest.TestCase):
         self.assertEqual(row["artifact"]["mode"], "120000")
 
 
+    def test_explicit_paths_are_not_ambiguous_text(self):
+        import repo_index as RI
+        root, git = self.fixture()
+        for name in ("foo", "foo bar"):
+            (root / name).write_text(name)
+        git("add", "."); git("commit", "-qm", "overlapping paths")
+        inv = RI.artifact_inventory(root)
+        query, explicit = RI.context_query({"title": "Observe", "touches": ["foo bar"]}, inv)
+        self.assertEqual(RI.context_rank(RI.build(root), inv, query, k=1, explicit=explicit)[0]["path"], "foo bar")
+
+
     def test_pinned_import_proxy_ignores_untracked_and_dirty_tests(self):
         import repo_index as RI
         root, git = self.fixture()

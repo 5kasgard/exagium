@@ -197,24 +197,27 @@ def exact_path(path, query):
 
 
 def context_query(item, inventory):
-    """Task text plus existing explicit main-artifact relationships, not branch annotations."""
+    """Natural text and explicit tracked relationships kept separate."""
     query = item["title"] + " " + item.get("next", "")
     if inventory is None:
-        return query
+        return query, ()
     paths = {a["path"] for a in inventory["artifacts"]}
-    return query + " " + " ".join(p for p in (item.get("touches") or []) if isinstance(p, str) and p in paths)
+    return query, tuple(dict.fromkeys(p for p in (item.get("touches") or []) if isinstance(p, str) and p in paths))
 
 
-def context_rank(modules, inventory, query, k=8, skip=(), projectors=(), preferred=None, ranker=None):
-    """Exact tracked paths first. Default preserves the existing AST ranking
-    before using other metadata in spare slots; a caller may supply a different
-    trusted ranker for the remaining observations (e.g. rank, mixed relevance).
-    This is a local policy choice, not a general claim about computational fitness.
+def context_rank(modules, inventory, query, k=8, skip=(), projectors=(), preferred=None, ranker=None, explicit=()):
+    """Explicit relationships, then text-named tracked paths, then legacy
+    AST ranking or another caller-authorised ranker. These are local policies,
+    not universal measures of computational fitness.
     """
     rows = observations(inventory, modules, projectors)
     if rows is None:
         return [m for m in rank(modules, query, k + len(skip)) if m["path"] not in skip][:k]
-    exact = [m for m in rows if m["path"] not in skip and exact_path(m["path"], query)]
+    by_path = {m["path"]: m for m in rows if m["path"] not in skip}
+    explicit = tuple(dict.fromkeys(p for p in explicit if p in by_path))
+    exact = [by_path[p] for p in explicit]
+    exact.extend(m for p, m in by_path.items() if p not in explicit and exact_path(p, query))
+    query = query + " " + " ".join(explicit)  # terms for non-exact relevance, never new exact matches
     named = {m["path"] for m in exact}
     remaining = [m for m in rows if m["path"] not in named and m["path"] not in skip]
     room = max(0, k - len(exact))

@@ -43,10 +43,10 @@ def replay(repo, inventory, q, mixed=False):
         masked = mask(query, touches)
         def old_hits(text):
             return sorted(target & {m["path"] for m in RI.rank(old, text, 8)})
-        def new_hits(text):
-            return sorted(target & {m["path"] for m in RI.context_rank(modules, inventory, text, 8, preferred=old_paths, ranker=RI.rank if mixed else None)})
+        def new_hits(text, explicit=()):
+            return sorted(target & {m["path"] for m in RI.context_rank(modules, inventory, text, 8, preferred=old_paths, ranker=RI.rank if mixed else None, explicit=explicit)})
         rows.append(dict(id=i["id"], paths=touches, old_visible=sorted(target & old_paths),
-                         new_visible=touches, old_exact=old_hits(exact_query), new_exact=new_hits(exact_query),
+                         new_visible=touches, old_exact=old_hits(exact_query), new_exact=new_hits(query, touches),
                          old_masked=old_hits(masked), new_masked=new_hits(masked)))
     metrics = {k: sum(len(r[k]) for r in rows) for k in ("paths", "old_visible", "new_visible",
                                                            "old_exact", "new_exact", "old_masked", "new_masked")}

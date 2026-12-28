@@ -207,7 +207,8 @@ def related(repo, item, skip, k=5):
         import repo_index as RI
         modules = RI.build(repo)
         inventory = RI.artifact_inventory(repo)
-        ms = RI.context_rank(modules, inventory, RI.context_query(item, inventory), k, skip=skip)
+        query, explicit = RI.context_query(item, inventory)
+        ms = RI.context_rank(modules, inventory, query, k, skip=skip, explicit=explicit)
         return RI.show_context(ms, max_parts=15) or "(none)"
     except Exception as e:
         return f"(index unavailable: {type(e).__name__})"
