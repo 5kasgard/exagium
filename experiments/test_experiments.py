@@ -3260,6 +3260,26 @@ class OutsideCompare(unittest.TestCase):
         self.assertIsInstance(why, str)
         self.assertIn("user_s", why)
 
+    def test_run_pairs_and_share_over_both_readings(self):
+        import json, outside_calibrate as oc, outside_compare as m
+        from unittest import mock
+        good = {"wall_s": 1.2, "user_s": 0.6, "sys_s": 0.2,
+                "telemetry": {"wall_s": 1.0, "self_cpu_user_s": 0.5, "self_cpu_system_s": 0.1}}
+        bad = dict(good, telemetry=dict(good["telemetry"], self_cpu_user_s=2.0))
+        gone = dict(good, user_s=None)
+        stubs = [good] * 10 + [bad] * 5 + [gone] * 5
+        with mock.patch.object(m.run_outside, "measure", side_effect=stubs) as measure:
+            r = m.run()
+        for c in measure.call_args_list:
+            self.assertEqual(c.args[0], ["python3", "-I", "-c", oc.SCRIPTS["noop"]])
+        self.assertEqual(r["runs"], 20)
+        self.assertEqual(r["both_readings"], 15)
+        self.assertEqual(r["agree"], 10)
+        self.assertAlmostEqual(r["agreement_share"], 10 / 15)
+        self.assertEqual(r["missing_by_reason"], {"outside user_s unreadable: None": 5})
+        self.assertIsNone(r["pairs"][-1]["agree"])
+        json.dumps(r)
+
 
 if __name__ == "__main__":
     unittest.main()

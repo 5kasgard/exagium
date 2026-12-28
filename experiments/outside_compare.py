@@ -1,5 +1,8 @@
 """Agreement between a run's own telemetry (run_one.Telemetry) and the outside measurement of the same run (run_outside.measure).
 agree() is a pure function; no experiment is run from here (K559)."""
+from collections import Counter
+from statistics import median
+import outside_calibrate, run_outside   # the no-op child and its argv come from outside_calibrate.py
 
 PLAN = ("Per run: the self-report's run()-only CPU must be at most the outside process tree's user+sys CPU plus calibrated overhead, "
         "and its wall time at most the outside wall time. Null with a reason where either side is unreadable.")
@@ -28,8 +31,29 @@ def agree(self_rec, outside_rec, overhead_s):
     return True, "self-report agrees with the outside measurement"
 
 
+NOOP_ARGV = ["python3", "-I", "-c", outside_calibrate.SCRIPTS["noop"]]   # copied from outside_calibrate.run(), not guessed
+
+
+def _num_pair(a, b):
+    return _num(a) and _num(b)
+
+
 def run():
-    return {}
+    rs = [run_outside.measure(list(NOOP_ARGV), 30) for _ in range(20)]
+    cpus = [r["user_s"] + r["sys_s"] for r in rs if _num_pair(r.get("user_s"), r.get("sys_s"))]
+    overhead = round(median(cpus), 4) if cpus else None   # the no-op child's own CPU: the wrapper's overhead
+    pairs, agreed, both, missing = [], 0, 0, Counter()
+    for r in rs:
+        self_rec = r.get("telemetry") or {}   # the child writes no Telemetry itself; None if it is absent
+        ok, why = agree(self_rec, r, overhead)
+        pairs.append({"self": self_rec, "outside": r, "agree": ok, "why": why})
+        if ok is None:
+            missing[why] += 1
+        else:
+            both += 1
+            agreed += (ok is True)
+    return {"runs": len(rs), "pairs": pairs, "both_readings": both, "agree": agreed,
+            "agreement_share": agreed / both if both else None, "missing_by_reason": dict(missing)}
 
 
 def rule(r):
