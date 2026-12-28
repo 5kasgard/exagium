@@ -97439,7 +97439,7 @@
    "id": "K591",
    "title": "Add a tool spec and known-answer checker that a candidate cannot edit",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P13",
    "generated_at": "2026-12-28T11:53:54Z",
@@ -97471,7 +97471,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B9"
+   "batch": "B9",
+   "runs": [
+    {
+     "at": "2026-12-28T11:53:58Z",
+     "worker": "generator-run52289071479",
+     "result": "decision model p=0.753; controls 0.995/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K592",
