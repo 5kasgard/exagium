@@ -180,11 +180,9 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (0)
 
-| id | batch | unlocks | severity | value | kind | title | next | refs |
-|---|---|---|---|---|---|---|---|---|
-| K597 | B3 |  | minor | high | fix | Add a pure Claude-tokens-per-landed-finding helper to digest.py, keyed from the ledger's written record format | Before writing any code, read worker/source_ledger.py and the function in router/engines.py that writes a Claude call's usage record (the claude_cost and anthropic_call area). Copy the exact key names and nesting from those writers into the helper: the engine label, the token fields, and whether the record is marked kept or accepted. Do not infer them from digest.py. Add a function claude_tokens_per_landed(rows) in digest.py. It takes plain rows, sums total tokens over Claude rows, and divides by the count of landed rows, returning None when there are none. In worker/test_worker.py, add a test class ClaudeTokensPerLanded with one case that builds rows using the exact keys copied from the writers (the test's comment names the file and line each key came from), and one empty case that must return None. Run python3 -m unittest worker/test_worker.py and report its output. | queue P9; worker/split.py |
+No open item has a job a worker can claim.
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (77)
 
@@ -291,10 +289,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K596 | B3 |  | minor | medium | test | Run experiment workflow_verdict (Q93) | Runs experiments/workflow_verdict.py once K595 lands; its own rule decides. (blocked by K595) | queue K595; experiments/README.md |
 | Q09 | B4 |  | minor | medium | infra | Stale branches still hold privileged, push-triggered workflows | Ruled by data 2026-11-18 (owner: decisions follow the data; checked by a separate agent). With Q28 step 1: disable the privileged push-triggered workflows on stale branches first. (blocked by Q28) | A-security m4; C-structure F4 |
 
-## Review by the next tier (a worker result to confirm: no change, or a PR) (2)
+## Review by the next tier (a worker result to confirm: no change, or a PR) (3)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
+| K597 | B3 |  | minor | high | fix | Add a pure Claude-tokens-per-landed-finding helper to digest.py, keyed from the ledger's written record format | Before writing any code, read worker/source_ledger.py and the function in router/engines.py that writes a Claude call's usage record (the claude_cost and anthropic_call area). Copy the exact key names and nesting from those writers into the helper: the engine label, the token fields, and whether the record is marked kept or accepted. Do not infer them from digest.py. Add a function claude_tokens_per_landed(rows) in digest.py. It takes plain rows, sums total tokens over Claude rows, and divides by the count of landed rows, returning None when there are none. In worker/test_worker.py, add a test class ClaudeTokensPerLanded with one case that builds rows using the exact keys copied from the writers (the test's comment names the file and line each key came from), and one empty case that must return None. Run python3 -m unittest worker/test_worker.py and report its output. | queue P9; worker/split.py |
 | R210 | B3 |  | minor | medium | test | What is the typical observer effect (measurement overhead) of runtime telemetry on CPU and wall-clock time, and what calibration thresholds are used when compar | Worker job (research): literature card for K501. Why: Established observer-effect magnitudes and calibration thresholds will inform the agreement rules and overhead limits implemented in outside_compare.py. | queue K501; queue P27 (generator) |
 | R236 | B3 |  | minor | medium | test | What are published patterns for validating deterministic experiment outputs against fixed archive/merge/keep rules while safely handling missing fields and empt | Worker job (research): literature card for K581. Why: Published validation patterns will show how to recompute per-row verdicts, enforce known row categories, and return holds/fails/invalid without raising exceptions. | queue K581; queue P27 (generator) |
 
