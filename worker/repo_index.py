@@ -181,8 +181,12 @@ def show(ms, max_parts=25):
     out = []
     for m in ms:
         head = f"{m['path']} ({m['lines']} lines){' - ' + m['doc'] if m['doc'] else ''}"
-        tb = ("  test import refs (syntactic, not coverage): " + ", ".join(m["tested_by"])
-              if m["tested_by"] else "  test import refs: (none found)")
+        kinds = {}
+        for ref in m.get("test_imports", []):
+            kinds.setdefault(ref["path"], set()).add(ref["kind"])
+        labels = [f"{p} ({'/'.join(sorted(kinds[p]))})" if p in kinds else p for p in m["tested_by"]]
+        tb = ("  test import refs (syntactic, not coverage): " + ", ".join(labels)
+              if labels else "  test import refs: (none found)")
         # Keep existing top-level rows first; class interfaces fill only spare context slots.
         take = max(0, max_parts)
         members = [s for p in m["parts"] for s in p.get("members", [])]
