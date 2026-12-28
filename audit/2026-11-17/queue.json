@@ -95466,6 +95466,114 @@
    },
    "work_types_key": "18ec2b5602054ec9",
    "work_types_at": "2026-12-28T04:04:38Z"
+  },
+  {
+   "id": "K576",
+   "title": "Pure pairing and agreement counts for outside vs self-report records, with the rule on given pairs",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q105",
+   "generated_at": "2026-12-28T04:45:07Z",
+   "code": {
+    "files": [
+     "experiments/outside_compare.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/run_outside.py",
+     "experiments/run_one.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/outside_compare.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In outside_compare.py add a pure function pair_runs(outside_recs, self_recs) that pairs records by run index and returns, per pair, the agree() result from the existing agree() (no subprocess). Also return the agreement share, and missingness counts by reason for each side, with nulls never counted as 0. Make rule() decide on the pairs it is given: invalid below 20 pairs; fails when any reading is null without a reason; holds otherwise, with the share in why. Keep run() as it is, so it still returns invalid. Add a test in test_experiments.py with hand-written records: 19 pairs gives invalid, 20 complete pairs with one disagreement gives holds with share 0.95 in why, and a null without a reason gives fails.",
+   "refs": [
+    "queue Q105",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K577",
+   "title": "run() collects 20 paired runs of the calibration no-op child, outside and self-report, from the calibration's own child argv",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q105",
+   "generated_at": "2026-12-28T04:45:07Z",
+   "code": {
+    "files": [
+     "experiments/outside_compare.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/outside_calibrate.py",
+     "experiments/run_outside.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/outside_compare.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Set the child argv in outside_compare.py to the same no-op child that outside_calibrate.py runs (import its constant or copy its argv exactly; do not call outside_calibrate.run()). In run(n=20), for each i run measure(argv, timeout_s) from run_outside, and read the self-report Telemetry the child writes to its out dir. Return {'pairs': [...], 'n': n} built with pair_runs from the previous sub-item, with the reason on any null. Do not monkeypatch measure in tests. The test calls run(n=2) and checks that two pairs with outside wall_s and user_s, or nulls with reasons, come back. Set the experiment field to outside_compare on this sub-item.",
+   "refs": [
+    "queue Q105",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K578",
+   "title": "Observer effect: outside wall of the no-telemetry runner versus telemetry-on, added in run() and rule()",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q105",
+   "generated_at": "2026-12-28T04:45:07Z",
+   "code": {
+    "files": [
+     "experiments/outside_compare.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/run_one.py",
+     "experiments/outside_calibrate.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/outside_compare.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In run(n) also run the same no-op child n times without the telemetry wrapper (the bare child, as a runner without it would start it), and time each with measure(). Return the median outside wall of each arm, the observer effect as the difference of medians, and the added cost per run. Have rule() report the observer effect and added cost in why, and fail when the observer effect is at or above 1% of the telemetry-off median. Test with n=2 and a fake bare-child argv that spawns a trivial script: check that both arms return numeric medians and that the difference equals telemetry-on minus telemetry-off.",
+   "refs": [
+    "queue Q105",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
