@@ -97392,7 +97392,7 @@
    "id": "K589",
    "title": "Measure which worker modules have no test, as the first evidence of an unmet capability",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "P13",
    "generated_at": "2026-12-28T11:53:54Z",
@@ -97460,6 +97460,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-28T15:14:53Z",
+     "worker": "tier-claude-haiku-5-5-run52323289203",
+     "result": "tier (claude-haiku-5-5): PR #928 merged; model: The diff adds only the requested experiment with PLAN, run and rule, plus one test, using only the standard library (ast and os) with no network, secrets, deletion, subprocess or eval, and rule returns only the three allowed verdicts.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
