@@ -97007,7 +97007,7 @@
    "id": "R239",
    "title": "What published guidance exists for pairing externally measured software run records with self-reported outputs, and how are missing self-reports typically handl",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K585",
    "generated_at": "2026-12-28T09:30:36Z",
@@ -97043,6 +97043,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-28T09:49:24Z",
+     "worker": "drain-script-run52269316567",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.402; controls 0.957/0.003",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   }
