@@ -97275,7 +97275,7 @@
    "id": "K588",
    "title": "Measure the 1,707 proposals without per-item scores, grouped by reason, as an experiment",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-28T11:03:27Z",
@@ -97314,7 +97314,17 @@
     "code_change": 0.772
    },
    "work_types_key": "a354def861fa2e80",
-   "work_types_at": "2026-12-28T11:03:34Z"
+   "work_types_at": "2026-12-28T11:03:34Z",
+   "runs": [
+    {
+     "at": "2026-12-28T11:15:50Z",
+     "worker": "generator-run52283100730",
+     "result": "decision model p=0.045; controls 0.995/0.003",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
