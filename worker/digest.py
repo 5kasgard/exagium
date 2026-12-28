@@ -318,6 +318,21 @@ def cost_per_accepted(rows):
     return out
 
 
+def claude_tokens_per_landed(rows):
+    """K575: pure Claude tokens per landed finding. Takes plain rows with keys copied from anthropic_call's records
+    (router/engines.py): 'engine' == "anthropic" and 'usage' with 'prompt_tokens', 'completion_tokens',
+    'total_tokens'; the landed flag 'accepted' as cost_per_accepted above reads it. Returns (total_tokens,
+    landed_count, tokens_per_landed), tokens_per_landed None when nothing landed. Reads no file, makes no call."""
+    total, landed = 0, 0
+    for r in rows:
+        if r.get("engine") != "anthropic":
+            continue
+        u = r.get("usage") or {}
+        total += int(u.get("total_tokens", u.get("prompt_tokens", 0) + u.get("completion_tokens", 0)))
+        landed += 1 if r.get("accepted") else 0
+    return total, landed, (total / landed if landed else None)
+
+
 def flag(summary):
     out = []
     for s in re.split(r"(?<=[.!?])\s+", summary or ""):

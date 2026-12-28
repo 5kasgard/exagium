@@ -4154,6 +4154,27 @@ class CardCheckedBy(unittest.TestCase):
             self.assertNotIn(R.DECIDER, line)
 
 
+class ClaudeTokensPerLanded(unittest.TestCase):
+    """K575: pure Claude tokens per landed finding (digest.claude_tokens_per_landed). Row keys copied from the
+    record anthropic_call returns (router/engines.py: engine "anthropic"; usage.prompt_tokens/usage.completion_tokens/
+    usage.total_tokens) and the accepted flag as digest.cost_per_accepted's rows carry it. source_ledger.py writes
+    none of these keys, so nothing is taken from it."""
+
+    def row(self, inp, out, accepted, engine="anthropic"):
+        return {"engine": engine, "usage": {"prompt_tokens": inp, "completion_tokens": out, "total_tokens": inp + out},
+                "accepted": accepted}
+
+    def test_two_claude_rows_one_landed_one_non_claude_ignored(self):
+        rows = [self.row(100, 50, True),
+                self.row(200, 60, False),
+                self.row(999, 999, True, engine="groq")]
+        self.assertEqual(digest.claude_tokens_per_landed(rows), (410, 1, 410))
+
+    def test_no_landed_row_gives_none(self):
+        self.assertIsNone(digest.claude_tokens_per_landed([self.row(10, 5, False)])[2])
+        self.assertEqual(digest.claude_tokens_per_landed([]), (0, 0, None))
+
+
 class NoHumanTrend(unittest.TestCase):
     """K505: pure weekly no-human share trend (digest.no_human_trend)."""
 
