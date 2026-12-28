@@ -1,0 +1,9 @@
+FAILED: prop-52203968773-1 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 104, in <module>
+    main()
+  File "/w/train.py", line 84, in main
+    Q = D[cut:, X.shape[1]][:, :]
+        ~~~~~~~~~~~~~~~~~~~^^^^^^
+IndexError: too many indices for array: array is 1-dimensional, but 2 were indexed
+
