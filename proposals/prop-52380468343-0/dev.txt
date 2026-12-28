@@ -1,0 +1,9 @@
+FAILED: prop-52380468343-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 77, in <module>
+    main()
+  File "/w/train.py", line 52, in main
+    W = np.zeros((C, F))
+        ^^^^^^^^^^^^^^^^
+TypeError: only integer scalar arrays can be converted to a scalar index
+
