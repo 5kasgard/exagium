@@ -303,7 +303,8 @@
    "worker-52331547068": "c0fbcab9a3703fd80b686fa4e9c561406ec03204374b31c83861a35eb96a2fd9",
    "worker-52364011105": "ee3b7e29a14607dc051d660944dfed6bf8fb0c2638ba9a17ce0cfa7fc14b8112",
    "worker-52364824157": "6fac933ab3811ebbe520bc356f8e64d6440a9299a3bbb964541a3496bf393d2c",
-   "worker-52364896935": "f408d64df92fc4762e89d0d5170f5cd1a0009370474ed3b0a397cfa89f9b7463"
+   "worker-52364896935": "f408d64df92fc4762e89d0d5170f5cd1a0009370474ed3b0a397cfa89f9b7463",
+   "worker-52367904400": "005fbe6cae83c00d276c238e52f0379725fb0cd40714d302ba450709d3a9499b"
   }
  },
  "anthropic": {
@@ -327,12 +328,8 @@
   "calls": 174,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-52367904400": 3
-  },
-  "pending_usd": {
-   "worker-52367904400": 0.03
-  },
+  "pending_calls": {},
+  "pending_usd": {},
   "reserved": 707,
   "runs": [
    "split-52192836303",
@@ -492,15 +489,14 @@
  "groq": {
   "by_dept": {
    "worker": {
-    "calls": 61,
+    "calls": 62,
     "neurons": 0.0
    }
   },
-  "calls": 61,
+  "calls": 62,
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "worker-52367904400": 1,
    "worker-52367936422": 1,
    "worker-52368433285": 1
   },
@@ -565,7 +561,7 @@
    "worker-52367936422",
    "worker-52368433285"
   ],
-  "tokens": 140160
+  "tokens": 141965
  },
  "nvidia": {
   "by_dept": {
@@ -574,16 +570,15 @@
     "neurons": 0.0
    },
    "worker": {
-    "calls": 118,
+    "calls": 120,
     "neurons": 0.0
    }
   },
-  "calls": 302,
+  "calls": 304,
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
    "propose-52365938039": 3,
-   "worker-52367904400": 2,
    "worker-52367936422": 2,
    "worker-52368433285": 2
   },
@@ -994,12 +989,10 @@
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "worker-52367904400": 3,
    "worker-52367936422": 3,
    "worker-52368433285": 3
   },
   "pending_usd": {
-   "worker-52367904400": 0.024,
    "worker-52367936422": 0.024,
    "worker-52368433285": 0.024
   },
