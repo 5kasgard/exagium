@@ -318,6 +318,19 @@ def cost_per_accepted(rows):
     return out
 
 
+def claude_tokens_per_landed(rows):
+    """K597: total tokens over Claude rows divided by the count of landed rows; None when none landed.
+    Key names copied from the writers, not inferred: the record's "engine" is "anthropic" and tokens sit in
+    "usage"."total_tokens" (router/engines.py, anthropic_call's log_usage return dict and its usage = {...}
+    literal); a landed row is marked "kept" or "accepted" (worker/source_ledger.py, record()'s entry dict).
+    Reads no file and makes no call."""
+    claude = [r for r in rows if r.get("engine") == "anthropic"]
+    landed = [r for r in claude if r.get("accepted") or r.get("kept")]
+    if not landed:
+        return None
+    return sum(int((r.get("usage") or {}).get("total_tokens") or 0) for r in claude) / len(landed)
+
+
 def flag(summary):
     out = []
     for s in re.split(r"(?<=[.!?])\s+", summary or ""):

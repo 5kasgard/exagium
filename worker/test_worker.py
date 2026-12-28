@@ -4139,6 +4139,27 @@ class CostPerAccepted(unittest.TestCase):
         })
 
 
+class ClaudeTokensPerLanded(unittest.TestCase):
+    """K597: pure Claude tokens per landed finding (digest.claude_tokens_per_landed). Row keys copied from the
+    writers: "engine": "anthropic" and "usage"."total_tokens" from router/engines.py anthropic_call's return
+    (the log_usage(...) dict and the usage = {..., "total_tokens": inp + out, ...} literal); the landed mark
+    "kept" from worker/source_ledger.py record()'s entry["kept"]."""
+
+    def test_claude_rows_summed_per_landed(self):
+        rows = [
+            # router/engines.py anthropic_call: {"engine": "anthropic", ..., "usage": {"total_tokens": inp + out}}
+            {"engine": "anthropic", "usage": {"prompt_tokens": 40, "completion_tokens": 60, "total_tokens": 100}, "kept": 1},
+            {"engine": "anthropic", "usage": {"total_tokens": 0}, "kept": 0},   # not landed (worker/source_ledger.py record)
+            {"engine": "groq", "usage": {"total_tokens": 999}, "kept": 1},      # not Claude: excluded
+        ]
+        self.assertEqual(digest.claude_tokens_per_landed(rows), 100.0)
+
+    def test_no_landed_rows_returns_none(self):
+        self.assertIsNone(digest.claude_tokens_per_landed([]))
+        self.assertIsNone(digest.claude_tokens_per_landed(
+            [{"engine": "anthropic", "usage": {"total_tokens": 5}, "kept": 0}]))
+
+
 class CardCheckedBy(unittest.TestCase):
     """The card names the model that decided which claims stay: the decision model when it answered, else the majority."""
 
