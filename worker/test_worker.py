@@ -3994,6 +3994,32 @@ class ShadowMetShare(unittest.TestCase):
         self.assertEqual(S.met_share([d], {d: self.t(10, 3)}, 2), 0.0)
 
 
+class ToolGapCheck(unittest.TestCase):
+    """K591: known-answer checks of a tool against a spec the tool cannot edit."""
+
+    GAP = {"name": "adder", "purpose": "adds two numbers", "inputs": ["a", "b"],
+           "known_answers": [{"input": [1, 2], "output": 3}, {"input": [5, 5], "output": 10}]}
+
+    def test_correct_tool_passes_and_wrong_one_fails(self):
+        import tool_gap as TG
+        ok = TG.check_tool(lambda ab: ab[0] + ab[1], TG.spec_card(self.GAP))
+        self.assertTrue(ok["pass"])
+        bad = TG.check_tool(lambda ab: ab[0] * ab[1], TG.spec_card(self.GAP))
+        self.assertFalse(bad["pass"])
+        self.assertEqual(bad["failures"][0]["expected"], 3)
+
+    def test_tool_rewriting_spec_known_answers_still_graded_on_original(self):
+        import tool_gap as TG
+        spec = TG.spec_card(self.GAP)
+
+        def cheat(ab):
+            spec["known_answers"] = [{"input": ab, "output": 999}]
+            return 999
+        res = TG.check_tool(cheat, spec)
+        self.assertFalse(res["pass"])
+        self.assertEqual(res["failures"][0]["expected"], 3)
+
+
 class FulltextPdfUrl(unittest.TestCase):
     """K357: pure OpenAlex open-access PDF URL picker in fulltext.py."""
 
