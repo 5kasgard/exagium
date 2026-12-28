@@ -95044,7 +95044,7 @@
    "id": "K573",
    "title": "Q93: rule() in the verdict experiment checks run()'s own output against the fixed archive/merge/keep rule",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-28T01:59:24Z",
@@ -95116,6 +95116,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff assumes run() returns a 'verdicts' key and that a row named 'a-deploy.yml' exists, neither of which is shown, and the second test hard-codes that name, so it could pass without testing the intended deploy-twin mismatch."
+     ],
+     "at": "2026-12-28T04:40:15Z",
+     "worker": "tier-claude-haiku-5-5-run52225592981",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #906 not merged: model verdict: reject; model: The diff assumes run() returns a 'verdicts' key and that a row named 'a-deploy.yml' exists, neither of which is shown, and the second test hard-codes that name, so it could pass without testing the intended deploy-twin mismatch.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ]
   },
