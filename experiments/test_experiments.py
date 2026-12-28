@@ -3240,8 +3240,15 @@ class OutsideCompare(unittest.TestCase):
     def test_stub_rule_is_invalid(self):
         import json, outside_compare as m
         self.assertTrue(m.PLAN)
-        json.dumps(m.run())
-        self.assertEqual(m.rule(m.run())["verdict"], "invalid")
+        r = m.run(n=2)
+        json.dumps(r)
+        self.assertEqual(len(r["pairs"]), 2)
+        self.assertEqual(m.rule(r)["verdict"], "invalid")   # 2 pairs is below MIN_PAIRS
+        for pair in r["pairs"]:
+            for k in ("wall_s", "user_s"):
+                self.assertTrue(pair["outside"][k] is not None or pair["outside"]["reasons"].get(k))
+            for k in m.SELF_KEYS:
+                self.assertTrue(pair["self"][k] is not None or pair["self"]["reasons"].get(k))
 
     def test_agree(self):
         import outside_compare as m

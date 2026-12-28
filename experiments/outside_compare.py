@@ -30,13 +30,41 @@ def agree(self_rec, outside_rec, overhead_s):
     return True, "self-report agrees with the outside measurement"
 
 
+import json, os, tempfile
+import run_outside
+from outside_calibrate import SCRIPTS
+
+CHILD = ["python3", "-I", "-c", SCRIPTS["noop"]]   # the same no-op child outside_calibrate.py measures
 MIN_PAIRS = 20
 OVERHEAD_LIMIT_S = 0.01 * 180   # 1% of the 180 s run: 1.8 s
 NOT_BUILT = "telemetry-off runner not built"
 
 
-def run():
-    return {"experiment": "outside_compare", "pairs": [],
+def self_report(out_dir):
+    """The child's self-report (telemetry.json in its out dir), or every field null with the reason."""
+    path = os.path.join(out_dir, "telemetry.json")
+    try:
+        with open(path) as f:
+            rec = json.load(f)
+        if isinstance(rec, dict):
+            return rec
+        why = "self-report is not an object"
+    except (OSError, ValueError) as e:
+        why = f"no self-report at {path}: {type(e).__name__}"
+    return {**{k: None for k in SELF_KEYS}, "reasons": {k: why for k in SELF_KEYS}}
+
+
+def pair_runs(outside, self_rec):
+    return {"self": self_rec, "outside": outside}
+
+
+def run(n=MIN_PAIRS):
+    pairs = []
+    for _ in range(n):
+        with tempfile.TemporaryDirectory() as out:
+            outside = run_outside.measure(CHILD, 30)
+            pairs.append(pair_runs(outside, self_report(out)))
+    return {"experiment": "outside_compare", "pairs": pairs, "n": n,
             "calibration": None, "calibration_reason": "no calibration record attached to this result",
             "observer_effect": None, "observer_effect_reason": NOT_BUILT,
             "cost_per_run": None, "cost_per_run_reason": NOT_BUILT}
