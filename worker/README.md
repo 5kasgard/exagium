@@ -82,3 +82,7 @@ after a lease expiry, a lenient pointer check; the first two fixed), 5 rejected 
 
 
 **Evidence-conditioned generated decisions.** `generate.move_derived` resolves exact queue-event references and recomputes the trusted relation on each compare-and-push retry. `split.paired_gate` uses it for generated code/run siblings at creation and regate; it records inherited evidence instead of inventing a model score. Missing or incompatible histories abstain. See `experiments/relationship_evidence/RESULT.md` for retrospective limitations; this does not change dispatcher readiness or imply autonomous relation synthesis.
+
+## Proposed open artifact discovery (2026-12-29)
+
+The native splitter and coder proposal can observe pinned tracked artifacts beyond Python/editable paths via `repo_index.artifact_inventory` and `context_rank`. The existing AST view remains available; metadata for unknown forms does not imply semantic understanding or edit permission. Caller-authorised projections and alternate rankers are supported, not dynamically executed from artifacts. The proposed default prioritises explicit tracked relationships and preserves legacy AST relevance when possible. The [predeclared replay and results](../experiments/open_artifact_discovery/RESULT.md) show a coverage gain and a masked lexical regression for indiscriminate mixing; no task utility is established. This is a proposal pending CI and keyed-code approval, not a deployed change.
