@@ -94547,7 +94547,7 @@
    "id": "K571",
    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-28T01:59:24Z",
@@ -94616,6 +94616,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The item requires field names, outcome values and timestamp format to come from runner/records.py, but the diff gives no evidence that file was consulted, and the code's 'at', 'outcome', 'claim' and 'lost_lease' usage matches digest.py conventions as far as the diff shows, so it may be guessed rather than verified."
+     ],
+     "at": "2026-12-28T02:37:26Z",
+     "worker": "tier-claude-haiku-5-5-run52210667385",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #899 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The item requires field names, outcome values and timestamp format to come from runner/records.py, but the diff gives no evidence that file was consulted, and the code's 'at', 'outcome', 'claim' and 'lost_lease'",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ]
   },
