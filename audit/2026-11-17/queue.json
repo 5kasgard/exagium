@@ -95884,6 +95884,70 @@
      "to": "open"
     }
    ]
+  },
+  {
+   "id": "R234",
+   "title": "For a no-op child process, how do externally measured wall-clock and user CPU times compare to self-reported telemetry, and what paired-run calibration method i",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K577",
+   "generated_at": "2026-12-28T06:39:36Z",
+   "research": {
+    "question": "For a no-op child process, how do externally measured wall-clock and user CPU times compare to self-reported telemetry, and what paired-run calibration method isolates measurement overhead?",
+    "queries": [
+     "external process wall clock vs self-reported telemetry no-op benchmark",
+     "paired run calibration measurement overhead child process argv",
+     "self-report telemetry versus external measurement wall_s user_s",
+     "consistent child argv calibration compare benchmark script"
+    ]
+   },
+   "touches": [
+    "research/cards/R234.md"
+   ],
+   "refs": [
+    "queue K577",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K577. Why: This guides whether to mirror outside_calibrate’s argv in outside_compare and how to interpret paired outside/self-report wall_s and user_s results with null reasons.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "R235",
+   "title": "How much additional wall-clock time does a telemetry or monitoring wrapper impose on short-lived child process execution, and what standard methods exist to iso",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K578",
+   "generated_at": "2026-12-28T06:39:36Z",
+   "research": {
+    "question": "How much additional wall-clock time does a telemetry or monitoring wrapper impose on short-lived child process execution, and what standard methods exist to isolate this observer effect from baseline variation?",
+    "queries": [
+     "telemetry overhead short lived process spawn benchmark",
+     "observer effect monitoring wrapper process execution latency",
+     "median wall time instrumented vs uninstrumented child process",
+     "measuring instrumentation overhead in runner process invocation"
+    ]
+   },
+   "touches": [
+    "research/cards/R235.md"
+   ],
+   "refs": [
+    "queue K578",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K578. Why: Published benchmarks and discussions of instrumentation overhead provide the baseline methods and acceptable thresholds needed to define, measure, and fail on the observer effect in run() and rule().",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
