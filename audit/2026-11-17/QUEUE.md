@@ -106,6 +106,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26a | B3 | Q98 | - | experiments/shift_route.py |
 | P26a | B3 | Q99 | - | experiments/loop_rounds.py |
 | P26a | B3 | Q105 | - | experiments/run_outside.py, experiments/test_run_outside.py |
+| P26a | B3 | K589 | B9 | experiments/test_experiments.py, experiments/tool_gap_scan.py |
 | P26c | B3 | P33 | - | router/slots.py |
 | P26c | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26c | B3 | K127 | B1 | experiments/proof_arms.py |
@@ -113,18 +114,21 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26c | B3 | Q98 | - | experiments/shift_route.py |
 | P26c | B3 | Q99 | - | experiments/loop_rounds.py |
 | P26c | B3 | Q105 | - | experiments/run_outside.py, experiments/test_run_outside.py |
+| P26c | B3 | K589 | B9 | experiments/test_experiments.py, experiments/tool_gap_scan.py |
 | P26e | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26e | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26e | B3 | K135 | B1 | experiments/proof_search.py |
 | P26e | B3 | Q98 | - | experiments/shift_route.py |
 | P26e | B3 | Q99 | - | experiments/loop_rounds.py |
 | P26e | B3 | Q105 | - | experiments/run_outside.py, experiments/test_run_outside.py |
+| P26e | B3 | K589 | B9 | experiments/test_experiments.py, experiments/tool_gap_scan.py |
 | P26g | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26g | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26g | B3 | K135 | B1 | experiments/proof_search.py |
 | P26g | B3 | Q98 | - | experiments/shift_route.py |
 | P26g | B3 | Q99 | - | experiments/loop_rounds.py |
 | P26g | B3 | Q105 | - | experiments/run_outside.py, experiments/test_run_outside.py |
+| P26g | B3 | K589 | B9 | experiments/test_experiments.py, experiments/tool_gap_scan.py |
 | Q63 | B3 | Q89 | None | ledger |
 | Q66 | B3 | P33 | - | .github/workflows/worker.yml |
 | Q66 | B3 | Q84 | - | .github/workflows/keys-probe.yml, .github/workflows/router.yml |
@@ -158,7 +162,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q101 | - | K579 | B3 | worker/test_worker.py |
 | Q101 | - | K580 | B3 | worker/test_worker.py |
 | Q101 | - | K583 | B3 | worker/test_worker.py |
+| P45 | B3 | K589 | B9 | experiments/test_experiments.py |
 | Q105 | - | K584 | B3 | experiments/run_outside.py |
+| K581 | B3 | K589 | B9 | experiments/test_experiments.py |
+| K584 | B3 | K589 | B9 | experiments/test_experiments.py |
+| K585 | B3 | K589 | B9 | experiments/test_experiments.py |
 
 ## Batches (related items done together)
 
@@ -175,9 +183,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (0)
+## Can run now (1)
 
-No open item has a job a worker can claim.
+| id | batch | unlocks | severity | value | kind | title | next | refs |
+|---|---|---|---|---|---|---|---|---|
+| K589 | B9 | 1 | minor | high | fix | Measure which worker modules have no test, as the first evidence of an unmet capability | Create experiments/tool_gap_scan.py with PLAN (list the worker/*.py modules that no test file imports or names, as a measure of capability with no check of its own), run() returning {"files": n_checked, "untested": [paths]} by scanning the repo with the standard library only, and rule(result) returning {"verdict": "holds" if untested is non-empty and every listed path exists, "fails" if it is empty, "invalid" if n_checked is 0, "why": ...}. In experiments/test_experiments.py, add a test that loads this experiment and asserts rule() returns one of the three verdicts on run()'s output. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today. | queue P13; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (77)
 
@@ -312,11 +322,10 @@ No open item has a job a worker can claim.
 | K563 | B3 |  | minor | medium | fix | Writer-clustered SE helper in judge.py (function and tests only) | In runner/proposals/judge.py, next to paired(a, b), add clustered_se(diffs, writers): the mean of the per-item differences and its standard error when items are grouped by writer id. Use the same mean-and-SE convention as paired() so the two are comparable. Each writer's sum of deviations is one cluster; use the G/(G-1) small-sample correction, and return None when there are fewer than 2 writers. In runner/proposals/test_proposals.py, which already imports judge, add three tests: (1) with one writer per item, clustered_se equals paired()'s SE; (2) with several items per writer and identical values inside each writer, the clustered SE is larger than paired()'s SE; (3) with fewer than 2 writers, it returns None. | queue Q81; worker/split.py |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Proposed by the generator (a gate with known-answer controls decides; P27) (4)
+## Proposed by the generator (a gate with known-answer controls decides; P27) (3)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
-| K589 | B9 | 1 | minor | high | fix | Measure which worker modules have no test, as the first evidence of an unmet capability | Create experiments/tool_gap_scan.py with PLAN (list the worker/*.py modules that no test file imports or names, as a measure of capability with no check of its own), run() returning {"files": n_checked, "untested": [paths]} by scanning the repo with the standard library only, and rule(result) returning {"verdict": "holds" if untested is non-empty and every listed path exists, "fails" if it is empty, "invalid" if n_checked is 0, "why": ...}. In experiments/test_experiments.py, add a test that loads this experiment and asserts rule() returns one of the three verdicts on run()'s output. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today. | queue P13; worker/split.py |
 | K590 | B9 |  | minor | high | test | Run experiment tool_gap_scan (P13) | Runs experiments/tool_gap_scan.py once K589 lands; its own rule decides. (blocked by K589) | queue K589; experiments/README.md |
 | K591 | B9 |  | minor | high | fix | Add a tool spec and known-answer checker that a candidate cannot edit | Create worker/tool_gap.py (under 80 lines) with spec_card(gap) returning {name, purpose, inputs, known_answers} from a gap record, and check_tool(tool_fn, spec) that runs tool_fn on each known answer and returns {"pass": bool, "failures": [...]}. The known answers come from the spec and are never read from the tool's own files. Add a test in worker/test_worker.py showing that a tool returning a wrong answer on one known case fails, a correct tool passes, and a tool that rewrites the spec's known_answers list still gets checked against the original list. | queue P13; worker/split.py |
 | K592 | B9 |  | minor | high | fix | File an unmet capability as a research item only after its checker passes | In worker/generate.py, when a gap record from the scan has a spec card, call tool_gap.check_tool on a reference tool and only file the question as a research item if the checker run returns pass. Otherwise leave the gap unfiled and record the failure reason. Add a test in worker/test_backlog.py showing that a gap with a failing checker is not filed and one with a passing checker is filed once. | queue P13; worker/split.py |
