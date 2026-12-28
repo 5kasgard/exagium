@@ -10,7 +10,7 @@ from dataclasses import dataclass
 import hashlib
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, eq=False)
 class StateRef:
     ordinal: int
     sha256: str
@@ -46,7 +46,7 @@ class Session:
         return len(self._refs)
 
     def read(self, ref):
-        if (not isinstance(ref, StateRef) or type(ref.ordinal) is not int
+        if (type(ref) is not StateRef or type(ref.ordinal) is not int
                 or not 0 <= ref.ordinal < len(self._refs) or self._refs[ref.ordinal] is not ref):
             raise ValueError("unknown or foreign state handle")
         return self._payloads[ref.sha256]
@@ -67,7 +67,7 @@ class Session:
         """
         if self._busy:
             raise ValueError("reentrant session write")
-        if not isinstance(inputs, (list, tuple)) or not callable(operation) or not isinstance(label, str) or not label:
+        if type(inputs) not in (list, tuple) or not callable(operation) or type(label) is not str or not label:
             raise ValueError("expected finite input handle sequence, label and callable")
         max_bytes, max_states, max_events = self._limits
         if len(self._events) >= max_events:
@@ -79,8 +79,11 @@ class Session:
             result = operation(data)
         finally:
             self._busy = False
-        if not isinstance(result, (list, tuple)) or any(type(x) is not bytes for x in result):
-            raise ValueError("operation must return a finite sequence of immutable byte payloads")
+        if type(result) not in (list, tuple):
+            raise ValueError("operation must return a built-in list or tuple of immutable byte payloads")
+        result = tuple(result)
+        if any(type(x) is not bytes for x in result):
+            raise ValueError("operation must return immutable byte payloads")
         if len(self._refs) + len(result) > max_states:
             raise ValueError("caller state budget exceeded")
         new, refs = {}, []
