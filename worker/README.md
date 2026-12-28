@@ -82,3 +82,6 @@ after a lease expiry, a lenient pointer check; the first two fixed), 5 rejected 
 
 
 **Evidence-conditioned generated decisions.** `generate.move_derived` resolves exact queue-event references and recomputes the trusted relation on each compare-and-push retry. `split.paired_gate` uses it for generated code/run siblings at creation and regate; it records inherited evidence instead of inventing a model score. Missing or incompatible histories abstain. See `experiments/relationship_evidence/RESULT.md` for retrospective limitations; this does not change dispatcher readiness or imply autonomous relation synthesis.
+
+
+**Proposal-local linked code steps (opt-in).** Split proposals can declare local keys and successful-closure prerequisites. `plan_links` validates and materializes those relations through the existing split/queue path; dependent model gates wait for coherent recorded merge evidence and claim rechecks the recorded references. Required future producer context is checked before the coder sees a prompt. Missing declarations are not inferred; neither task success nor general relationship synthesis has been established. See `experiments/native_plan_prerequisites/RESULT.md`, including post-admission recovery limitations.

@@ -22,6 +22,7 @@ import transitions as T
 import generate as G
 import code_job as CJ
 import tier
+import plan_links as PL
 
 MODEL = "claude-haiku-5-5"
 MAX_PARENTS = 6   # items asked per run (about $0.0007 each); an item judged not worker-sized is skipped for RETRY_DAYS
@@ -56,6 +57,13 @@ get data formats and interfaces right ("context"); it sees nothing else. Say in 
 
 A sub-item that creates a file lists it in "files" and in "new". Building something new is fine when it is small: a new
 module of a few functions, with its tests, is one sub-item.
+
+If one proposed code step genuinely requires another proposed step to complete successfully first, give all steps unique
+local "key" strings and each step a "requires" array of those keys (empty when independent). You may refer forward or
+backward within this reply; these are success-before blockers, not feedback loops. Do not invent ordering when parallel
+work is valid. A dependent can name a new read-only context path produced by a required step; its editable files and test
+must still satisfy the ordinary rules. Dependent gates wait for the recorded successful closure of all their prerequisites.
+For independent steps the old shape without key/requires remains valid.
 
 If the item is a measurement or test with a rule (an experiment), one sub-item may write experiments/<name>.py (new) with
 PLAN (what is measured, on what, and the pass rule, in words), run() returning a JSON-able dict and rule(result) returning
@@ -134,7 +142,7 @@ def outcome_line(k):
     return line + (f" | last: {str(runs[-1].get('result') or '')[:200]}" if runs else "")
 
 
-def check(sub, lines, tests):
+def check(sub, lines, tests, future_context=()):
     if not isinstance(sub, dict) or not isinstance(sub.get("title"), str) or not isinstance(sub.get("next"), str):
         return None, "not the asked shape"
     files, test = sub.get("files"), sub.get("test")
@@ -162,7 +170,7 @@ def check(sub, lines, tests):
         return None, f"no such tests file: {test}"
     if not 10 <= len(sub["title"]) <= 160 or len(sub["next"]) < 20:
         return None, "title or next too short"
-    ctx = [c for c in (sub.get("context") or []) if isinstance(c, str) and c in lines and CJ.allowed(c) and c not in files][:2]
+    ctx = [c for c in (sub.get("context") or []) if isinstance(c, str) and (c in lines or c in future_context) and CJ.allowed(c) and c not in files][:2]
     exp = sub.get("experiment")
     if exp is not None and not (isinstance(exp, str) and CJ.EXPERIMENT.fullmatch(f"experiments/{exp}.py") and f"experiments/{exp}.py" in files):
         return None, "an experiment sub-item must create or complete experiments/<name>.py"
@@ -343,6 +351,37 @@ def gate_fn_achieved(calls):
     return lambda pr: G.decide(pr, calls, ask=ASK_ACHIEVED, label="OUTCOMES", next_len=3000)   # the pass rules sit past 600 chars
 
 
+def plan_evidence(q, item):
+    state, sources = PL.state(q, item)
+    refs = [G.event_ref(source, n) for source, n in sources]
+    if any(ref is None for ref in refs):
+        return "invalid", []
+    return state, refs
+
+
+def failed_prerequisite(q, item):
+    status, refs = plan_evidence(q, item)
+    if status == "failed":
+        return "reject", "declared successful-closure prerequisite failed", refs
+    return None
+
+
+def gate_context(q, item):
+    status, refs = plan_evidence(q, item)
+    return {"prerequisite_evidence": refs} if status == "ready" and refs else {} if status == "ready" else None
+
+
+def gate_text(item, q):
+    text = f"{item['title']} (files: {', '.join(item['code']['files'])})"
+    if "requires_success" in item:
+        status, refs = plan_evidence(q, item)
+        if status == "ready":
+            text += "\nDeclared successful prerequisites: " + "; ".join(
+                f"{ref['item']}: {str(G.resolve_event(q, ref).get('result', ''))[:300]}" for ref in refs)
+            text += "\nProposed next: " + item.get("next", "")
+    return text
+
+
 def paired_gate(q, run):
     """Derive the run's gate from its exact generated code sibling, not mutable status.
     Missing/contradictory history and later owner overrides are not new model verdicts."""
@@ -367,9 +406,15 @@ def paired_gate(q, run):
     outcome = gate["outcome"]
     target = T.next_status("proposed", outcome)
     if (gate.get("from") != "proposed" or gate.get("to") != target
-            or not str(gate.get("worker", "")).startswith("generator-run")
-            or not str(gate.get("result", "")).startswith("decision model p=")):
+            or not str(gate.get("worker", "")).startswith("generator-run")):
         return None
+    if not str(gate.get("result", "")).startswith("decision model p="):
+        witnesses = gate.get("derived_from")
+        if (outcome != "reject" or not str(gate.get("result", "")).startswith("derived decision: ")
+                or not isinstance(witnesses, list) or not witnesses
+                or any(G.resolve_event(q, ref) is None or ref["item"] == source["id"] for ref in witnesses)
+                or len({(ref["item"], ref["ordinal"]) for ref in witnesses}) != len(witnesses)):
+            return None
     refs = [G.event_ref(source, n)]
     status = source.get("status")
     # Follow the recorded transition chain after the gate. Notes without a
@@ -421,23 +466,41 @@ def paired_gate(q, run):
 
 
 def regate(wt, decide_fn, calls):
-    """Sub-items still 'proposed' (a withheld gate) are gated again."""
+    """Resolve generated prerequisites first; gate only eligible proposed code."""
+    Q.sync(wt)
+    q = Q.load(wt)
+    pending = {i["id"] for i in q["items"] if i.get("status") == "proposed" and i.get("code") and "requires_success" in i}
+    moved = []
+    while pending:
+        failed = [i["id"] for i in q["items"] if i["id"] in pending and failed_prerequisite(q, i) is not None]
+        derived = G.move_derived(wt, failed, failed_prerequisite)
+        if not derived:
+            break
+        moved += derived
+        pending.difference_update(rid for rid, _ in derived)
+        Q.sync(wt)
+        q = Q.load(wt)
+    follow = [i["id"] for i in q["items"] if i.get("status") == "proposed"
+              and i.get("experiment") and i.get("blocked_by") and paired_gate(q, i) is not None]
+    moved += G.move_derived(wt, follow, paired_gate)
     Q.sync(wt)
     q = Q.load(wt)
     by = {i["id"]: i for i in q["items"]}
-    follow = [i["id"] for i in q["items"] if i.get("status") == "proposed"
-              and i.get("experiment") and i.get("blocked_by")]
-    moved = G.move_derived(wt, follow, paired_gate)
-    pend = [i for i in q["items"] if i.get("status") == "proposed" and i.get("split_from") in by and i.get("code")][:6]
+    pend = [i for i in q["items"] if i.get("status") == "proposed" and i.get("split_from") in by and i.get("code")
+            and gate_context(q, i) is not None][:6]
     if not pend:
         return moved
+    expected = {i["id"]: gate_context(q, i) for i in pend}
+    def still(q, i):
+        context = gate_context(q, i)
+        return context if context == expected.get(i["id"]) else None
     pairs = [(CONTROL_GOOD, *CONTROL_PARENT), (CONTROL_BAD, *CONTROL_PARENT)]
-    pairs += [(f"{i['title']} (files: {', '.join(i['code']['files'])})", by[i["split_from"]]["title"], by[i["split_from"]].get("next", ""))
+    pairs += [(gate_text(i, q), by[i["split_from"]]["title"], by[i["split_from"]].get("next", ""))
               for i in pend]
     ps, err = decide_fn(pairs)
     outcomes = G.gate_outcomes(ps, len(pend))
     print(f"split regate: {[i['id'] for i in pend]} p={ps} err={err}")
-    return moved + (G.move_all(wt, [i["id"] for i in pend], outcomes, ps) if outcomes else [])
+    return moved + (G.move_all(wt, [i["id"] for i in pend], outcomes, ps, precondition=still) if outcomes else [])
 
 
 def run(wt, repo, out, ask=None, decide_fn=None):
@@ -481,9 +544,10 @@ def run(wt, repo, out, ask=None, decide_fn=None):
             elif not d["subitems"]:
                 log.append({"parent": parent["id"], "ok": False, "why": "model: nothing worker-sized", "raw": (reply or "")[:600]})
             got = 0
-            for s in (d.get("subitems") or [])[:MAX_SUB]:
-                ok, why = check(s, lines, tests)
-                log.append({"parent": parent["id"], "ok": bool(ok), "why": why, "sub": s})
+            raw = d.get("subitems") or []
+            checked, reasons = PL.compile_plan(raw, lambda x, future: check(x, lines, tests, future), MAX_SUB)
+            for sub, ok, why in zip(raw, checked, reasons):
+                log.append({"parent": parent["id"], "ok": bool(ok), "why": why, "sub": sub})
                 if ok:
                     subs.append((parent, ok)); got += 1
             if not got:
@@ -500,36 +564,45 @@ def run(wt, repo, out, ask=None, decide_fn=None):
             print("split: nothing passed the script check;", json.dumps(log)[:4000])
             return 0
         pairs = [(CONTROL_GOOD, *CONTROL_PARENT), (CONTROL_BAD, *CONTROL_PARENT)]
-        pairs += [(f"{s['title']} (files: {', '.join(s['files'])})", p["title"], p.get("next", "")) for p, s in subs]
+        roots = [k for k, (_, s) in enumerate(subs) if not s.get("requires")]
+        pairs += [(f"{s['title']} (files: {', '.join(s['files'])})", p["title"], p.get("next", ""))
+                  for k in roots for p, s in [subs[k]]]
         ps, err = (decide_fn or gate_fn(calls))(pairs)
-        outcomes = G.gate_outcomes(ps, len(subs))
+        outcomes = G.gate_outcomes(ps, len(roots))
         made, runs = [], {}
         proposed = False
         for _ in range(Q.TRIES):
             Q.sync(wt)
             q = Q.load(wt)
             n = max([int(m.group(1)) for i in q["items"] for m in [re.fullmatch(r"K(\d+)", str(i["id"]))] if m] or [0]) + 1
-            made, runs = [], {}
+            made, runs, local_ids = [], {}, {}
             for p, s in subs:
                 kid = f"K{n}"; n += 1
+                made.append(kid)
+                if "key" in s:
+                    local_ids[(p["id"], s["key"])] = kid
+                if s.get("experiment"):
+                    runs[kid] = f"K{n}"; n += 1
+            for (p, s), kid in zip(subs, made):
+                required = [local_ids[(p["id"], key)] for key in s.get("requires", [])]
                 q["items"].append({"id": kid, "title": s["title"], "kind": "fix", "status": "proposed", "origin": "generated",
                                    "split_from": p["id"], "generated_at": Q.iso(Q.now()),
                                    "code": {"files": s["files"], "test": s["test"], "context": s["context"], "new": s["new"], "lane": s["lane"],
-                                            **({"experiment": s["experiment"]} if s.get("experiment") else {})},   # code_job.dry_run: its run starts when this lands
+                                            **({"experiment": s["experiment"]} if s.get("experiment") else {}),
+                                            **({"required_context": s["required_context"]} if s.get("required_context") else {})},   # code_job.dry_run: its run starts when this lands
                                    "touches": list(s["files"]) + [s["test"]],
                                    "next": s["next"], "refs": [f"queue {p['id']}", "worker/split.py"], "severity": "minor",
-                                   "needs": "free", "cost": 0, "value": p.get("value", "medium"), "blocked_by": [],
+                                   "needs": "free", "cost": 0, "value": p.get("value", "medium"), "blocked_by": required,
+                                   **({"requires_success": required} if required else {}),
                                    "batch": p.get("batch", "B3")})
-                made.append(kid)
                 if s.get("experiment"):   # the run itself: waits for the code item, then the dispatcher starts it
-                    rid = f"K{n}"; n += 1
+                    rid = runs[kid]
                     q["items"].append({"id": rid, "title": f"Run experiment {s['experiment']} ({p['id']})", "kind": "test",
                                        "status": "proposed", "origin": "generated", "split_from": p["id"], "generated_at": Q.iso(Q.now()),
                                        "experiment": {"name": s["experiment"]}, "touches": [G.run_touches(s["experiment"])], "next": f"Runs experiments/{s['experiment']}.py "
                                        f"once {kid} lands; its own rule decides.", "refs": [f"queue {kid}", "experiments/README.md"],
                                        "severity": "minor", "needs": "free", "cost": 0, "value": p.get("value", "medium"),
                                        "blocked_by": [kid], "batch": p.get("batch", "B3")})
-                    runs[kid] = rid
             Q.save(wt, q)
             if Q.commit_push(wt, f"splitter: {', '.join(made)} proposed from {', '.join(sorted({p['id'] for p, _ in subs}))}"):
                 proposed = True
@@ -537,7 +610,8 @@ def run(wt, repo, out, ask=None, decide_fn=None):
         if not proposed:  # the last failed snapshot's IDs may belong to another writer
             made, runs = [], {}
         if proposed and outcomes:
-            moved = G.move_all(wt, made, outcomes, ps)
+            moved = G.move_all(wt, [made[k] for k in roots], outcomes, ps,
+                               precondition=lambda q, i: {} if gate_context(q, i) == {} else None)
             moved += G.move_derived(wt, [runs[k] for k in made if k in runs], paired_gate)
         else:
             moved = []

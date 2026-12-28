@@ -167,6 +167,9 @@ def context(item_path, repo, out):
     # the item's test file is editable too: sub-items say "add a test", and the coder could not (PRs #10-#12, 2026-11-20)
     files = files + ([test] if test not in files else [])
     ctx = [p for p in (c.get("context") or [])[:2] if allowed(p) and os.path.isfile(os.path.join(repo, p)) and p not in files]
+    required = c.get("required_context", [])
+    if not isinstance(required, list) or any(not isinstance(p, str) or p not in ctx for p in required):
+        raise SystemExit("code item refused before model call: required producer context missing from checkout")
     src = {p: open(os.path.join(repo, p), encoding="utf-8").read() if os.path.isfile(os.path.join(repo, p)) else ""
            for p in files}   # a new file starts empty
     ctx_src = {p: open(os.path.join(repo, p), encoding="utf-8").read()[:20000] for p in ctx}
