@@ -95531,7 +95531,7 @@
    "id": "K575",
    "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py, taking plain rows with keys copied from the ledger",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-28T04:04:27Z",
@@ -95657,6 +95657,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff gives no evidence that the keys 'engine', 'usage'/'total_tokens', and 'accepted' were checked against the exact lines in worker/source_ledger.py and router/engines.py, and the required line-by-line key sourcing and passing unittest output are absent, so under the when-in-doubt rule it should be rejected."
+     ],
+     "at": "2026-12-28T07:10:14Z",
+     "worker": "tier-claude-haiku-5-5-run52245306952",
+     "result": "tier (claude-haiku-5-5): PR #916 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff gives no evidence that the keys 'engine', 'usage'/'total_tokens', and 'accepted' were checked against the exact lines in worker/source_ledger.py and router/engines.py, and the required line-by-line key sourcing and passing unittest output are absent, so under the when-in-doubt rule it should be rejected.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
