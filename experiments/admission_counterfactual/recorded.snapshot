@@ -1,0 +1,882 @@
+{
+  "source": "Exagium queue item records retrieved 2026-12-28, selected fields copied without interpretation; not a full queue",
+  "as_of": "2026-12-28T00:00:00+00:00",
+  "items": [
+    {
+      "id": "K477",
+      "title": "Q103 step 1: experiment skeleton with git-verified inputs and an invalid rule stub",
+      "status": "done",
+      "split_from": "Q103",
+      "generated_at": "2026-12-25T00:32:24Z",
+      "code": {
+        "files": [
+          "experiments/register_queue_join.py"
+        ],
+        "test": "experiments/test_experiments.py",
+        "context": [
+          "experiments/graph_truth.py"
+        ],
+        "new": [
+          "experiments/register_queue_join.py"
+        ],
+        "lane": "auto"
+      },
+      "touches": [
+        "experiments/register_queue_join.py",
+        "experiments/test_experiments.py"
+      ],
+      "blocked_by": [],
+      "runs": [
+        {
+          "at": "2026-12-25T01:03:17Z",
+          "worker": "generator-run51698381746",
+          "result": "decision model p=0.742; controls 0.998/0.002",
+          "outcome": "accept",
+          "from": "proposed",
+          "to": "open"
+        },
+        {
+          "at": "2026-12-25T01:04:38Z",
+          "worker": "worker-51698668819",
+          "result": "claimed",
+          "outcome": "claim",
+          "from": "open",
+          "to": "in progress"
+        },
+        {
+          "result": "pr",
+          "where": "https://github.com/5kasgard/exagium/pull/790",
+          "run": "https://github.com/5kasgard/exagium/actions/runs/51698668819",
+          "edits": 2,
+          "kind": "pr",
+          "why": [
+            "code change: tests passed; a PR for the next tier"
+          ],
+          "arm": "two",
+          "chosen": "first",
+          "worker": "worker-51698668819",
+          "at": "2026-12-25T01:18:12Z",
+          "lost_lease": false,
+          "outcome": "pr",
+          "from": "in progress",
+          "to": "review"
+        },
+        {
+          "why": [
+            "model verdict: reject: The PLAN string omits the required Scope A and Scope B measures, their 'holds' counts, and the pass rule in words, stating they were 'not provided', so the change does not do what the NEXT STEP specifies."
+          ],
+          "at": "2026-12-25T01:19:48Z",
+          "worker": "tier-claude-haiku-5-5-run51700539675",
+          "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #790 not merged: model verdict: reject; model: The PLAN string omits the required Scope A and Scope B measures, their 'holds' counts, and the pass rule in words, stating they were 'not provided', so the change does not do what the NEXT STEP specifies.",
+          "outcome": "redo",
+          "from": "review",
+          "to": "open"
+        },
+        {
+          "at": "2026-12-25T02:14:23Z",
+          "worker": "worker-51707272778",
+          "result": "claimed",
+          "outcome": "claim",
+          "from": "open",
+          "to": "in progress"
+        },
+        {
+          "result": "no accepted edit",
+          "where": "https://github.com/5kasgard/exagium/actions/runs/51707272778",
+          "run": "https://github.com/5kasgard/exagium/actions/runs/51707272778",
+          "edits": 0,
+          "kind": "rejected",
+          "why": [
+            "reviewer: reject: PLAN string omits the required Scope A/B measures, holds counts, and pass rule wording required by the item"
+          ],
+          "worker": "worker-51707272778",
+          "at": "2026-12-25T02:19:59Z",
+          "lost_lease": false,
+          "outcome": "guard_blocked",
+          "from": "in progress",
+          "to": "escalated"
+        },
+        {
+          "at": "2026-12-25T03:03:17Z",
+          "worker": "tier-claude-haiku-5-5-run51713711716",
+          "result": "tier: failed after its retry, parked for a smaller split; last: reviewer: reject: PLAN string omits the required Scope A/B measures, holds counts, and pass rule wording required by the item",
+          "outcome": "resplit",
+          "from": "escalated",
+          "to": "parked"
+        },
+        {
+          "at": "2026-12-25T03:25:34Z",
+          "worker": "drain-script-run51715955224",
+          "result": "closed by rule: failed sub-item of Q103 (parent live); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: PLAN string omits the required Scope A/B measures, holds counts, and pass rule wording required by the item",
+          "outcome": "decide_done",
+          "from": "parked",
+          "to": "done"
+        }
+      ]
+    },
+    {
+      "id": "K489",
+      "title": "Q103 step 1: experiment file with the full PLAN, git-verified inputs, and a placeholder rule",
+      "status": "done",
+      "split_from": "Q103",
+      "generated_at": "2026-12-25T03:27:09Z",
+      "code": {
+        "files": [
+          "experiments/register_queue_join.py"
+        ],
+        "test": "experiments/test_experiments.py",
+        "context": [
+          "experiments/graph_truth.py",
+          "experiments/graph_grade.py"
+        ],
+        "new": [
+          "experiments/register_queue_join.py"
+        ],
+        "lane": "auto"
+      },
+      "touches": [
+        "experiments/register_queue_join.py",
+        "experiments/test_experiments.py"
+      ],
+      "blocked_by": [],
+      "runs": [
+        {
+          "at": "2026-12-25T03:27:11Z",
+          "worker": "generator-run51715955224",
+          "result": "decision model p=0.218; controls 0.997/0.001",
+          "outcome": "reject",
+          "from": "proposed",
+          "to": "parked"
+        },
+        {
+          "at": "2026-12-25T04:06:34Z",
+          "worker": "drain-script-run51721278341",
+          "result": "closed by rule: rejected at the generator gate; last: decision model p=0.218; controls 0.997/0.001",
+          "outcome": "decide_done",
+          "from": "parked",
+          "to": "done"
+        }
+      ]
+    },
+    {
+      "id": "K496",
+      "title": "Q103 step 1: experiment file skeleton with the full PLAN and an invalid rule stub",
+      "status": "done",
+      "split_from": "Q103",
+      "generated_at": "2026-12-25T04:07:46Z",
+      "code": {
+        "files": [
+          "experiments/register_queue_join.py"
+        ],
+        "test": "experiments/test_experiments.py",
+        "context": [
+          "experiments/graph_truth.py"
+        ],
+        "new": [
+          "experiments/register_queue_join.py"
+        ],
+        "lane": "auto"
+      },
+      "touches": [
+        "experiments/register_queue_join.py",
+        "experiments/test_experiments.py"
+      ],
+      "blocked_by": [],
+      "runs": [
+        {
+          "at": "2026-12-25T04:07:48Z",
+          "worker": "generator-run51721278341",
+          "result": "decision model p=0.908; controls 0.997/0.002",
+          "outcome": "accept",
+          "from": "proposed",
+          "to": "open"
+        },
+        {
+          "at": "2026-12-25T04:42:29Z",
+          "worker": "worker-51726233748",
+          "result": "claimed",
+          "outcome": "claim",
+          "from": "open",
+          "to": "in progress"
+        },
+        {
+          "result": "pr",
+          "where": "https://github.com/5kasgard/exagium/pull/806",
+          "run": "https://github.com/5kasgard/exagium/actions/runs/51726233748",
+          "edits": 1,
+          "kind": "pr",
+          "why": [
+            "code change: tests passed; a PR for the next tier"
+          ],
+          "arm": "two",
+          "chosen": "first",
+          "worker": "worker-51726233748",
+          "at": "2026-12-25T04:51:25Z",
+          "lost_lease": false,
+          "outcome": "pr",
+          "from": "in progress",
+          "to": "review"
+        },
+        {
+          "at": "2026-12-25T04:52:51Z",
+          "worker": "tier-claude-haiku-5-5-run51727459365",
+          "result": "tier (claude-haiku-5-5): PR #806 not judged: merge refused by GitHub, not a conflict: gh: Repository rule violations found\n\nRequired status check \"unit\" is in progress.\n\n (HTTP 405)\n; left for the next tier run",
+          "outcome": "defer",
+          "from": "review",
+          "to": "review"
+        },
+        {
+          "at": "2026-12-25T07:54:43Z",
+          "worker": "tier-claude-haiku-5-5-run51750750709",
+          "result": "tier (claude-haiku-5-5): PR #806 merged; model: The diff adds only experiments/register_queue_join.py, under 80 lines, with a PLAN string covering the required scopes, exact counts and rule wording, a run() returning a JSON-able dict, and a rule() returning verdict and why, with no network, secrets, deletion, subprocess or eval.",
+          "outcome": "confirm",
+          "from": "review",
+          "to": "done"
+        }
+      ]
+    },
+    {
+      "id": "K503",
+      "title": "Q103 step 2: git-verified loading of the register and the queue, with missing and blob-mismatch tests",
+      "status": "done",
+      "split_from": "Q103",
+      "generated_at": "2026-12-25T08:38:10Z",
+      "code": {
+        "files": [
+          "experiments/register_queue_join.py"
+        ],
+        "test": "experiments/test_register_queue_join.py",
+        "context": [
+          "experiments/graph_truth.py"
+        ],
+        "new": [
+          "experiments/test_register_queue_join.py"
+        ],
+        "lane": "auto"
+      },
+      "touches": [
+        "experiments/register_queue_join.py",
+        "experiments/test_register_queue_join.py"
+      ],
+      "blocked_by": [],
+      "runs": [
+        {
+          "at": "2026-12-25T09:50:36Z",
+          "worker": "generator-run51765663700",
+          "result": "decision model p=0.871; controls 0.994/0.004",
+          "outcome": "accept",
+          "from": "proposed",
+          "to": "open"
+        },
+        {
+          "at": "2026-12-25T09:51:40Z",
+          "worker": "worker-51765868692",
+          "result": "claimed",
+          "outcome": "claim",
+          "from": "open",
+          "to": "in progress"
+        },
+        {
+          "result": "no accepted edit",
+          "where": "https://github.com/5kasgard/exagium/actions/runs/51765868692",
+          "run": "https://github.com/5kasgard/exagium/actions/runs/51765868692",
+          "edits": 0,
+          "kind": "failed_call",
+          "why": [
+            "coder gave no usable reply"
+          ],
+          "worker": "worker-51765868692",
+          "at": "2026-12-25T09:56:53Z",
+          "lost_lease": false,
+          "outcome": "failed",
+          "from": "in progress",
+          "to": "open"
+        },
+        {
+          "at": "2026-12-25T10:08:47Z",
+          "worker": "worker-51767973706",
+          "result": "claimed",
+          "outcome": "claim",
+          "from": "open",
+          "to": "in progress"
+        },
+        {
+          "result": "no accepted edit",
+          "where": "https://github.com/5kasgard/exagium/actions/runs/51767973706",
+          "run": "https://github.com/5kasgard/exagium/actions/runs/51767973706",
+          "edits": 0,
+          "kind": "tests_failed",
+          "why": [
+            "experiments/test_register_queue_join.py rc 5"
+          ],
+          "worker": "worker-51767973706",
+          "at": "2026-12-25T10:16:35Z",
+          "lost_lease": false,
+          "outcome": "failed",
+          "from": "in progress",
+          "escalated": "failed 2 times in a row",
+          "to": "escalated"
+        },
+        {
+          "at": "2026-12-25T17:39:55Z",
+          "worker": "claude-shift-2026-12-26",
+          "result": "redo: escalated by the coder fault, fixed by #813 (995d608f7): every worker run on it got NIM Nemotron 404 and paid OpenRouter 403, so no coder answered; retry on the new chain",
+          "outcome": "redo",
+          "from": "escalated",
+          "to": "open"
+        },
+        {
+          "at": "2026-12-25T17:48:21Z",
+          "worker": "worker-51823925486",
+          "result": "claimed",
+          "outcome": "claim",
+          "from": "open",
+          "to": "in progress"
+        },
+        {
+          "result": "no accepted edit",
+          "where": "https://github.com/5kasgard/exagium/actions/runs/51823925486",
+          "run": "https://github.com/5kasgard/exagium/actions/runs/51823925486",
+          "edits": 0,
+          "kind": "failed_call",
+          "why": [
+            "coder gave no usable reply"
+          ],
+          "worker": "worker-51823925486",
+          "at": "2026-12-25T17:55:00Z",
+          "lost_lease": false,
+          "outcome": "failed",
+          "from": "in progress",
+          "to": "open"
+        },
+        {
+          "at": "2026-12-25T18:21:17Z",
+          "worker": "worker-51827853257",
+          "result": "claimed",
+          "outcome": "claim",
+          "from": "open",
+          "to": "in progress"
+        },
+        {
+          "result": "no accepted edit",
+          "where": "https://github.com/5kasgard/exagium/actions/runs/51827853257",
+          "run": "https://github.com/5kasgard/exagium/actions/runs/51827853257",
+          "edits": 0,
+          "kind": "failed_call",
+          "why": [
+            "coder gave no usable reply"
+          ],
+          "worker": "worker-51827853257",
+          "at": "2026-12-25T18:28:32Z",
+          "lost_lease": false,
+          "outcome": "failed",
+          "from": "in progress",
+          "escalated": "failed 2 times in a row",
+          "to": "escalated"
+        },
+        {
+          "at": "2026-12-26T01:09:45Z",
+          "worker": "tier-claude-haiku-5-5-run51875374448",
+          "result": "tier: one retry, told why: no accepted edit",
+          "outcome": "redo",
+          "from": "escalated",
+          "to": "open"
+        },
+        {
+          "at": "2026-12-26T01:10:53Z",
+          "worker": "worker-51875518607",
+          "result": "claimed",
+          "outcome": "claim",
+          "from": "open",
+          "to": "in progress"
+        },
+        {
+          "result": "no accepted edit",
+          "where": "https://github.com/5kasgard/exagium/actions/runs/51875518607",
+          "run": "https://github.com/5kasgard/exagium/actions/runs/51875518607",
+          "edits": 0,
+          "kind": "tests_failed",
+          "why": [
+            "experiments/test_register_queue_join.py rc 5"
+          ],
+          "worker": "worker-51875518607",
+          "at": "2026-12-26T01:19:22Z",
+          "lost_lease": false,
+          "outcome": "failed",
+          "from": "in progress",
+          "to": "open"
+        },
+        {
+          "at": "2026-12-26T01:23:48Z",
+          "worker": "worker-51876978725",
+          "result": "claimed",
+          "outcome": "claim",
+          "from": "open",
+          "to": "in progress"
+        },
+        {
+          "result": "pr",
+          "where": "https://github.com/5kasgard/exagium/pull/820",
+          "run": "https://github.com/5kasgard/exagium/actions/runs/51876978725",
+          "edits": 2,
+          "kind": "pr",
+          "why": [
+            "code change: tests passed; a PR for the next tier"
+          ],
+          "arm": "one",
+          "chosen": "first",
+          "looked": [
+            1,
+            0
+          ],
+          "worker": "worker-51876978725",
+          "at": "2026-12-26T01:37:25Z",
+          "lost_lease": false,
+          "outcome": "pr",
+          "from": "in progress",
+          "to": "review"
+        },
+        {
+          "why": [
+            "model verdict: reject: The run() return value adds an unrequested \"commit\" key beyond the parsed rows and queue the item specifies, and the item asks for exactly those, so the change does more than asked and the rule says to reject when in doubt."
+          ],
+          "at": "2026-12-26T04:16:11Z",
+          "worker": "tier-claude-haiku-5-5-run51895348864",
+          "result": "tier (claude-haiku-5-5): PR #820 not merged: model verdict: reject; model: The run() return value adds an unrequested \"commit\" key beyond the parsed rows and queue the item specifies, and the item asks for exactly those, so the change does more than asked and the rule says to reject when in doubt.; parked for a smaller split",
+          "outcome": "resplit",
+          "from": "review",
+          "to": "parked"
+        },
+        {
+          "at": "2026-12-26T05:07:56Z",
+          "worker": "drain-script-run51900706437",
+          "result": "closed by rule: failed sub-item of Q103 (parent live); last: tier (claude-haiku-5-5): PR #820 not merged: model verdict: reject; model: The run() return value adds an unrequested \"commit\" key beyond the parsed rows and queue the item specifies, and the item asks for exactly those, so the change does more than asked and the rule says to reject when in doubt.; parked for a smaller split",
+          "outcome": "decide_done",
+          "from": "parked",
+          "to": "done"
+        }
+      ]
+    },
+    {
+      "id": "K515",
+      "title": "Q103 step 2: git-verified loader for the register and the queue, returning only the parsed data",
+      "status": "done",
+      "split_from": "Q103",
+      "generated_at": "2026-12-26T05:08:39Z",
+      "code": {
+        "files": [
+          "experiments/register_queue_join.py"
+        ],
+        "test": "experiments/test_experiments.py",
+        "context": [
+          "experiments/graph_truth.py"
+        ],
+        "new": [],
+        "lane": "auto"
+      },
+      "touches": [
+        "experiments/register_queue_join.py",
+        "experiments/test_experiments.py"
+      ],
+      "blocked_by": [],
+      "runs": [
+        {
+          "at": "2026-12-26T05:08:42Z",
+          "worker": "generator-run51900706437",
+          "result": "decision model p=0.759; controls 0.994/0.002",
+          "outcome": "accept",
+          "from": "proposed",
+          "to": "open"
+        },
+        {
+          "at": "2026-12-26T05:10:14Z",
+          "worker": "worker-51900998221",
+          "result": "claimed",
+          "outcome": "claim",
+          "from": "open",
+          "to": "in progress"
+        },
+        {
+          "result": "no accepted edit",
+          "where": "https://github.com/5kasgard/exagium/actions/runs/51900998221",
+          "run": "https://github.com/5kasgard/exagium/actions/runs/51900998221",
+          "edits": 0,
+          "kind": "tests_failed",
+          "why": [
+            "experiments/test_experiments.py rc 1: test_pinned_commit_loads: AssertionError: Items in the first set but not the second:"
+          ],
+          "worker": "worker-51900998221",
+          "at": "2026-12-26T05:24:26Z",
+          "lost_lease": false,
+          "outcome": "failed",
+          "from": "in progress",
+          "to": "open"
+        },
+        {
+          "at": "2026-12-26T05:36:22Z",
+          "worker": "worker-51903762928",
+          "result": "claimed",
+          "outcome": "claim",
+          "from": "open",
+          "to": "in progress"
+        },
+        {
+          "result": "no accepted edit",
+          "where": "https://github.com/5kasgard/exagium/actions/runs/51903762928",
+          "run": "https://github.com/5kasgard/exagium/actions/runs/51903762928",
+          "edits": 0,
+          "kind": "tests_failed",
+          "why": [
+            "experiments/test_experiments.py rc 1: test_pinned_commit_loads: AssertionError: Items in the first set but not the second:"
+          ],
+          "worker": "worker-51903762928",
+          "at": "2026-12-26T05:45:31Z",
+          "lost_lease": false,
+          "outcome": "failed",
+          "from": "in progress",
+          "escalated": "failed 2 times in a row",
+          "to": "escalated"
+        },
+        {
+          "at": "2026-12-26T08:18:33Z",
+          "worker": "tier-claude-haiku-5-5-run51920592661",
+          "result": "tier: one retry, told why: experiments/test_experiments.py rc 1: test_pinned_commit_loads: AssertionError: Items in the first set but not the second:",
+          "outcome": "redo",
+          "from": "escalated",
+          "to": "open"
+        },
+        {
+          "at": "2026-12-26T08:19:43Z",
+          "worker": "worker-51920808986",
+          "result": "claimed",
+          "outcome": "claim",
+          "from": "open",
+          "to": "in progress"
+        },
+        {
+          "result": "no accepted edit",
+          "where": "https://github.com/5kasgard/exagium/actions/runs/51920808986",
+          "run": "https://github.com/5kasgard/exagium/actions/runs/51920808986",
+          "edits": 0,
+          "kind": "no_edits",
+          "why": [
+            "the edits add no test: add one to experiments/test_experiments.py that fails on the current code and passes with the change"
+          ],
+          "worker": "worker-51920808986",
+          "at": "2026-12-26T08:35:06Z",
+          "lost_lease": false,
+          "outcome": "failed",
+          "from": "in progress",
+          "to": "open"
+        },
+        {
+          "at": "2026-12-26T08:50:43Z",
+          "worker": "worker-51923720899",
+          "result": "claimed",
+          "outcome": "claim",
+          "from": "open",
+          "to": "in progress"
+        },
+        {
+          "result": "no accepted edit",
+          "where": "https://github.com/5kasgard/exagium/actions/runs/51923720899",
+          "run": "https://github.com/5kasgard/exagium/actions/runs/51923720899",
+          "edits": 0,
+          "kind": "tests_failed",
+          "why": [
+            "experiments/test_experiments.py rc 1: test_pinned_commit_loads: KeyError: 'register'"
+          ],
+          "worker": "worker-51923720899",
+          "at": "2026-12-26T09:05:55Z",
+          "lost_lease": false,
+          "outcome": "failed",
+          "from": "in progress",
+          "escalated": "failed 2 times in a row",
+          "to": "escalated"
+        },
+        {
+          "at": "2026-12-26T09:06:33Z",
+          "worker": "tier-claude-haiku-5-5-run51925730660",
+          "result": "tier: failed after its retry, parked for a smaller split; last: experiments/test_experiments.py rc 1: test_pinned_commit_loads: KeyError: 'register'",
+          "outcome": "resplit",
+          "from": "escalated",
+          "to": "parked"
+        },
+        {
+          "at": "2026-12-26T09:39:24Z",
+          "worker": "drain-script-run51929235212",
+          "result": "closed by rule: failed sub-item of Q103 (parent live); last: tier: failed after its retry, parked for a smaller split; last: experiments/test_experiments.py rc 1: test_pinned_commit_loads: KeyError: 'register'",
+          "outcome": "decide_done",
+          "from": "parked",
+          "to": "done"
+        }
+      ]
+    },
+    {
+      "id": "K516",
+      "title": "Q103 step 3: pure Scope A and Scope B counts over the loaded data, reported by run()",
+      "status": "done",
+      "split_from": "Q103",
+      "generated_at": "2026-12-26T05:08:39Z",
+      "code": {
+        "files": [
+          "experiments/register_queue_join.py"
+        ],
+        "test": "experiments/test_experiments.py",
+        "context": [
+          "experiments/graph_truth.py"
+        ],
+        "new": [],
+        "lane": "auto"
+      },
+      "touches": [
+        "experiments/register_queue_join.py",
+        "experiments/test_experiments.py"
+      ],
+      "blocked_by": [],
+      "runs": [
+        {
+          "at": "2026-12-26T05:08:44Z",
+          "worker": "generator-run51900706437",
+          "result": "decision model p=0.970; controls 0.994/0.002",
+          "outcome": "accept",
+          "from": "proposed",
+          "to": "open"
+        },
+        {
+          "at": "2026-12-26T05:46:49Z",
+          "worker": "worker-51904814585",
+          "result": "claimed",
+          "outcome": "claim",
+          "from": "open",
+          "to": "in progress"
+        },
+        {
+          "result": "no accepted edit",
+          "where": "https://github.com/5kasgard/exagium/actions/runs/51904814585",
+          "run": "https://github.com/5kasgard/exagium/actions/runs/51904814585",
+          "edits": 0,
+          "kind": "failed_call",
+          "why": [
+            "coder gave no usable reply"
+          ],
+          "worker": "worker-51904814585",
+          "at": "2026-12-26T05:56:50Z",
+          "lost_lease": false,
+          "outcome": "failed",
+          "from": "in progress",
+          "to": "open"
+        },
+        {
+          "at": "2026-12-26T05:58:24Z",
+          "worker": "worker-51905990318",
+          "result": "claimed",
+          "outcome": "claim",
+          "from": "open",
+          "to": "in progress"
+        },
+        {
+          "result": "no accepted edit",
+          "where": "https://github.com/5kasgard/exagium/actions/runs/51905990318",
+          "run": "https://github.com/5kasgard/exagium/actions/runs/51905990318",
+          "edits": 0,
+          "kind": "failed_call",
+          "why": [
+            "coder gave no usable reply"
+          ],
+          "worker": "worker-51905990318",
+          "at": "2026-12-26T06:09:17Z",
+          "lost_lease": false,
+          "outcome": "failed",
+          "from": "in progress",
+          "escalated": "failed 2 times in a row",
+          "to": "escalated"
+        },
+        {
+          "at": "2026-12-26T09:06:35Z",
+          "worker": "tier-claude-haiku-5-5-run51925730660",
+          "result": "tier: one retry, told why: no accepted edit",
+          "outcome": "redo",
+          "from": "escalated",
+          "to": "open"
+        },
+        {
+          "at": "2026-12-26T09:09:07Z",
+          "worker": "worker-51925739642",
+          "result": "claimed",
+          "outcome": "claim",
+          "from": "open",
+          "to": "in progress"
+        },
+        {
+          "result": "no accepted edit",
+          "where": "https://github.com/5kasgard/exagium/actions/runs/51925739642",
+          "run": "https://github.com/5kasgard/exagium/actions/runs/51925739642",
+          "edits": 0,
+          "kind": "no_edits",
+          "why": [
+            "the change is 118 changed lines; the merge gate takes at most 80: keep only what the item's next step needs (shorter code, fewer and smaller tests)"
+          ],
+          "worker": "worker-51925739642",
+          "at": "2026-12-26T09:22:53Z",
+          "lost_lease": false,
+          "outcome": "failed",
+          "from": "in progress",
+          "to": "open"
+        },
+        {
+          "at": "2026-12-26T09:24:32Z",
+          "worker": "worker-51927534205",
+          "result": "claimed",
+          "outcome": "claim",
+          "from": "open",
+          "to": "in progress"
+        },
+        {
+          "result": "no accepted edit",
+          "where": "https://github.com/5kasgard/exagium/actions/runs/51927534205",
+          "run": "https://github.com/5kasgard/exagium/actions/runs/51927534205",
+          "edits": 0,
+          "kind": "no_edits",
+          "why": [
+            "the change is 103 changed lines; the merge gate takes at most 80: keep only what the item's next step needs (shorter code, fewer and smaller tests)"
+          ],
+          "worker": "worker-51927534205",
+          "at": "2026-12-26T09:33:35Z",
+          "lost_lease": false,
+          "outcome": "failed",
+          "from": "in progress",
+          "escalated": "failed 2 times in a row",
+          "to": "escalated"
+        },
+        {
+          "at": "2026-12-26T09:37:21Z",
+          "worker": "tier-claude-haiku-5-5-run51929080375",
+          "result": "tier: failed after its retry, parked for a smaller split; last: the change is 103 changed lines; the merge gate takes at most 80: keep only what the item's next step needs (shorter code, fewer and smaller tests)",
+          "outcome": "resplit",
+          "from": "escalated",
+          "to": "parked"
+        },
+        {
+          "at": "2026-12-26T09:39:24Z",
+          "worker": "drain-script-run51929235212",
+          "result": "closed by rule: failed sub-item of Q103 (parent live); last: tier: failed after its retry, parked for a smaller split; last: the change is 103 changed lines; the merge gate takes at most 80: keep only what the item's next step needs (shorter code, fewer and smaller tests)",
+          "outcome": "decide_done",
+          "from": "parked",
+          "to": "done"
+        }
+      ]
+    },
+    {
+      "id": "K517",
+      "title": "Q103 step 4: rule() compares the counts with the pinned values and the experiment becomes runnable",
+      "status": "done",
+      "split_from": "Q103",
+      "generated_at": "2026-12-26T05:08:39Z",
+      "code": {
+        "files": [
+          "experiments/register_queue_join.py"
+        ],
+        "test": "experiments/test_experiments.py",
+        "context": [
+          "experiments/graph_truth.py",
+          "experiments/run_one.py"
+        ],
+        "new": [],
+        "lane": "auto"
+      },
+      "touches": [
+        "experiments/register_queue_join.py",
+        "experiments/test_experiments.py"
+      ],
+      "blocked_by": [],
+      "runs": [
+        {
+          "at": "2026-12-26T05:08:47Z",
+          "worker": "generator-run51900706437",
+          "result": "decision model p=0.974; controls 0.994/0.002",
+          "outcome": "accept",
+          "from": "proposed",
+          "to": "open"
+        },
+        {
+          "at": "2026-12-26T06:10:13Z",
+          "worker": "worker-51907274664",
+          "result": "claimed",
+          "outcome": "claim",
+          "from": "open",
+          "to": "in progress"
+        },
+        {
+          "result": "pr",
+          "where": "https://github.com/5kasgard/exagium/pull/823",
+          "run": "https://github.com/5kasgard/exagium/actions/runs/51907274664",
+          "edits": 3,
+          "kind": "pr",
+          "why": [
+            "code change: tests passed; a PR for the next tier"
+          ],
+          "arm": "two",
+          "chosen": "first",
+          "worker": "worker-51907274664",
+          "at": "2026-12-26T06:18:32Z",
+          "lost_lease": false,
+          "outcome": "pr",
+          "from": "in progress",
+          "to": "review"
+        },
+        {
+          "why": [
+            "model verdict: reject: run() still returns {\"missing\": True}, so on today's data rule() returns 'invalid', which fails the item's requirement to confirm run() returns holds or fails before landing."
+          ],
+          "at": "2026-12-26T06:19:56Z",
+          "worker": "tier-claude-haiku-5-5-run51908253632",
+          "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #823 not merged: model verdict: reject; model: run() still returns {\"missing\": True}, so on today's data rule() returns 'invalid', which fails the item's requirement to confirm run() returns holds or fails before landing.",
+          "outcome": "redo",
+          "from": "review",
+          "to": "open"
+        },
+        {
+          "at": "2026-12-26T06:24:03Z",
+          "worker": "worker-51908405444",
+          "result": "claimed",
+          "outcome": "claim",
+          "from": "open",
+          "to": "in progress"
+        },
+        {
+          "result": "no accepted edit",
+          "where": "https://github.com/5kasgard/exagium/actions/runs/51908405444",
+          "run": "https://github.com/5kasgard/exagium/actions/runs/51908405444",
+          "edits": 0,
+          "kind": "rejected",
+          "why": [
+            "reviewer: reject: run() still returns missing, so it will produce an 'invalid' verdict instead of holds or fails as required"
+          ],
+          "worker": "worker-51908405444",
+          "at": "2026-12-26T06:35:13Z",
+          "lost_lease": false,
+          "outcome": "guard_blocked",
+          "from": "in progress",
+          "to": "escalated"
+        },
+        {
+          "at": "2026-12-26T09:06:37Z",
+          "worker": "tier-claude-haiku-5-5-run51925730660",
+          "result": "tier: failed after its retry, parked for a smaller split; last: reviewer: reject: run() still returns missing, so it will produce an 'invalid' verdict instead of holds or fails as required",
+          "outcome": "resplit",
+          "from": "escalated",
+          "to": "parked"
+        },
+        {
+          "at": "2026-12-26T09:39:24Z",
+          "worker": "drain-script-run51929235212",
+          "result": "closed by rule: failed sub-item of Q103 (parent live); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: run() still returns missing, so it will produce an 'invalid' verdict instead of holds or fails as required",
+          "outcome": "decide_done",
+          "from": "parked",
+          "to": "done"
+        }
+      ]
+    }
+  ]
+}
