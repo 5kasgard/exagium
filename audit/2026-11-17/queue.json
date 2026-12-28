@@ -97576,7 +97576,7 @@
    "id": "K590",
    "title": "Run experiment tool_gap_scan (P13)",
    "kind": "test",
-   "status": "open",
+   "status": "scheduled",
    "origin": "generated",
    "split_from": "P13",
    "generated_at": "2026-12-28T11:53:54Z",
@@ -97607,6 +97607,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-28T15:34:40Z",
+     "worker": "experiment-dispatch-run52326679418",
+     "result": "experiment tool_gap_scan started",
+     "outcome": "dispatch",
+     "from": "open",
+     "to": "scheduled"
     }
    ],
    "work_types": {
