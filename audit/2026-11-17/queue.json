@@ -97722,7 +97722,7 @@
    "id": "K591",
    "title": "Add a tool spec and known-answer checker that a candidate cannot edit",
    "kind": "fix",
-   "status": "review",
+   "status": "waiting on the owner",
    "origin": "generated",
    "split_from": "P13",
    "generated_at": "2026-12-28T11:53:54Z",
@@ -97805,6 +97805,14 @@
      "outcome": "defer",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-28T22:24:52Z",
+     "worker": "tier-claude-haiku-5-5-run52398428616",
+     "result": "owner-only: keyed-merge: tier (claude-haiku-5-5): PR #927 not merged: files a person merges, or not the item's own: worker/test_worker.py, worker/tool_gap.py; model: The diff adds the requested 33-line tool_gap.py with spec_card and check_tool, which deep-copies the known answers before running the tool so a tool that rewrites spec['known_answers'] is still graded on the original, and adds tests for the correct, wrong, and rewriting-tool cases, with no network, secrets, deletion, subprocess, or eval.",
+     "outcome": "escalate",
+     "from": "review",
+     "to": "waiting on the owner"
     }
    ],
    "work_types": {
