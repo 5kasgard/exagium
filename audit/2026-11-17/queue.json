@@ -95637,7 +95637,7 @@
    "id": "K577",
    "title": "run() collects 20 paired runs of the calibration no-op child, outside and self-report, from the calibration's own child argv",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-28T04:45:07Z",
@@ -95714,11 +95714,26 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/912",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52237880572",
+     "edits": 3,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-52237880572",
+     "at": "2026-12-28T06:31:48Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-52237880572",
-   "claimed_at": "2026-12-28T06:16:25Z",
-   "lease_until": "2026-12-28T08:16:25Z"
+   ]
   },
   {
    "id": "K578",
