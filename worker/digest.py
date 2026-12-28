@@ -190,6 +190,24 @@ def metrics(queue_wt, since, q):
             "- spot-check acceptance (Claude or the owner): recorded per item when checked; not measured by script"]
 
 
+def moves_from_runs(runs, since):
+    """(moves, lease expiries) among run records at or after `since`, for the digest's loop counts.
+    Field names copied from the run-record writer in runner/run.py, which writes one JSON object per run with:
+    "at" — an ISO-8601 UTC timestamp ending in "Z" (so "at or after since" is a plain string compare, the same
+    compare facts() and loop_metrics() already use on these records); "outcome" — the string "claim" when the run
+    only claimed a lease, otherwise a move ("pr", "merged", "failed", ...); and "lost_lease" — true when the run's
+    lease expired. A move is any in-window record whose outcome is not "claim" (P37b: a claim is not an action
+    taken); a lease expiry is an in-window record with "lost_lease" truthy, counted separately from its outcome.
+    """
+    moves = expiries = 0
+    for r in runs:
+        if not isinstance(r, dict) or str(r.get("at") or "") < since:
+            continue
+        moves += r.get("outcome") != "claim"
+        expiries += bool(r.get("lost_lease"))
+    return moves, expiries
+
+
 LANDED = {"merged", "confirm", "solved", "decide_done"}
 PAID_POOLS = ("openrouter_paid", "anthropic")
 

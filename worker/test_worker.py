@@ -4139,6 +4139,20 @@ class CostPerAccepted(unittest.TestCase):
         })
 
 
+class MovesFromRuns(unittest.TestCase):
+    """K593: counts moves and lease expiries from run records, with the field names, outcome values and ISO-Z
+    timestamp format copied from the run-record writer in runner/run.py ("at", "outcome" with "claim"/"pr",
+    "lost_lease")."""
+
+    def test_two_in_window_and_one_before(self):
+        runs = [
+            {"at": "2026-12-28T09:30:00Z", "outcome": "pr"},                       # a move
+            {"at": "2026-12-28T10:00:00Z", "outcome": "claim", "lost_lease": True},  # a lease expiry
+            {"at": "2026-12-28T08:00:00Z", "outcome": "pr", "lost_lease": True},   # before `since`
+        ]
+        self.assertEqual(digest.moves_from_runs(runs, "2026-12-28T09:00:00Z"), (1, 1))
+
+
 class CardCheckedBy(unittest.TestCase):
     """The card names the model that decided which claims stay: the decision model when it answered, else the majority."""
 
