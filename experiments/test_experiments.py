@@ -8,6 +8,19 @@ import aim_kinds  # noqa: E402
 import proposer_stall  # noqa: E402
 
 
+class ToolGapScan(unittest.TestCase):
+    def test_run_and_rule_speak_the_runner_s_words(self):
+        import tool_gap_scan as m
+        self.assertTrue(m.PLAN)
+        r = m.run()
+        self.assertIsInstance(r, dict)
+        self.assertGreater(r["files"], 0)
+        self.assertIn("untested", r)
+        self.assertEqual(m.rule(r)["verdict"], "holds")
+        self.assertEqual(m.rule({"files": r["files"], "untested": []})["verdict"], "fails")
+        self.assertEqual(m.rule({"files": 0, "untested": []})["verdict"], "invalid")
+
+
 class Contract(unittest.TestCase):
     def test_every_experiment_has_plan_run_rule(self):
         for p in glob.glob(os.path.join(HERE, "*.py")):
