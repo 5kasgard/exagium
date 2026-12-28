@@ -92076,7 +92076,7 @@
    "id": "K555",
    "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py, keyed as the experiment confirmed",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-27T04:45:10Z",
@@ -92225,6 +92225,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff hardcodes the field names 'engine', 'prompt_tokens', 'completion_tokens' and the value 'claude' without showing they match what experiments/ledger_keys.py found in worker/source_ledger.py, and the test adds a new 'class Digest' that may duplicate or shadow an existing one, so the change cannot be confirmed to match the item."
+     ],
+     "at": "2026-12-28T01:04:07Z",
+     "worker": "tier-claude-haiku-5-5-run52199287903",
+     "result": "tier (claude-haiku-5-5): PR #888 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff hardcodes the field names 'engine', 'prompt_tokens', 'completion_tokens' and the value 'claude' without showing they match what experiments/ledger_keys.py found in worker/source_ledger.py, and the test adds a new 'class Digest' that may duplicate or shadow an existing one, so the change cannot be confirmed to match the item.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
