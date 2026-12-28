@@ -95809,7 +95809,7 @@
    "id": "K577",
    "title": "run() collects 20 paired runs of the calibration no-op child, outside and self-report, from the calibration's own child argv",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-28T04:45:07Z",
@@ -95965,6 +95965,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff adds shutil.rmtree file deletion that the item did not ask for, and it also changes the existing test_stub_rule_is_invalid to call run(n=2), which goes beyond the item's scope."
+     ],
+     "at": "2026-12-28T08:36:27Z",
+     "worker": "tier-claude-haiku-5-5-run52257925667",
+     "result": "tier (claude-haiku-5-5): PR #918 not merged: model verdict: reject; model: The diff adds shutil.rmtree file deletion that the item did not ask for, and it also changes the existing test_stub_rule_is_invalid to call run(n=2), which goes beyond the item's scope.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ]
   },
