@@ -1,0 +1,15 @@
+FAILED: prop-52398857345-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 141, in <module>
+    main()
+  File "/w/train.py", line 123, in main
+    f = build_forest(X[:i0], y[:i0], ntrees, depth)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 86, in build_forest
+    trees.append(build_tree(X[bs], y[bs], feats, depth))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 59, in build_tree
+    cr = np.stack([c0.sum(), c1.sum()]) - cl
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~
+ValueError: operands could not be broadcast together with shapes (2,) (2,256) 
+

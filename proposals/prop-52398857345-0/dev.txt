@@ -1,0 +1,9 @@
+FAILED: prop-52398857345-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 103, in <module>
+    main()
+  File "/w/train.py", line 87, in main
+    sc = ((Xf[:cut] - Xf[:cut].mean(0)) / np.where(Xf[:cut].std(0) == 0, 1, Xf[:cut].std(0)) @ 0 + (Zt @ Wc + bc)) if w == 1.0 else (Zt @ Wc + bc)
+          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~
+ValueError: matmul: Input operand 1 does not have enough dimensions (has 0, gufunc core with signature (n?,k),(k,m?)->(n?,m?) requires 1)
+
