@@ -1,0 +1,24 @@
+{
+ "name": "tool_gap_scan",
+ "plan": "List the worker/*.py modules that no test file imports or names, as a measure of capability with no check of its own. Return {'files': n_checked, 'untested': [paths]}.",
+ "file": "experiments/tool_gap_scan.py",
+ "file_commit": "eb45f2cf23ebdf751602cb569bf03fe2f516897e 2026-12-28T15:14:51Z",
+ "content_sha256": "75f2840b6aec5185e0fb0ebc7f3d8aa2c1a3cc241364a66c6123ff4fa76daed0",
+ "started": "2026-12-28T15:35:27Z",
+ "telemetry": {
+  "version": 1,
+  "scope": "run() only",
+  "run": "returned",
+  "wall_s": 0.307872,
+  "self_cpu_user_s": 0.262883,
+  "self_cpu_system_s": 0.044987,
+  "waited_children_cpu_user_s": 0.0,
+  "waited_children_cpu_system_s": 0.0,
+  "unavailable": {}
+ },
+ "verdict": {
+  "verdict": "holds",
+  "why": "7 of 46 worker modules have no test that imports or names them"
+ },
+ "finished": "2026-12-28T15:35:27Z"
+}
