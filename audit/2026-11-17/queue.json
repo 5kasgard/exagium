@@ -95039,6 +95039,38 @@
      "to": "parked"
     }
    ]
+  },
+  {
+   "id": "R233",
+   "title": "How do published software measurement studies pair external probe readings with self-reported telemetry from the same execution, compute agreement between paire",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K569",
+   "generated_at": "2026-12-28T03:24:50Z",
+   "research": {
+    "question": "How do published software measurement studies pair external probe readings with self-reported telemetry from the same execution, compute agreement between paired readings, and record missing readings by reason instead of as zero?",
+    "queries": [
+     "external probe vs self-reported telemetry agreement software measurement",
+     "paired readings missing data coded by reason performance telemetry",
+     "agreement metric paired observations benchmark self report external measurement",
+     "reproduce command-line argv calibration comparison experiment script"
+    ]
+   },
+   "touches": [
+    "research/cards/R233.md"
+   ],
+   "refs": [
+    "queue K569",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K569. Why: Published pairing, agreement, and missingness-reason patterns can guide the run() implementation and its test assertions without referencing this project.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
