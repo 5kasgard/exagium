@@ -93317,7 +93317,7 @@
    "id": "K562",
    "title": "Q93: rule() in the verdict experiment recomputes verdict(row) for each row run() returns, reading only keys run() sets",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-27T11:59:49Z",
@@ -93458,6 +93458,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff does not follow the item: rule() falls back to the module-level ROWS instead of taking result['rows'], it requires only one deploy row rather than the seven known *-deploy.yml rows, and the added test is not the named test_file_has_plan_run_rule."
+     ],
+     "at": "2026-12-28T01:04:40Z",
+     "worker": "tier-claude-haiku-5-5-run52199287903",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #890 not merged: model verdict: reject; model: The diff does not follow the item: rule() falls back to the module-level ROWS instead of taking result['rows'], it requires only one deploy row rather than the seven known *-deploy.yml rows, and the added test is not the named test_file_has_plan_run_rule.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ]
   },
