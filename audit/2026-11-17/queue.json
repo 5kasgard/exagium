@@ -98928,7 +98928,7 @@
    "id": "K602",
    "title": "Q93: rule() in the verdict experiment rechecks run()'s own output against verdict(row)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-28T22:47:35Z",
@@ -98964,7 +98964,17 @@
     "code_change": 0.99
    },
    "work_types_key": "2b6a402f382a60cd",
-   "work_types_at": "2026-12-28T22:47:45Z"
+   "work_types_at": "2026-12-28T22:47:45Z",
+   "runs": [
+    {
+     "at": "2026-12-28T23:00:10Z",
+     "worker": "generator-run52403794671",
+     "result": "decision model p=0.224; controls 0.997/0.001",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K603",
