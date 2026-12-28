@@ -232,12 +232,27 @@ class FormulationInputs(unittest.TestCase):
         move.assert_called_once()
         m = proposal["formulation_inputs"]
         self.assertEqual(m["prompt_sha256"], hashlib.sha256(seen[0].encode()).hexdigest())
-        self.assertEqual(m["at_enqueue"], {"objective_matches": False, "unresolved_history": [0, 1]})
+        self.assertEqual(m["at_enqueue"], {"objective_matches": False, "history_without_event": [1], "unresolved_history": [0],
+                                           "history_changed": [0], "new_history_items": [], "history_order_matches": True})
         self.assertEqual(m["history"][0]["event"]["ordinal"], 0)
         self.assertIsNone(m["history"][1]["event"])
         self.assertIn({"path": "new_medium/dynamic.qform", "commit": git("rev-parse", "HEAD"),
                        "blob": git("rev-parse", "HEAD:new_medium/dynamic.qform"), "view": "metadata-only"}, m["artifacts"])
         self.assertEqual(proposal["code"]["files"], ["worker/example.py"])
+
+    def test_newer_outcomes_are_changes_even_if_old_event_resolves(self):
+        import split as SP
+        parent = {"id": "P1", "title": "Objective"}
+        kid = {"id": "K1", "title": "Earlier outcome", "status": "open", "split_from": "P1",
+               "runs": [{"result": "old"}]}
+        m = SP.formulation_inputs(parent, [(kid["id"], *SP.outcome_observation(kid))], [], "prompt")
+        kid["runs"].append({"result": "new"})
+        new = {"id": "K2", "title": "New sibling", "status": "open", "split_from": "P1"}
+        c = SP.formulation_snapshot_check(m, {"items": [parent, kid, new]})
+        self.assertEqual(c["unresolved_history"], [])
+        self.assertEqual(c["history_changed"], [0])
+        self.assertEqual(c["new_history_items"], ["K2"])
+        self.assertFalse(c["history_order_matches"])
 
     def test_unpinned_and_empty_observations(self):
         import split as SP
@@ -245,7 +260,8 @@ class FormulationInputs(unittest.TestCase):
         m = SP.formulation_inputs(parent, [], [{"path": "worker/x.py"}], "prompt")
         self.assertEqual(m["artifacts"], [{"path": "worker/x.py", "commit": None, "blob": None, "view": "unpinned"}])
         self.assertEqual(SP.formulation_snapshot_check(m, {"items": [parent]}),
-                         {"objective_matches": True, "unresolved_history": []})
+                         {"objective_matches": True, "history_without_event": [], "unresolved_history": [],
+                          "history_changed": [], "new_history_items": [], "history_order_matches": True})
 
 
 class Lanes(unittest.TestCase):

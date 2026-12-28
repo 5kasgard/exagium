@@ -169,9 +169,22 @@ def formulation_snapshot_check(manifest, q):
     """Re-resolve original references, never substitute newer evidence.
     This annotation does not grant or deny authority to the proposal."""
     parents = [i for i in q["items"] if i.get("id") == manifest["parent"]]
+    current = {}
+    for i in q["items"]:
+        if i.get("split_from") == manifest["parent"]:
+            current.setdefault(i["id"], []).append(outcome_observation(i))
+    old_ids = [h["item"] for h in manifest["history"]]
+    history_changed = []
+    for n, h in enumerate(manifest["history"]):
+        matches = current.get(h["item"], [])
+        if len(matches) != 1 or text_digest(matches[0][0]) != h["line_sha256"] or matches[0][1] != h["event"]:
+            history_changed.append(n)
     return {"objective_matches": len(parents) == 1 and objective_digest(parents[0]) == manifest["objective_sha256"],
+            "history_without_event": [n for n, h in enumerate(manifest["history"]) if h["event"] is None],
             "unresolved_history": [n for n, h in enumerate(manifest["history"])
-                                   if h["event"] is None or G.resolve_event(q, h["event"]) is None]}
+                                   if h["event"] is not None and G.resolve_event(q, h["event"]) is None],
+            "history_changed": history_changed, "new_history_items": [iid for iid in current if iid not in old_ids],
+            "history_order_matches": list(current) == old_ids}
 
 
 def check(sub, lines, tests):
