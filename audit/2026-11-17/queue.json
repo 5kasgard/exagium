@@ -97275,7 +97275,7 @@
    "id": "K588",
    "title": "Measure the 1,707 proposals without per-item scores, grouped by reason, as an experiment",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-28T11:03:27Z",
@@ -97323,6 +97323,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-28T11:28:25Z",
+     "worker": "drain-script-run52285161025",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.045; controls 0.995/0.003",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   }
