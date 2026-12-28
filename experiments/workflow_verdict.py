@@ -55,4 +55,15 @@ def run():
 
 
 def rule(result):
-    return {"verdict": "invalid", "why": "stub until the trap rows are checked"}
+    """K595: no verdicts or a word outside keep/merge/archive is invalid; an archived
+    *-deploy.yml is fails (merge is its intended verdict, it keeps the workflow); else holds."""
+    verdicts = result.get("verdicts") if isinstance(result, dict) else None
+    if not isinstance(verdicts, dict) or not verdicts:
+        return {"verdict": "invalid", "why": f"no per-row verdicts ({'verdicts'!r} missing or empty)"}
+    for name, word in verdicts.items():
+        if word not in ("keep", "merge", "archive"):
+            return {"verdict": "invalid", "why": f"{name}: verdict {word!r} is not one of keep/merge/archive"}
+    bad = sorted(n for n, w in verdicts.items() if n.endswith("-deploy.yml") and w not in ("keep", "merge"))
+    if bad:
+        return {"verdict": "fails", "why": "; ".join(f"{n}: deploy workflow not kept ({verdicts[n]})" for n in bad)}
+    return {"verdict": "holds", "why": f"{len(verdicts)} rows checked"}

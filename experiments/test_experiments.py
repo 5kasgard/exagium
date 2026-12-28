@@ -3227,6 +3227,22 @@ class TestSkippedBySource(unittest.TestCase):
             self.assertIn("missing branch worker-runs", m.run(p)["error"])
 
 
+class WorkflowVerdict(unittest.TestCase):
+    def test_rule(self):
+        import workflow_verdict as m
+        base = m.run()
+        self.assertEqual(m.rule(base), {"verdict": "holds", "why": "3 rows checked"})
+        r = json.loads(json.dumps(base))   # a deploy row archived: fails and names that row
+        r["verdicts"]["a-deploy.yml"] = "archive"
+        v = m.rule(r)
+        self.assertEqual(v["verdict"], "fails")
+        self.assertIn("a-deploy.yml", v["why"])
+        r2 = json.loads(json.dumps(base))   # a verdict word outside the three: invalid
+        r2["verdicts"]["live.yml"] = "maybe"
+        self.assertEqual(m.rule(r2)["verdict"], "invalid")
+        self.assertEqual(m.rule({})["verdict"], "invalid")
+
+
 class OutsideCalibrate(unittest.TestCase):
     def test_rule_all_nulls_is_invalid(self):
         import outside_calibrate as m
