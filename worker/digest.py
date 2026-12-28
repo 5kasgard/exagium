@@ -36,6 +36,15 @@ def queue_at(wt, since):
     return None, "none found"
 
 
+def moves_from_runs(runs, since):
+    """K572: (moves, lease expiries) from the worker run records in the window. A move is a run that did something
+    (not a claim); a lease expiry is a run that lost its lease. Commit subjects are not read."""
+    rs = [r for _, r in runs if r.get("at", "") >= since]
+    moves = sum(1 for r in rs if r.get("outcome") != "claim")
+    expiries = sum(1 for r in rs if r.get("lost_lease"))
+    return moves, expiries
+
+
 def facts(main_wt, queue_wt, runs_wt, out, hours=24):
     t = Q.now()
     since = Q.iso(t - dt.timedelta(hours=hours))
@@ -45,7 +54,7 @@ def facts(main_wt, queue_wt, runs_wt, out, hours=24):
     changed = [(i["id"], old_status.get(i["id"], "new"), i.get("status"), i["title"][:110]) for i in q["items"]
                if old_status.get(i["id"], "new") != i.get("status")]
     runs = [(i["id"], r) for i in q["items"] for r in i.get("runs", []) if r.get("at", "") >= since]
-    commits = git(main_wt, "log", f"--since={since}", "--format=%h %s").strip().splitlines()
+    moves, expiries = moves_from_runs(runs, since)
     ledgers = {}
     day = (t - dt.timedelta(hours=hours)).date()
     while day <= t.date():
@@ -66,7 +75,7 @@ def facts(main_wt, queue_wt, runs_wt, out, hours=24):
     lines += ["", f"## Worker runs ({len(runs)})"]
     lines += [f"- {a}: {r.get('result')} by {r.get('worker') or 'a chat'} at {r.get('at')}; {r.get('where', '')} {('(lease lost)' if r.get('lost_lease') else '')}".rstrip()
               for a, r in runs] or ["- none"]
-    lines += ["", f"## Commits on main ({len(commits)})"] + ([f"- {c}" for c in commits] or ["- none"])
+    lines += ["", f"## Moves from run records ({moves}; lease expiries {expiries})"]
     lines += ["", "## Budget used (ledger on worker-runs)"]
     lines += [f"- {d} {k}: {v}" for d, l in ledgers.items() for k, v in l.items()] or ["- no worker spend recorded"]
     lines += ["", f"## Models asked at least {SILENT_MIN} times that never answered"] + (silent_models(os.path.join(runs_wt, "ledger", "calls.jsonl"), since) or ["- none"])

@@ -4170,6 +4170,29 @@ class NoHumanTrend(unittest.TestCase):
         ])
 
 
+class Digest(unittest.TestCase):
+    """K572: the move count and lease expiries come from run records, not from commit subjects on main."""
+
+    def facts(self, items, git_out=""):
+        q = {"items": items}
+        with tempfile.TemporaryDirectory() as t, \
+                unittest.mock.patch.object(digest.Q, "load", return_value=q), \
+                unittest.mock.patch.object(digest, "git", side_effect=lambda wt, *a: git_out if a and a[0] == "log" and a[-1] == "--format=%h %s" else ""):
+            out = os.path.join(t, "out")
+            digest.facts(t, t, t, out, hours=24)
+            return open(os.path.join(out, "facts.md")).read()
+
+    def test_moves_and_lease_expiries_taken_from_run_records(self):
+        with unittest.mock.patch.object(digest, "moves_from_runs", return_value=(4, 2)):
+            md = self.facts([{"id": "Q1", "title": "t", "status": "open"}])
+        self.assertIn("## Moves from run records (4; lease expiries 2)", md)
+
+    def test_commit_subject_saying_moved_with_no_run_record_counts_zero_moves(self):
+        md = self.facts([{"id": "Q1", "title": "t", "status": "done"}],
+                        git_out="abc1234 moved Q1 to done\n")
+        self.assertIn("## Moves from run records (0", md)
+
+
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)
