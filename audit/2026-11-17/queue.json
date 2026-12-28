@@ -95507,7 +95507,7 @@
    "id": "K575",
    "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py, taking plain rows with keys copied from the ledger",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-28T04:04:27Z",
@@ -95572,6 +95572,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff's docstring and test comment say the keys come from router/engines.py and that source_ledger.py writes none of them, which contradicts the item's requirement that keys be copied from the ledger. Nothing in the diff shows that source_ledger.py or cost_per_accepted were read, the \"anthropic\" engine value and \"accepted\" flag are unverified, and no test run output is shown."
+     ],
+     "at": "2026-12-28T06:33:42Z",
+     "worker": "tier-claude-haiku-5-5-run52240160288",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #907 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff's docstring and test comment say the keys come from router/engines.py and that source_ledger.py writes none of them, which contradicts the item's requirement that keys be copied from the ledger. Nothing",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
