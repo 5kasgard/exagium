@@ -98801,7 +98801,7 @@
    "id": "K599",
    "title": "Paired outside-vs-self comparison of run_one runs in outside_compare.run(), experiment field kept",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-28T22:47:35Z",
@@ -98877,11 +98877,26 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/943",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52411162562",
+     "edits": 4,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-52411162562",
+     "at": "2026-12-28T23:57:57Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-52411162562",
-   "claimed_at": "2026-12-28T23:47:43Z",
-   "lease_until": "2026-12-29T01:47:43Z"
+   ]
   },
   {
    "id": "K600",
