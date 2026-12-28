@@ -11,6 +11,145 @@ def item(i, status, **k):
                  "filed_at": "2026-11-20T00:00:00Z"}, **k)
 
 
+class NativeResultFeedback(unittest.TestCase):
+    """Independently vary identity, outcome and data; no provider or queue mutation."""
+    def fixture(self, verdict="holds", data=None):
+        import json
+        import result_evidence as E
+        actor = "experiment-run1234"
+        folder = "experiments/probe/1234"
+        row = {"worker": actor, "outcome": "invalid" if verdict == "invalid" else "verdict",
+               "from": "scheduled", "to": "escalated" if verdict == "invalid" else "done",
+               "result": f"experiment probe: {verdict}: a recorded verdict "
+                         f"(https://github.com/5kasgard/exagium/actions/runs/1234; router-runs {folder})"}
+        child = dict(id="K1", title="Experiment", status=row["to"], split_from="P1",
+                     experiment={"name": "probe"}, runs=[row])
+        q = {"items": [dict(id="P1", title="Parent", next="Investigate"), child]}
+        record = dict(name="probe", file="experiments/probe.py", verdict=dict(verdict=verdict))
+        blobs = {folder + "/verdict.json": json.dumps(record).encode(),
+                 folder + "/result.json": json.dumps({"new_observation": [2, 4]} if data is None else data).encode()}
+        return E, q, child, E.latest(child), blobs
+
+    def test_exact_event_and_arbitrary_json(self):
+        for data in ({"records": [3, 4], "nested": {"a": True}}, [1, 2], "text", 7):
+            with self.subTest(data=data):
+                E, q, child, ref, blobs = self.fixture(data=data)
+                obs = E.observe(q, ref, "a" * 40, lambda c, p: blobs.get(p))
+                self.assertEqual(obs["status"], "recorded")
+                self.assertEqual(obs["data"], data)
+                self.assertEqual(obs["event"], ref)
+                self.assertEqual(obs["result_sha256"], E.sha(blobs[obs["folder"] + "/result.json"]))
+                self.assertEqual(obs["commit"], "a" * 40)
+                child["runs"].append({"outcome": "note", "result": "Later note"})
+                self.assertEqual(E.latest(child), ref)
+
+    def test_malformed_or_ambiguous_event_never_reads_artifact(self):
+        import copy
+        for change in (lambda q, i: i["experiment"].update(name="../probe"),
+                       lambda q, i: i["runs"][0].update(worker="experiment-run999"),
+                       lambda q, i: i["runs"][0].update(to="open"),
+                       lambda q, i: i["runs"][0].update(result="not a recorded link"),
+                       lambda q, i: i["runs"].append(copy.deepcopy(i["runs"][0])),
+                       lambda q, i: q["items"].append(copy.deepcopy(i))):
+            E, q, child, ref, _ = self.fixture()
+            change(q, child)
+            ref = E.latest(child) or ref
+            read = mock.Mock(side_effect=AssertionError("unsafe read"))
+            self.assertEqual(E.observe(q, ref, "a" * 40, read)["status"], "unresolved")
+            read.assert_not_called()
+        E, q, child, ref, _ = self.fixture()
+        child["runs"][0]["result"] += " changed"
+        self.assertEqual(E.observe(q, ref, "a" * 40, mock.Mock())["status"], "unresolved")
+
+    def test_missing_and_invalid_are_not_measured_success(self):
+        E, q, child, ref, blobs = self.fixture()
+        del blobs["experiments/probe/1234/result.json"]
+        obs = E.observe(q, ref, "a" * 40, lambda c, p: blobs.get(p))
+        self.assertEqual(obs["status"], "unavailable")
+        self.assertNotIn("data", obs)
+        E, q, child, ref, blobs = self.fixture("invalid")
+        del blobs["experiments/probe/1234/result.json"]
+        obs = E.observe(q, ref, "a" * 40, lambda c, p: blobs.get(p))
+        self.assertEqual(obs["status"], "recorded_invalid")
+        self.assertIn("invalid", E.projection(obs))
+        self.assertNotIn("data", obs)
+
+    def test_verdict_and_json_must_match(self):
+        import json
+        E, q, child, ref, blobs = self.fixture()
+        for broken in ({"name": "other", "file": "experiments/probe.py", "verdict": {"verdict": "holds"}},
+                       {"name": "probe", "file": "experiments/probe.py", "verdict": {"verdict": "fails"}}):
+            blobs["experiments/probe/1234/verdict.json"] = json.dumps(broken).encode()
+            self.assertEqual(E.observe(q, ref, "a" * 40, lambda c, p: blobs.get(p))["status"], "incompatible")
+        E, q, child, ref, blobs = self.fixture()
+        for raw in (b"{not json", b'{"x":1,"x":2}', b'{"x":1e999}', b"x" * (E.MAX_ARTIFACT + 1)):
+            blobs["experiments/probe/1234/result.json"] = raw
+            self.assertEqual(E.observe(q, ref, "a" * 40, lambda c, p: blobs.get(p))["status"], "incompatible")
+
+    def test_projection_budget_and_no_fetch_for_unrelated_parent(self):
+        import json
+        E, q, child, ref, blobs = self.fixture(data={"small": 2, "big": "x" * 2000})
+        pin = mock.Mock(return_value="a" * 40)
+        def reader(repo, commit, path):
+            return blobs.get(path)
+        self.assertEqual(E.for_parents(q, {"P2"}, "repo", True, pin=pin, reader=reader), {})
+        pin.assert_not_called()
+        obs = E.for_parents(q, {"P1"}, "repo", True, pin=pin, reader=reader)["K1"]
+        pin.assert_called_once_with("repo", True)
+        shown = E.projection(obs)
+        self.assertLessEqual(len(shown), E.HISTORY_CHARS)
+        self.assertEqual(json.loads(shown.split("index:", 1)[1]), {"keys": ["small", "big"], "count": 2})
+        self.assertEqual(obs["data"]["big"], "x" * 2000)
+        self.assertLessEqual(len(E.projection(obs, 12)), 12)
+
+    def test_native_git_snapshot_pinned_not_worktree(self):
+        import pathlib, tempfile
+        E, q, child, ref, blobs = self.fixture()
+        with tempfile.TemporaryDirectory() as d:
+            def git(*args):
+                return subprocess.run(["git", "-C", d, *args], check=True, capture_output=True, text=True).stdout.strip()
+            git("init", "-q")
+            git("config", "user.name", "test")
+            git("config", "user.email", "test@example.invalid")
+            for path, raw in blobs.items():
+                p = pathlib.Path(d, path)
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_bytes(raw)
+            git("add", "."); git("commit", "-qm", "fixture")
+            commit = git("rev-parse", "HEAD")
+            git("update-ref", E.RESULT_REF, commit)
+            pathlib.Path(d, "experiments/probe/1234/result.json").write_text('{"changed":true}')
+            self.assertEqual(E.snapshot(d), commit)
+            obs = E.observe(q, ref, commit, lambda c, p: E.git_read(d, c, p))
+            self.assertEqual(obs["data"], {"new_observation": [2, 4]})
+
+    def test_native_split_uses_observation_without_extra_model_call(self):
+        import functools, tempfile, json
+        import split as SP
+        import repo_index as RI
+        E, q, child, ref, blobs = self.fixture()
+        ask = mock.Mock(return_value='{"subitems":[]}')
+        actual = functools.partial(E.for_parents, pin=lambda repo, refresh: "a" * 40,
+                                   reader=lambda repo, commit, path: blobs.get(path))
+        with tempfile.TemporaryDirectory() as out, \
+                mock.patch.object(SP, "regate", return_value=[]), \
+                mock.patch.object(SP.Q, "sync"), mock.patch.object(SP.Q, "load", return_value=q), \
+                mock.patch.object(SP, "repo_files", return_value=({}, [])), mock.patch.object(RI, "build", return_value=[]), \
+                mock.patch.object(SP, "candidates", return_value=[q["items"][0]]), \
+                mock.patch.object(SP, "mark_tried"), mock.patch.object(SP.E, "for_parents", side_effect=actual) as read:
+            self.assertEqual(SP.run("wt", "repo", out, ask=ask, decide_fn=mock.Mock()), 0)
+            ask.assert_called_once()
+            self.assertIn('holds data:{"new_observation":[2,4]}', ask.call_args.args[0])
+            read.assert_called_once()
+            with open(os.path.join(out, "split.json")) as f:
+                log = json.load(f)
+            record = next(x["observation"] for x in log if "experiment_context" in x)
+            self.assertEqual(record["event"], ref)
+            self.assertNotIn("data", record)
+        self.assertIn("a recorded verdict", SP.outcome_line(child))
+        self.assertNotIn("new_observation", SP.outcome_line(child))
+
+
 class Lanes(unittest.TestCase):
     def test_every_state_has_a_lane(self):
         """No status may fall through to 'unknown': a new state must get a consumer before it can hold items."""
