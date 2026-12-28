@@ -92076,7 +92076,7 @@
    "id": "K555",
    "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py, keyed as the experiment confirmed",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-27T04:45:10Z",
@@ -92236,6 +92236,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-28T01:58:34Z",
+     "worker": "drain-script-run52205649433",
+     "result": "closed by rule: failed sub-item of P9 (parent live); last: tier (claude-haiku-5-5): PR #888 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff hardcodes the field names 'engine', 'prompt_tokens', 'completion_tokens' and the value 'claude' without showing they match what experiments/ledger_keys.py found in worker",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -93068,7 +93076,7 @@
    "id": "K560",
    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records, with one test",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-27T08:39:21Z",
@@ -93204,6 +93212,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-28T01:58:34Z",
+     "worker": "drain-script-run52205649433",
+     "result": "closed by rule: failed sub-item of G7 (parent live); last: tier (claude-haiku-5-5): PR #895 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The item required taking field names, outcome values and timestamp format from runner/records.py, but the diff's docstring says records.py defines no fields and borrows the names ",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -93216,7 +93232,7 @@
    "id": "K561",
    "title": "Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-27T08:39:21Z",
@@ -93352,6 +93368,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-28T01:58:34Z",
+     "worker": "drain-script-run52205649433",
+     "result": "closed by rule: failed sub-item of G7 (parent live); last: tier (claude-haiku-5-5): PR #897 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The regex removal and the update of the existing subject-based Digest test are not visible in the diff, and the added 'subject looks like a move' test never supplies a commit subj",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -93489,7 +93513,7 @@
    "id": "K562",
    "title": "Q93: rule() in the verdict experiment recomputes verdict(row) for each row run() returns, reading only keys run() sets",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-27T11:59:49Z",
@@ -93678,6 +93702,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-28T01:58:34Z",
+     "worker": "drain-script-run52205649433",
+     "result": "closed by rule: failed sub-item of Q93 (parent live); last: tier (claude-haiku-5-5): PR #896 not merged: model verdict: reject; model: The diff changes the ROWS data (removes a-deploy.yml, whose shape_twin was True, and adds seven new deploy rows with shape_twin False), which the item never asked for and which can change verdict() outcomes, violating the 'changes nothing else' requirement.; parked",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
