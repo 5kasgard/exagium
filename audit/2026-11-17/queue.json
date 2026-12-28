@@ -96541,7 +96541,7 @@
    "id": "K581",
    "title": "Q93: rule() in the verdict experiment checks run()'s own output against the fixed archive/merge/keep rule",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-28T06:39:58Z",
@@ -96647,6 +96647,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-28T15:15:06Z",
+     "worker": "tier-claude-haiku-5-5-run52323289203",
+     "result": "tier: failed after its retry, parked for a smaller split; last: reviewer: reject: rule() allows deploy rows to be 'merge' instead of strictly 'keep', violating the specification that known deploy rows must come out 'keep'",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ]
   },
