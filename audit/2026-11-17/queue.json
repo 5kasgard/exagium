@@ -94302,7 +94302,7 @@
    "id": "K567",
    "title": "Experiment: confirm the record keys Claude spend is written with (engine, prompt_tokens, completion_tokens)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-28T01:59:24Z",
@@ -94342,7 +94342,17 @@
     "code_change": 0.651
    },
    "work_types_key": "26b199f2dad55b8a",
-   "work_types_at": "2026-12-28T01:59:33Z"
+   "work_types_at": "2026-12-28T01:59:33Z",
+   "runs": [
+    {
+     "at": "2026-12-28T02:11:45Z",
+     "worker": "generator-run52207386018",
+     "result": "decision model p=0.700; controls 0.996/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K568",
