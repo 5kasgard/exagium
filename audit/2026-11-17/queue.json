@@ -97999,7 +97999,7 @@
    "id": "K595",
    "title": "Q93: workflow_verdict rule() fails on any deploy row not kept and on any verdict word outside keep/merge/archive",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-28T15:34:16Z",
@@ -98046,16 +98046,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52328188340",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52328188340",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "experiments/test_experiments.py rc 1: test_rule: AssertionError: 'fails' != 'holds'"
+     ],
+     "worker": "worker-52328188340",
+     "at": "2026-12-28T15:51:45Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
     "code_change": 0.989
    },
    "work_types_key": "2fe5bc61d9ee9f86",
-   "work_types_at": "2026-12-28T15:34:35Z",
-   "claimed_by": "worker-52328188340",
-   "claimed_at": "2026-12-28T15:41:02Z",
-   "lease_until": "2026-12-28T17:41:02Z"
+   "work_types_at": "2026-12-28T15:34:35Z"
   },
   {
    "id": "K596",
