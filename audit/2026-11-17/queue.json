@@ -94929,7 +94929,7 @@
    "id": "K572",
    "title": "Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-28T01:59:24Z",
@@ -95067,6 +95067,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The item says to delete the git log --format=%h %s call, but the diff keeps a git log call and changes its format to --format=%h , which alters the 'Commits on main' output and is not a requested change. The subject-regex removal is also not visible in the diff."
+     ],
+     "at": "2026-12-28T06:33:14Z",
+     "worker": "tier-claude-haiku-5-5-run52240160288",
+     "result": "tier (claude-haiku-5-5): PR #908 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The item says to delete the `git log --format=%h %s` call, but the diff keeps a git log call and changes its format to `--format=%h`, which alters the 'Commits on main' output and is not a requested change. The subject-regex removal is also not visible in the diff.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ]
   },
