@@ -1965,13 +1965,13 @@
    ],
    "split_tried": "2026-12-23T18:30:17Z",
    "work_types": {
-    "code_change": 0.37,
-    "already_done": 0.36,
-    "review": 0.296,
-    "build": 0.28
+    "already_done": 0.54,
+    "code_change": 0.319,
+    "review": 0.26,
+    "build": 0.215
    },
-   "work_types_key": "c08a248d4221c458",
-   "work_types_at": "2026-12-07T10:50:14Z",
+   "work_types_key": "04c3e2fae692f549",
+   "work_types_at": "2026-12-28T09:30:55Z",
    "aged_from": "2026-11-25T22:00:00Z"
   },
   {
@@ -2675,11 +2675,10 @@
    "next": "Owner, 2026-11-19: add to the queue only, no work yet. Evidence: AlphaEvolve-style loops (LLM proposes, evaluator scores, archive keeps diversity) found published kernel and algorithm gains; the evaluator is the load-bearing part. Rule that cannot bend: a tool never writes or changes the check that judges it (same split as API key vs generated code). First test: pick one gap the store shows (e.g. a meter for memory traffic) and see whether the free proposer can build it to pass checks against known answers. 2026-12-28 owner direction via GPT-6.2: the original 2026-11-19 queue-only/no-work-yet instruction for P13 is superseded; P11 and P5 are both recorded done. The goal is active, not held. Exagium itself is to identify an actual unmet capability from its own evidence, determine whether an existing or newly constructed form of computation is appropriate, and decide, perform, independently evaluate and record its next work through its existing governed execution paths. Do not ask GPT, Claude chat or the owner to supply the mechanism, representation, design, per-step instructions, or the result when the system can determine these. P13 is one opportunity to demonstrate this, not a universal tool-making architecture; a null result or an evidenced alternative is valid. Keep existing independent evaluator, isolation, credentials, spending and approval boundaries. The system must own the selection and follow-up; do not count a generated PR, a closure, or a manually supplied recipe alone as demonstrated capability.",
    "origin": "new",
    "work_types": {
-    "held": 0.963,
-    "build": 0.204
+    "held": 0.979
    },
-   "work_types_key": "9a5a3d9916dcd07d",
-   "work_types_at": "2026-11-21T04:05:46Z",
+   "work_types_key": "88171ec5622ff942",
+   "work_types_at": "2026-12-28T09:30:55Z",
    "aged_from": "2026-11-25T22:00:00Z"
   },
   {
