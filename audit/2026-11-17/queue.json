@@ -93489,7 +93489,7 @@
    "id": "K562",
    "title": "Q93: rule() in the verdict experiment recomputes verdict(row) for each row run() returns, reading only keys run() sets",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-27T11:59:49Z",
@@ -93667,6 +93667,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff changes the ROWS data (removes a-deploy.yml, whose shape_twin was True, and adds seven new deploy rows with shape_twin False), which the item never asked for and which can change verdict() outcomes, violating the 'changes nothing else' requirement."
+     ],
+     "at": "2026-12-28T01:35:58Z",
+     "worker": "tier-claude-haiku-5-5-run52203140520",
+     "result": "tier (claude-haiku-5-5): PR #896 not merged: model verdict: reject; model: The diff changes the ROWS data (removes a-deploy.yml, whose shape_twin was True, and adds seven new deploy rows with shape_twin False), which the item never asked for and which can change verdict() outcomes, violating the 'changes nothing else' requirement.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ]
   },
