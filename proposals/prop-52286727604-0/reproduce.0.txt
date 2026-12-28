@@ -1,0 +1,15 @@
+FAILED: prop-52286727604-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 117, in <module>
+    main()
+  File "/w/train.py", line 89, in main
+    P = kmeans(X, k, rng)
+        ^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 52, in kmeans
+    C = kmeans_pp_init(X, k, rng)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 46, in kmeans_pp_init
+    chosen.append(int(rng.searchsorted(np.cumsum(d2) / tot, rng.random())))
+                      ^^^^^^^^^^^^^^^^
+AttributeError: 'numpy.random._generator.Generator' object has no attribute 'searchsorted'
+

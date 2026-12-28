@@ -1,0 +1,12 @@
+FAILED: prop-52286727604-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 107, in <module>
+    main()
+  File "/w/train.py", line 89, in main
+    w, b = fit(Ztr, y[:cut], cw, l2, C)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 59, in fit
+    z = Z @ w + b
+        ~~~~~~^~~
+ValueError: operands could not be broadcast together with shapes (3200,) (2,) 
+
