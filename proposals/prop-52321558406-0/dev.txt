@@ -1,0 +1,12 @@
+FAILED: prop-52321558406-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 119, in <module>
+    main()
+  File "/w/train.py", line 96, in main
+    F = features(X)
+        ^^^^^^^^^^^
+  File "/w/train.py", line 61, in features
+    a, b = d // 2
+    ^^^^
+TypeError: cannot unpack non-iterable int object
+
