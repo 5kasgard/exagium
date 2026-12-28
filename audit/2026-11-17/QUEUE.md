@@ -173,11 +173,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K575 | B3 |  | minor | high | fix | Add a pure Claude-tokens-per-landed-finding helper to digest.py, taking plain rows with keys copied from the ledger | In worker/digest.py add a pure function claude_tokens_per_landed(rows) that takes plain row dicts and returns (total_tokens, landed_count, tokens_per_landed), with tokens_per_landed None when landed_count is 0. Before writing any code, read worker/source_ledger.py and the claude_cost/anthropic_call return values in router/engines.py, and use only the exact key names they write: the engine or pool key that marks a Claude call, the input and output token fields, and the landed or accepted flag, as the existing cost_per_accepted(rows) in digest.py already reads its rows. Do not guess any key; if a key is not in those two files, stop and say so in the reply. Add one test class in worker/test_worker.py (class Digest or a new class beside it) with a 3-row fixture in the exact key names from the ledger: two Claude rows, one landed and one not, one non-Claude row that must be ignored, expecting (sum of the two Claude rows' tokens, 1, that sum). Also a case with no landed row expecting None. The reply must state which keys were copied from which line of which file, and the output of `python3 -m unittest worker/test_worker.py` must pass. | queue P9; worker/split.py |
+| R233 | B3 |  | minor | medium | test | How do published software measurement studies pair external probe readings with self-reported telemetry from the same execution, compute agreement between paire | Worker job (research): literature card for K569. Why: Published pairing, agreement, and missingness-reason patterns can guide the run() implementation and its test assertions without referencing this project. | queue K569; queue P27 (generator) |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (77)
 
@@ -293,12 +294,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K572 | B3 |  | minor | medium | fix | Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed | In worker/digest.py, make facts() call moves_from_runs(runs, since) for the move count and lease expiries, and delete the `git log --format=%h %s` call (around line 48) and the regex that parses subjects. Keep the other facts unchanged. In worker/test_worker.py, update the existing Digest test that fed commit subjects so it supplies run records instead, and add one test in class Digest where a commit subject says 'moved' but there is no run record: facts() must count zero moves. Both tests must pass, and the test must fail on the old code. | queue G7; worker/split.py |
 | R210 | B3 |  | minor | medium | test | What is the typical observer effect (measurement overhead) of runtime telemetry on CPU and wall-clock time, and what calibration thresholds are used when compar | Worker job (research): literature card for K501. Why: Established observer-effect magnitudes and calibration thresholds will inform the agreement rules and overhead limits implemented in outside_compare.py. | queue K501; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (2)
+## Escalated (a check failed; the next tier takes it) (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K411 | B3 |  | minor | high | test | Run experiment tier_recheck_rule (K408) | Runs experiments/tier_recheck_rule.py once K410 lands; its own rule decides. | queue K410; experiments/README.md |
-| R233 | B3 |  | minor | medium | test | How do published software measurement studies pair external probe readings with self-reported telemetry from the same execution, compute agreement between paire | Worker job (research): literature card for K569. Why: Published pairing, agreement, and missingness-reason patterns can guide the run() implementation and its test assertions without referencing this project. | queue K569; queue P27 (generator) |
 
 ## Needs the owner (3)
 

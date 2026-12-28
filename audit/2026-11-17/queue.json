@@ -95261,17 +95261,18 @@
    "id": "R233",
    "title": "How do published software measurement studies pair external probe readings with self-reported telemetry from the same execution, compute agreement between paire",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K569",
    "generated_at": "2026-12-28T03:24:50Z",
    "research": {
-    "question": "How do published software measurement studies pair external probe readings with self-reported telemetry from the same execution, compute agreement between paired readings, and record missing readings by reason instead of as zero?",
+    "question": "Which agreement statistics do validation studies use to compare self-reported software measurements, such as built-in profiler or RAPL energy counters, against an external reference meter?",
     "queries": [
-     "external probe vs self-reported telemetry agreement software measurement",
-     "paired readings missing data coded by reason performance telemetry",
-     "agreement metric paired observations benchmark self report external measurement",
-     "reproduce command-line argv calibration comparison experiment script"
+     "Bland-Altman limits of agreement software profiler validation",
+     "RAPL energy measurement validation external power meter",
+     "self-reported vs external reference measurement agreement study",
+     "missing measurements categorized by reason validation study",
+     "paired measurements agreement benchmark software energy"
     ]
    },
    "touches": [
@@ -95326,6 +95327,25 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-28T04:39:32Z",
+     "worker": "tier-claude-haiku-5-5-run52225592981",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The one source read only covers the agreement method, while the original question bundles probe pairing, agreement computation, and missing-data coding into a multi-part query that the sources answer only in part, so a narrower question with targeted searches is needed.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
+    }
+   ],
+   "research_history": [
+    {
+     "question": "How do published software measurement studies pair external probe readings with self-reported telemetry from the same execution, compute agreement between paired readings, and record missing readings by reason instead of as zero?",
+     "queries": [
+      "external probe vs self-reported telemetry agreement software measurement",
+      "paired readings missing data coded by reason performance telemetry",
+      "agreement metric paired observations benchmark self report external measurement",
+      "reproduce command-line argv calibration comparison experiment script"
+     ]
     }
    ]
   },
