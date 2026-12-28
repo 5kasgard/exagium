@@ -97591,7 +97591,7 @@
    "id": "K590",
    "title": "Run experiment tool_gap_scan (P13)",
    "kind": "test",
-   "status": "scheduled",
+   "status": "done",
    "origin": "generated",
    "split_from": "P13",
    "generated_at": "2026-12-28T11:53:54Z",
@@ -97630,6 +97630,14 @@
      "outcome": "dispatch",
      "from": "open",
      "to": "scheduled"
+    },
+    {
+     "at": "2026-12-28T15:36:02Z",
+     "worker": "experiment-run52327277082",
+     "result": "experiment tool_gap_scan: holds: 7 of 46 worker modules have no test that imports or names them (https://github.com/5kasgard/exagium/actions/runs/52327277082; router-runs experiments/tool_gap_scan/52327277082)",
+     "outcome": "verdict",
+     "from": "scheduled",
+     "to": "done"
     }
    ],
    "work_types": {
