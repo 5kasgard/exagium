@@ -7,7 +7,7 @@ the splitter saw only file names).
 
     python3 -I worker/repo_index.py REPO "item text" [K]   -> the K most relevant parts, as the prompt would show them
 Nothing is executed: modules are read with ast."""
-import ast, math, os, re, sys
+import ast, hashlib, json, math, os, re, subprocess, sys
 
 DIRS = ("worker", "router", "runner", "facts", "transfer", "record", "counter", "probe", "loop", "audit", "tasks", "experiments")
 WORD = re.compile(r"[a-z][a-z0-9]{2,}")
@@ -20,7 +20,11 @@ def words(text):
 
 
 def module(repo, path):
-    src = open(os.path.join(repo, path), encoding="utf-8", errors="replace").read()
+    if os.path.islink(os.path.join(repo, path)):
+        return None
+    with open(os.path.join(repo, path), "rb") as f:
+        raw = f.read()
+    src = raw.decode("utf-8", errors="replace")
     try:
         tree = ast.parse(src)
     except SyntaxError:
@@ -47,7 +51,8 @@ def module(repo, path):
             imports.update(x.name.split(".")[0] for x in n.names)
         elif isinstance(n, ast.ImportFrom) and n.module:
             imports.add(n.module.split(".")[0])
-    return {"path": path, "doc": doc, "lines": src.count("\n"), "parts": parts, "imports": sorted(imports)}
+    return {"path": path, "doc": doc, "lines": src.count("\n"), "parts": parts, "imports": sorted(imports),
+            "blob": hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()}
 
 
 def build(repo):
@@ -118,6 +123,107 @@ def show(ms, max_parts=25):
         more = [f"  ... {len(m['parts']) - max_parts} more"] if len(m["parts"]) > max_parts else []
         out.append("\n".join([head, tb] + body + more))
     return "\n\n".join(out)
+
+def artifact_inventory(repo):
+    """Pinned Git-tree metadata, all blobs, no extension/directory allowlist.
+    Metadata is an observation, not permission to read, execute or edit payloads.
+    Return None when unavailable rather than claim the repository is empty.
+    """
+    try:
+        git = lambda *a: subprocess.run(["git", "-C", str(repo), *a], capture_output=True, check=True).stdout
+        top = git("rev-parse", "--show-toplevel").decode("utf-8", errors="surrogateescape").rstrip("\n")
+        if os.path.realpath(top) != os.path.realpath(repo):
+            return None
+        commit = git("rev-parse", "--verify", "HEAD^{commit}").decode("ascii").strip()
+        if not re.fullmatch(r"[0-9a-f]{40}", commit):
+            return None
+        raw = git("ls-tree", "-r", "-l", "-z", commit)
+        rows = []
+        for entry in raw.split(b"\0"):
+            if not entry:
+                continue
+            meta, path = entry.split(b"\t", 1)
+            mode, kind, oid, size = meta.decode("ascii").split()
+            if kind != "blob":  # e.g. submodule: a pointer, not its files
+                continue
+            rows.append(dict(path=path.decode("utf-8", errors="surrogateescape"),
+                             mode=mode, blob=oid, bytes=int(size)))
+        return dict(commit=commit, artifacts=rows)
+    except (OSError, ValueError, UnicodeError, subprocess.CalledProcessError):
+        return None
+
+
+def observations(inventory, modules, projectors=()):
+    """Merge views without changing inventory membership. A projector is an
+    already-authorised callable supplied by the caller, never code from a blob.
+    It may suggest query words for an artifact or abstain; no inference of execution fitness.
+    """
+    if inventory is None:
+        return None
+    by_path = {m["path"]: m for m in modules}
+    projectors = tuple(projectors)
+    rows = []
+    for artifact in inventory["artifacts"]:
+        m = by_path.get(artifact["path"])
+        matches = m is not None and artifact["mode"] in ("100644", "100755") and m.get("blob") == artifact["blob"]
+        row = (dict(m) if matches else dict(path=artifact["path"], doc="", parts=[], lines=None, tested_by=[]))
+        row["artifact"] = dict(artifact, commit=inventory["commit"])
+        row["view"] = "python-ast" if matches else "metadata-only"
+        # A caller can contribute other query terms without declaring an extension.
+        # The returned terms are observations from that projector, not trusted instructions.
+        terms = []
+        for project in projectors:
+            try:
+                value = project(dict(row["artifact"]))
+            except Exception:
+                continue
+            if isinstance(value, str) and value.strip():
+                terms.append(value[:200])  # same per-module purpose-line bound as module()
+        if terms:
+            row["doc"] = " ".join([row["doc"], *terms]).strip()
+            row["view"] += "+caller-projected"
+        rows.append(row)
+    return rows
+
+
+def exact_path(path, query):
+    """Complete path occurrence; a prefix of another path is not an exact reference."""
+    return bool(re.search(r"(?<![\w./-])" + re.escape(path) + r"(?![\w./-])", query))
+
+
+def context_rank(modules, inventory, query, k=8, skip=(), projectors=()):
+    """Same ranker and caller's slot budget. Exact tracked paths first, then
+    lexical relevance over module observations plus all other artifact paths.
+    """
+    rows = observations(inventory, modules, projectors)
+    if rows is None:
+        # Existing index is still available if Git is absent.
+        return rank([m for m in modules if m["path"] not in skip], query, k)
+    rows = [m for m in rows if m["path"] not in skip]
+    exact = [m for m in rows if exact_path(m["path"], query)]
+    named = {m["path"] for m in exact}
+    ranked = rank([m for m in rows if m["path"] not in named], query, k)
+    return (exact + ranked)[:k]
+
+
+def show_context(rows, max_parts=25):
+    """Metadata-only rows are not evidence that tests or functionality are absent."""
+    chunks = []
+    for m in rows:
+        artifact = m.get("artifact")
+        if artifact is None:
+            chunks.append(show([m], max_parts=max_parts))
+            continue
+        path = json.dumps(artifact["path"], ensure_ascii=True)
+        identity = f"{path} ({artifact['bytes']} bytes; blob {artifact['blob']}; mode {artifact['mode']})"
+        if m["view"].startswith("python-ast"):
+            chunks.append(identity + "\n" + show([m], max_parts=max_parts))
+        else:
+            # Only bounded metadata is shown for an unknown representation.
+            chunks.append(identity + " — metadata only; contents/semantics not inspected" +
+                          ("; caller query terms: " + json.dumps(m["doc"], ensure_ascii=True)
+                           if m["view"].endswith("+caller-projected") else ""))
+    return "\n\n".join(chunks)
 
 
 if __name__ == "__main__":

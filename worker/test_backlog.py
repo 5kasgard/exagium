@@ -11,6 +11,110 @@ def item(i, status, **k):
                  "filed_at": "2026-11-20T00:00:00Z"}, **k)
 
 
+class OpenArtifactDiscovery(unittest.TestCase):
+    def fixture(self):
+        import pathlib, tempfile
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        root = pathlib.Path(d.name)
+        def git(*args):
+            return subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True, text=True).stdout.strip()
+        git("init", "-q"); git("config", "user.name", "test"); git("config", "user.email", "test@example.invalid")
+        files = {
+            "worker/example.py": b'"""Existing mechanism."""\ndef a(): return 1\n',
+            "new_medium/dynamic.qform": b"\x00\xff",
+            "new_medium/dynamic.qform.extra": b"not the exact path",
+            ".github/workflows/control.yml": b"protected workflow",
+        }
+        for path, raw in files.items():
+            p = root / path
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(raw)
+        (root / "new_medium" / "pointer").symlink_to("/do/not/read")
+        git("add", "."); git("commit", "-qm", "fixture")
+        return root, git
+
+    def test_all_tracked_artifacts_and_exact_identity(self):
+        import repo_index as RI
+        root, git = self.fixture()
+        (root / "new_medium" / "untracked").write_text("not tracked")
+        inv = RI.artifact_inventory(root)
+        self.assertEqual(inv["commit"], git("rev-parse", "HEAD"))
+        rows = {m["path"]: m for m in RI.observations(inv, RI.build(root))}
+        self.assertEqual(rows["new_medium/dynamic.qform"]["view"], "metadata-only")
+        self.assertEqual(rows["new_medium/dynamic.qform"]["artifact"]["bytes"], 2)
+        self.assertEqual(rows["new_medium/pointer"]["artifact"]["mode"], "120000")
+        self.assertNotIn("new_medium/untracked", rows)
+        self.assertEqual(rows["worker/example.py"]["view"], "python-ast")
+        self.assertEqual(rows["worker/example.py"]["blob"], git("rev-parse", "HEAD:worker/example.py"))
+        # Never attach an uncommitted AST to pinned bytes.
+        (root / "worker" / "example.py").write_text("def different(): return 2\n")
+        rows = {m["path"]: m for m in RI.observations(inv, RI.build(root))}
+        self.assertEqual(rows["worker/example.py"]["view"], "metadata-only")
+
+    def test_new_form_discovered_without_new_format_enum(self):
+        import repo_index as RI
+        root, git = self.fixture()
+        p = root / "new_medium" / "future.unknown"
+        p.write_bytes(b"\x99\x00")
+        git("add", "."); git("commit", "-qm", "new form")
+        inv = RI.artifact_inventory(root)
+        mods = RI.build(root)
+        selected = RI.context_rank(mods, inv, "investigate new_medium/future.unknown", k=1)
+        self.assertEqual(selected[0]["path"], "new_medium/future.unknown")
+        self.assertFalse(RI.exact_path("new_medium/dynamic.qform", "new_medium/dynamic.qform.extra"))
+        self.assertIn("metadata only", RI.show_context(selected))
+        # Caller-authorised observation can introduce a search vocabulary;
+        # it is not required and must not change inventory membership.
+        def projector(a):
+            return "strange unique spectral transformation" if a["path"] == "new_medium/future.unknown" else None
+        selected = RI.context_rank(mods, inv, "spectral transformation", k=1, projectors=(projector,))
+        self.assertEqual(selected[0]["path"], "new_medium/future.unknown")
+        self.assertIn("caller query terms", RI.show_context(selected))
+        self.assertEqual(len(RI.observations(inv, mods)), len(inv["artifacts"]))
+
+    def test_native_split_and_coder_can_observe_but_not_edit_guard(self):
+        import json, tempfile
+        import repo_index as RI
+        import split as SP
+        import code_job as CJ
+        root, _ = self.fixture()
+        title = "Investigate .github/workflows/control.yml and new_medium/dynamic.qform"
+        parent = dict(id="P1", title=title, next="Determine existing capabilities")
+        q = {"items": [parent]}
+        ask = mock.Mock(return_value='{"subitems":[]}')
+        with tempfile.TemporaryDirectory() as out, \
+                mock.patch.object(SP, "regate", return_value=[]), \
+                mock.patch.object(SP.Q, "sync"), mock.patch.object(SP.Q, "load", return_value=q), \
+                mock.patch.object(SP, "candidates", return_value=[parent]), \
+                mock.patch.object(SP, "mark_tried"):
+            self.assertEqual(SP.run("wt", str(root), out, ask=ask, decide_fn=mock.Mock()), 0)
+        ask.assert_called_once()
+        prompt = ask.call_args.args[0]
+        self.assertIn("new_medium/dynamic.qform", prompt)
+        self.assertIn("read-only, not edit permission", prompt)
+        self.assertIn(".github/workflows/control.yml", prompt)
+        self.assertIn("metadata only", prompt)
+        self.assertFalse(CJ.allowed(".github/workflows/control.yml"))
+        self.assertNotIn(".github/workflows/control.yml", SP.repo_files(str(root))[0])
+        self.assertIn("new_medium/dynamic.qform", CJ.related(str(root), parent, set()))
+        # No new semantically loaded text from unknown artifacts.
+        self.assertNotIn("protected workflow", CJ.related(str(root), parent, set()))
+
+    def test_git_unavailable_legacy_view_and_no_untrusted_read(self):
+        import repo_index as RI
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            self.assertIsNone(RI.artifact_inventory(d))
+        root, _ = self.fixture()
+        mods = RI.build(root)
+        self.assertEqual(RI.context_rank(mods, None, "existing mechanism", k=1), RI.rank(mods, "existing mechanism", 1))
+        # The tracked symlink is observed only as an object, not dereferenced.
+        inv = RI.artifact_inventory(root)
+        row = RI.context_rank(mods, inv, "new_medium/pointer", k=1)[0]
+        self.assertEqual(row["artifact"]["mode"], "120000")
+
+
 class Lanes(unittest.TestCase):
     def test_every_state_has_a_lane(self):
         """No status may fall through to 'unknown': a new state must get a consumer before it can hold items."""
