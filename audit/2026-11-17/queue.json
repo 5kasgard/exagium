@@ -97411,7 +97411,7 @@
    "id": "K590",
    "title": "Run experiment tool_gap_scan (P13)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P13",
    "generated_at": "2026-12-28T11:53:54Z",
@@ -97433,7 +97433,17 @@
    "blocked_by": [
     "K589"
    ],
-   "batch": "B9"
+   "batch": "B9",
+   "runs": [
+    {
+     "at": "2026-12-28T11:54:03Z",
+     "worker": "generator-run52289071479",
+     "result": "decision model p=0.776; controls 0.995/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K591",
