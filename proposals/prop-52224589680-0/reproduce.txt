@@ -1,0 +1,12 @@
+FAILED: prop-52224589680-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 114, in <module>
+    main()
+  File "/w/train.py", line 78, in main
+    F0 = raw_features(X)
+         ^^^^^^^^^^^^^^^
+  File "/w/train.py", line 62, in raw_features
+    kmat = np.arange(1, 9)[None, :] * ang[None, :]          # (1? ) -> use gather below
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (1,8) (1,64) 
+
