@@ -97158,7 +97158,7 @@
    "id": "K586",
    "title": "Measure the 1,707 proposals without per-item scores, by reason, as a recorded experiment",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-28T10:37:46Z",
@@ -97207,6 +97207,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-28T11:15:40Z",
+     "worker": "drain-script-run52283100730",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.043; controls 0.995/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -97214,7 +97222,7 @@
    "id": "K587",
    "title": "Run experiment peritem_gap (P44)",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-28T10:37:46Z",
@@ -97252,6 +97260,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-28T11:15:40Z",
+     "worker": "drain-script-run52283100730",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=1.000; controls 1.000/0.000",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
