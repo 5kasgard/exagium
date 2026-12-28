@@ -96265,7 +96265,7 @@
    "id": "K583",
    "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py, keyed from the ledger's own record format",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-28T07:17:35Z",
@@ -96295,7 +96295,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-28T07:17:38Z",
+     "worker": "generator-run52245314737",
+     "result": "decision model p=0.903; controls 0.996/0.003",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
