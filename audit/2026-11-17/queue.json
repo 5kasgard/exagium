@@ -95562,7 +95562,7 @@
    "id": "K576",
    "title": "Pure pairing and agreement counts for outside vs self-report records, with the rule on given pairs",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-28T04:45:07Z",
@@ -95614,11 +95614,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52230361556",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52230361556",
+     "edits": 0,
+     "kind": "rejected",
+     "why": [
+      "reviewer: reject: The updated rule() never checks for null readings without a reason, so it never returns a 'fails' verdict as required."
+     ],
+     "worker": "worker-52230361556",
+     "at": "2026-12-28T05:49:45Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
-   ],
-   "claimed_by": "worker-52230361556",
-   "claimed_at": "2026-12-28T05:18:16Z",
-   "lease_until": "2026-12-28T07:18:16Z"
+   ]
   },
   {
    "id": "K577",
