@@ -318,6 +318,20 @@ def cost_per_accepted(rows):
     return out
 
 
+def claude_tokens_per_landed(rows):
+    """K575: pure (total_tokens, landed_count, tokens_per_landed) over Claude rows; None when nothing landed.
+    Takes plain rows with keys copied from what the ledger holds: 'engine' == 'anthropic' and
+    usage['total_tokens'] as router/engines.py anthropic_call writes them, and 'accepted' as
+    digest.cost_per_accepted already reads its rows. Reads no file and makes no call."""
+    total = landed = 0
+    for r in rows:
+        if r.get("engine") != "anthropic":
+            continue
+        total += int((r.get("usage") or {}).get("total_tokens") or 0)
+        landed += 1 if r.get("accepted") else 0
+    return total, landed, (total / landed if landed else None)
+
+
 def flag(summary):
     out = []
     for s in re.split(r"(?<=[.!?])\s+", summary or ""):
