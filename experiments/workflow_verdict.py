@@ -10,9 +10,10 @@ keep = otherwise. Pure: the rows below are hand-written, so nothing is read from
 
 ROWS = [
     {"name": "old-report.yml", "idle_days": 30, "refs": [], "named_by_open_item": False, "shape_twin": False},
-    {"name": "a-deploy.yml", "idle_days": 1, "refs": ["x.py"], "named_by_open_item": False, "shape_twin": True},
     {"name": "live.yml", "idle_days": 1, "refs": [], "named_by_open_item": False, "shape_twin": False},
-]
+] + [{"name": n, "idle_days": 1, "refs": ["x.py"], "named_by_open_item": False, "shape_twin": False}
+     for n in ("api-deploy.yml", "web-deploy.yml", "cli-deploy.yml", "docs-deploy.yml",
+               "bot-deploy.yml", "cron-deploy.yml", "edge-deploy.yml")]
 
 
 def triggers(text):
@@ -50,9 +51,23 @@ def verdict(row):
 
 
 def run():
-    return {"verdicts": {r["name"]: verdict(r) for r in ROWS},
+    return {"rows": ROWS,
+            "verdicts": {r["name"]: verdict(r) for r in ROWS},
             "triggers": {r["name"]: triggers(r.get("text", "")) for r in ROWS}}
 
 
 def rule(result):
-    return {"verdict": "invalid", "why": "stub until the trap rows are checked"}
+    rows = result.get("rows") if isinstance(result, dict) else None
+    if not isinstance(rows, list) or not rows:
+        return {"verdict": "invalid", "why": "no rows in result"}
+    recorded = result.get("verdicts") or {}
+    for row in rows:
+        name = row.get("name", "?")
+        want = verdict(row)
+        got = recorded.get(name)
+        if got != want:
+            return {"verdict": "fails", "why": f"{name}: run() recorded {got!r}, verdict() says {want!r}"}
+    deploys = [r for r in rows if str(r.get("name", "")).endswith("-deploy.yml")]
+    if len(deploys) != 7:
+        return {"verdict": "fails", "why": f"{len(deploys)} *-deploy.yml rows among them, expected 7"}
+    return {"verdict": "holds", "why": f"{len(rows)} rows match verdict(), including the 7 *-deploy.yml rows"}

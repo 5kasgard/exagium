@@ -3261,5 +3261,21 @@ class OutsideCompare(unittest.TestCase):
         self.assertIn("user_s", why)
 
 
+class WorkflowVerdict(unittest.TestCase):
+    def test_file_has_plan_run_rule(self):
+        import workflow_verdict as m
+        self.assertTrue(m.PLAN)
+        r = m.run()
+        self.assertIn("rows", r)
+        v = m.rule(r)
+        self.assertEqual(v["verdict"], "holds", v)
+        self.assertEqual(m.rule({})["verdict"], "invalid")
+        self.assertEqual(m.rule({"rows": []})["verdict"], "invalid")
+        bad = {"rows": [dict(m.ROWS[0], name="x.yml")], "verdicts": {"x.yml": "merge"}}
+        v = m.rule(bad)
+        self.assertEqual(v["verdict"], "fails")
+        self.assertIn("x.yml", v["why"])
+
+
 if __name__ == "__main__":
     unittest.main()
