@@ -96226,7 +96226,7 @@
    "id": "K579",
    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-28T06:39:58Z",
@@ -96306,8 +96306,19 @@
      "outcome": "redo",
      "from": "review",
      "to": "open"
+    },
+    {
+     "at": "2026-12-28T08:42:05Z",
+     "worker": "worker-52258212327",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
-   ]
+   ],
+   "claimed_by": "worker-52258212327",
+   "claimed_at": "2026-12-28T08:42:05Z",
+   "lease_until": "2026-12-28T10:42:05Z"
   },
   {
    "id": "K580",
