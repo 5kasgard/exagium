@@ -95531,7 +95531,7 @@
    "id": "K575",
    "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py, taking plain rows with keys copied from the ledger",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-28T04:04:27Z",
@@ -95668,6 +95668,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-28T07:16:58Z",
+     "worker": "drain-script-run52245314737",
+     "result": "closed by rule: failed sub-item of P9 (parent live); last: tier (claude-haiku-5-5): PR #916 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff gives no evidence that the keys 'engine', 'usage'/'total_tokens', and 'accepted' were checked against the exact lines in worker/source_ledger.py and router/engines.py, an",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
