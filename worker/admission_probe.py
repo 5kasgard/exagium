@@ -4,6 +4,8 @@
 
 Snapshots and the comparison question come from the caller. Nothing applies
 the alternative; ready() and classify_closure() retain their existing meanings.
+Input snapshots must be queue-shaped and are not authenticated. An inherited
+closure label, including 'verified', is not proof that an artifact exists.
 """
 import argparse
 import datetime as dt
@@ -23,6 +25,9 @@ def index(queue):
     for i in queue["items"]:
         if not isinstance(i, dict) or not isinstance(i.get("id"), str) or not i["id"] or i["id"] in by:
             raise ValueError("missing or duplicate item ID")
+        blockers = i.get("blocked_by", [])
+        if not isinstance(blockers, list) or any(not isinstance(b, str) or not b for b in blockers):
+            raise ValueError("blockers must be an array of nonempty item IDs")
         by[i["id"]] = i
     return by
 
