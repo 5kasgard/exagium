@@ -93842,7 +93842,7 @@
    "id": "K564",
    "title": "Experiment writer_cluster_verdicts: rule fixed before the run",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q81",
    "generated_at": "2026-12-27T12:11:56Z",
@@ -93984,11 +93984,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52202276259",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52202276259",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "dry run of experiments/writer_cluster_verdicts.py: gives no verdict, and its run would start as soon as this lands: writer ids are absent from the optdigits comparison data, or none were read rc 1"
+     ],
+     "worker": "worker-52202276259",
+     "at": "2026-12-28T01:38:36Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
-   ],
-   "claimed_by": "worker-52202276259",
-   "claimed_at": "2026-12-28T01:30:36Z",
-   "lease_until": "2026-12-28T03:30:36Z"
+   ]
   },
   {
    "id": "K565",
