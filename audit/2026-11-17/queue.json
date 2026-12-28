@@ -94682,7 +94682,7 @@
    "id": "K574",
    "title": "Run experiment workflow_verdict (Q93)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-28T01:59:24Z",
@@ -94711,7 +94711,17 @@
     "held": 0.21
    },
    "work_types_key": "74f9ca6ec72cbd17",
-   "work_types_at": "2026-12-28T01:59:33Z"
+   "work_types_at": "2026-12-28T01:59:33Z",
+   "runs": [
+    {
+     "at": "2026-12-28T02:23:36Z",
+     "worker": "generator-run52208234743",
+     "result": "decision model p=1.000; controls 1.000/0.000",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
