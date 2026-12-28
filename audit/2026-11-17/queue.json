@@ -93615,7 +93615,7 @@
    "id": "K564",
    "title": "Experiment writer_cluster_verdicts: rule fixed before the run",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q81",
    "generated_at": "2026-12-27T12:11:56Z",
@@ -93741,6 +93741,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-28T01:04:48Z",
+     "worker": "tier-claude-haiku-5-5-run52199287903",
+     "result": "tier: one retry, told why: dry run of experiments/writer_cluster_verdicts.py: gives no verdict, and its run would start as soon as this lands: writer ids absent from the data, or no comparisons read rc 1",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ]
   },
