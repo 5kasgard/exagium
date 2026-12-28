@@ -96124,7 +96124,7 @@
    "id": "R235",
    "title": "How much additional wall-clock time does a telemetry or monitoring wrapper impose on short-lived child process execution, and what standard methods exist to iso",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K578",
    "generated_at": "2026-12-28T06:39:36Z",
@@ -96197,6 +96197,14 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-28T08:40:17Z",
+     "worker": "worker-52257935736",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "research_history": [
@@ -96209,7 +96217,10 @@
       "measuring instrumentation overhead in runner process invocation"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-52257935736",
+   "claimed_at": "2026-12-28T08:40:17Z",
+   "lease_until": "2026-12-28T10:40:17Z"
   },
   {
    "id": "K579",
