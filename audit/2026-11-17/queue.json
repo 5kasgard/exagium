@@ -100371,7 +100371,7 @@
    "id": "K614",
    "title": "Q93: workflow_verdict rule() rechecks run()'s output against verdict(row), returning invalid for malformed input",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-29T02:42:44Z",
@@ -100407,7 +100407,17 @@
     "code_change": 0.988
    },
    "work_types_key": "f639d728c1bd4c4b",
-   "work_types_at": "2026-12-29T02:42:54Z"
+   "work_types_at": "2026-12-29T02:42:54Z",
+   "runs": [
+    {
+     "at": "2026-12-29T03:42:02Z",
+     "worker": "generator-run52442181799",
+     "result": "decision model p=0.378; controls 0.994/0.003",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K615",
