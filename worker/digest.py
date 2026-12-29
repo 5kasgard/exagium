@@ -318,6 +318,16 @@ def cost_per_accepted(rows):
     return out
 
 
+def tokens_per_landed(rows, pool, tokens_key, landed_key):
+    """K606: tokens of the rows of `pool` (all of them, landed or not) divided by how many of them landed; None when none
+    landed. Takes plain rows and the field names from the caller; reads no file and makes no call."""
+    mine = [r for r in rows if r.get("pool") == pool]
+    n = sum(1 for r in mine if r.get(landed_key))
+    if not n:
+        return None
+    return sum(r[tokens_key] for r in mine) / n
+
+
 def flag(summary):
     out = []
     for s in re.split(r"(?<=[.!?])\s+", summary or ""):

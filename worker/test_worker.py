@@ -38,6 +38,31 @@ class DigestOwnerShare(unittest.TestCase):
         self.assertEqual(digest.owner_share(q, "2026-12-12T10:00:00Z"), (1, 1))
 
 
+class DigestTokensPerLanded(unittest.TestCase):
+    """K606: pure tokens per landed item for one pool (digest.tokens_per_landed)."""
+
+    def test_pool_tokens_over_landed_count(self):
+        rows = [
+            {"pool": "anthropic", "tok": 100, "landed": True},
+            {"pool": "anthropic", "tok": 300, "landed": True},
+            {"pool": "anthropic", "tok": 50, "landed": False},
+            {"pool": "other", "tok": 9000, "landed": True},
+        ]
+        self.assertEqual(digest.tokens_per_landed(rows, "anthropic", "tok", "landed"), 225.0)
+
+    def test_none_when_no_row_landed(self):
+        rows = [{"pool": "anthropic", "tok": 50, "landed": False}]
+        self.assertIsNone(digest.tokens_per_landed(rows, "anthropic", "tok", "landed"))
+
+    def test_rows_of_another_pool_are_ignored(self):
+        rows = [
+            {"pool": "anthropic", "tok": 100, "landed": True},
+            {"pool": "other", "tok": 9000, "landed": True},
+            {"pool": "other", "tok": 1000, "landed": False},
+        ]
+        self.assertEqual(digest.tokens_per_landed(rows, "anthropic", "tok", "landed"), 100.0)
+
+
 class ShadowLateness(unittest.TestCase):
     """K226: pure lateness of a started run against its due time."""
 
