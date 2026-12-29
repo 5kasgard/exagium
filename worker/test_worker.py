@@ -4139,6 +4139,25 @@ class CostPerAccepted(unittest.TestCase):
         })
 
 
+class TokensPerLanded(unittest.TestCase):
+    """K606: pure Claude tokens per landed finding (digest.tokens_per_landed), with the field names passed in."""
+
+    def test_landed_rows_only_same_pool(self):
+        rows = [{"pool": "anthropic", "tok": 100, "landed": True}, {"pool": "anthropic", "tok": 300, "landed": True},
+                {"pool": "anthropic", "tok": 50, "landed": False},
+                {"pool": "openrouter_paid", "tok": 999, "landed": True}]
+        self.assertEqual(digest.tokens_per_landed(rows, "anthropic", "tok", "landed"), 200.0)
+
+    def test_none_when_nothing_landed(self):
+        rows = [{"pool": "anthropic", "tok": 50, "landed": False}]
+        self.assertIsNone(digest.tokens_per_landed(rows, "anthropic", "tok", "landed"))
+
+    def test_other_pool_rows_ignored(self):
+        rows = [{"pool": "anthropic", "tok": 100, "landed": True}, {"pool": "anthropic", "tok": 300, "landed": True},
+                {"pool": "openrouter_paid", "tok": 999, "landed": True}]
+        self.assertEqual(digest.tokens_per_landed(rows, "anthropic", "tok", "landed"), 200.0)
+
+
 class CardCheckedBy(unittest.TestCase):
     """The card names the model that decided which claims stay: the decision model when it answered, else the majority."""
 

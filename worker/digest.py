@@ -318,6 +318,14 @@ def cost_per_accepted(rows):
     return out
 
 
+def tokens_per_landed(rows, pool, tokens_key, landed_key):
+    """K606: Claude tokens per landed finding for one pool: the sum of rows' tokens_key over the pool's rows whose
+    landed_key is truthy, divided by that count; None when nothing landed. The field names are the caller's; no
+    record key is hardcoded here but the pool field, as in cost_per_accepted."""
+    landed = [r for r in rows if r["pool"] == pool and r[landed_key]]
+    return sum(r[tokens_key] for r in landed) / len(landed) if landed else None
+
+
 def flag(summary):
     out = []
     for s in re.split(r"(?<=[.!?])\s+", summary or ""):
