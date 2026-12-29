@@ -102739,6 +102739,39 @@
    },
    "work_types_key": "4c542cfc2d7cd114",
    "work_types_at": "2026-12-29T09:53:57Z"
+  },
+  {
+   "id": "R250",
+   "title": "What does published evidence say about the reliability of deriving operational audit facts such as moves, lease expirations, and escalations from structured run",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K629",
+   "generated_at": "2026-12-29T10:02:58Z",
+   "research": {
+    "question": "What does published evidence say about the reliability of deriving operational audit facts such as moves, lease expirations, and escalations from structured run records compared with parsing free-form Git commit subjects?",
+    "queries": [
+     "structured run records versus git commit message parsing audit facts",
+     "risks of parsing git log subjects for operational events",
+     "run record based changelog and escalation history generation",
+     "commit message regex false positives version control",
+     "structured execution logs vs free-form commit messages reliability"
+    ]
+   },
+   "touches": [
+    "research/cards/R250.md"
+   ],
+   "refs": [
+    "queue K629",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K629. Why: The question and queries gather evidence on whether structured run records are a more dependable source than commit-subject regexes for move, lease-expiry, and escalation counts, which directly justif",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
