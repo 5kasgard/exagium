@@ -180,11 +180,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K616 | B3 | 1 | minor | medium | fix | Q93: workflow_verdict rule() returns invalid for malformed rows and fails only on known deploy and idle rows | In experiments/workflow_verdict.py, change rule(result) so that it re-derives each row's verdict by calling verdict(row) on the rows run() returns, using only the keys run() sets. Return {"verdict": "invalid", "why": ...} when the input is not a dict, a row lacks a key, or a verdict word is outside keep/merge/archive. Return "fails" only when a known *-deploy.yml row is not keep, or a known idle row (no run in 14 days, no reference, no open item) is not archive. Otherwise return "holds" with the counts. Do not change ROWS, verdict(), or PLAN. In experiments/test_experiments.py, add one test that passes a malformed dict to rule() and asserts verdict "invalid", and one that asserts rule(run()) is "holds" with the existing test file's import pattern. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today. | queue Q93; worker/split.py |
+| K611 | B3 |  | minor | medium | fix | Give outside_compare its experiment verdict: rule() on the 20 paired runs of run() | Add "experiment": "outside_compare" to the sub-item's metadata (the run() and rule() of this file must be present from the first commit, as they already are). Make rule(r) return holds when at least 20 pairs were collected and the share of runs that agree is at least the agreed threshold, and the per-side missingness has no unexplained null; return fails when agreement or missingness fails; return invalid below 20 pairs. Each reason must be in words. Test: add a test in experiments/test_experiments.py that rule() on 19 pairs returns invalid, and that rule() on 20 agreeing pairs with no unexplained null returns holds. Keep the existing tests unchanged. | queue Q105; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (77)
 
@@ -299,12 +300,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | R236 | B3 |  | minor | medium | test | What are published patterns for validating deterministic experiment outputs against fixed archive/merge/keep rules while safely handling missing fields and empt | Worker job (research): literature card for K581. Why: Published validation patterns will show how to recompute per-row verdicts, enforce known row categories, and return holds/fails/invalid without raising exceptions. | queue K581; queue P27 (generator) |
 | R241 | B3 |  | minor | medium | test | How do Python subprocess wrappers reliably measure wall-clock time, CPU user/system time, peak resident memory, and distinguish normal exit codes from terminati | Worker job (research): literature card for K598. Why: The results will establish accepted patterns for resource measurement and exit-code/signal reporting that run_outside.run_one must implement when wrapping run_one.py as a measured child process. | queue K598; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (2)
+## Escalated (a check failed; the next tier takes it) (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K411 | B3 |  | minor | high | test | Run experiment tier_recheck_rule (K408) | Runs experiments/tier_recheck_rule.py once K410 lands; its own rule decides. | queue K410; experiments/README.md |
-| K611 | B3 |  | minor | medium | fix | Give outside_compare its experiment verdict: rule() on the 20 paired runs of run() | Add "experiment": "outside_compare" to the sub-item's metadata (the run() and rule() of this file must be present from the first commit, as they already are). Make rule(r) return holds when at least 20 pairs were collected and the share of runs that agree is at least the agreed threshold, and the per-side missingness has no unexplained null; return fails when agreement or missingness fails; return invalid below 20 pairs. Each reason must be in words. Test: add a test in experiments/test_experiments.py that rule() on 19 pairs returns invalid, and that rule() on 20 agreeing pairs with no unexplained null returns holds. Keep the existing tests unchanged. | queue Q105; worker/split.py |
 
 ## Needs the owner (6)
 

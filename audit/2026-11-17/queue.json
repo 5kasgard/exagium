@@ -100440,7 +100440,7 @@
    "id": "K611",
    "title": "Give outside_compare its experiment verdict: rule() on the 20 paired runs of run()",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-29T02:42:44Z",
@@ -100509,6 +100509,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-29T06:00:00Z",
+     "worker": "tier-claude-haiku-5-5-run52460499289",
+     "result": "tier: one retry, told why: reviewer: reject: The change does not add the required \"experiment\": \"outside_compare\" entry to the sub-item's metadata as specified by K611",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ]
   },
