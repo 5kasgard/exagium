@@ -101565,7 +101565,7 @@
    "id": "R247",
    "title": "What published evidence exists on rule-based systems that re-derive classification verdicts from execution run outputs instead of stored state, particularly for",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K616",
    "generated_at": "2026-12-29T06:05:52Z",
@@ -101591,7 +101591,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-29T06:05:54Z",
+     "worker": "generator-run52460753364",
+     "result": "decision model p=0.146; controls 0.982/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
