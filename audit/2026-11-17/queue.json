@@ -101560,6 +101560,38 @@
    },
    "work_types_key": "d5af5381cb66effd",
    "work_types_at": "2026-12-29T04:05:13Z"
+  },
+  {
+   "id": "R247",
+   "title": "What published evidence exists on rule-based systems that re-derive classification verdicts from execution run outputs instead of stored state, particularly for",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K616",
+   "generated_at": "2026-12-29T06:05:52Z",
+   "research": {
+    "question": "What published evidence exists on rule-based systems that re-derive classification verdicts from execution run outputs instead of stored state, particularly for validating malformed records and distinguishing known deploy jobs from idle jobs?",
+    "queries": [
+     "rule-based verdict re-derivation from CI/CD run output",
+     "malformed input handling in rule engines automated triage",
+     "deploy versus idle job classification workflow automation",
+     "holds fails invalid verdict contract testing rule function"
+    ]
+   },
+   "touches": [
+    "research/cards/R247.md"
+   ],
+   "refs": [
+    "queue K616",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K616. Why: The implementation must re-derive verdicts from run outputs, reject malformed rows, and special-case deploy and idle classifications, so evidence on these patterns directly shapes the rule() changes a",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
