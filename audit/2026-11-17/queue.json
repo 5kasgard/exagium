@@ -100814,7 +100814,7 @@
    "id": "R245",
    "title": "What published guidance exists for setting a minimum paired-sample count, an agreement-proportion threshold, and acceptable per-side missingness when converting",
    "kind": "test",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K611",
    "generated_at": "2026-12-29T04:04:34Z",
@@ -100857,16 +100857,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52446486160",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52446486160",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "relevance filter failed: batch 1 of 4: HTTP 429 HTTP Error 429: Too Many Requests"
+     ],
+     "worker": "worker-52446486160",
+     "at": "2026-12-29T04:17:50Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
     "literature": 0.997
    },
    "work_types_key": "18e8853793dd2c4e",
-   "work_types_at": "2026-12-29T04:05:13Z",
-   "claimed_by": "worker-52446486160",
-   "claimed_at": "2026-12-29T04:13:48Z",
-   "lease_until": "2026-12-29T06:13:48Z"
+   "work_types_at": "2026-12-29T04:05:13Z"
   },
   {
    "id": "R246",
