@@ -100752,7 +100752,7 @@
    "id": "R245",
    "title": "What published guidance exists for setting a minimum paired-sample count, an agreement-proportion threshold, and acceptable per-side missingness when converting",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K611",
    "generated_at": "2026-12-29T04:04:34Z",
@@ -100778,7 +100778,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-29T04:04:36Z",
+     "worker": "generator-run52445537953",
+     "result": "decision model p=0.834; controls 0.988/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "R246",
