@@ -1,0 +1,12 @@
+FAILED: prop-52581244270-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 83, in <module>
+    main()
+  File "/w/train.py", line 60, in main
+    F = features(X)
+        ^^^^^^^^^^^
+  File "/w/train.py", line 53, in features
+    return np.concatenate([x[:, None] if x.ndim == 1 else x for x in f], axis=1)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: all the input array dimensions except for the concatenation axis must match exactly, but along dimension 0, the array at index 0 has size 4000 and the array at index 12 has size 16
+
