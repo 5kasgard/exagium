@@ -3241,6 +3241,20 @@ class TestSkippedBySource(unittest.TestCase):
             self.assertIn("missing branch worker-runs", m.run(p)["error"])
 
 
+class WorkflowVerdict(unittest.TestCase):
+    def test_rule_malformed_is_invalid(self):
+        import workflow_verdict as m
+        self.assertEqual(m.rule(["x"])["verdict"], "invalid")
+        self.assertEqual(m.rule({"verdicts": {"live.yml": "keep"}})["verdict"], "invalid")
+        self.assertEqual(m.rule({"verdicts": {"live.yml": "bogus"}})["verdict"], "invalid")
+
+    def test_rule_on_run_fails_on_the_deploy_row(self):
+        import workflow_verdict as m
+        r = m.rule(m.run())
+        self.assertEqual(r["verdict"], "fails")
+        self.assertIn("a-deploy.yml", r["why"])
+
+
 class OutsideCalibrate(unittest.TestCase):
     def test_rule_all_nulls_is_invalid(self):
         import outside_calibrate as m

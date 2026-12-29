@@ -55,4 +55,27 @@ def run():
 
 
 def rule(result):
-    return {"verdict": "invalid", "why": "stub until the trap rows are checked"}
+    if not isinstance(result, dict) or not isinstance(result.get("verdicts"), dict):
+        return {"verdict": "invalid", "why": "run() output is not a dict with a 'verdicts' dict"}
+    need = ("name", "idle_days", "refs", "named_by_open_item", "shape_twin")
+    for row in ROWS:
+        if any(k not in row for k in need):
+            return {"verdict": "invalid", "why": f"row {row.get('name')!r} lacks a key"}
+        if row["name"] not in result["verdicts"]:
+            return {"verdict": "invalid", "why": f"no verdict for {row['name']}"}
+        if result["verdicts"][row["name"]] not in ("keep", "merge", "archive"):
+            return {"verdict": "invalid", "why": f"verdict {result['verdicts'][row['name']]!r} for {row['name']} is outside keep/merge/archive"}
+    fails = []
+    for row in ROWS:
+        got = verdict(row)
+        if row["name"].endswith("-deploy.yml") and got != "keep":
+            fails.append(f"{row['name']} is {got}, not keep")
+        idle = row["idle_days"] >= 14 and not row["refs"] and not row["named_by_open_item"]
+        if idle and got != "archive":
+            fails.append(f"{row['name']} is {got}, not archive")
+    if fails:
+        return {"verdict": "fails", "why": "; ".join(fails)}
+    counts = {}
+    for row in ROWS:
+        counts[verdict(row)] = counts.get(verdict(row), 0) + 1
+    return {"verdict": "holds", "why": f"{len(ROWS)} workflows re-derived from rows: {counts}"}
