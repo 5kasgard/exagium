@@ -125,6 +125,46 @@ def next_rid(q):
     return max(n, default=0) + 1
 
 
+def spec_card(spec):
+    """K592: the checker's view of a tool spec (the shape worker/tool_gap.py, #927, defines; it is not on main yet,
+    so the checker lives here until that lands)."""
+    return {"name": str(spec.get("name", "")), "known_answers": list(spec.get("known_answers") or [])}
+
+
+def check_tool(tool, spec):
+    """K592 checker: run the reference tool on the spec's known answers. Returns {"failures": [...]}."""
+    answers = spec.get("known_answers") or []
+    if not answers:
+        return {"failures": ["spec has no known answers"]}
+    bad = [f"{k['args']}: expected {k['out']}, got {out}"
+           for k in answers if (out := tool(*k["args"])) != k["out"]]
+    return {"failures": bad}
+
+
+def file_gap(wt, gap):
+    """K592: an unmet capability from the scan is filed as a research item only when the checker passes on the gap's
+    reference tool. A failing checker leaves the gap unfiled; the reason is the checker's first failure."""
+    spec = spec_card(gap["spec"])
+    result = check_tool(gap["reference_tool"], spec)
+    if result["failures"]:
+        return None, result["failures"][0]
+    for _ in range(Q.TRIES):
+        Q.sync(wt)
+        q = Q.load(wt)
+        rid = f"R{next_rid(q)}"
+        q["items"].append({"id": rid, "title": str(gap.get("title", rid))[:160], "kind": "test", "status": "proposed",
+                           "origin": "generated", "generated_from": gap.get("id", ""), "generated_at": Q.iso(Q.now()),
+                           "research": {"question": gap["question"], "queries": gap.get("queries", [])},
+                           "touches": [f"research/cards/{rid}.md"], "refs": [f"queue {gap.get('id', '')}", "queue K592"],
+                           "next": f"Worker job (research): literature card for capability gap {gap.get('id', '')}. Why: {gap.get('why', '')}",
+                           "severity": "minor", "needs": "free", "cost": 0, "value": gap.get("value", "medium"),
+                           "blocked_by": [], "batch": gap.get("batch", "B3")})
+        Q.save(wt, q)
+        if Q.commit_push(wt, f"generator: {rid} proposed from capability gap {gap.get('id', '')} (K592)"):
+            return rid, None
+    return None, "could not push"
+
+
 ASK_RESEARCH = ("Pair {k}: would published research that answers its QUESTION directly inform or change its ITEM's NEXT STEP? "
                 "Off-topic, too vague to search, or about something the item does not need: no.")
 

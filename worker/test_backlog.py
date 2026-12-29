@@ -55,6 +55,32 @@ class Lanes(unittest.TestCase):
         self.assertNotIn("job spec", L["B"]["why"] + L["C"]["why"])
         self.assertTrue(B.report(q)[0].splitlines()[-1].endswith(": A"))
 
+
+class GapFiling(unittest.TestCase):
+    def test_failing_checker_not_file_passing_filed_once(self):
+        """K592: a scan gap is filed only when the checker passes on its reference tool; the first failure is the reason
+        when it is not. The real checker runs (worker/tool_gap.py, #927, is not on main yet); only queue I/O is mocked."""
+        import generate as G
+        spec = {"name": "add", "known_answers": [{"args": [2, 3], "out": 5}, {"args": [10, -1], "out": 9}]}
+        gap = {"id": "GAP1", "title": "Need an adder", "question": "How should an adder be built for the queue?",
+               "spec": spec, "reference_tool": lambda a, b: a + b, "why": "scan found no adder"}
+        q = {"items": []}
+        with mock.patch.object(G.Q, "sync"), mock.patch.object(G.Q, "load", return_value=q), \
+                mock.patch.object(G.Q, "save"), mock.patch.object(G.Q, "commit_push", return_value=True):
+            rid, why = G.file_gap("wt", dict(gap, reference_tool=lambda a, b: a + b + 1))
+            self.assertIsNone(rid)
+            self.assertTrue(why)
+            self.assertEqual(q["items"], [])
+            rid, why = G.file_gap("wt", dict(gap, spec={"name": "add", "known_answers": []}))
+            self.assertIsNone(rid)
+            self.assertEqual(why, "spec has no known answers")
+            self.assertEqual(q["items"], [])
+            rid, why = G.file_gap("wt", gap)
+            self.assertIsNone(why)
+            self.assertEqual(rid, "R1")
+            self.assertEqual([i["id"] for i in q["items"]], ["R1"])   # filed exactly once
+            self.assertEqual(q["items"][0]["research"]["question"], gap["question"])
+
     def test_open_experiment_is_worker_work(self):
         L = B.lanes({"items": [item("A", "open", kind="test", experiment={"name": "queue_drift"}),
                                item("B", "open", kind="test", experiment={"name": "no_such_experiment"})]})
