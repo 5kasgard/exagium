@@ -103100,7 +103100,7 @@
    "id": "K630",
    "title": "Experiment file: distill the adult task's trained model into a student (PLAN, stubbed rule)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P19",
    "generated_at": "2026-12-29T16:32:31Z",
@@ -103141,6 +103141,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T16:41:21Z",
+     "worker": "drain-script-run52565410609",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.363; controls 0.998/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
