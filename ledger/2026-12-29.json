@@ -64,7 +64,8 @@
    "worker-52433626453": "201f2b0cc3ec43fa2969e379f5488bc46d2b018b83b46f72561e8ef261158c75",
    "worker-52433873186": "fe8dc5f5894d218e9e2771eb2b5390a06b8157f82a58a15264af4c265863ff4f",
    "worker-52441727307": "50b877e49993e9769876cb6d71a45f062658b4c2866d3420d1bf8167309a60ed",
-   "worker-52442179033": "a61fa53993d2d051cbff18bc15a7960061acc4f9c9952358d6bc5e19b6d1454a"
+   "worker-52442179033": "a61fa53993d2d051cbff18bc15a7960061acc4f9c9952358d6bc5e19b6d1454a",
+   "worker-52444235816": "95ddba336e4e7c84115d2b14fdb6b8a2d1178bfc22827b6162e1675173033974"
   }
  },
  "anthropic": {
@@ -138,19 +139,15 @@
     "neurons": 2182.321
    },
    "worker": {
-    "calls": 3,
-    "neurons": 245.908
+    "calls": 4,
+    "neurons": 534.685
    }
   },
-  "calls": 5,
-  "neurons": 2428.2285919189453,
+  "calls": 6,
+  "neurons": 2717.0052947998047,
   "neurons_reserved": 2400,
-  "pending": {
-   "worker-52444235816": 600
-  },
-  "pending_calls": {
-   "worker-52444235816": 1
-  },
+  "pending": {},
+  "pending_calls": {},
   "reserved": 4,
   "runs": [
    "worker-52420517613",
@@ -158,7 +155,7 @@
    "worker-52433626453",
    "worker-52444235816"
   ],
-  "tokens": 71115
+  "tokens": 76856
  },
  "groq": {
   "by_dept": {
@@ -212,7 +209,6 @@
   "pending_calls": {
    "propose-52442659880": 3,
    "worker-52443838745": 2,
-   "worker-52444235816": 1,
    "worker-52444238532": 2
   },
   "reserved": 72,
@@ -271,16 +267,15 @@
     "neurons": 0.0
    },
    "worker": {
-    "calls": 6,
+    "calls": 12,
     "neurons": 0.0
    }
   },
-  "calls": 45,
+  "calls": 51,
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "propose-52442659880": 3,
-   "worker-52444235816": 4
+   "propose-52442659880": 3
   },
   "reserved": 142,
   "runs": [
@@ -345,12 +340,10 @@
   "neurons_reserved": 0,
   "pending_calls": {
    "worker-52443838745": 3,
-   "worker-52444235816": 3,
    "worker-52444238532": 3
   },
   "pending_usd": {
    "worker-52443838745": 0.024,
-   "worker-52444235816": 0.024,
    "worker-52444238532": 0.024
   },
   "reserved": 60,
