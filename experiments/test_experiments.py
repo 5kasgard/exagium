@@ -3241,6 +3241,15 @@ class TestSkippedBySource(unittest.TestCase):
             self.assertIn("missing branch worker-runs", m.run(p)["error"])
 
 
+class DistillCParity(unittest.TestCase):
+    def test_rule_with_no_items_is_invalid(self):
+        import distill_c_parity as m
+        self.assertTrue(m.PLAN)
+        self.assertEqual(m.rule({"experiment": "distill_c_parity", "n": 0, "agree": 0})["verdict"], "invalid")
+        self.assertEqual(m.rule({"n": 956, "agree": 956})["verdict"], "holds")
+        self.assertEqual(m.rule({"n": 956, "agree": 955})["verdict"], "fails")
+
+
 class OutsideCalibrate(unittest.TestCase):
     def test_rule_all_nulls_is_invalid(self):
         import outside_calibrate as m
