@@ -3267,8 +3267,8 @@ class OutsideCompare(unittest.TestCase):
     def test_stub_rule_is_invalid(self):
         import json, outside_compare as m
         self.assertTrue(m.PLAN)
-        json.dumps(m.run())
-        self.assertEqual(m.rule(m.run())["verdict"], "invalid")
+        json.dumps(m.run(n=2))
+        self.assertEqual(m.rule(m.run(n=2))["verdict"], "invalid")
 
     def test_agree(self):
         import outside_compare as m
@@ -3340,6 +3340,17 @@ class OutsideCompare(unittest.TestCase):
         for k in ("telemetry_off_median_s", "telemetry_on_median_s"):
             self.assertIsInstance(r[k], (int, float))
         self.assertAlmostEqual(r["observer_effect"], r["telemetry_on_median_s"] - r["telemetry_off_median_s"], places=5)
+
+    def test_run_pairs_the_noop_calibration(self):
+        import outside_compare as m
+        r = m.run(n=2)
+        self.assertEqual(len(r["pairs"]), 2)
+        for p in r["pairs"]:
+            self.assertIn("outside", p)
+            self.assertIn("self", p)
+            if p["self"]["wall_s"] is None:
+                self.assertTrue(p["self"]["reasons"])   # a null self side carries its reason
+        self.assertIn(r["agree_share"], (0.0, None))
 
 
 if __name__ == "__main__":

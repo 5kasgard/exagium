@@ -80,6 +80,19 @@ def _arm(argv, n):
     return walls, (median(ok) if len(ok) == n else None)
 
 
+def _noop_pairs(n):
+    """n paired records for the calibration no-op, argv taken from outside_calibrate.py. The child runs no run_one, so it writes
+    no Telemetry reading: every self reading is null with that reason, never 0."""
+    import outside_calibrate
+    argv = ["python3", "-I", "-c", outside_calibrate.SCRIPTS["noop"]]
+    why = "no run_one.Telemetry reading: the no-op child runs no run_one, and its argv is the one outside_calibrate.py uses"
+    outs = [run_outside.measure(argv, 30) for _ in range(n)]
+    selfs = [{**{k: None for k in SELF_KEYS}, "reasons": {k: why for k in SELF_KEYS}} for _ in outs]
+    judged = pair_runs(outs, selfs)
+    return {"pairs": [{"outside": o, "self": s, **p} for o, s, p in zip(outs, selfs, judged["pairs"])],
+            "agree_share": judged["agree_share"], "missing": judged["missing"]}
+
+
 def run(n=20, bare_argv=BARE_ARGV):
     bare_argv = list(bare_argv)
     off, off_med = _arm(bare_argv, n)
@@ -90,7 +103,9 @@ def run(n=20, bare_argv=BARE_ARGV):
         effect = round(on_med - off_med, 6)
         cost = round(sum(b - a for a, b in zip(off, on)) / n, 6)
         reason = None
-    return {"experiment": "outside_compare", "pairs": [],
+    paired = _noop_pairs(n)
+    return {"experiment": "outside_compare", "pairs": paired["pairs"], "agree_share": paired["agree_share"],
+            "missing": paired["missing"],
             "calibration": None, "calibration_reason": "no calibration record attached to this result",
             "telemetry_off_median_s": off_med, "telemetry_on_median_s": on_med,
             "observer_effect": effect, "observer_effect_reason": reason,
