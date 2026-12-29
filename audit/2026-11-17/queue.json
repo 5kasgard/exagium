@@ -103733,7 +103733,7 @@
    "id": "K637",
    "title": "Canary 3: main finds E1-E5 lines by content tokens, not LINES",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-29T18:03:40Z",
@@ -103817,6 +103817,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-29T21:13:54Z",
+     "worker": "tier-claude-haiku-5-5-run52614827318",
+     "result": "tier: one retry, told why: reviewer: reject: The change introduces use of line_for without defining it, breaking execution and failing the new test.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
