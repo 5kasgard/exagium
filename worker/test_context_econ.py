@@ -37,8 +37,12 @@ class TestShiftBrief(unittest.TestCase):
         }}
         with open(os.path.join(r, "runner", "results", "x", "dev-t1.json"), "w") as f:
             json.dump(res, f)
-        for src in (os.path.join(REPO, "store", "build.py"), os.path.join(REPO, "store", "query.py")):
-            with open(src, encoding="utf-8") as sf, open(os.path.join(r, "store", os.path.basename(src)), "w", encoding="utf-8") as df:
+        # The isolated store loads its proposal judge from the fixture's code root.
+        # Copy the real dependency as well; do not bypass the fail-closed loader.
+        for rel in ("store/build.py", "store/query.py", "runner/proposals/judge.py"):
+            dst = os.path.join(r, rel)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            with open(os.path.join(REPO, rel), encoding="utf-8") as sf, open(dst, "w", encoding="utf-8") as df:
                 df.write(sf.read())
         return td
 

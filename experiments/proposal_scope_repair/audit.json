@@ -1,0 +1,671 @@
+{
+  "archive_commit": "f36ce9b4abd70b47ad1dc98ead4a10c3d14b00f6",
+  "archive_sha256": "99bf828ceb02f07d001d8b0cb4846a650746faa576afa94b823aa158f6865e1b",
+  "base_main": "a515782e8e8a3c5afeb826d4a1643b50db86368a",
+  "current_reference_sources": {
+    "adult": [
+      {
+        "_c": 719.1088592046676,
+        "mean": 0.8524489482573315,
+        "name": "label-linear",
+        "se": 0.004394891405444299,
+        "source": "runner/results/2026-11-19-p3-step1/ci/dev-adult.json",
+        "task": "adult"
+      },
+      {
+        "_c": 2325.420543528328,
+        "mean": 0.8590511285122063,
+        "name": "label-mlp16",
+        "se": 0.004312043286967096,
+        "source": "runner/results/2026-11-19-p3-step1/ci/dev-adult.json",
+        "task": "adult"
+      },
+      {
+        "_c": 7570.427759864886,
+        "mean": 0.866421004145555,
+        "name": "label-gbdt",
+        "se": 0.0042157648387716766,
+        "source": "runner/results/2026-11-19-p3-step1/ci/dev-adult.json",
+        "task": "adult"
+      },
+      {
+        "_c": 4701632.045140488,
+        "mean": 0.8522954091816367,
+        "name": "label-knn",
+        "se": 0.004396781417696763,
+        "source": "runner/results/2026-11-19-p3-step1/ci/dev-adult.json",
+        "task": "adult"
+      },
+      {
+        "_c": 20923.302932596347,
+        "mean": 0.8275756179947796,
+        "name": "label-wisard",
+        "se": 0.004681079173218778,
+        "source": "runner/results/2026-11-19-p3-step1/ci/dev-adult.json",
+        "task": "adult"
+      }
+    ],
+    "anomaly": [
+      {
+        "_c": 5098.134,
+        "mean": 0.9315,
+        "name": "label-gbdt",
+        "se": 0.005649764147064789,
+        "source": "runner/results/2026-12-24-no-model-search/dev.json",
+        "task": "anomaly"
+      },
+      {
+        "_c": 1920.254,
+        "mean": 0.929,
+        "name": "label-linear",
+        "se": 0.005744214306500019,
+        "source": "runner/results/2026-12-24-no-model-search/dev.json",
+        "task": "anomaly"
+      },
+      {
+        "_c": 33627.232,
+        "mean": 0.95,
+        "name": "label-mlp2l",
+        "se": 0.004874615978769019,
+        "source": "runner/results/2026-12-24-no-model-search/dev.json",
+        "task": "anomaly"
+      }
+    ],
+    "optdigits": [
+      {
+        "_c": 5058.639121338912,
+        "mean": 0.9612970711297071,
+        "name": "label-linear",
+        "se": 0.006241644648946413,
+        "source": "runner/results/2026-11-19-p3-step1/ci/dev-optdigits.json",
+        "task": "optdigits"
+      },
+      {
+        "_c": 8685.507322175732,
+        "mean": 0.9769874476987448,
+        "name": "label-mlp16",
+        "se": 0.004852049250001166,
+        "source": "runner/results/2026-11-19-p3-step1/ci/dev-optdigits.json",
+        "task": "optdigits"
+      },
+      {
+        "_c": 41742.66108786611,
+        "mean": 0.9790794979079498,
+        "name": "label-gbdt",
+        "se": 0.004631197948024588,
+        "source": "runner/results/2026-11-19-p3-step1/ci/dev-optdigits.json",
+        "task": "optdigits"
+      },
+      {
+        "_c": 2237451.641213389,
+        "mean": 0.9717573221757322,
+        "name": "label-knn",
+        "se": 0.005360806864094032,
+        "source": "runner/results/2026-11-19-p3-step1/ci/dev-optdigits.json",
+        "task": "optdigits"
+      },
+      {
+        "_c": 34076.289748953976,
+        "mean": 0.9581589958158996,
+        "name": "label-wisard",
+        "se": 0.00647915178930587,
+        "source": "runner/results/2026-11-19-p3-step1/ci/dev-optdigits.json",
+        "task": "optdigits"
+      }
+    ],
+    "text": [
+      {
+        "_c": 7359.903166666667,
+        "mean": 0.3375,
+        "name": "label-linear",
+        "se": 0.006105066500278995,
+        "source": "runner/results/2026-11-19-p3-step1/ci/dev-text.json",
+        "task": "text"
+      },
+      {
+        "_c": 10130.337333333333,
+        "mean": 0.326,
+        "name": "label-mlp16",
+        "se": 0.0060520055459757655,
+        "source": "runner/results/2026-11-19-p3-step1/ci/dev-text.json",
+        "task": "text"
+      },
+      {
+        "_c": 131153.74333333335,
+        "mean": 0.3923333333333333,
+        "name": "label-gbdt",
+        "se": 0.006304067868720196,
+        "source": "runner/results/2026-11-19-p3-step1/ci/dev-text.json",
+        "task": "text"
+      },
+      {
+        "_c": 4904077.010333333,
+        "mean": 0.23866666666666667,
+        "name": "label-knn",
+        "se": 0.005503562150783746,
+        "source": "runner/results/2026-11-19-p3-step1/ci/dev-text.json",
+        "task": "text"
+      },
+      {
+        "_c": 119868.65566666667,
+        "mean": 0.17466666666666666,
+        "name": "label-wisard",
+        "se": 0.004902078684899144,
+        "source": "runner/results/2026-11-19-p3-step1/ci/dev-text.json",
+        "task": "text"
+      },
+      {
+        "_c": 81784.84033333333,
+        "mean": 0.5156666666666667,
+        "name": "label-kn",
+        "se": 0.00645234050885927,
+        "source": "runner/results/2026-12-02-p5d/dryrun-dev-text.json",
+        "task": "text"
+      }
+    ]
+  },
+  "mismatch_old_prompt_new_reference": 29,
+  "note": "No records changed. Historical score checkout reconstructed for a targeted subset only. Raw guarded eval JSON was not retained, so reconstruction is not identical to newly recorded raw digests. Do not activate strict allocation by replaying an empty historical cohort.",
+  "peritem_distinct_scoring_runs": 1190,
+  "peritem_records": 2069,
+  "peritem_run_differs_from_proposal": 78,
+  "reconstructed_example": {
+    "prop-49925333389-0": {
+      "score_head_sha": "6e8ca62eec61f30dd9e87c92abc1bf6336f28be0",
+      "score_run_id": "51703287585",
+      "score_vector_sha256": "f8ac53a984c10f40a5bef1ff62145bfd729d6b5321df639f4476310fd8a05e2b",
+      "valid": true
+    },
+    "prop-49925333389-1": {
+      "score_head_sha": "6e8ca62eec61f30dd9e87c92abc1bf6336f28be0",
+      "score_run_id": "51703287585",
+      "score_vector_sha256": "eb83e740674f4d8abcd46c901184de213adfba7c69952511db9645792eb636c3",
+      "valid": true
+    },
+    "prop-49927872797-0": {
+      "score_head_sha": "6e8ca62eec61f30dd9e87c92abc1bf6336f28be0",
+      "score_run_id": "51702790923",
+      "score_vector_sha256": "23ba4b4e54f3e2af458b45116031992d143c0d7c1c421df09aedd44a3092abaf",
+      "valid": true
+    },
+    "prop-49927872797-1": {
+      "score_head_sha": "6e8ca62eec61f30dd9e87c92abc1bf6336f28be0",
+      "score_run_id": "51702790923",
+      "score_vector_sha256": "30a27e04c37ecfcc5cead143f359cc4c9dee5492a71b33ecf53d25f6302fee62",
+      "valid": true
+    },
+    "prop-49930464961-0": {
+      "score_head_sha": "6e8ca62eec61f30dd9e87c92abc1bf6336f28be0",
+      "score_run_id": "51702700232",
+      "score_vector_sha256": "23ba4b4e54f3e2af458b45116031992d143c0d7c1c421df09aedd44a3092abaf",
+      "valid": true
+    },
+    "prop-49930464961-1": {
+      "score_head_sha": "6e8ca62eec61f30dd9e87c92abc1bf6336f28be0",
+      "score_run_id": "51702700232",
+      "score_vector_sha256": "9d3cc428fc08273588df118869197382f4aa443438dae23e05dea0b58e6ba1db",
+      "valid": true
+    },
+    "prop-49970518520-0": {
+      "score_head_sha": "6e8ca62eec61f30dd9e87c92abc1bf6336f28be0",
+      "score_run_id": "51702612073",
+      "score_vector_sha256": "c2c961e44d0d0cb78b70ffe89d33753e1c09fe74daacb972ddf96a5957d3329c",
+      "valid": true
+    },
+    "prop-49970518520-2": {
+      "score_head_sha": "6e8ca62eec61f30dd9e87c92abc1bf6336f28be0",
+      "score_run_id": "51702612073",
+      "score_vector_sha256": "cacc827ccb22363300a223d1bc1bbe4843a0f5bf407b18167eb09ef35a3ecc41",
+      "valid": true
+    },
+    "prop-50035530910-0": {
+      "score_head_sha": "ddd12a8fbb1fe6ef724a169b26d63785baa38bf4",
+      "score_run_id": "51702033155",
+      "score_vector_sha256": "1c314f016bb05d7f209b2a9c4a1308086d924e9a5dd928525c19dc3e9ccf8298",
+      "valid": true
+    },
+    "prop-50035530910-1": {
+      "score_head_sha": "ddd12a8fbb1fe6ef724a169b26d63785baa38bf4",
+      "score_run_id": "51702033155",
+      "score_vector_sha256": "223b628ee4a8c2ed06a43642009089c15521b38f8b7059d8b30da9a6919f549d",
+      "valid": true
+    },
+    "prop-50038340494-0": {
+      "score_head_sha": "ddd12a8fbb1fe6ef724a169b26d63785baa38bf4",
+      "score_run_id": "51701883809",
+      "score_vector_sha256": "c833f5a9bf737ac2fb9a0fc19593e64856cd8c62f9384e925f69d068cb02d032",
+      "valid": true
+    },
+    "prop-50038340494-2": {
+      "score_head_sha": "ddd12a8fbb1fe6ef724a169b26d63785baa38bf4",
+      "score_run_id": "51701883809",
+      "score_vector_sha256": "f9fb238036541ee869ca51f1253290f232bd4a8240858c6470f81075c8536cd3",
+      "valid": true
+    },
+    "prop-50072223904-0": {
+      "score_head_sha": "ddd12a8fbb1fe6ef724a169b26d63785baa38bf4",
+      "score_run_id": "51701660376",
+      "score_vector_sha256": "501aa428df7e440ba402817ff928abeaac9dcd98c2f99c5b3fd2c4d28aefdfb4",
+      "valid": true
+    },
+    "prop-50072223904-1": {
+      "score_head_sha": "ddd12a8fbb1fe6ef724a169b26d63785baa38bf4",
+      "score_run_id": "51701660376",
+      "score_vector_sha256": "8eb441b1d19ea51f6e1fa050b89b73c1fc9f9400d2707bf6199be51467ce520b",
+      "valid": true
+    },
+    "prop-50072223904-2": {
+      "score_head_sha": "ddd12a8fbb1fe6ef724a169b26d63785baa38bf4",
+      "score_run_id": "51701660376",
+      "score_vector_sha256": "279d289443976c55caafa72744b8347196b8e02a12db98ee8ce58c820c893948",
+      "valid": true
+    },
+    "prop-50152577997-0": {
+      "score_head_sha": "ddd12a8fbb1fe6ef724a169b26d63785baa38bf4",
+      "score_run_id": "51701283303",
+      "score_vector_sha256": "e0a83a74997364332ecc4d9b9fb1d5e9b36d58da05956e025698e5b68e772a6d",
+      "valid": true
+    },
+    "prop-50152577997-2": {
+      "score_head_sha": "ddd12a8fbb1fe6ef724a169b26d63785baa38bf4",
+      "score_run_id": "51701283303",
+      "score_vector_sha256": "afc0c73b2627f5a49c941093aa8cdd5ab55db65d976a021aca4dd2df3876d9fd",
+      "valid": true
+    },
+    "prop-50155912976-1": {
+      "score_head_sha": "ddd12a8fbb1fe6ef724a169b26d63785baa38bf4",
+      "score_run_id": "51701043559",
+      "score_vector_sha256": "478d7c66fe12f26e9a3940ec5275775421ef4c542c1671cb82292de43135e843",
+      "valid": true
+    },
+    "prop-50155912976-2": {
+      "score_head_sha": "ddd12a8fbb1fe6ef724a169b26d63785baa38bf4",
+      "score_run_id": "51701043559",
+      "score_vector_sha256": "91cf93a6acb1ff382945e0e3cb91571076f260e7cfb83778b01d612725fa60f4",
+      "valid": true
+    },
+    "prop-50161376033-0": {
+      "score_head_sha": "ddd12a8fbb1fe6ef724a169b26d63785baa38bf4",
+      "score_run_id": "51701024587",
+      "score_vector_sha256": "1aaa193c223e27c6de4d32f7a61f2b8616ac423901d0993a256a9fb246545bd3",
+      "valid": true
+    },
+    "prop-50161376033-1": {
+      "score_head_sha": "ddd12a8fbb1fe6ef724a169b26d63785baa38bf4",
+      "score_run_id": "51701024587",
+      "score_vector_sha256": "f1930ae697505cf292745937383268988f5c10fd35791c57b5dbab2809b2e7b9",
+      "valid": true
+    },
+    "prop-50270333156-2": {
+      "score_head_sha": "ddd12a8fbb1fe6ef724a169b26d63785baa38bf4",
+      "score_run_id": "51700933546",
+      "score_vector_sha256": "fae3f43458d3761575e146a612396efc9e3b8d128a49385ad819b0907236fa51",
+      "valid": true
+    },
+    "prop-50282186824-0": {
+      "score_head_sha": "ddd12a8fbb1fe6ef724a169b26d63785baa38bf4",
+      "score_run_id": "51700763131",
+      "score_vector_sha256": "cbc4e2451702c1e2a33a425beacff40a5b8e6393ceefd38edbed32cb0da3e534",
+      "valid": true
+    },
+    "prop-50282186824-2": {
+      "score_head_sha": "ddd12a8fbb1fe6ef724a169b26d63785baa38bf4",
+      "score_run_id": "51700763131",
+      "score_vector_sha256": "eb83e740674f4d8abcd46c901184de213adfba7c69952511db9645792eb636c3",
+      "valid": true
+    },
+    "prop-50285194138-1": {
+      "score_head_sha": "d8524491f51de320c309df4c26a3e78d816429f8",
+      "score_run_id": "51700320832",
+      "score_vector_sha256": "3b2ddf7e1589aa2fa73f612ad6c8d5ba16810a132c5e7d8ba814277d0d1a0bdb",
+      "valid": true
+    },
+    "prop-50289231953-0": {
+      "score_head_sha": "d8524491f51de320c309df4c26a3e78d816429f8",
+      "score_run_id": "51700225390",
+      "score_vector_sha256": "7b55232154d16e9a8dcdc509e6f2a2d6d0f1f05fd12adb1a5028d4be014f65cd",
+      "valid": true
+    },
+    "prop-50289231953-1": {
+      "score_head_sha": "d8524491f51de320c309df4c26a3e78d816429f8",
+      "score_run_id": "51700225390",
+      "score_vector_sha256": "89bd425254d61d0988ac177ceb89d4cad5714447cb761a60a799af675c8bfbae",
+      "valid": true
+    },
+    "prop-50331340272-0": {
+      "score_head_sha": "d8524491f51de320c309df4c26a3e78d816429f8",
+      "score_run_id": "51700050012",
+      "score_vector_sha256": "33615617604fb9131cbcef0f4cc9127d45f749656ebb9122ad4cb541cb0a2e7e",
+      "valid": true
+    },
+    "prop-50331340272-2": {
+      "score_head_sha": "d8524491f51de320c309df4c26a3e78d816429f8",
+      "score_run_id": "51700050012",
+      "score_vector_sha256": "be846ff6c5b570d08a720572334cbed17a62feb145d18209f384c44a10191a25",
+      "valid": true
+    }
+  },
+  "records": 9254,
+  "score_run_metadata": {
+    "51700050012": {
+      "conclusion": "success",
+      "created_at": "2026-12-25T01:14:21Z",
+      "head_branch": "main",
+      "head_sha": "d8524491f51de320c309df4c26a3e78d816429f8",
+      "id": 51700050012,
+      "path": ".github/workflows/propose.yml",
+      "run_attempt": 1
+    },
+    "51700225390": {
+      "conclusion": "success",
+      "created_at": "2026-12-25T01:15:37Z",
+      "head_branch": "main",
+      "head_sha": "d8524491f51de320c309df4c26a3e78d816429f8",
+      "id": 51700225390,
+      "path": ".github/workflows/propose.yml",
+      "run_attempt": 1
+    },
+    "51700320832": {
+      "conclusion": "success",
+      "created_at": "2026-12-25T01:16:20Z",
+      "head_branch": "main",
+      "head_sha": "d8524491f51de320c309df4c26a3e78d816429f8",
+      "id": 51700320832,
+      "path": ".github/workflows/propose.yml",
+      "run_attempt": 1
+    },
+    "51700763131": {
+      "conclusion": "success",
+      "created_at": "2026-12-25T01:19:47Z",
+      "head_branch": "main",
+      "head_sha": "ddd12a8fbb1fe6ef724a169b26d63785baa38bf4",
+      "id": 51700763131,
+      "path": ".github/workflows/propose.yml",
+      "run_attempt": 1
+    },
+    "51700933546": {
+      "conclusion": "success",
+      "created_at": "2026-12-25T01:21:02Z",
+      "head_branch": "main",
+      "head_sha": "ddd12a8fbb1fe6ef724a169b26d63785baa38bf4",
+      "id": 51700933546,
+      "path": ".github/workflows/propose.yml",
+      "run_attempt": 1
+    },
+    "51701024587": {
+      "conclusion": "success",
+      "created_at": "2026-12-25T01:21:45Z",
+      "head_branch": "main",
+      "head_sha": "ddd12a8fbb1fe6ef724a169b26d63785baa38bf4",
+      "id": 51701024587,
+      "path": ".github/workflows/propose.yml",
+      "run_attempt": 1
+    },
+    "51701043559": {
+      "conclusion": "success",
+      "created_at": "2026-12-25T01:21:54Z",
+      "head_branch": "main",
+      "head_sha": "ddd12a8fbb1fe6ef724a169b26d63785baa38bf4",
+      "id": 51701043559,
+      "path": ".github/workflows/propose.yml",
+      "run_attempt": 1
+    },
+    "51701283303": {
+      "conclusion": "success",
+      "created_at": "2026-12-25T01:23:43Z",
+      "head_branch": "main",
+      "head_sha": "ddd12a8fbb1fe6ef724a169b26d63785baa38bf4",
+      "id": 51701283303,
+      "path": ".github/workflows/propose.yml",
+      "run_attempt": 1
+    },
+    "51701660376": {
+      "conclusion": "success",
+      "created_at": "2026-12-25T01:26:37Z",
+      "head_branch": "main",
+      "head_sha": "ddd12a8fbb1fe6ef724a169b26d63785baa38bf4",
+      "id": 51701660376,
+      "path": ".github/workflows/propose.yml",
+      "run_attempt": 1
+    },
+    "51701883809": {
+      "conclusion": "success",
+      "created_at": "2026-12-25T01:28:25Z",
+      "head_branch": "main",
+      "head_sha": "ddd12a8fbb1fe6ef724a169b26d63785baa38bf4",
+      "id": 51701883809,
+      "path": ".github/workflows/propose.yml",
+      "run_attempt": 1
+    },
+    "51702033155": {
+      "conclusion": "success",
+      "created_at": "2026-12-25T01:29:39Z",
+      "head_branch": "main",
+      "head_sha": "ddd12a8fbb1fe6ef724a169b26d63785baa38bf4",
+      "id": 51702033155,
+      "path": ".github/workflows/propose.yml",
+      "run_attempt": 1
+    },
+    "51702612073": {
+      "conclusion": "success",
+      "created_at": "2026-12-25T01:34:06Z",
+      "head_branch": "main",
+      "head_sha": "6e8ca62eec61f30dd9e87c92abc1bf6336f28be0",
+      "id": 51702612073,
+      "path": ".github/workflows/propose.yml",
+      "run_attempt": 1
+    },
+    "51702700232": {
+      "conclusion": "success",
+      "created_at": "2026-12-25T01:34:48Z",
+      "head_branch": "main",
+      "head_sha": "6e8ca62eec61f30dd9e87c92abc1bf6336f28be0",
+      "id": 51702700232,
+      "path": ".github/workflows/propose.yml",
+      "run_attempt": 1
+    },
+    "51702790923": {
+      "conclusion": "success",
+      "created_at": "2026-12-25T01:35:30Z",
+      "head_branch": "main",
+      "head_sha": "6e8ca62eec61f30dd9e87c92abc1bf6336f28be0",
+      "id": 51702790923,
+      "path": ".github/workflows/propose.yml",
+      "run_attempt": 1
+    },
+    "51703287585": {
+      "conclusion": "success",
+      "created_at": "2026-12-25T01:39:28Z",
+      "head_branch": "main",
+      "head_sha": "6e8ca62eec61f30dd9e87c92abc1bf6336f28be0",
+      "id": 51703287585,
+      "path": ".github/workflows/propose.yml",
+      "run_attempt": 1
+    }
+  },
+  "source_pins": {
+    "6e8ca62eec61f30dd9e87c92abc1bf6336f28be0": {
+      "scope": {
+        "checker_sha256": "93de3ccb66421cf7cf3d8dd20acb0013daf4ee94ad5f7678d0a8a9ef5d908c2f",
+        "data": {
+          "dev.in": "091b6aaa169c2a7333ab4a696df23719edc23985caab5cee745225873fe99d5d",
+          "dev.key": "07c1c6713dada012eb43a6186733980a21378da4abebf05935b534ddb1f552fb",
+          "train.in": "6810825b58ccd32d5a49c27af61ca8bd775fd32411d0a8d60c51db5cae88bc86",
+          "train.key": "f0808fe1f676a01c2f5999efaf69e1a33c2d5af29991d84b7387b52cd106520c"
+        },
+        "records_sha256": "c998fc703cbcb1c84311a0a32777fe45df5cf4bb3d39e427a3e883ac9ce92f44",
+        "task": "anomaly"
+      },
+      "source_hashes": {
+        "card": "221ba7342759b6b622e7ddc31a65393b68fb0a3b4076afb065481074ce5189db",
+        "checker": "93de3ccb66421cf7cf3d8dd20acb0013daf4ee94ad5f7678d0a8a9ef5d908c2f",
+        "records": "c998fc703cbcb1c84311a0a32777fe45df5cf4bb3d39e427a3e883ac9ce92f44",
+        "runner": "47f90d724713ee3f007395baf32bf96be4e950890b5e485618986c41efb6cb36",
+        "workflow": "deb75b1956f5fdd60af3b58e5ef521e70f9a92c2326a37813812f8da14fcddd2"
+      }
+    },
+    "d8524491f51de320c309df4c26a3e78d816429f8": {
+      "scope": {
+        "checker_sha256": "93de3ccb66421cf7cf3d8dd20acb0013daf4ee94ad5f7678d0a8a9ef5d908c2f",
+        "data": {
+          "dev.in": "091b6aaa169c2a7333ab4a696df23719edc23985caab5cee745225873fe99d5d",
+          "dev.key": "07c1c6713dada012eb43a6186733980a21378da4abebf05935b534ddb1f552fb",
+          "train.in": "6810825b58ccd32d5a49c27af61ca8bd775fd32411d0a8d60c51db5cae88bc86",
+          "train.key": "f0808fe1f676a01c2f5999efaf69e1a33c2d5af29991d84b7387b52cd106520c"
+        },
+        "records_sha256": "c998fc703cbcb1c84311a0a32777fe45df5cf4bb3d39e427a3e883ac9ce92f44",
+        "task": "anomaly"
+      },
+      "source_hashes": {
+        "card": "221ba7342759b6b622e7ddc31a65393b68fb0a3b4076afb065481074ce5189db",
+        "checker": "93de3ccb66421cf7cf3d8dd20acb0013daf4ee94ad5f7678d0a8a9ef5d908c2f",
+        "records": "c998fc703cbcb1c84311a0a32777fe45df5cf4bb3d39e427a3e883ac9ce92f44",
+        "runner": "47f90d724713ee3f007395baf32bf96be4e950890b5e485618986c41efb6cb36",
+        "workflow": "deb75b1956f5fdd60af3b58e5ef521e70f9a92c2326a37813812f8da14fcddd2"
+      }
+    },
+    "ddd12a8fbb1fe6ef724a169b26d63785baa38bf4": {
+      "scope": {
+        "checker_sha256": "93de3ccb66421cf7cf3d8dd20acb0013daf4ee94ad5f7678d0a8a9ef5d908c2f",
+        "data": {
+          "dev.in": "091b6aaa169c2a7333ab4a696df23719edc23985caab5cee745225873fe99d5d",
+          "dev.key": "07c1c6713dada012eb43a6186733980a21378da4abebf05935b534ddb1f552fb",
+          "train.in": "6810825b58ccd32d5a49c27af61ca8bd775fd32411d0a8d60c51db5cae88bc86",
+          "train.key": "f0808fe1f676a01c2f5999efaf69e1a33c2d5af29991d84b7387b52cd106520c"
+        },
+        "records_sha256": "c998fc703cbcb1c84311a0a32777fe45df5cf4bb3d39e427a3e883ac9ce92f44",
+        "task": "anomaly"
+      },
+      "source_hashes": {
+        "card": "221ba7342759b6b622e7ddc31a65393b68fb0a3b4076afb065481074ce5189db",
+        "checker": "93de3ccb66421cf7cf3d8dd20acb0013daf4ee94ad5f7678d0a8a9ef5d908c2f",
+        "records": "c998fc703cbcb1c84311a0a32777fe45df5cf4bb3d39e427a3e883ac9ce92f44",
+        "runner": "47f90d724713ee3f007395baf32bf96be4e950890b5e485618986c41efb6cb36",
+        "workflow": "deb75b1956f5fdd60af3b58e5ef521e70f9a92c2326a37813812f8da14fcddd2"
+      }
+    }
+  },
+  "strict_without_backfill": {
+    "arms": {
+      "adult": {
+        "active": true,
+        "hits": 0,
+        "hits_last_window": 0,
+        "last_hit": null,
+        "other_scope_excluded": 0,
+        "proposals": 0,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "36df462e70be89b3ea8fc07001994de4acea3bae81ec2dbd2c4b7424a10dc1c9",
+        "unverified_excluded": 1690
+      },
+      "anomaly": {
+        "active": true,
+        "hits": 0,
+        "hits_last_window": 0,
+        "last_hit": null,
+        "other_scope_excluded": 0,
+        "proposals": 0,
+        "reference": "families label-gbdt, label-linear, label-mlp2l",
+        "score_scope_id": "9c434574f404e2894715d2315a9a1a05a367c91312139d4e8b8884e404e3dc03",
+        "unverified_excluded": 1097
+      },
+      "optdigits": {
+        "active": true,
+        "hits": 0,
+        "hits_last_window": 0,
+        "last_hit": null,
+        "other_scope_excluded": 0,
+        "proposals": 0,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "c09f6ac008186b5f402c77a4cb48606f5f2f9578bdf182f5c2dac16b4e7d91ec",
+        "unverified_excluded": 1749
+      },
+      "text": {
+        "active": true,
+        "hits": 0,
+        "hits_last_window": 0,
+        "last_hit": null,
+        "other_scope_excluded": 0,
+        "proposals": 0,
+        "reference": "families label-gbdt, label-kn, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "3855a7cb0f179fbf09bbafe079b71444ae9a28a5aa7b24604ce0a100e5b0152c",
+        "unverified_excluded": 1683
+      }
+    },
+    "legacy_cold_start_arms": [
+      "adult",
+      "anomaly",
+      "optdigits",
+      "text"
+    ],
+    "no_reply": 2804,
+    "rule": "runner/proposals/arms.py (reward: extends the current verified data/checker cohort frontier when scored)",
+    "seed": "read-only",
+    "tasks": [],
+    "verdict": "CONTINUE",
+    "wait_minutes": 0,
+    "why": "4 of 4 arms active (window 200); unverified archive would cold-start: adult, anomaly, optdigits, text",
+    "window": 200
+  },
+  "targeted_reconstruction_scenario": {
+    "arms": {
+      "adult": {
+        "active": true,
+        "hits": 0,
+        "hits_last_window": 0,
+        "last_hit": null,
+        "other_scope_excluded": 0,
+        "proposals": 0,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "36df462e70be89b3ea8fc07001994de4acea3bae81ec2dbd2c4b7424a10dc1c9",
+        "unverified_excluded": 1690
+      },
+      "anomaly": {
+        "active": true,
+        "hits": 5,
+        "hits_last_window": 5,
+        "last_hit": 21,
+        "other_scope_excluded": 0,
+        "proposals": 29,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-mlp2l, label-wisard",
+        "score_scope_id": "9c434574f404e2894715d2315a9a1a05a367c91312139d4e8b8884e404e3dc03",
+        "unverified_excluded": 1068
+      },
+      "optdigits": {
+        "active": true,
+        "hits": 0,
+        "hits_last_window": 0,
+        "last_hit": null,
+        "other_scope_excluded": 0,
+        "proposals": 0,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "c09f6ac008186b5f402c77a4cb48606f5f2f9578bdf182f5c2dac16b4e7d91ec",
+        "unverified_excluded": 1749
+      },
+      "text": {
+        "active": true,
+        "hits": 0,
+        "hits_last_window": 0,
+        "last_hit": null,
+        "other_scope_excluded": 0,
+        "proposals": 0,
+        "reference": "families label-gbdt, label-kn, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "3855a7cb0f179fbf09bbafe079b71444ae9a28a5aa7b24604ce0a100e5b0152c",
+        "unverified_excluded": 1683
+      }
+    },
+    "legacy_cold_start_arms": [
+      "adult",
+      "optdigits",
+      "text"
+    ],
+    "no_reply": 2804,
+    "rule": "runner/proposals/arms.py (reward: extends the current verified data/checker cohort frontier when scored)",
+    "seed": "read-only",
+    "tasks": [],
+    "verdict": "CONTINUE",
+    "wait_minutes": 0,
+    "why": "4 of 4 arms active (window 200); unverified archive would cold-start: adult, optdigits, text",
+    "window": 200
+  }
+}

@@ -49,21 +49,31 @@ def run_order(run):
     return (run.isdigit(), len(run), run)
 
 
-def wins(db):
+def wins(db, scope_id=None):
+    """Without scope_id: historical within-run view. With it: only verified matching parts."""
     out = {}
     db.executescript("drop table if exists temp.runs; drop table if exists temp.it; drop table if exists temp.best;"
                      " drop table if exists temp.solo; drop table if exists temp.counts;"
                      " create temp table runs(task text, split text, run text);")
+    db.execute("drop table if exists temp.scoped_item")
+    source = "item"
+    if scope_id is not None:
+        if not db.execute("select 1 from sqlite_master where type='table' and name='score_scope'").fetchone():
+            return {}  # an old store must not certify unknown evidence
+        db.execute("""create temp table scoped_item as select i.* from item i
+            join score_scope s using(run,part,task,split) where s.scope_id=?""", (scope_id,))
+        source = "scoped_item"
     newest = {}
-    for task, split, run in db.execute("select distinct task, split, run from item"):
+    for task, split, run in db.execute("select distinct task, split, run from " + source):
         newest.setdefault((task, split), []).append(run)
     db.executemany("insert into temp.runs values (?,?,?)",
                    ((t, s, max(runs, key=run_order)) for (t, s), runs in newest.items()))
-    db.executescript(RUNS)
+    db.executescript(RUNS.replace("from item i", "from " + source + " i"))
     for task, split, run, part, mean, se, ir, only, oracle in db.execute(WINS):
         t = out.setdefault(f"{task} {split}", {"run": run, "oracle": oracle, "parts": []})
         t["parts"].append({"part": part, "mean": mean, "se": se, "ir_per_item": ir, "only_it_right": only})
     for t in out.values():
+        t["score_scope_id"] = scope_id
         t["best_single"] = t["parts"][0]["part"]
         t["oracle_gap"] = t["oracle"] - t["parts"][0]["mean"]
     return out

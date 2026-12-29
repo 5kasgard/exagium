@@ -8,7 +8,7 @@ each, and a global rolling rule then stopped the proposer outright (SWITCH, 12-1
 Here the results decide instead:
 - arms: every task whose card the one-call proposer's contract fits (a label checker, a one-byte output, no feedback
   stream), found from tasks/*/card.json, not from a list;
-- reward of a scored proposal: 1 if, when it was scored, it extended its task's known accuracy-cost frontier: valid,
+- reward of a scored proposal: 1 if, when it was scored, it extended its current data/checker cohort's known accuracy-cost frontier: valid,
   and not beaten (judge._beaten: someone at least as accurate within its SE and cheaper) by any family measured on that
   task (runner/results/**/dev-<task>.txt, judge.BAR) or by any earlier valid proposal; else 0. A task with no measured
   family table is judged against the proposals alone, and the decision says so;
@@ -23,12 +23,14 @@ Here the results decide instead:
   Counting them stopped the proposer on 2026-12-21: 2,029 provider errors in a row had retired all four arms, among them
   anomaly, whose last gain was 12 replies before the outage began. The same record without them has 4 arms active.
 
+Unverified legacy results are preserved but excluded from allocation, not silently counted as failures.
+A new dataset starts a new history. This can cold-start older records without proven scoring provenance.
 Writes the decision with its evidence, so every choice can be checked against the results it came from.
 
     python3 runner/proposals/arms.py decide PROPOSALS_DIR N SEED OUT.json   # prints tasks=a,b,c, verdict=..., wait_minutes=
     python3 runner/proposals/arms.py check TASK                             # exit 0 if TASK is an arm
 """
-import glob, json, math, os, random, re, sys
+import glob, json, os, random, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -39,7 +41,6 @@ if ROOT not in sys.path:
 from router import selector  # noqa: E402
 
 SLOT, POOL, FLOOR_W = "propose", "task", 200
-ROW = re.compile(r"^\s+(\S+)\s+([\d.]+) ± ([\d.]+)\s+Ir/item\s+([\d.]+)")
 
 
 def tasks(root=ROOT):
@@ -76,42 +77,88 @@ def fits(family, task, root=ROOT):
     return set(CARD_KEY.findall(code)) <= set(card)
 
 
-def refs_cands(task, root=ROOT):
-    """Extra candidates propose.yml scores beside a proposal: the bar, and the families when no table exists yet."""
-    out = [judge.BAR[task][0]] if task in judge.BAR else []
-    if not table(task, root):
-        out += [f for f in families(root) if f not in out and f != "label-linear" and fits(f, task, root)]
+def compatible_tables(task, root=ROOT):
+    """A text table is evidence for the current dataset only when its sibling
+    runner JSON carries matching train/dev and checker digests."""
+    want = judge.scope_id(judge.card_scope(task, root))
+    if not want:
+        return []
+    out = []
+    for path in table(task, root):
+        try:
+            with open(os.path.splitext(path)[0] + ".json") as f:
+                dev = json.load(f)
+        except (OSError, ValueError):
+            continue
+        if judge.scope_id(judge.dev_provenance(dev).get("score_scope")) == want:
+            out.append((path, dev))
     return out
 
 
+def refs_cands(task, root=ROOT):
+    """Score the known bar and any missing families if there is no compatible table."""
+    out = [judge.BAR[task][0]] if task in judge.BAR and fits(judge.BAR[task][0], task, root) else []
+    if not compatible_tables(task, root):
+        measured = {r["name"] for r in refs(task, root)}
+        out += [f for f in families(root) if f not in out and f not in measured and f != "label-linear" and fits(f, task, root)]
+    return out
+
+
+# P5d's actual dev run, not the sealed-test result. The JSON contains the
+# data and checker digests; don't apply its measurements to a new dataset.
+BAR_DEV_JSON = {"text": "runner/results/2026-12-02-p5d/dryrun-dev-text.json"}
+# This guarded current-dev trial contains direct family reference scores.
+# Its search-* outputs are measured alternatives, not automatically admitted
+# proposer families: the trial's cross-task adoption rule is still separate.
+FAMILY_DEV_JSON = {"anomaly": "runner/results/2026-12-24-no-model-search/dev.json"}
+
+
 def refs(task, root=ROOT, results=()):
-    """The families measured on the task's dev split: the latest committed table, plus judge.BAR's best known method;
-    with no table, the families scored beside the task's earliest proposals (judge.one's `refs`). Cost is marginal
-    Ir/item, as in the tables."""
+    """Current-cohort references only. Keep old records, but never treat a name
+    or rounded score as proof of the same dataset. Use marginal Ir/item."""
+    want = judge.scope_id(judge.card_scope(task, root))
+    if want is None:
+        return []
     out = {}
-    if not table(task, root):
-        for r in sorted((r for r in results if r.get("task") == task and r.get("refs")), key=judge._proposal_sort_key):
-            for k, x in r["refs"].items():
-                if k not in out and x.get("ir_per_item"):
-                    out[k] = dict(name=k, task=task, mean=x["mean"], se=x["se"], _c=x["ir_per_item"], source=r["name"])
-        return list(out.values())
-    for path in table(task, root):
-        rows = {}
-        for line in open(path):
-            m = ROW.match(line)
-            if m and m.group(1) != "majority":
-                rows[m.group(1)] = dict(name=m.group(1), task=task, mean=float(m.group(2)), se=float(m.group(3)),
-                                        _c=float(m.group(4)), source=os.path.relpath(path, root))
-        out.update(rows)   # later tables (sorted by path: dated folders) replace earlier rows of the same family
-    if task in judge.BAR and task in BAR_DEV:
-        name, mean, cost, n = BAR_DEV[task]
-        out[name] = dict(name=name, task=task, mean=mean, se=math.sqrt(mean * (1 - mean) / n), _c=cost,
-                         source="judge.BAR")
+
+    def add(k, x, source):
+        if k != "majority" and isinstance(x, dict) and x.get("ir_per_item") and "mean" in x and "se" in x:
+            out[k] = dict(name=k, task=task, mean=x["mean"], se=x["se"], _c=x["ir_per_item"], source=source)
+
+    for path, dev in compatible_tables(task, root):
+        # The JSON, not a rounded text row, carries the observed measurements.
+        for k, x in dev.get("candidates", {}).items():
+            add(k, x, os.path.relpath(os.path.splitext(path)[0] + ".json", root))
+    if task in BAR_DEV_JSON:
+        path = BAR_DEV_JSON[task]
+        try:
+            with open(os.path.join(root, path)) as f:
+                dev = json.load(f)
+            if judge.scope_id(judge.dev_provenance(dev).get("score_scope")) == want:
+                k = judge.BAR[task][0]
+                add(k, dev.get("candidates", {}).get(k), path)
+        except (OSError, ValueError):
+            pass
+    if task in FAMILY_DEV_JSON:
+        path = FAMILY_DEV_JSON[task]
+        try:
+            with open(os.path.join(root, path)) as f:
+                dev = json.load(f)
+            if judge.scope_id(judge.dev_provenance(dev).get("score_scope")) == want:
+                for k, x in dev.get("candidates", {}).items():
+                    if k.startswith("label-"):
+                        add(k, x, path)
+        except (OSError, ValueError):
+            pass
+    # New co-measured families not in compatible tables are still evidence.
+    # The earliest compatible measurement defines their reference.
+    for r in sorted((r for r in results if r.get("task") == task and r.get("refs")
+                     and judge.record_scope(r) == want and r.get("extract") != "not scored"),
+                    key=judge._proposal_sort_key):
+        for k, x in r["refs"].items():
+            if k not in out:
+                add(k, x, r["name"])
     return list(out.values())
-
-
-# judge.BAR names text's best known method with its dev accuracy; its cost from runner/results/2026-12-02-p5d (Ir/item)
-BAR_DEV = {"text": ("label-kn", 0.5157, 80395.6, 6000)}
 
 
 def _cost(r):
@@ -126,8 +173,10 @@ def _covered(p, b):
 
 
 def histories(results, arms, root=ROOT):
-    """{task: [0/1 reward per scored proposal, in run order]} and the reference used per task."""
-    rs = sorted((r for r in results if r.get("extract") != "not scored" and r.get("task") in arms),
+    """Current-cohort reward history. A legacy or foreign result is never a miss or a hit."""
+    scopes = {t: judge.scope_id(judge.card_scope(t, root)) for t in arms}
+    rs = sorted((r for r in results if r.get("extract") != "not scored" and r.get("task") in scopes
+                 and scopes[r["task"]] is not None and judge.record_scope(r, attempts=True) == scopes[r["task"]]),
                 key=judge._proposal_sort_key)
     base = {t: refs(t, root, rs) for t in arms}
     seen = {t: list(base[t]) for t in arms}
@@ -176,16 +225,24 @@ def dead_streak(results):
 
 def decide(results, n, seed, root=ROOT):
     arms = tasks(root)
+    scopes = {t: judge.scope_id(judge.card_scope(t, root)) for t in arms}
+    if any(v is None for v in scopes.values()):
+        raise ValueError("cannot allocate with missing current task scope: " + ", ".join(t for t in arms if scopes[t] is None))
     hist, basis = histories(results, arms, root)
     w = window(hist)
     stats, active = {}, []
     for t in arms:
         h = hist[t]
         live = len(h) < w or any(h[-w:])
-        stats[t] = {"proposals": len(h), "hits": sum(h), "hits_last_window": sum(h[-w:]),
+        relevant = [r for r in results if r.get("task") == t and r.get("extract") != "not scored"]
+        excluded = [judge.record_scope(r, attempts=True) for r in relevant]
+        stats[t] = {"score_scope_id": scopes[t], "unverified_excluded": sum(x is None for x in excluded),
+                    "other_scope_excluded": sum(x is not None and x != scopes[t] for x in excluded),
+                    "proposals": len(h), "hits": sum(h), "hits_last_window": sum(h[-w:]),
                     "last_hit": max((i for i, x in enumerate(h) if x), default=None), "active": live, "reference": basis[t]}
         if live:
             active.append(t)
+    cold = [t for t, v in stats.items() if v["proposals"] == 0 and v["unverified_excluded"] > 0]
     rng = random.Random(seed)
     outcomes = {(SLOT, POOL, t): {"history": [bool(x) for x in hist[t]]} for t in arms}
     chosen = [selector.order(SLOT, [{"pool": POOL, "model": t} for t in active], outcomes, rng, window=w)[0]["model"]
@@ -199,10 +256,13 @@ def decide(results, n, seed, root=ROOT):
         verdict = "WAIT"
         last = max(results, key=judge._proposal_sort_key)["not_scored_why"]
         why = f"the newest {dead} proposals got no model reply (last: {last.split(': ', 1)[-1][:120]}): next batch in {wait} min; {why}"
+    if cold:
+        why += "; unverified archive would cold-start: " + ", ".join(cold)
     return {"verdict": verdict, "why": why, "tasks": chosen, "window": w, "seed": seed, "arms": stats,
+            "legacy_cold_start_arms": cold,
             "no_reply": sum(str(r.get("not_scored_why") or "").startswith("no model reply") for r in results),
             "wait_minutes": wait,
-            "rule": "runner/proposals/arms.py (reward: extends the task's known accuracy-cost frontier when scored)"}
+            "rule": "runner/proposals/arms.py (reward: extends the current verified data/checker cohort frontier when scored)"}
 
 
 def load(d):

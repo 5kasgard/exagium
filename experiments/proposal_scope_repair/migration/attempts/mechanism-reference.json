@@ -1,0 +1,169 @@
+{
+  "covered_by_search_under_existing_rule": 395,
+  "covered_by_search_without_se_allowance": 395,
+  "current_valid_anomaly_measured": 395,
+  "hypothetical_cross_mechanism_reference_scenario": {
+    "arms": {
+      "adult": {
+        "active": true,
+        "hits": 9,
+        "hits_last_window": 2,
+        "last_hit": 1169,
+        "other_scope_excluded": 0,
+        "proposals": 1635,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "36df462e70be89b3ea8fc07001994de4acea3bae81ec2dbd2c4b7424a10dc1c9",
+        "unverified_excluded": 55
+      },
+      "anomaly": {
+        "active": true,
+        "hits": 0,
+        "hits_last_window": 0,
+        "last_hit": null,
+        "other_scope_excluded": 355,
+        "proposals": 740,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-mlp2l, label-wisard, search-2300, search-308, search-512, search-981",
+        "score_scope_id": "9c434574f404e2894715d2315a9a1a05a367c91312139d4e8b8884e404e3dc03",
+        "unverified_excluded": 2
+      },
+      "optdigits": {
+        "active": true,
+        "hits": 22,
+        "hits_last_window": 4,
+        "last_hit": 1331,
+        "other_scope_excluded": 0,
+        "proposals": 1657,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "c09f6ac008186b5f402c77a4cb48606f5f2f9578bdf182f5c2dac16b4e7d91ec",
+        "unverified_excluded": 92
+      },
+      "text": {
+        "active": true,
+        "hits": 11,
+        "hits_last_window": 1,
+        "last_hit": 792,
+        "other_scope_excluded": 0,
+        "proposals": 1598,
+        "reference": "families label-gbdt, label-kn, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "3855a7cb0f179fbf09bbafe079b71444ae9a28a5aa7b24604ce0a100e5b0152c",
+        "unverified_excluded": 85
+      }
+    },
+    "legacy_cold_start_arms": [],
+    "no_reply": 2804,
+    "rule": "runner/proposals/arms.py (reward: extends the current verified data/checker cohort frontier when scored)",
+    "seed": "history-audit",
+    "tasks": [],
+    "verdict": "CONTINUE",
+    "wait_minutes": 0,
+    "why": "4 of 4 arms active (window 864)",
+    "window": 864
+  },
+  "hypothetical_draws": {
+    "adult": 9792,
+    "anomaly": 1236,
+    "optdigits": 35315,
+    "text": 3657
+  },
+  "note": "Read-only hindsight reference sensitivity. Four same-cohort measured search programs are not admitted by the existing registered cross-task rule. No claim of cross-task generalization or causal comparison.",
+  "references": [
+    {
+      "_c": 2300.944,
+      "mean": 0.991,
+      "name": "search-2300",
+      "se": 0.002112280962711333,
+      "source": "runner/results/2026-12-24-no-model-search/dev.json",
+      "task": "anomaly"
+    },
+    {
+      "_c": 309.1265,
+      "mean": 0.977,
+      "name": "search-308",
+      "se": 0.0033527780362380298,
+      "source": "runner/results/2026-12-24-no-model-search/dev.json",
+      "task": "anomaly"
+    },
+    {
+      "_c": 512.942,
+      "mean": 0.9775,
+      "name": "search-512",
+      "se": 0.0033169829948454734,
+      "source": "runner/results/2026-12-24-no-model-search/dev.json",
+      "task": "anomaly"
+    },
+    {
+      "_c": 981.943,
+      "mean": 0.9815,
+      "name": "search-981",
+      "se": 0.0030138707185866777,
+      "source": "runner/results/2026-12-24-no-model-search/dev.json",
+      "task": "anomaly"
+    }
+  ],
+  "registered_draws": {
+    "adult": 199,
+    "anomaly": 48209,
+    "optdigits": 1532,
+    "text": 60
+  },
+  "registered_reference_scenario": {
+    "arms": {
+      "adult": {
+        "active": true,
+        "hits": 9,
+        "hits_last_window": 2,
+        "last_hit": 1169,
+        "other_scope_excluded": 0,
+        "proposals": 1635,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "36df462e70be89b3ea8fc07001994de4acea3bae81ec2dbd2c4b7424a10dc1c9",
+        "unverified_excluded": 55
+      },
+      "anomaly": {
+        "active": true,
+        "hits": 10,
+        "hits_last_window": 10,
+        "last_hit": 479,
+        "other_scope_excluded": 355,
+        "proposals": 740,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-mlp2l, label-wisard",
+        "score_scope_id": "9c434574f404e2894715d2315a9a1a05a367c91312139d4e8b8884e404e3dc03",
+        "unverified_excluded": 2
+      },
+      "optdigits": {
+        "active": true,
+        "hits": 22,
+        "hits_last_window": 4,
+        "last_hit": 1331,
+        "other_scope_excluded": 0,
+        "proposals": 1657,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "c09f6ac008186b5f402c77a4cb48606f5f2f9578bdf182f5c2dac16b4e7d91ec",
+        "unverified_excluded": 92
+      },
+      "text": {
+        "active": true,
+        "hits": 11,
+        "hits_last_window": 1,
+        "last_hit": 792,
+        "other_scope_excluded": 0,
+        "proposals": 1598,
+        "reference": "families label-gbdt, label-kn, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "3855a7cb0f179fbf09bbafe079b71444ae9a28a5aa7b24604ce0a100e5b0152c",
+        "unverified_excluded": 85
+      }
+    },
+    "legacy_cold_start_arms": [],
+    "no_reply": 2804,
+    "rule": "runner/proposals/arms.py (reward: extends the current verified data/checker cohort frontier when scored)",
+    "seed": "history-audit",
+    "tasks": [],
+    "verdict": "CONTINUE",
+    "wait_minutes": 0,
+    "why": "4 of 4 arms active (window 864)",
+    "window": 864
+  },
+  "source_artifact": "runner/results/2026-12-24-no-model-search/dev.json",
+  "source_sha256": "b678e24e3ec47ab6e8addc2fd6e7197f4b5179a2fb92b2c93381217ca57cf7ed",
+  "uncovered": []
+}

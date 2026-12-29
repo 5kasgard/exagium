@@ -14,7 +14,10 @@ records. Adult dev (6,513 items) packs to about 10 KB instead of about 120 KB as
 """
 import base64
 import json
+import os
 import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from judge import dev_provenance, score_vector
 
 
 def records(b):
@@ -69,7 +72,7 @@ def extract(dev, name):
     scores = [it.get("score") for it in c["items"]]
     return dict({"task": dev.get("task"), "split": dev.get("split"), "run_id": dev.get("run_id"), "candidate": name,
                  "mean": c.get("mean"), "se": c.get("se"), "ir_per_item": c.get("ir_per_item")},
-                **pack(scores, c.get("output_b64")))
+                **dev_provenance(dev), **score_vector(c), **pack(scores, c.get("output_b64")))
 
 
 def main(a):
