@@ -99788,7 +99788,7 @@
    "id": "K606",
    "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py that takes its field names as arguments",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-29T00:49:32Z",
@@ -99925,6 +99925,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T04:03:44Z",
+     "worker": "drain-script-run52445537953",
+     "result": "closed by rule: failed sub-item of P9 (parent live); last: tier (claude-haiku-5-5): PR #949 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The function sums tokens only over landed rows, but the item specifies summing over all rows of the pool, so the formula and the example's expected 200.0 conflict and the diff mat",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -100602,7 +100610,7 @@
    "id": "R244",
    "title": "How closely do externally measured and self-reported telemetry agree for identical no-op calibration runs, and what are the common reasons for missing records o",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K610",
    "generated_at": "2026-12-29T03:41:50Z",
@@ -100638,6 +100646,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T04:03:44Z",
+     "worker": "drain-script-run52445537953",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.238; controls 0.980/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
