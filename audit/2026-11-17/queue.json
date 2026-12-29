@@ -101363,7 +101363,7 @@
    "id": "K618",
    "title": "Add a pure Claude-tokens-per-landed-item helper to digest.py that takes its key names as arguments",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-29T04:05:03Z",
@@ -101409,16 +101409,31 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/959",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52455783585",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-52455783585",
+     "at": "2026-12-29T05:36:30Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "d5af5381cb66effd",
-   "work_types_at": "2026-12-29T04:05:13Z",
-   "claimed_by": "worker-52455783585",
-   "claimed_at": "2026-12-29T05:25:29Z",
-   "lease_until": "2026-12-29T07:25:29Z"
+   "work_types_at": "2026-12-29T04:05:13Z"
   }
  ],
  "batches": [
