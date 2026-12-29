@@ -100269,7 +100269,7 @@
    "id": "K610",
    "title": "Paired outside vs self-report runs of the calibration no-op in outside_compare.run(n)",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-29T02:42:44Z",
@@ -100340,6 +100340,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The item asks each self side to be read from the child's run_one.Telemetry output, but _paired hardcodes every self record to null with a fixed reason, and it never confirms that the argv matches outside_calibrate.py's own argv."
+     ],
+     "at": "2026-12-29T05:11:51Z",
+     "worker": "tier-claude-haiku-5-5-run52454263202",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #956 not merged: model verdict: reject; model: The item asks each self side to be read from the child's run_one.Telemetry output, but _paired hardcodes every self record to null with a fixed reason, and it never confirms that the argv matches outside_calibrate.py's own argv.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ]
   },
