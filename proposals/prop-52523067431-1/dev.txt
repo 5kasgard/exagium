@@ -1,0 +1,9 @@
+FAILED: prop-52523067431-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 80, in <module>
+    main()
+  File "/w/train.py", line 69, in main
+    m = 0.9 * m + 0.1 * G
+        ~~~~~~~~^~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (11,2) (2,11) 
+
