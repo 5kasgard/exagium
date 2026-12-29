@@ -100456,7 +100456,7 @@
    "id": "K611",
    "title": "Give outside_compare its experiment verdict: rule() on the 20 paired runs of run()",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-29T02:42:44Z",
@@ -100559,6 +100559,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff hard-codes an agreement threshold of 0.9 that the item only calls 'the agreed threshold' and never states, and the added test calls run(), which spawns a subprocess the item did not ask for."
+     ],
+     "at": "2026-12-29T06:31:40Z",
+     "worker": "tier-claude-haiku-5-5-run52464844569",
+     "result": "tier (claude-haiku-5-5): PR #962 not merged: model verdict: reject; model: The diff hard-codes an agreement threshold of 0.9 that the item only calls 'the agreed threshold' and never states, and the added test calls run(), which spawns a subprocess the item did not ask for.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ]
   },
