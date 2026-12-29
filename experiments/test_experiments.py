@@ -506,6 +506,26 @@ class Contract(unittest.TestCase):
                        {"baseline": {"proposals": 10, "valid": 3}, "repair": {"proposals": 10, "valid": 3, "calls": 0, "correct": 0}}):
             self.assertEqual(packet_pilot.rule(result)["verdict"], "invalid", result)
 
+    def test_packet_pilot_needs_both_arms_measured_in_possible_counts(self):
+        # GPT's review of #984: a zero-call baseline gave "holds" (0.4 > 1/3, 0.4 >= 0.3); impossible counts were scored
+        import packet_pilot
+        arm = lambda p, v, c, k: {"proposals": p, "valid": v, "calls": c, "correct": k}
+        good_b, good_r = arm(10, 3, 10, 3), arm(10, 4, 10, 4)
+        self.assertEqual(packet_pilot.rule({"baseline": good_b, "repair": good_r})["verdict"], "holds")
+        self.assertEqual(packet_pilot.rule({"baseline": good_b, "repair": arm(10, 4, 10, 0)})["verdict"], "fails")   # a measured zero
+        for b, r in ((arm(10, 3, 0, 0), good_r),            # zero-call baseline
+                     (arm(10, 3, -5, 0), good_r),           # negative calls
+                     (arm(10, 11, 10, 3), good_r),          # more valid than proposals
+                     (good_b, arm(10, 4, 10, 12)),          # more correct than calls
+                     (good_b, arm(10, 4.0, 10, 4)),         # not an integer count
+                     (good_b, arm(10, True, 10, 4))):
+            self.assertEqual(packet_pilot.rule({"baseline": b, "repair": r})["verdict"], "invalid", (b, r))
+        with tempfile.TemporaryDirectory() as d:   # run() drops a record with a negative count instead of summing it
+            rows = [{"arm": "baseline", "valid": True, "calls": 1, "correct": 1},
+                    {"arm": "baseline", "valid": True, "calls": -3, "correct": 0}]
+            open(os.path.join(d, "r.json"), "w").write(json.dumps(rows))
+            self.assertEqual(packet_pilot.run(d)["baseline"], arm(1, 1, 1, 1))
+
     def test_packet_pilot_ignores_unrelated_json(self):
         import packet_pilot
         with tempfile.TemporaryDirectory() as d:

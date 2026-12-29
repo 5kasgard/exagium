@@ -206,6 +206,21 @@ def own_fault(log_path, name):
     return line[:300] if any(k in line for k in OWN_FAULT) else None
 
 
+def log_evidence(log_path):
+    """What the step's log shows when a candidate is left unscored, kept with the record (GPT's review of #984): no FAILED
+    line does not prove an infrastructure failure (a kill, an unknown exception or a cut log write none), so "not scored"
+    means unresolved, pending a rescore, and the record keeps what was there."""
+    try:
+        with open(log_path, errors="replace") as f:
+            lines = f.read(200_000).splitlines()
+    except OSError:
+        return f"{os.path.basename(log_path)} missing"
+    first = next((l for l in lines if l.startswith("FAILED: ")), None)
+    if first is None:
+        return f"{os.path.basename(log_path)}: no FAILED line ({len(lines)} lines)"
+    return f"{os.path.basename(log_path)}: first FAILED line not read as this candidate's own fault: {first[:200]}"
+
+
 def one(name, extract_status, rep_path, dev_path, task=""):
     v = {"name": name, "task": task, **_wrote(rep_path), "extracted": extract_status == "extracted", "extract": extract_status,
          "reproduced": False, "valid": False, "beats_linear": False}
@@ -248,22 +263,27 @@ def one(name, extract_status, rep_path, dev_path, task=""):
         if why:
             v["failed_why"] = why
             return v
-        v["extract"] = "not scored"   # F038: dev.json missing is the same class: infrastructure, not the proposal
+        v["extract"] = "not scored"   # F038: dev.json missing: unresolved, not the proposal's measured failure
         v["not_scored_why"] = "dev.json missing"
+        v["not_scored_log"] = log_evidence(os.path.splitext(dev_path)[0] + ".txt")
         return v
     dev = json.load(open(dev_path))
     c = dev["candidates"].get(name)
-    if not c or "items" not in c:
-        # The dev step ran but has no scores for this candidate: the same class as a missing dev.json (F038). Its own
-        # failure line makes it not valid; anything else is infrastructure and not scored. Before 2026-12-30 every such
-        # candidate counted as not valid without its log being read, so infrastructure losses lowered the valid rate
-        # (backtest of 2026-12-29, blind test g046; still so on 9cab27b).
+    if not isinstance(c, dict) or not c.get("items"):
+        # The dev step ran but has no scores for this candidate (no entry, no items field, or an empty items list): the
+        # same class as a missing dev.json (F038). Its own failure line makes it not valid; anything else is unresolved
+        # and not scored, with what the log shows kept for the rescore. Before 2026-12-30 an omitted entry counted as not
+        # valid without its log being read (backtest of 2026-12-29, blind test g046; still so on 9cab27b), and an empty
+        # list raised in paired() and counted as not valid through judge_error (GPT's review of #984).
         why = own_fault(os.path.splitext(dev_path)[0] + ".txt", name)
         if why:
             v["failed_why"] = why
             return v
         v["extract"] = "not scored"
-        v["not_scored_why"] = "no scores for this candidate in dev.json"
+        v["not_scored_why"] = ("no entry for this candidate in dev.json" if c is None
+                               else "this candidate's dev.json entry has no items field" if "items" not in c
+                               else "this candidate's dev.json entry has an empty items list")
+        v["not_scored_log"] = log_evidence(os.path.splitext(dev_path)[0] + ".txt")
         return v
     floor = dev["candidates"][dev["floor"]["baseline"]]
     lin = dev["candidates"].get("label-linear")

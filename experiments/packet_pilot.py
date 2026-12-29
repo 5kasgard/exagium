@@ -8,6 +8,11 @@ success exceeds one-third and its valid rate is not below the baseline's."""
 ARMS = ("baseline", "repair")
 
 
+def _count(x):
+    """A non-negative integer count (bool is not a count)."""
+    return isinstance(x, int) and not isinstance(x, bool) and x >= 0
+
+
 def _empty():
     return {a: {"proposals": 0, "valid": 0, "calls": 0, "correct": 0} for a in ARMS}
 
@@ -26,9 +31,8 @@ def run(results_dir=None):
             if not isinstance(r, dict) or r.get("arm") not in ARMS:
                 continue
             valid, calls, correct = r.get("valid"), r.get("calls"), r.get("correct")
-            if (not isinstance(valid, bool) or not isinstance(calls, int) or isinstance(calls, bool)
-                    or not isinstance(correct, int) or isinstance(correct, bool)):
-                continue
+            if (not isinstance(valid, bool) or not _count(calls) or not _count(correct)):
+                continue   # negative counts too (GPT's review of #984): they were summed into the arm
             a = r["arm"]
             out[a]["proposals"] += 1
             out[a]["valid"] += int(valid)
@@ -46,15 +50,22 @@ def rule(result):
     # A run that measured nothing tells nothing about the repair: "invalid", not "fails". Before 2026-12-30 a crashed run
     # with no per-arm counts, or with no proposals or calls, closed the item as a result (backtest of 2026-12-29,
     # blind tests g044 and g069; still so on 9cab27b).
-    try:
-        b, r = result["baseline"], result["repair"]
-        if not (b["proposals"] and r["proposals"] and r["calls"]):
-            return {"verdict": "invalid", "why": "an arm made no proposals or the repair made no calls"}
-        br = b["valid"] / b["proposals"]
-        rr = r["valid"] / r["proposals"]
-        pc = r["correct"] / r["calls"]
-    except (KeyError, TypeError, ZeroDivisionError):
+    # GPT's review of #984: both arms must have measured something, in counts that can be true. A zero-call baseline is
+    # not the plan's one-call baseline, so it is no comparison; negative, non-integer or impossible counts (more valid
+    # than proposals, more correct than calls) are not a measurement. A measured zero (calls made, none correct) is "fails".
+    b, r = result.get("baseline"), result.get("repair")
+    if not (isinstance(b, dict) and isinstance(r, dict)):
         return {"verdict": "invalid", "why": "missing per-arm counts"}
+    for arm, x in (("baseline", b), ("repair", r)):
+        if not all(_count(x.get(k)) for k in ("proposals", "valid", "calls", "correct")):
+            return {"verdict": "invalid", "why": f"{arm}: missing or impossible counts"}
+        if not (x["proposals"] > 0 and x["calls"] > 0):
+            return {"verdict": "invalid", "why": f"{arm} made no proposals or no calls"}
+        if x["valid"] > x["proposals"] or x["correct"] > x["calls"]:
+            return {"verdict": "invalid", "why": f"{arm}: more valid than proposals or more correct than calls"}
+    br = b["valid"] / b["proposals"]
+    rr = r["valid"] / r["proposals"]
+    pc = r["correct"] / r["calls"]
     if pc > 1 / 3 and rr >= br:
         return {"verdict": "holds",
                 "why": f"repair per-call success {pc:.3f} > 1/3 and valid rate {rr:.3f} >= baseline {br:.3f}"}

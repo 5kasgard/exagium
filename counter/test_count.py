@@ -258,6 +258,23 @@ class Counter(unittest.TestCase):
         # print the recorded output would otherwise have returned 0
         self.assertEqual(count.check(p)[0], 2)
 
+    def test_recount_whose_reps_differ_in_output_is_not_identical(self):
+        # GPT's review of #984: the recount branch tested directly. A clean record, then a recount whose rep 0 matches it
+        # exactly but whose rep 1 printed something else: before 2026-12-30 only rep 0 was compared, so this returned 0
+        import copy, unittest.mock as M
+        rec = count.count([self.mlp, "30"], reps=2)
+        self.assertTrue(rec["verdict"]["exact"] and rec["verdict"]["stdout_identical"])
+        p = count.write_record(rec, self.out_dir())
+        new = copy.deepcopy(rec)
+        new["reps"][1]["stdout_sha256"] = "0" * 64
+        new["verdict"]["stdout_identical"] = False
+        with M.patch.object(count, "count", lambda *a, **k: new):
+            code, msg = count.check(p)
+        self.assertEqual(code, 1, msg)
+        self.assertIn("output differs between the recount's reps", msg)
+        with M.patch.object(count, "count", lambda *a, **k: copy.deepcopy(rec)):   # the control: an identical recount
+            self.assertEqual(count.check(p)[0], 0)
+
     def test_check_will_not_vouch_for_a_flagged_or_inexact_record(self):
         if not os.path.exists(os.path.join(self.td, "stop")):
             self.skipTest("needs valgrind headers")
