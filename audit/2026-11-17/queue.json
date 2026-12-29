@@ -102303,7 +102303,7 @@
    "id": "K624",
    "title": "Paired runs in outside_compare.run(n): each of 20 calibration no-op runs gives an outside record and the child's own self-report",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-29T07:07:07Z",
@@ -102435,6 +102435,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff edits the existing test test_stub_rule_is_invalid (changing its expected verdict from 'invalid' to 'fails'), which the item explicitly forbids, and it also changes the calibration child argv by adding an out-path argument and rewriting WRAPPED instead of reading the record run_one.py already writes."
+     ],
+     "at": "2026-12-29T16:20:53Z",
+     "worker": "tier-claude-haiku-5-5-run52562217127",
+     "result": "tier (claude-haiku-5-5): PR #974 not merged: model verdict: reject; model: The diff edits the existing test test_stub_rule_is_invalid (changing its expected verdict from 'invalid' to 'fails'), which the item explicitly forbids, and it also changes the calibration child argv by adding an out-path argument and rewriting WRAPPED instead of reading the record run_one.py already writes.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ]
   },
