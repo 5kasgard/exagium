@@ -102515,7 +102515,7 @@
    "id": "K626",
    "title": "Experiment: distil the adult task's trained model into the same kind of student and meter agreement with the teacher",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P19",
    "generated_at": "2026-12-29T09:53:38Z",
@@ -102548,7 +102548,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B9"
+   "batch": "B9",
+   "runs": [
+    {
+     "at": "2026-12-29T09:53:40Z",
+     "worker": "generator-run52494928851",
+     "result": "decision model p=0.518; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K627",
