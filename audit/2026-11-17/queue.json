@@ -103095,6 +103095,151 @@
    },
    "work_types_key": "d7089325d87521fd",
    "work_types_at": "2026-12-29T10:03:12Z"
+  },
+  {
+   "id": "K630",
+   "title": "Experiment file: distill the adult task's trained model into a student (PLAN, stubbed rule)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P19",
+   "generated_at": "2026-12-29T16:32:31Z",
+   "code": {
+    "files": [
+     "experiments/distill_adult.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/distill_optdigits.py",
+     "experiments/distill_c_agree.py"
+    ],
+    "new": [
+     "experiments/distill_adult.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/distill_adult.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/distill_adult.py under 80 lines, modelled on experiments/distill_optdigits.py. Write a PLAN string that says what is measured: per-item agreement on the adult dev split between the trained teacher and a distilled student, plus the teacher's and student's instruction counts per item, with zero LLM tokens and no dev leakage. Write run() returning a JSON-able dict of agreement, dev accuracy and per-item cost for both models. Write rule(result) that returns {\"verdict\": \"invalid\", \"why\": \"rule not yet written\"} for now. Do not add the \"experiment\" key. Keep run() free of network, secrets and package installs. Add to experiments/test_experiments.py one test that loads this file and checks PLAN is a non-empty string, run and rule are callable, and rule returns a dict with a verdict key on a toy result dict. Stay under 80 changed lines in total. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine.",
+   "refs": [
+    "queue P19",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
+  },
+  {
+   "id": "K631",
+   "title": "outside_compare.run(): collect 20 paired runs of the calibration no-op, outside record and the child's own self-report, with the measurer passed in",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q105",
+   "generated_at": "2026-12-29T16:32:31Z",
+   "code": {
+    "files": [
+     "experiments/outside_compare.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/run_one.py",
+     "experiments/outside_calibrate.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/outside_compare.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Change run() to take optional parameters n=20 and measure_fn=None (None means run_outside.measure, looked up at call time). For each of n runs, call measure_fn on the same no-op child argv that outside_calibrate uses, with an out path in a fresh temporary directory. Read the child's self-report (its Telemetry fields, as run_one.py writes them; use null with a reason where the file or field is missing, never 0). Return {\"pairs\": [...]} where each pair holds the outside record and the self-report record. Do not change any existing test and do not call the real calibration run() from tests. Add one test in experiments/test_experiments.py that passes a stub measure_fn returning fixed records and checks that run(n=3) returns 3 pairs, each with both sides present, and that a missing self-report file gives a null with a reason for that side.",
+   "refs": [
+    "queue Q105",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K632",
+   "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G7",
+   "generated_at": "2026-12-29T16:32:31Z",
+   "code": {
+    "files": [
+     "worker/digest.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "runner/run.py",
+     "runner/records.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/digest.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Before writing any code, open runner/run.py and find the function that writes a run record: note its exact key names, its outcome values, and its timestamp format. Do not infer them from digest.py. Then add to worker/digest.py a pure function moves_from_runs(runs, since) that takes the parsed run records and returns (moves, lease_expiries) counted from those records, using only the keys and values found in runner/run.py. Do not change facts() or the git log call yet. In worker/test_worker.py, add one test in class Digest that builds three records using the exact keys and values from runner/run.py: one move inside the window, one lease expiry inside the window, and one record before `since` that must be excluded. Assert exactly (1, 1). The test must fail before this change because the function does not exist yet.",
+   "refs": [
+    "queue G7",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K633",
+   "title": "Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G7",
+   "generated_at": "2026-12-29T16:32:31Z",
+   "code": {
+    "files": [
+     "worker/digest.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "runner/run.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/digest.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/digest.py, change facts() to call moves_from_runs on the run records for the window and use its counts for moves and lease expiries. Remove the regex that parses move and lease-expiry events from commit subjects. Keep the git log call only if it is still needed for the 'Commits on main' line, and in that case keep its original format string unchanged. In worker/test_worker.py, find the existing test in class Digest that counts moves from commit subjects and change its fixture to write run records (keys as in runner/run.py) instead of subject lines, with the expected counts worked out by hand from that fixture. Add one test showing that a commit whose subject says 'moved' but has no run record is not counted as a move. Run python3 -m unittest worker/test_worker.py and confirm it passes.",
+   "refs": [
+    "queue G7",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
