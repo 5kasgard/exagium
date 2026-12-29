@@ -35,6 +35,19 @@ class DistillCEmit(unittest.TestCase):
         self.assertEqual(m.rule({"emit_ok": False})["verdict"], "invalid")
 
 
+class DistillCAgree(unittest.TestCase):
+    def test_plan_run_rule(self):
+        import distill_c_agree as m
+        self.assertTrue(m.PLAN)
+        r = m.run()
+        json.dumps(r)
+        self.assertEqual(r["experiment"], "distill_c_agree")
+        toy = {"dev_data_present": True, "teacher_preds_present": True, "n": 3, "n_items": 3, "agree": 2, "rate": 2 / 3}
+        self.assertIn(m.rule(toy)["verdict"], ("holds", "fails", "invalid"))
+        self.assertEqual(m.rule(toy)["verdict"], "fails")
+        self.assertEqual(m.rule({"dev_data_present": False})["verdict"], "invalid")
+
+
 class DistillCEmitAgree(unittest.TestCase):
     def test_agree_counts_and_mismatch_raises(self):
         import distill_c_emit as m
