@@ -100168,7 +100168,7 @@
    "id": "K609",
    "title": "Experiment: per-item agreement of the emitted C student with the optdigits teacher on dev",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "P19",
    "generated_at": "2026-12-29T02:42:44Z",
@@ -100262,6 +100262,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-29T05:11:55Z",
+     "worker": "tier-claude-haiku-5-5-run52454263202",
+     "result": "tier: one retry, told why: reviewer: reject: The new experiment does not actually run the compiled C on dev (it only reuses predictions from distill_c_emit) and does not set the required 'experiment': 'distill_c_parity' metadata, so it does not fully meet the item specifications.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ]
   },
