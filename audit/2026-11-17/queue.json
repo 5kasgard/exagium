@@ -103220,7 +103220,7 @@
    "id": "K631",
    "title": "outside_compare.run(): collect 20 paired runs of the calibration no-op, outside record and the child's own self-report, with the measurer passed in",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-29T16:32:31Z",
@@ -103309,6 +103309,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff modifies an existing test (test_stub_rule_is_invalid), which the item explicitly forbids, and it wraps the no-op argv in a generated Telemetry script rather than passing the same argv that outside_calibrate uses."
+     ],
+     "at": "2026-12-29T21:13:39Z",
+     "worker": "tier-claude-haiku-5-5-run52614827318",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #978 not merged: model verdict: reject; model: The diff modifies an existing test (test_stub_rule_is_invalid), which the item explicitly forbids, and it wraps the no-op argv in a generated Telemetry script rather than passing the same argv that outside_calibrate uses.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
