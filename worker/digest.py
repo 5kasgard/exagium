@@ -223,6 +223,22 @@ def no_human_trend(weeks):
     return out
 
 
+def moves_from_runs(runs, since):
+    """K628: (moves, lease expiries) from run records at or after `since`. Field names are the ones the run-record
+    writer uses and digest.py already reads elsewhere: 'at' (ISO string, compared as text), 'outcome' (a move is
+    any recorded outcome other than a bare 'claim', as in loop_metrics' moves count), 'lost_lease' True for a
+    lease expiry (the same key facts() prints as '(lease lost)')."""
+    moves = expired = 0
+    for r in runs:
+        if str(r.get("at") or "") < since:
+            continue
+        if r.get("lost_lease"):
+            expired += 1
+        elif r.get("outcome") not in (None, "", "claim"):
+            moves += 1
+    return moves, expired
+
+
 def idle_runs(since):
     """Worker runs in the window that claimed nothing although not stopped for budget (needs GH_TOKEN; else None)."""
     if not os.environ.get("GH_TOKEN"):
