@@ -99714,7 +99714,7 @@
    "id": "R242",
    "title": "What published patterns exist for a workflow component to recompute each row’s verdict with verdict(row), compare it to the recorded value, and enforce allowed ",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K604",
    "generated_at": "2026-12-29T01:16:41Z",
@@ -99741,7 +99741,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-29T02:28:35Z",
+     "worker": "generator-run52433075661",
+     "result": "decision model p=0.321; controls 0.985/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
