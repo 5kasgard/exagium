@@ -102146,6 +102146,78 @@
    "claimed_by": "worker-52468240548",
    "claimed_at": "2026-12-29T06:55:51Z",
    "lease_until": "2026-12-29T08:55:51Z"
+  },
+  {
+   "id": "K624",
+   "title": "Paired runs in outside_compare.run(n): each of 20 calibration no-op runs gives an outside record and the child's own self-report",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q105",
+   "generated_at": "2026-12-29T07:07:07Z",
+   "code": {
+    "files": [
+     "experiments/outside_compare.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/run_one.py",
+     "experiments/run_outside.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/outside_compare.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In experiments/outside_compare.py, make run(n=20) loop n times. Each iteration calls run_outside.measure on the same child argv that outside_calibrate.py uses for its no-op (the calibration child, not a new one), then reads the child's own Telemetry (run() wall_s and cpu_s) from the out dir that run_one.py writes. Put the self-report into the pair as the 'self' side, with null and a reason where it is missing. Keep the pair fields that pair_runs() and rule() already read. Do not hard-code any agreement threshold. Test: in experiments/test_experiments.py, add a test that wraps run_outside.measure with unittest.mock.patch so no subprocess starts, and checks that run(n=3) returns 3 pairs, each with an outside side and a self side (or null with a reason). Keep the existing tests unchanged.",
+   "refs": [
+    "queue Q105",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K625",
+   "title": "outside_compare gets its experiment verdict: PLAN states the adoption rule already in rule(), and the file is registered as experiment 'outside_compare'",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q105",
+   "generated_at": "2026-12-29T07:07:07Z",
+   "code": {
+    "files": [
+     "experiments/outside_compare.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/outside_calibrate.py",
+     "experiments/run_outside.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/outside_compare.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In experiments/outside_compare.py, add the module PLAN string. It says, in words: the outside tree record is compared with the self-report on 20 calibration no-op runs; a pair agrees when self CPU is <= outside tree CPU plus the calibrated overhead and self wall <= outside wall; the adoption rule holds if there are no unexplained missing readings and the overhead is below 1% of p50 run time, and otherwise fails (invalid below 20 pairs). Make rule(result) decide only from the pairs run() returned, using the existing logic and no new threshold. Give the sub-item 'experiment': 'outside_compare'. Test: in experiments/test_experiments.py, check that PLAN, run() and rule() all exist on the module and that rule() returns verdict 'invalid' for a result with fewer than 20 pairs and a verdict in {holds, fails, invalid} for a 20-pair result built by hand (no subprocess, no call to run()).",
+   "refs": [
+    "queue Q105",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
