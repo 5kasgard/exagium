@@ -102109,7 +102109,7 @@
    "id": "K623",
    "title": "Experiment: per-item agreement of the emitted C student with the optdigits teacher on dev",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "P19",
    "generated_at": "2026-12-29T06:24:09Z",
@@ -102200,6 +102200,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-29T09:11:43Z",
+     "worker": "tier-claude-haiku-5-5-run52485715494",
+     "result": "tier (claude-haiku-5-5): PR #970 merged; model: The diff adds only the requested experiment file and its toy test: it uses stdlib and existing repo files, makes no subprocess, network, secret, deletion, or eval calls, defines PLAN, run and rule as specified, and changes nothing else.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
