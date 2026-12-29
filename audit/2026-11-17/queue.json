@@ -98857,7 +98857,7 @@
    "id": "K599",
    "title": "Paired outside-vs-self comparison of run_one runs in outside_compare.run(), experiment field kept",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-28T22:47:35Z",
@@ -98970,11 +98970,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52421357698",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52421357698",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "experiments/test_experiments.py rc 1: test_run_pairs_outside_calibrate_runs: AttributeError: <module 'run_outside' from '/home/runner/work/exagium/exagium/experiments/run_outside.py'> does not have the attribute 'run_one'"
+     ],
+     "worker": "worker-52421357698",
+     "at": "2026-12-29T01:23:35Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
-   ],
-   "claimed_by": "worker-52421357698",
-   "claimed_at": "2026-12-29T01:04:11Z",
-   "lease_until": "2026-12-29T03:04:11Z"
+   ]
   },
   {
    "id": "K600",
