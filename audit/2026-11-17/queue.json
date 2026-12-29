@@ -101438,7 +101438,7 @@
    "id": "K618",
    "title": "Add a pure Claude-tokens-per-landed-item helper to digest.py that takes its key names as arguments",
    "kind": "fix",
-   "status": "review",
+   "status": "waiting on the owner",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-29T04:05:03Z",
@@ -101502,6 +101502,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-29T05:59:57Z",
+     "worker": "tier-claude-haiku-5-5-run52460499289",
+     "result": "owner-only: keyed-merge: tier (claude-haiku-5-5): PR #959 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model: The helper matches the item's spec with no hardcoded keys, reads no files and makes no calls, and the two tests check out by hand (175.0 for the claude landed rows, None for a pool with no landed row), though the diff does not include the requested test-run output.",
+     "outcome": "escalate",
+     "from": "review",
+     "to": "waiting on the owner"
     }
    ],
    "work_types": {
