@@ -93,7 +93,8 @@
    "worker-52454271304": "7e87d347b1312064305d28c806ae70b1b6f75ccf8379c60033c15b1758022519",
    "worker-52454435213": "608a0f8f82c14b1eb1b836267f101fe7055150573322ee1410fef05ddf0ae574",
    "worker-52454554215": "d34c3bcafa2eb3be554b4ef3fac9b4967a76029f31ad53c2fb179785331d71ed",
-   "worker-52455700003": "c1803217b69e219328f0a1dba21c9fbaab643622e69cc43c92011128de1725a5"
+   "worker-52455700003": "c1803217b69e219328f0a1dba21c9fbaab643622e69cc43c92011128de1725a5",
+   "worker-52455783585": "a757e56cd469d4e9ea9022f616d9dfb9040d0d045a0e12b807644e9625d30557"
   }
  },
  "anthropic": {
@@ -117,12 +118,8 @@
   "calls": 70,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-52455783585": 3
-  },
-  "pending_usd": {
-   "worker-52455783585": 0.03
-  },
+  "pending_calls": {},
+  "pending_usd": {},
   "reserved": 242,
   "runs": [
    "split-52412807165",
@@ -205,16 +202,14 @@
  "groq": {
   "by_dept": {
    "worker": {
-    "calls": 33,
+    "calls": 34,
     "neurons": 0.0
    }
   },
-  "calls": 33,
+  "calls": 34,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-52455783585": 1
-  },
+  "pending_calls": {},
   "reserved": 25,
   "runs": [
    "worker-52413207301",
@@ -243,7 +238,7 @@
    "worker-52455700003",
    "worker-52455783585"
   ],
-  "tokens": 63578
+  "tokens": 65144
  },
  "nvidia": {
   "by_dept": {
@@ -252,16 +247,15 @@
     "neurons": 0.0
    },
    "worker": {
-    "calls": 62,
+    "calls": 63,
     "neurons": 0.0
    }
   },
-  "calls": 123,
+  "calls": 124,
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "propose-52455396154": 3,
-   "worker-52455783585": 2
+   "propose-52455396154": 3
   },
   "reserved": 108,
   "runs": [
@@ -425,12 +419,8 @@
   "calls": 9,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-52455783585": 3
-  },
-  "pending_usd": {
-   "worker-52455783585": 0.024
-  },
+  "pending_calls": {},
+  "pending_usd": {},
   "reserved": 105,
   "runs": [
    "worker-52413207301",
