@@ -101014,17 +101014,18 @@
    "id": "R245",
    "title": "What published guidance exists for setting a minimum paired-sample count, an agreement-proportion threshold, and acceptable per-side missingness when converting",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K611",
    "generated_at": "2026-12-29T04:04:34Z",
    "research": {
-    "question": "What published guidance exists for setting a minimum paired-sample count, an agreement-proportion threshold, and acceptable per-side missingness when converting paired experiment results into a holds/fails/invalid verdict?",
+    "question": "What published guidelines set a minimum number of paired runs or samples for a paired experimental comparison to reach a conclusive verdict?",
     "queries": [
-     "minimum paired sample size experiment verdict",
-     "agreement proportion threshold paired runs reproducibility",
-     "per-side missingness unexplained null paired experiment decision rule",
-     "holds fails invalid verdict paired statistical comparison"
+     "minimum number of paired runs reproducibility",
+     "paired comparison sample size guideline",
+     "equivalence testing paired experiments margin",
+     "missing data threshold experimental reporting standards",
+     "inconclusive versus conclusive null result criteria"
     ]
    },
    "touches": [
@@ -101098,13 +101099,32 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-29T05:11:36Z",
+     "worker": "tier-claude-haiku-5-5-run52454263202",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The sources read address related topics like paired bootstrap, forgetting audits, and stopping rules but only partly cover the three-part question on sample count, agreement threshold, and per-side missingness, so a narrower question on sample-size guidance for paired verdicts is more likely to find",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
     "literature": 0.997
    },
    "work_types_key": "18e8853793dd2c4e",
-   "work_types_at": "2026-12-29T04:05:13Z"
+   "work_types_at": "2026-12-29T04:05:13Z",
+   "research_history": [
+    {
+     "question": "What published guidance exists for setting a minimum paired-sample count, an agreement-proportion threshold, and acceptable per-side missingness when converting paired experiment results into a holds/fails/invalid verdict?",
+     "queries": [
+      "minimum paired sample size experiment verdict",
+      "agreement proportion threshold paired runs reproducibility",
+      "per-side missingness unexplained null paired experiment decision rule",
+      "holds fails invalid verdict paired statistical comparison"
+     ]
+    }
+   ]
   },
   {
    "id": "R246",
