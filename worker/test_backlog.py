@@ -1270,6 +1270,82 @@ class NativeOwnerFeedback(unittest.TestCase):
                 "next": "Compare the independently observed test references to the reported gap.",
                 "files": ["experiments/tool_gap_scan.py"], "test": "experiments/test_experiments.py"}
 
+    def test_investigation_native_retention_and_reuse(self):
+        """Fixture transport, real native scope selection, pinned git blob reads and CAS logic."""
+        import copy, json
+        import repo_index as RI
+        SP, q, parent, root, _ = self.fixture()
+        observation = SP.E.for_parents(q, {"P13"}, str(root))["K590"]
+        # The fixture uses a local checkout, not the original historical revision.
+        # Bind this synthetic observation to the actual fixture commit; the
+        # separate historical replay checks the original source and result blobs.
+        observation["reported_source"]["file_commit"] = RI.artifact_inventory(root)["commit"]
+        before = copy.deepcopy([i for i in q["items"] if i["id"] != "P13"])
+        with mock.patch.object(SP.E, "for_parents", return_value={"K590": observation}):
+            seen, _, log = self.run_split(SP, q, root, {"subitems": []})
+        self.assertIn("INDEPENDENT SCOPED INVESTIGATION", seen[0])
+        first = parent["investigation_records"][0]
+        self.assertEqual((first["status"], first["method"]), ("verified", "formulate"))
+        self.assertTrue(any(row.get("retained") for row in log))
+        self.assertEqual(parent["status"], "open")
+        self.assertEqual([i for i in q["items"] if i["id"] != "P13"], before)
+        # Reload stored data, derive another scope, and check retained selection.
+        parent["investigation_records"] = json.loads(json.dumps(parent["investigation_records"]))
+        second, reason = SP.investigate_observation(parent, [observation], RI.build(root), root)
+        self.assertEqual((reason, second["method"]), ("investigated", "reuse"))
+        self.assertNotEqual(first["question"]["id"], second["question"]["id"])
+        with mock.patch.object(SP.Q, "sync"), mock.patch.object(SP.Q, "load", return_value=q), \
+                mock.patch.object(SP.Q, "save"), mock.patch.object(SP.Q, "commit_push", return_value=True):
+            self.assertTrue(SP.retain_investigation("fixture", parent, second))
+            self.assertTrue(SP.retain_investigation("fixture", parent, second))
+            self.assertEqual(len(parent["investigation_records"]), 2)
+            old = copy.deepcopy(parent)
+            parent["next"] += " changed"
+            self.assertFalse(SP.retain_investigation("fixture", old, second))
+        child = next(i for i in q["items"] if i["id"] == "K590")
+        child["runs"][-1]["result"] += " changed"
+        with mock.patch.object(SP.Q, "sync"), mock.patch.object(SP.Q, "load", return_value=q), \
+                mock.patch.object(SP.Q, "save") as save:
+            self.assertFalse(SP.retain_investigation("fixture", parent, second))
+            save.assert_not_called()
+
+    def test_investigation_removed_before_enqueue_withholds_proposal(self):
+        import repo_index as RI
+        SP, q, parent, root, _ = self.fixture()
+        observation = SP.E.for_parents(q, {"P13"}, str(root))["K590"]
+        observation["reported_source"]["file_commit"] = RI.artifact_inventory(root)["commit"]
+        before = len(q["items"])
+        def remove():
+            parent["investigation_records"] = []
+        with mock.patch.object(SP.E, "for_parents", return_value={"K590": observation}):
+            seen, _, logs = self.run_split(SP, q, root, {"subitems": [self.proposal()]}, mutate=remove)
+        self.assertIn("INDEPENDENT SCOPED INVESTIGATION", seen[0])
+        self.assertEqual(len(q["items"]), before)
+        self.assertTrue(any(row.get("gate") == "retained investigation changed before enqueue" for row in logs))
+
+    def test_investigation_unresolved_scope_does_not_starve_other_scope(self):
+        import subprocess
+        import repo_index as RI
+        SP, q, parent, root, _ = self.fixture()
+        (root / "worker/test_aaa.py").write_text("import admission_probe\n")
+        subprocess.run(["git", "-C", str(root), "add", "worker/test_aaa.py"], check=True)
+        subprocess.run(["git", "-C", str(root), "commit", "-qm", "incompatible bare import"], check=True)
+        observation = SP.E.for_parents(q, {"P13"}, str(root))["K590"]
+        observation["reported_source"]["file_commit"] = RI.artifact_inventory(root)["commit"]
+        mods = RI.build(root)
+        first, _ = SP.investigate_observation(parent, [observation], mods, root)
+        self.assertEqual(first["status"], "unresolved")
+        self.assertEqual(first["question"]["spec"]["tests"], ["worker/test_aaa.py"])
+        parent["investigation_records"] = [first]
+        next_report, _ = SP.investigate_observation(parent, [observation], mods, root)
+        self.assertEqual(next_report["status"], "verified")
+        self.assertNotEqual(first["question"]["id"], next_report["question"]["id"])
+        # Damaged records must not be used to suppress or reuse a question.
+        parent["investigation_records"][0]["status"] = "verified"
+        repaired, _ = SP.investigate_observation(parent, [observation], mods, root)
+        self.assertEqual(repaired["question"]["id"], first["question"]["id"])
+        self.assertEqual(repaired["status"], "unresolved")
+
     def test_actual_p13_native_formulation(self):
         import copy, json
         SP, q, parent, root, d = self.fixture()

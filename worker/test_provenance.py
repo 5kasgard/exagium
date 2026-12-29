@@ -92,6 +92,72 @@ class TestProvenance(unittest.TestCase):
             self.assertEqual(result["retention_rejections"], 1)
             self.assertEqual(result["recipes"][0]["steps"][0]["operator"], "direct")
 
+    def test_investigation_purpose_from_data_reuse_and_non_json_output(self):
+        from worker import investigation as I, process_formulation as P
+        from dataclasses import replace
+        # Another interpretation of a byte-oriented observation, with no AST or
+        # lexical vocabulary and no caller-supplied goal answer.
+        def propose(observation, context):
+            return [{"purpose": observation["relation"], "scope": P.digest(context)}] if observation.get("relation") == "reverse" else []
+        def prepare(question, observation, context):
+            ops = [P.Operator("reverse", "v1", 1, lambda d: len(d[0]) > 1, lambda d: d[0][::-1])]
+            # Independent index-based calculation, not the candidate callable.
+            expected = bytes(context[len(context) - i - 1] for i in range(len(context)))
+            return (context,), ops, lambda d: d == expected, lambda r: len(r["steps"])
+        adapter = I.Interpretation("byte-relation", "v1", propose, prepare, lambda q, raw: [])
+        observation = {"relation": "reverse"}
+        limits = dict(max_probes=50, max_bytes=100, max_states=12, max_events=12)
+        q1, _ = I.questions(observation, b"ab", (adapter,))[0]
+        a = I.investigate(q1, adapter, observation, b"ab", [], limits=limits)
+        self.assertEqual((a["status"], a["method"]), ("verified", "formulate"))
+        q2, _ = I.questions(observation, b"cd", (adapter,))[0]
+        b = I.investigate(q2, adapter, observation, b"cd", [a], limits=limits)
+        self.assertEqual((b["method"], b["verified_replay_operations"]), ("reuse", 1))
+        self.assertNotEqual(a["output_sha256"], b["output_sha256"])
+        self.assertEqual(b["attempts"][0]["record"], a["record_sha256"])
+        self.assertEqual(I.questions({"relation": "unknown"}, b"cd", (adapter,)), [])
+        with self.assertRaisesRegex(ValueError, "no longer derived"):
+            I.investigate(q1, adapter, observation, b"cd", [a], limits=limits)
+        # A changed operator is not silently replayed; formulate against the
+        # currently authorised catalogue and independent goal.
+        def changed(question, observation, context):
+            roots, ops, verify, rank = prepare(question, observation, context)
+            return roots, [replace(op, revision="v2") for op in ops], verify, rank
+        updated = replace(adapter, prepare=changed)
+        c = I.investigate(q2, updated, observation, b"cd", [a], limits=limits)
+        self.assertEqual((c["method"], c["attempts"][0]["outcome"]), ("formulate", "operator_changed"))
+        too_small = I.investigate(q2, adapter, observation, b"cd", [], limits=dict(limits, max_probes=0))
+        self.assertEqual(too_small["status"], "unresolved")
+        self.assertNotIn("recipe", too_small)
+        tampered = dict(a, output_sha256="wrong")
+        self.assertFalse(I.compatible(q2, tampered))
+
+    def test_investigation_zero_step_replay_consumes_allowance(self):
+        from worker import investigation as I, process_formulation as P
+        verified = []
+        def propose(observation, context):
+            return [{"purpose": "identity-when-equal", "scope": P.digest(context)}]
+        def prepare(question, observation, context):
+            def verify(output):
+                verified.append(output)
+                return output == observation["expect"]
+            return (context,), [], verify, lambda r: len(r["steps"])
+        adapter = I.Interpretation("identity", "v1", propose, prepare, lambda q, raw: [])
+        limits = dict(max_probes=5, max_bytes=100, max_states=10, max_events=10)
+        previous = []
+        for raw in (b"a", b"b", b"c"):
+            observation = {"expect": raw}
+            q, _ = I.questions(observation, raw, (adapter,))[0]
+            previous.append(I.investigate(q, adapter, observation, raw, [], limits=limits))
+        observation = {"expect": b"z"}
+        q, _ = I.questions(observation, b"d", (adapter,))[0]
+        verified.clear()
+        result = I.investigate(q, adapter, observation, b"d", previous,
+                               limits=dict(limits, max_probes=0))
+        self.assertEqual(result["status"], "unresolved")
+        self.assertEqual(len(verified), 1) # only fresh root consideration
+        self.assertTrue(all(a["outcome"] == "probe_budget" for a in result["attempts"]))
+
     def _fixture(self):
         queue = {
             "items": [

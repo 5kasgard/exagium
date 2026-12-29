@@ -230,7 +230,10 @@ def formulation_snapshot_check(manifest, q):
                 changed = True
         if changed:
             history_changed.append(n)
+    investigation = manifest.get("investigation_record_sha256")
     return {"exposed_objective_matches": len(parents) == 1 and objective_digest(parents[0]) == manifest["objective_sha256"],
+            **({"investigation_record_current": len(parents) == 1 and
+                investigation_current(parents[0], investigation)} if investigation is not None else {}),
             "history_without_event": [n for n, h in enumerate(manifest["history"]) if h["event"] is None],
             "unresolved_history": [n for n, h in enumerate(manifest["history"])
                                    if h["event"] is not None and G.resolve_event(q, h["event"]) is None],
@@ -559,7 +562,7 @@ def verdicts(log):
     unsplit (fault (c): worker lane empty while the claude lane holds 70+)."""
     out = {}
     for e in log:
-        if "parent" not in e or e.get("achieved_claim"):
+        if "parent" not in e or e.get("achieved_claim") or "investigation" in e:
             continue
         v = out.setdefault(e["parent"], {"parent": e["parent"], "passed": 0, "why": []})
         if e.get("ok"):
@@ -735,6 +738,100 @@ def regate(wt, decide_fn, calls):
     return moved + (G.move_all(wt, [i["id"] for i in pend], outcomes, ps, precondition=still) if outcomes else [])
 
 
+def investigation_current(parent, digest):
+    from investigation import valid_record
+    records = parent.get("investigation_records", [])
+    if not isinstance(records, list):
+        return False
+    matches = [r for r in records if isinstance(r, dict) and r.get("record_sha256") == digest]
+    return len(matches) == 1 and valid_record(matches[0])
+
+
+
+def retain_investigation(wt, parent, record):
+    """Persist an observational record using existing queue CAS, without status writes."""
+    from investigation import valid_record
+    if not valid_record(record):
+        return False
+    parent_id = parent["id"]
+    def authority(i):
+        return text_digest(json.dumps([i["id"], i["title"], i.get("next"), i.get("status"),
+                                       Q.feedback_route(i)], ensure_ascii=True))
+    original = authority(parent)
+    spec = record["question"]["spec"]
+    ref = spec["evidence"]["event"]
+    for _ in range(Q.TRIES):
+        Q.sync(wt)
+        q = Q.load(wt)
+        matches = [i for i in q["items"] if i["id"] == parent_id]
+        children = [i for i in q["items"] if i["id"] == ref["item"] and i.get("split_from") == parent_id]
+        if (len(matches) != 1 or authority(matches[0]) != original
+                or len(children) != 1 or E.latest(children[0]) != ref or E.locator(q, ref) is None):
+            return False
+        records = matches[0].setdefault("investigation_records", [])
+        if not isinstance(records, list):
+            return False
+        if any(r.get("record_sha256") == record["record_sha256"] for r in records if isinstance(r, dict)):
+            return investigation_current(matches[0], record["record_sha256"])
+        records.append(record)
+        Q.save(wt, q)
+        if Q.commit_push(wt, f"splitter: retain scoped investigation of {ref['item']} for {parent_id}"):
+            return True
+    return False
+
+
+def investigate_observation(parent, observations, modules, repo):
+    """One optional native reader of a known claim, not a mandatory splitter phase.
+
+    Existing lexical references supply a relevance hint only. Use the actual
+    experiment source commit (if locally present); investigate an available scope
+    not already retained as independently verified. No extra network fetch.
+    """
+    import reference_investigation as R
+    import investigation as I
+    previous = parent.get("investigation_records", [])
+    if not isinstance(previous, list):
+        return None, "invalid_retention_record"
+    reasons = set()
+    adapter = R.interpretation()
+    for observation in observations:
+        paths = R.claim_paths(observation)
+        if not paths:
+            reasons.add("unsupported_observation")
+            continue
+        tests = R.test_paths(modules, observation)
+        if not tests:
+            reasons.add("no_relevance_hint")
+        for test in tests:
+            context = R.pinned_sources(repo, observation["reported_source"]["file_commit"],
+                                       list(paths) + [test], E.MAX_ARTIFACT)
+            if context is None:
+                reasons.add("pinned_source_unavailable")
+                continue
+            questions = I.questions(observation, context, (adapter,))
+            if not questions:
+                reasons.add("no_question_derived")
+                continue
+            question, _ = questions[0]
+            # A prior scoped verification is an observation, not fresh proof;
+            # avoid repeated work on identical evidence; only reuse under a
+            # different/newly derived question with a fresh independent check.
+            catalogue_id, limits = R.execution_scope(observation, context)
+            if any(I.valid_record(r) and r.get("question") == question and
+                   (I.compatible(question, r) or (r.get("status") == "unresolved"
+                   and r.get("catalogue_sha256") == catalogue_id and r.get("limits") == limits))
+                   for r in previous):
+                reasons.add("already_retained")
+                continue
+            try:
+                return R.consider(observation, context, previous), "investigated"
+            except (SyntaxError, ValueError, TypeError, KeyError, RecursionError):
+                # An incompatible optional method is not a parent failure or success.
+                reasons.add("interpretation_unavailable")
+                continue
+    return None, ",".join(sorted(reasons)) or "no_observation"
+
+
 def run(wt, repo, out, ask=None, decide_fn=None):
     os.makedirs(out, exist_ok=True)
     calls, log = [], []
@@ -789,11 +886,48 @@ def run(wt, repo, out, ask=None, decide_fn=None):
             selected = RI.context_rank(mods, inventory, query, 8, preferred=preferred,
                                        explicit=explicit + tuple(references))
             parts = RI.show_context(selected)
+            child_ids = {k["id"] for k in q["items"] if k.get("split_from") == parent["id"]}
+            related_observations = [o for iid, o in observations.items() if iid in child_ids]
+            report, investigation_reason = investigate_observation(parent, related_observations, mods, repo)
+            if report is None and investigation_reason != "no_observation":
+                log.append({"parent": parent["id"], "investigation": "abstained",
+                            "reason": investigation_reason})
+            if report is not None:
+                try:
+                    retained = retain_investigation(wt, parent, report)
+                except (RuntimeError, OSError, subprocess.CalledProcessError):
+                    retained = False
+                log.append({"parent": parent["id"], "investigation": report["record_sha256"],
+                            "status": report["status"], "retained": retained})
+                # Retention does not alter the existing paid formulation/gating semantics.
+                if not retained:
+                    report = None
+            # Re-expose a relevant retained observation when no fresh verified one
+            # is available. Keep its historical label; do not equate it to rerunning.
+            import reference_investigation as R
+            view = R.retained_view(report, related_observations) if report is not None else None
+            fresh_view = view is not None
+            previous = parent.get("investigation_records", [])
+            if view is None and isinstance(previous, list):
+                for old in reversed(previous):
+                    view = R.retained_view(old, related_observations)
+                    if view is not None:
+                        break
             history = [(k["id"], *outcome_observation(k, observations.get(k["id"]))) for k in q["items"] if k.get("split_from") == parent["id"]]
             hist = [line for _, line, _ in history]
             prompt = PROMPT.format(id=parent["id"], title=parent["title"], next=parent.get("next", "")[:3000],
                                    files=listing, tests=", ".join(tests), parts=parts or "(none matched)",
                                    history="\n".join(hist) or "(none)")
+            if view is not None:
+                # Only scoped data and open questions, not executable instructions.
+                label = "INDEPENDENT SCOPED INVESTIGATION" if fresh_view else "RETAINED SCOPED INVESTIGATION"
+                projected = E.compact(view)
+                if len(projected) > 8 * E.HISTORY_CHARS:
+                    projected = E.compact({"record_sha256": view["record_sha256"],
+                                          "question_id": view["question_id"],
+                                          "contradicted_paths": len(view["output"]["paths"])})
+                prompt += ("\n" + label + " (reported experiment-file revision, not necessarily run checkout; "
+                           "syntactic references, not coverage or parent completion): " + projected)
             if feedback is not None:
                 prompt += ("\nOWNER-HELD SIBLINGS REMAIN UNCHANGED. Consider only independently justified work "
                            "with write scopes disjoint from these held items; do not claim achieved: " +
@@ -801,6 +935,8 @@ def run(wt, repo, out, ask=None, decide_fn=None):
             manifest = formulation_inputs(parent, history, selected, prompt,
                                           {k["id"]: k for k in q["items"] if k.get("split_from") == parent["id"]},
                                           observations)
+            if view is not None:
+                manifest["investigation_record_sha256"] = view["record_sha256"]
             if references:
                 manifest["result_path_candidates"] = len(references)
                 manifest["result_path_references"] = [
@@ -884,6 +1020,9 @@ def run(wt, repo, out, ask=None, decide_fn=None):
             # Evaluate once per parent on the reloaded record, before this batch inserts siblings.
             checked = {pid: dict(offered[pid], at_enqueue=formulation_snapshot_check(offered[pid], q))
                        for pid in {p["id"] for p, _ in subs}}
+            if any(m["at_enqueue"].get("investigation_record_current") is False for m in checked.values()):
+                log.append({"gate": "retained investigation changed before enqueue"})
+                break
             stored = {}
             for (p, s), kid in zip(subs, made):
                 required = [local_ids[(p["id"], key)] for key in s.get("requires", [])]
