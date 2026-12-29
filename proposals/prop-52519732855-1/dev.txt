@@ -1,0 +1,10 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-52519732855-1/infer.c does not compile in the jail:
+/w/infer.c: In function 'main':
+/w/infer.c:61:44: error: expected ']' before ':' token
+   61 |             double r = sig[j] - med[j]; r[j:0]; (void)0;
+      |                                            ^
+      |                                            ]
+/w/infer.c:61:42: error: subscripted value is neither array nor pointer nor vector
+   61 |             double r = sig[j] - med[j]; r[j:0]; (void)0;
+      |                                          ^
+
