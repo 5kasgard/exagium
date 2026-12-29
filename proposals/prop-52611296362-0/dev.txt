@@ -1,0 +1,12 @@
+FAILED: prop-52611296362-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 192, in <module>
+    main()
+  File "/w/train.py", line 135, in main
+    g_conv_w, g_conv_b, g_lin_w, g_lin_b = backward(grad_logits, pool, xb, conv_w, lin_w)
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 84, in backward
+    grad_conv_b = np.zeros_like(conv_b)
+                                ^^^^^^
+NameError: name 'conv_b' is not defined. Did you mean: 'conv_w'?
+
