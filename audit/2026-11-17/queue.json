@@ -101607,7 +101607,7 @@
    "id": "K619",
    "title": "Experiment file: per-item agreement of the emitted C student with the optdigits teacher on dev (run only, rule stubbed)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P19",
    "generated_at": "2026-12-29T06:06:22Z",
@@ -101639,7 +101639,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B9"
+   "batch": "B9",
+   "runs": [
+    {
+     "at": "2026-12-29T06:06:25Z",
+     "worker": "generator-run52460753364",
+     "result": "decision model p=0.394; controls 0.997/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K620",
