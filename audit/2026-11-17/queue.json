@@ -101602,6 +101602,116 @@
      "to": "parked"
     }
    ]
+  },
+  {
+   "id": "K619",
+   "title": "Experiment file: per-item agreement of the emitted C student with the optdigits teacher on dev (run only, rule stubbed)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P19",
+   "generated_at": "2026-12-29T06:06:22Z",
+   "code": {
+    "files": [
+     "experiments/distill_c_agree.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/distill_c_emit.py",
+     "experiments/distill_optdigits.py"
+    ],
+    "new": [
+     "experiments/distill_c_agree.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/distill_c_agree.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/distill_c_agree.py (under 80 lines) with a PLAN string saying what is measured: per-item agreement on optdigits dev between the teacher's predictions and the predictions of the straight-line C student from emit_c in distill_c_emit.py, plus the pass rule in words. Write run() to load the dev rows the same way distill_optdigits.py does, call emit_c on the student, and compile the emitted source with cc found by shutil.which in a tempfile.TemporaryDirectory, run the binary on the dev rows, and return a JSON-able dict with n, teacher predictions, C predictions, and agreement. Do not call any DO._ensure_* function, do not pip or apt install anything, do not touch the network, and let the temp directory be removed in a finally block. If cc is missing, run() returns {\"skipped\": \"no cc\"}. rule(result) returns {\"verdict\": \"invalid\", \"why\": \"rule not written yet\"} and no experiment key is given. Test: experiments/test_experiments.py must load the file and find PLAN, run and rule all present. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine.",
+   "refs": [
+    "queue P19",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
+  },
+  {
+   "id": "K620",
+   "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G7",
+   "generated_at": "2026-12-29T06:06:22Z",
+   "code": {
+    "files": [
+     "worker/digest.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "runner/run.py",
+     "runner/records.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/digest.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Before writing any code, read runner/run.py to find where a queue run record is written: the timestamp key, the outcome or event key and its values for a queue move and a lease expiry, and how records are read back. Then add a pure function moves_from_runs(runs, since) to worker/digest.py that takes the parsed run records and returns (moves, lease_expiries) for records at or after `since`, using only the keys and values that run.py writes. Add one test in worker/test_worker.py, in the existing Digest test class, that builds one move record and one lease-expiry record inside the window and one move record before `since`, and asserts exactly (1, 1). The test must fail until the function exists.",
+   "refs": [
+    "queue G7",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K621",
+   "title": "Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G7",
+   "generated_at": "2026-12-29T06:06:22Z",
+   "code": {
+    "files": [
+     "worker/digest.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "runner/run.py",
+     "runner/records.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/digest.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/digest.py, make facts() call moves_from_runs (from the previous sub-item) with the run records and delete the git(main_wt, 'log', ..., '--format=%h %s') call and every regex that parses move or lease-expiry text from commit subjects. Keep the 'Commits on main' line and everything else in facts() unchanged. In worker/test_worker.py, update the existing Digest test that counted moves from commit subjects so it supplies run records instead, with the same expected counts, and add one test where a commit subject looks like a move but no run record exists, asserting zero moves. Run python3 -m unittest worker/test_worker.py and report that it passes.",
+   "refs": [
+    "queue G7",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
