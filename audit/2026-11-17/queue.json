@@ -98935,7 +98935,7 @@
    "id": "K600",
    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-28T22:47:35Z",
@@ -99003,6 +99003,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-29T00:48:01Z",
+     "worker": "tier-claude-haiku-5-5-run52419579315",
+     "result": "tier: one retry, told why: reviewer: reject: The added code guesses field names (at, outcome, lost_lease) without confirming them from runner/run.py, violating the requirement to use the exact names defined there.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ]
   },
