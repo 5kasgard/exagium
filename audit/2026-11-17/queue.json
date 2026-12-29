@@ -98743,7 +98743,7 @@
    "id": "K598",
    "title": "Outside wrapper for a named experiment: run_outside.run_one(name, out_dir) starts run_one.py as a measured child",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-28T22:47:35Z",
@@ -98861,6 +98861,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T02:41:52Z",
+     "worker": "drain-script-run52434325605",
+     "result": "closed by rule: failed sub-item of Q105 (parent live); last: tier (claude-haiku-5-5): PR #945 not merged: model verdict: reject; model: The diff modifies measure(), which the item said to keep unchanged, by adding a reasons['signal'] line, and it does not fix the existing test test_unknown_name_exits_nonzero_and_readings_are_honest as the item required (it only adds a new test).; parked for a smal",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -98868,7 +98876,7 @@
    "id": "K599",
    "title": "Paired outside-vs-self comparison of run_one runs in outside_compare.run(), experiment field kept",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-28T22:47:35Z",
@@ -99029,6 +99037,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T02:41:52Z",
+     "worker": "drain-script-run52434325605",
+     "result": "closed by rule: failed sub-item of Q105 (parent live); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The change only adds imports and does not implement the required run(n) logic, so the new behavior is not fulfilled and tests will fail.",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -99036,7 +99052,7 @@
    "id": "K600",
    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-28T22:47:35Z",
@@ -99149,6 +99165,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T02:41:52Z",
+     "worker": "drain-script-run52434325605",
+     "result": "closed by rule: failed sub-item of G7 (parent live); last: tier (claude-haiku-5-5): PR #946 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The item requires asserting exactly (1, 1), but the test asserts (2, 1), and the diff's field names (at, outcome, lost_lease) show no sign that runner/run.py was read first as the",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -99156,7 +99180,7 @@
    "id": "K601",
    "title": "Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-28T22:47:35Z",
@@ -99264,6 +99288,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T02:41:52Z",
+     "worker": "drain-script-run52434325605",
+     "result": "closed by rule: failed sub-item of G7 (parent live); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The change adds moves_from_runs but does not update the existing Digest test that counted moves from commit subjects, violating the item’s requirement to modify that test.",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -99391,7 +99423,7 @@
    "id": "K604",
    "title": "Q93: rule() in workflow_verdict rechecks each run() row with verdict(row) and reports holds or fails",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-29T00:00:40Z",
@@ -99548,6 +99580,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T02:41:52Z",
+     "worker": "drain-script-run52434325605",
+     "result": "closed by rule: failed sub-item of Q93 (parent live); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The new rule() returns \"fails\" for malformed inputs instead of the required \"invalid\", breaking existing contract tests.",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -99555,7 +99595,7 @@
    "id": "K605",
    "title": "Run experiment workflow_verdict (Q93)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-29T00:00:40Z",
@@ -99593,6 +99633,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-29T02:41:52Z",
+     "worker": "drain-script-run52434325605",
+     "result": "closed by rule: waited on K604 (directly or through a sibling), a failed sub-item of Q93 closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ]
   },
@@ -99858,7 +99906,7 @@
    "id": "R242",
    "title": "What published patterns exist for a workflow component to recompute each row’s verdict with verdict(row), compare it to the recorded value, and enforce allowed ",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K604",
    "generated_at": "2026-12-29T01:16:41Z",
@@ -99894,6 +99942,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T02:41:52Z",
+     "worker": "drain-script-run52434325605",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.321; controls 0.985/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
