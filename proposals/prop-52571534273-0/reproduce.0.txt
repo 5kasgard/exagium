@@ -1,0 +1,12 @@
+FAILED: prop-52571534273-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 92, in <module>
+    main()
+  File "/w/train.py", line 70, in main
+    Ztr, _ = design(X[:ntr], d, ds)
+             ^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 33, in design
+    cross = (down[:, :, None] * Xf[:, None, :]).reshape(n, d0 * d)
+             ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (2294,4,1,4) (2294,1,64) 
+
