@@ -1,0 +1,9 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-52543649154-2/infer.c does not compile in the jail:
+/w/infer.c: In function 'main':
+/w/infer.c:113:16: warning: implicit declaration of function 'q_dummy' [-Wimplicit-function-declaration]
+  113 |         f[10 + q_dummy(0)] = 0.0; /* unreachable; keeps compilers honest about q scope */
+      |                ^~~~~~~
+/usr/bin/ld: /tmp/cc1ZTMVV.o: in function `main':
+infer.c:(.text.startup+0x8ab): undefined reference to `q_dummy'
+collect2: error: ld returned 1 exit status
+
