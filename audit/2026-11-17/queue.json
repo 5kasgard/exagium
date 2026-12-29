@@ -100453,7 +100453,7 @@
    "id": "K612",
    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records, with one test",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-29T02:42:44Z",
@@ -100595,6 +100595,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T05:28:56Z",
+     "worker": "drain-script-run52455977136",
+     "result": "closed by rule: failed sub-item of G7 (parent live); last: tier (claude-haiku-5-5): PR #955 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff does not show that runner/run.py was read first, as the item required, so the keys 'at', 'lost_lease' and 'outcome' and the string timestamp comparison are unverified gue",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -100710,7 +100718,7 @@
    "id": "K614",
    "title": "Q93: workflow_verdict rule() rechecks run()'s output against verdict(row), returning invalid for malformed input",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-29T02:42:44Z",
@@ -100755,6 +100763,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T05:28:56Z",
+     "worker": "drain-script-run52455977136",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.378; controls 0.994/0.003",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -100762,7 +100778,7 @@
    "id": "K615",
    "title": "Run experiment workflow_verdict (Q93)",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-29T02:42:44Z",
@@ -100806,6 +100822,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T05:28:56Z",
+     "worker": "drain-script-run52455977136",
+     "result": "closed by rule: rejected at the generator gate; last: derived decision: source code gate rejected",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -101257,7 +101281,7 @@
    "id": "R246",
    "title": "Is it more reliable to compute operational counts such as moves and lease expiries from structured run records than from regex-parsed Git commit subjects?",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K613",
    "generated_at": "2026-12-29T04:04:34Z",
@@ -101292,6 +101316,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T05:28:56Z",
+     "worker": "drain-script-run52455977136",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.474; controls 0.988/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
