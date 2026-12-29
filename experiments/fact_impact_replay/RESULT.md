@@ -14,9 +14,13 @@ The current saved observations report Particle-1 free relisted (P31; historical 
 
 Independent reviewer ran the first seven controls and identified two issues: old status lacked a probe-revision binding and an extraordinarily large integer interval overflowed math.isfinite. Fixed both (explicit probe_identity_unverified reason, integer-safe elapsed-time comparison) and added tests. All 9 new known-answer tests pass, and 19 selected tests passed including existing fact checker and cascade-verdict tests. Full unit CI was not run locally because source was deliberately partial; existing facts/test_check.py imports the tests to make the normal unit job discover them without workflow changes. The tests demonstrate multiple concurrent roots, cycles, synthetic dataset change and recovery, retained mismatch through failed probe, changed register comparison, stale records, invalid/future evidence, no network and no mutation. They do not prove that any graph-linked artifact is live, invalid, or necessary to remeasure.
 
+## Scope reconciliation
+
+The independent review of e956fc4 reported 41 nodes, 54 edges and 6 targets when all 12 manifest entries were scanned. Its full branch checkout reported 433 nodes, 369 edges, 95 cards and 6 targets, including this RESULT.md. These reviewer observations cover different file populations. Keep the original saved result tied to its 11-source subset. GitHub Actions run [52169415894](https://github.com/5kasgard/exagium/actions/runs/52169415894) passed on e956fc4. The additional counts come from review and have not been independently replayed in this correction.
+
 ## Reproduce
 
-On the proposed branch, use a separate checkout/worktree of the pinned base as ROOT (old provenance scanner may interpret evidence/report text containing fact IDs as a citation, which is why the baseline tree matters). For precisely this local reading, populate ROOT with only the 11 paths and verified blob SHAs from source-manifest.snapshot; do not include the status file within ROOT. No probes or sealed data are needed.
+On the proposed branch, use a separate checkout/worktree of the pinned base as ROOT (old provenance scanner may interpret evidence/report text containing fact IDs as a citation, which is why the baseline tree matters). For precisely this local reading, populate ROOT with the 11 source entries of source-manifest.snapshot. The manifest lists 12 entries in total. Keep the twelfth entry, snapshot/status.json, outside ROOT as the separate observation input. Including it as a graph source changes the measured population. No probes or sealed data are needed.
 
 ```sh
 python -m unittest -v facts.test_check.Check facts.test_check.Impact facts.test_check.ProvenanceCascadeRule
