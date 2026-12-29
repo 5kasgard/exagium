@@ -99104,7 +99104,7 @@
    "id": "K603",
    "title": "Run experiment workflow_verdict (Q93)",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-28T22:47:35Z",
@@ -99133,7 +99133,24 @@
     "analysis": 0.203
    },
    "work_types_key": "172c087cac775c28",
-   "work_types_at": "2026-12-28T22:47:45Z"
+   "work_types_at": "2026-12-28T22:47:45Z",
+   "runs": [
+    {
+     "derived_from": [
+      {
+       "item": "K602",
+       "ordinal": 0,
+       "sha256": "53bca0ebe5a882ae4f4f76f25684e67e042993a945c0fcc00b9b4b603e7e7354"
+      }
+     ],
+     "at": "2026-12-29T00:00:27Z",
+     "worker": "generator-run52412807165",
+     "result": "derived decision: source code gate rejected",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
