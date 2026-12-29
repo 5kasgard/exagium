@@ -87,6 +87,20 @@ def facts(main_wt, queue_wt, runs_wt, out, hours=24):
     return 0
 
 
+def moves_from_runs(runs, since):
+    """K620: (moves, lease expiries) from parsed run records at or after `since`, using only the keys run.py writes
+    (at, outcome, lost_lease). A claim is not a move (P37b, as in metrics); a lost lease is not a move but an expiry."""
+    moves = expiries = 0
+    for r in runs:
+        if str(r.get("at") or "") < since:
+            continue
+        if r.get("lost_lease"):
+            expiries += 1
+        elif r.get("outcome") not in (None, "claim"):
+            moves += 1
+    return moves, expiries
+
+
 SILENT_MIN = 5
 
 
