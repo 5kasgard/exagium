@@ -100794,7 +100794,7 @@
    "id": "R246",
    "title": "Is it more reliable to compute operational counts such as moves and lease expiries from structured run records than from regex-parsed Git commit subjects?",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K613",
    "generated_at": "2026-12-29T04:04:34Z",
@@ -100820,7 +100820,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-29T04:04:38Z",
+     "worker": "generator-run52445537953",
+     "result": "decision model p=0.474; controls 0.988/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
