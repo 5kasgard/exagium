@@ -102552,7 +102552,7 @@
    "id": "K626",
    "title": "Experiment: distil the adult task's trained model into the same kind of student and meter agreement with the teacher",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "P19",
    "generated_at": "2026-12-29T09:53:38Z",
@@ -102659,6 +102659,22 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52531002629",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52531002629",
+     "edits": 0,
+     "kind": "no_edits",
+     "why": [
+      "the change is 91 changed lines; the merge gate takes at most 80: keep only what the item's next step needs (shorter code, fewer and smaller tests)"
+     ],
+     "worker": "worker-52531002629",
+     "at": "2026-12-29T13:40:57Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -102666,10 +102682,7 @@
     "code_change": 0.353
    },
    "work_types_key": "b092c6a232a83883",
-   "work_types_at": "2026-12-29T09:53:57Z",
-   "claimed_by": "worker-52531002629",
-   "claimed_at": "2026-12-29T13:30:53Z",
-   "lease_until": "2026-12-29T15:30:53Z"
+   "work_types_at": "2026-12-29T09:53:57Z"
   },
   {
    "id": "K627",
