@@ -66,3 +66,9 @@ python3 -I runner/proposals/native_construct.py run --out /tmp/drift-constructio
 
 The `--source-root` option can name a previous construction's candidates directory along with that run's dev evidence.
 This makes a new lineage possible, not a guarantee of improvement or authorization to adapt on a reused dev set.
+
+The [fixed historical source recovery](proposals/HISTORICAL_RECOVERY_RESULT.md) matched all nine missing source rows,
+restoring nine archival references. The three previously abstaining SAT records then freeze the same variant from
+an old inference implementation that predates the F124 bounds check. **These recovered historical candidates are
+archival evidence only; do not dispatch or admit them.** Exact source identity and compatible recorded task inputs
+are not current semantic, safety or authority qualification. No generated source was executed or scored.

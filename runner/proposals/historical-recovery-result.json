@@ -1,0 +1,763 @@
+{
+  "details": [
+    {
+      "after": {
+        "edit": {
+          "after": "250",
+          "before": "500",
+          "candidate": "native-9e799b582d586da2f1268ae4",
+          "end": 261,
+          "file": "train.py",
+          "start": 258
+        },
+        "parent": "sat-walksat",
+        "parent_code": {
+          "infer.c": "d3c6f9997daa8e0a4d4ea210ac5c49f60ffffc8ef7e66aa0422d09f7d0cbb062",
+          "train.py": "316655ae9efb0064c1566332e8c5296c84a45b7ded88dd4abf79396ef1a864b4"
+        },
+        "references": [
+          "sat-walksat",
+          "sat-zeros"
+        ],
+        "status": "frozen",
+        "variant_code": {
+          "infer.c": "d3c6f9997daa8e0a4d4ea210ac5c49f60ffffc8ef7e66aa0422d09f7d0cbb062",
+          "train.py": "9e799b582d586da2f1268ae46ada2a022ffef44ae05c51e792905de0a56a6360"
+        }
+      },
+      "before": {
+        "references": [
+          "sat-zeros"
+        ],
+        "status": "abstain"
+      },
+      "blob": "0080753ed330011638c3949b3952f5eb787cd856",
+      "bytes": 67352,
+      "path": "runner/results/2026-11-18-q10-q55/ci-44260596412/dev-sat.json",
+      "recovery": [
+        {
+          "exact_matches": [
+            "249be529b9f625b7efc0cd739a58b25f470a515b"
+          ],
+          "name": "sat-walksat",
+          "new_reference": true,
+          "recorded_code": {
+            "infer.c": "d3c6f9997daa8e0a4d4ea210ac5c49f60ffffc8ef7e66aa0422d09f7d0cbb062",
+            "train.py": "316655ae9efb0064c1566332e8c5296c84a45b7ded88dd4abf79396ef1a864b4"
+          },
+          "selected_commit": "249be529b9f625b7efc0cd739a58b25f470a515b"
+        }
+      ],
+      "task": "sat"
+    },
+    {
+      "after": {
+        "edit": {
+          "after": "1",
+          "before": "2",
+          "candidate": "native-542655bbf39a6d524c2fba79",
+          "end": 1211,
+          "file": "train.py",
+          "start": 1210
+        },
+        "parent": "label-gbdt",
+        "parent_code": {
+          "infer.c": "0538ded76c5d7dda3f085253e2e556e92366a949acc351ca5d619e41e48bd973",
+          "train.py": "691fd44f66a3a4184693c1c95b470a070c59498628dc59e6a55a68cde25ee6a1"
+        },
+        "references": [
+          "label-gbdt",
+          "label-knn",
+          "label-mlp16",
+          "label-wisard",
+          "label-linear",
+          "majority"
+        ],
+        "status": "frozen",
+        "variant_code": {
+          "infer.c": "0538ded76c5d7dda3f085253e2e556e92366a949acc351ca5d619e41e48bd973",
+          "train.py": "542655bbf39a6d524c2fba79a3a85b2425856428001124ca209976d044f5ac90"
+        }
+      },
+      "before": {
+        "edit": {
+          "after": "1",
+          "before": "2",
+          "candidate": "native-542655bbf39a6d524c2fba79",
+          "end": 1211,
+          "file": "train.py",
+          "start": 1210
+        },
+        "parent": "label-gbdt",
+        "parent_code": {
+          "infer.c": "0538ded76c5d7dda3f085253e2e556e92366a949acc351ca5d619e41e48bd973",
+          "train.py": "691fd44f66a3a4184693c1c95b470a070c59498628dc59e6a55a68cde25ee6a1"
+        },
+        "references": [
+          "label-gbdt",
+          "label-mlp16",
+          "label-wisard",
+          "label-linear",
+          "majority"
+        ],
+        "status": "frozen",
+        "variant_code": {
+          "infer.c": "0538ded76c5d7dda3f085253e2e556e92366a949acc351ca5d619e41e48bd973",
+          "train.py": "542655bbf39a6d524c2fba79a3a85b2425856428001124ca209976d044f5ac90"
+        }
+      },
+      "blob": "1dd07468482b4b27c1a295a6f64bf718e6b6fb7b",
+      "bytes": 1403002,
+      "path": "runner/results/2026-11-19-p3-step1/ci/dev-adult.json",
+      "recovery": [
+        {
+          "exact_matches": [
+            "8f46c378151ce1317e52261cd02efc00834f3aac"
+          ],
+          "name": "label-knn",
+          "new_reference": true,
+          "recorded_code": {
+            "infer.c": "2d97a9c4a20fbff9ec36615f456cfea274d060b624a09406da5045684ab44dff",
+            "train.py": "ea98fe9afe804fe4d70069461b356e575cd5007bb15153031af21716bfb749de"
+          },
+          "selected_commit": "8f46c378151ce1317e52261cd02efc00834f3aac"
+        }
+      ],
+      "task": "adult"
+    },
+    {
+      "after": {
+        "edit": {
+          "after": "1",
+          "before": "2",
+          "candidate": "native-542655bbf39a6d524c2fba79",
+          "end": 1211,
+          "file": "train.py",
+          "start": 1210
+        },
+        "parent": "label-gbdt",
+        "parent_code": {
+          "infer.c": "0538ded76c5d7dda3f085253e2e556e92366a949acc351ca5d619e41e48bd973",
+          "train.py": "691fd44f66a3a4184693c1c95b470a070c59498628dc59e6a55a68cde25ee6a1"
+        },
+        "references": [
+          "label-gbdt",
+          "label-knn",
+          "label-mlp16",
+          "label-wisard",
+          "label-linear",
+          "majority"
+        ],
+        "status": "frozen",
+        "variant_code": {
+          "infer.c": "0538ded76c5d7dda3f085253e2e556e92366a949acc351ca5d619e41e48bd973",
+          "train.py": "542655bbf39a6d524c2fba79a3a85b2425856428001124ca209976d044f5ac90"
+        }
+      },
+      "before": {
+        "edit": {
+          "after": "1",
+          "before": "2",
+          "candidate": "native-542655bbf39a6d524c2fba79",
+          "end": 1211,
+          "file": "train.py",
+          "start": 1210
+        },
+        "parent": "label-gbdt",
+        "parent_code": {
+          "infer.c": "0538ded76c5d7dda3f085253e2e556e92366a949acc351ca5d619e41e48bd973",
+          "train.py": "691fd44f66a3a4184693c1c95b470a070c59498628dc59e6a55a68cde25ee6a1"
+        },
+        "references": [
+          "label-gbdt",
+          "label-mlp16",
+          "label-wisard",
+          "label-linear",
+          "majority"
+        ],
+        "status": "frozen",
+        "variant_code": {
+          "infer.c": "0538ded76c5d7dda3f085253e2e556e92366a949acc351ca5d619e41e48bd973",
+          "train.py": "542655bbf39a6d524c2fba79a3a85b2425856428001124ca209976d044f5ac90"
+        }
+      },
+      "blob": "b408d47493b68bdd051865be619c3766d994b21a",
+      "bytes": 213855,
+      "path": "runner/results/2026-11-19-p3-step1/ci/dev-optdigits.json",
+      "recovery": [
+        {
+          "exact_matches": [
+            "8f46c378151ce1317e52261cd02efc00834f3aac"
+          ],
+          "name": "label-knn",
+          "new_reference": true,
+          "recorded_code": {
+            "infer.c": "2d97a9c4a20fbff9ec36615f456cfea274d060b624a09406da5045684ab44dff",
+            "train.py": "ea98fe9afe804fe4d70069461b356e575cd5007bb15153031af21716bfb749de"
+          },
+          "selected_commit": "8f46c378151ce1317e52261cd02efc00834f3aac"
+        }
+      ],
+      "task": "optdigits"
+    },
+    {
+      "after": {
+        "edit": {
+          "after": "250",
+          "before": "500",
+          "candidate": "native-9e799b582d586da2f1268ae4",
+          "end": 261,
+          "file": "train.py",
+          "start": 258
+        },
+        "parent": "sat-walksat",
+        "parent_code": {
+          "infer.c": "d3c6f9997daa8e0a4d4ea210ac5c49f60ffffc8ef7e66aa0422d09f7d0cbb062",
+          "train.py": "316655ae9efb0064c1566332e8c5296c84a45b7ded88dd4abf79396ef1a864b4"
+        },
+        "references": [
+          "sat-walksat",
+          "sat-zeros"
+        ],
+        "status": "frozen",
+        "variant_code": {
+          "infer.c": "d3c6f9997daa8e0a4d4ea210ac5c49f60ffffc8ef7e66aa0422d09f7d0cbb062",
+          "train.py": "9e799b582d586da2f1268ae46ada2a022ffef44ae05c51e792905de0a56a6360"
+        }
+      },
+      "before": {
+        "references": [
+          "sat-zeros"
+        ],
+        "status": "abstain"
+      },
+      "blob": "33ec374b72124a74bb8019db641bb7ad91fc10d8",
+      "bytes": 67367,
+      "path": "runner/results/2026-11-19-p3-step1/ci/dev-sat.json",
+      "recovery": [
+        {
+          "exact_matches": [
+            "249be529b9f625b7efc0cd739a58b25f470a515b"
+          ],
+          "name": "sat-walksat",
+          "new_reference": true,
+          "recorded_code": {
+            "infer.c": "d3c6f9997daa8e0a4d4ea210ac5c49f60ffffc8ef7e66aa0422d09f7d0cbb062",
+            "train.py": "316655ae9efb0064c1566332e8c5296c84a45b7ded88dd4abf79396ef1a864b4"
+          },
+          "selected_commit": "249be529b9f625b7efc0cd739a58b25f470a515b"
+        }
+      ],
+      "task": "sat"
+    },
+    {
+      "after": {
+        "edit": {
+          "after": "1",
+          "before": "2",
+          "candidate": "native-542655bbf39a6d524c2fba79",
+          "end": 1211,
+          "file": "train.py",
+          "start": 1210
+        },
+        "parent": "label-gbdt",
+        "parent_code": {
+          "infer.c": "0538ded76c5d7dda3f085253e2e556e92366a949acc351ca5d619e41e48bd973",
+          "train.py": "691fd44f66a3a4184693c1c95b470a070c59498628dc59e6a55a68cde25ee6a1"
+        },
+        "references": [
+          "label-gbdt",
+          "label-knn",
+          "label-mlp16",
+          "label-wisard",
+          "label-linear",
+          "majority"
+        ],
+        "status": "frozen",
+        "variant_code": {
+          "infer.c": "0538ded76c5d7dda3f085253e2e556e92366a949acc351ca5d619e41e48bd973",
+          "train.py": "542655bbf39a6d524c2fba79a3a85b2425856428001124ca209976d044f5ac90"
+        }
+      },
+      "before": {
+        "edit": {
+          "after": "1",
+          "before": "2",
+          "candidate": "native-542655bbf39a6d524c2fba79",
+          "end": 1211,
+          "file": "train.py",
+          "start": 1210
+        },
+        "parent": "label-gbdt",
+        "parent_code": {
+          "infer.c": "0538ded76c5d7dda3f085253e2e556e92366a949acc351ca5d619e41e48bd973",
+          "train.py": "691fd44f66a3a4184693c1c95b470a070c59498628dc59e6a55a68cde25ee6a1"
+        },
+        "references": [
+          "label-gbdt",
+          "label-mlp16",
+          "label-wisard",
+          "label-linear",
+          "majority"
+        ],
+        "status": "frozen",
+        "variant_code": {
+          "infer.c": "0538ded76c5d7dda3f085253e2e556e92366a949acc351ca5d619e41e48bd973",
+          "train.py": "542655bbf39a6d524c2fba79a3a85b2425856428001124ca209976d044f5ac90"
+        }
+      },
+      "blob": "e3559a55329dea3b568b32894950dac2a1d45437",
+      "bytes": 1293232,
+      "path": "runner/results/2026-11-19-p3-step1/ci/dev-text.json",
+      "recovery": [
+        {
+          "exact_matches": [
+            "8f46c378151ce1317e52261cd02efc00834f3aac"
+          ],
+          "name": "label-knn",
+          "new_reference": true,
+          "recorded_code": {
+            "infer.c": "2d97a9c4a20fbff9ec36615f456cfea274d060b624a09406da5045684ab44dff",
+            "train.py": "ea98fe9afe804fe4d70069461b356e575cd5007bb15153031af21716bfb749de"
+          },
+          "selected_commit": "8f46c378151ce1317e52261cd02efc00834f3aac"
+        }
+      ],
+      "task": "text"
+    },
+    {
+      "after": {
+        "edit": {
+          "after": "1",
+          "before": "2",
+          "candidate": "native-542655bbf39a6d524c2fba79",
+          "end": 1211,
+          "file": "train.py",
+          "start": 1210
+        },
+        "parent": "label-gbdt",
+        "parent_code": {
+          "infer.c": "0538ded76c5d7dda3f085253e2e556e92366a949acc351ca5d619e41e48bd973",
+          "train.py": "691fd44f66a3a4184693c1c95b470a070c59498628dc59e6a55a68cde25ee6a1"
+        },
+        "references": [
+          "label-gbdt",
+          "label-knn",
+          "label-mlp16",
+          "label-mlp2l",
+          "label-wisard",
+          "label-linear",
+          "majority"
+        ],
+        "status": "frozen",
+        "variant_code": {
+          "infer.c": "0538ded76c5d7dda3f085253e2e556e92366a949acc351ca5d619e41e48bd973",
+          "train.py": "542655bbf39a6d524c2fba79a3a85b2425856428001124ca209976d044f5ac90"
+        }
+      },
+      "before": {
+        "edit": {
+          "after": "1",
+          "before": "2",
+          "candidate": "native-542655bbf39a6d524c2fba79",
+          "end": 1211,
+          "file": "train.py",
+          "start": 1210
+        },
+        "parent": "label-gbdt",
+        "parent_code": {
+          "infer.c": "0538ded76c5d7dda3f085253e2e556e92366a949acc351ca5d619e41e48bd973",
+          "train.py": "691fd44f66a3a4184693c1c95b470a070c59498628dc59e6a55a68cde25ee6a1"
+        },
+        "references": [
+          "label-gbdt",
+          "label-mlp16",
+          "label-mlp2l",
+          "label-wisard",
+          "label-linear",
+          "majority"
+        ],
+        "status": "frozen",
+        "variant_code": {
+          "infer.c": "0538ded76c5d7dda3f085253e2e556e92366a949acc351ca5d619e41e48bd973",
+          "train.py": "542655bbf39a6d524c2fba79a3a85b2425856428001124ca209976d044f5ac90"
+        }
+      },
+      "blob": "ff398e7e99dce32b395544e180cdafdceeab517c",
+      "bytes": 1636354,
+      "path": "runner/results/2026-11-20-p5a/dev-adult.json",
+      "recovery": [
+        {
+          "exact_matches": [
+            "8f46c378151ce1317e52261cd02efc00834f3aac"
+          ],
+          "name": "label-knn",
+          "new_reference": true,
+          "recorded_code": {
+            "infer.c": "2d97a9c4a20fbff9ec36615f456cfea274d060b624a09406da5045684ab44dff",
+            "train.py": "ea98fe9afe804fe4d70069461b356e575cd5007bb15153031af21716bfb749de"
+          },
+          "selected_commit": "8f46c378151ce1317e52261cd02efc00834f3aac"
+        }
+      ],
+      "task": "adult"
+    },
+    {
+      "after": {
+        "edit": {
+          "after": "1",
+          "before": "2",
+          "candidate": "native-542655bbf39a6d524c2fba79",
+          "end": 1211,
+          "file": "train.py",
+          "start": 1210
+        },
+        "parent": "label-gbdt",
+        "parent_code": {
+          "infer.c": "0538ded76c5d7dda3f085253e2e556e92366a949acc351ca5d619e41e48bd973",
+          "train.py": "691fd44f66a3a4184693c1c95b470a070c59498628dc59e6a55a68cde25ee6a1"
+        },
+        "references": [
+          "label-gbdt",
+          "label-knn",
+          "label-mlp16",
+          "label-mlp2l",
+          "label-wisard",
+          "label-linear",
+          "majority"
+        ],
+        "status": "frozen",
+        "variant_code": {
+          "infer.c": "0538ded76c5d7dda3f085253e2e556e92366a949acc351ca5d619e41e48bd973",
+          "train.py": "542655bbf39a6d524c2fba79a3a85b2425856428001124ca209976d044f5ac90"
+        }
+      },
+      "before": {
+        "edit": {
+          "after": "1",
+          "before": "2",
+          "candidate": "native-542655bbf39a6d524c2fba79",
+          "end": 1211,
+          "file": "train.py",
+          "start": 1210
+        },
+        "parent": "label-gbdt",
+        "parent_code": {
+          "infer.c": "0538ded76c5d7dda3f085253e2e556e92366a949acc351ca5d619e41e48bd973",
+          "train.py": "691fd44f66a3a4184693c1c95b470a070c59498628dc59e6a55a68cde25ee6a1"
+        },
+        "references": [
+          "label-gbdt",
+          "label-mlp16",
+          "label-mlp2l",
+          "label-wisard",
+          "label-linear",
+          "majority"
+        ],
+        "status": "frozen",
+        "variant_code": {
+          "infer.c": "0538ded76c5d7dda3f085253e2e556e92366a949acc351ca5d619e41e48bd973",
+          "train.py": "542655bbf39a6d524c2fba79a3a85b2425856428001124ca209976d044f5ac90"
+        }
+      },
+      "blob": "ffbfc80980afc69ca056fea2902a1829e4fb5b0b",
+      "bytes": 249014,
+      "path": "runner/results/2026-11-20-p5a/dev-optdigits.json",
+      "recovery": [
+        {
+          "exact_matches": [
+            "8f46c378151ce1317e52261cd02efc00834f3aac"
+          ],
+          "name": "label-knn",
+          "new_reference": true,
+          "recorded_code": {
+            "infer.c": "2d97a9c4a20fbff9ec36615f456cfea274d060b624a09406da5045684ab44dff",
+            "train.py": "ea98fe9afe804fe4d70069461b356e575cd5007bb15153031af21716bfb749de"
+          },
+          "selected_commit": "8f46c378151ce1317e52261cd02efc00834f3aac"
+        }
+      ],
+      "task": "optdigits"
+    },
+    {
+      "after": {
+        "edit": {
+          "after": "1",
+          "before": "2",
+          "candidate": "native-542655bbf39a6d524c2fba79",
+          "end": 1211,
+          "file": "train.py",
+          "start": 1210
+        },
+        "parent": "label-gbdt",
+        "parent_code": {
+          "infer.c": "0538ded76c5d7dda3f085253e2e556e92366a949acc351ca5d619e41e48bd973",
+          "train.py": "691fd44f66a3a4184693c1c95b470a070c59498628dc59e6a55a68cde25ee6a1"
+        },
+        "references": [
+          "label-gbdt",
+          "label-knn",
+          "label-mlp16",
+          "label-mlp2l",
+          "label-wisard",
+          "label-linear",
+          "majority"
+        ],
+        "status": "frozen",
+        "variant_code": {
+          "infer.c": "0538ded76c5d7dda3f085253e2e556e92366a949acc351ca5d619e41e48bd973",
+          "train.py": "542655bbf39a6d524c2fba79a3a85b2425856428001124ca209976d044f5ac90"
+        }
+      },
+      "before": {
+        "edit": {
+          "after": "1",
+          "before": "2",
+          "candidate": "native-542655bbf39a6d524c2fba79",
+          "end": 1211,
+          "file": "train.py",
+          "start": 1210
+        },
+        "parent": "label-gbdt",
+        "parent_code": {
+          "infer.c": "0538ded76c5d7dda3f085253e2e556e92366a949acc351ca5d619e41e48bd973",
+          "train.py": "691fd44f66a3a4184693c1c95b470a070c59498628dc59e6a55a68cde25ee6a1"
+        },
+        "references": [
+          "label-gbdt",
+          "label-mlp16",
+          "label-mlp2l",
+          "label-wisard",
+          "label-linear",
+          "majority"
+        ],
+        "status": "frozen",
+        "variant_code": {
+          "infer.c": "0538ded76c5d7dda3f085253e2e556e92366a949acc351ca5d619e41e48bd973",
+          "train.py": "542655bbf39a6d524c2fba79a3a85b2425856428001124ca209976d044f5ac90"
+        }
+      },
+      "blob": "528ce7a17e9ada9173f267c5859a9b74b984f08a",
+      "bytes": 1508268,
+      "path": "runner/results/2026-11-20-p5a/dev-text.json",
+      "recovery": [
+        {
+          "exact_matches": [
+            "8f46c378151ce1317e52261cd02efc00834f3aac"
+          ],
+          "name": "label-knn",
+          "new_reference": true,
+          "recorded_code": {
+            "infer.c": "2d97a9c4a20fbff9ec36615f456cfea274d060b624a09406da5045684ab44dff",
+            "train.py": "ea98fe9afe804fe4d70069461b356e575cd5007bb15153031af21716bfb749de"
+          },
+          "selected_commit": "8f46c378151ce1317e52261cd02efc00834f3aac"
+        }
+      ],
+      "task": "text"
+    },
+    {
+      "after": {
+        "edit": {
+          "after": "250",
+          "before": "500",
+          "candidate": "native-9e799b582d586da2f1268ae4",
+          "end": 261,
+          "file": "train.py",
+          "start": 258
+        },
+        "parent": "sat-walksat",
+        "parent_code": {
+          "infer.c": "d3c6f9997daa8e0a4d4ea210ac5c49f60ffffc8ef7e66aa0422d09f7d0cbb062",
+          "train.py": "316655ae9efb0064c1566332e8c5296c84a45b7ded88dd4abf79396ef1a864b4"
+        },
+        "references": [
+          "sat-walksat",
+          "sat-zeros"
+        ],
+        "status": "frozen",
+        "variant_code": {
+          "infer.c": "d3c6f9997daa8e0a4d4ea210ac5c49f60ffffc8ef7e66aa0422d09f7d0cbb062",
+          "train.py": "9e799b582d586da2f1268ae46ada2a022ffef44ae05c51e792905de0a56a6360"
+        }
+      },
+      "before": {
+        "references": [
+          "sat-zeros"
+        ],
+        "status": "abstain"
+      },
+      "blob": "0c0ebd065305e12103cc015bf10b35ed2525f9a8",
+      "bytes": 67456,
+      "path": "runner/results/2026-11-21-glm-guards/dev-sat.json",
+      "recovery": [
+        {
+          "exact_matches": [
+            "249be529b9f625b7efc0cd739a58b25f470a515b"
+          ],
+          "name": "sat-walksat",
+          "new_reference": true,
+          "recorded_code": {
+            "infer.c": "d3c6f9997daa8e0a4d4ea210ac5c49f60ffffc8ef7e66aa0422d09f7d0cbb062",
+            "train.py": "316655ae9efb0064c1566332e8c5296c84a45b7ded88dd4abf79396ef1a864b4"
+          },
+          "selected_commit": "249be529b9f625b7efc0cd739a58b25f470a515b"
+        }
+      ],
+      "task": "sat"
+    }
+  ],
+  "distinct_variants_after": 2,
+  "distinct_variants_before": 1,
+  "exact_matches": 9,
+  "freeze_after": {
+    "frozen": 9
+  },
+  "freeze_before": {
+    "abstain": 3,
+    "frozen": 6
+  },
+  "history_inventory": [
+    {
+      "code": {
+        "infer.c": "3e504bf5eaaead040e15a5d8ed966980d38b3f8f91b133bf36b4383df4bc64d5",
+        "train.py": "5d4623fe64298ed46984530abf8e98965f9039d3ccf5f22120a8b3fa25c4f480"
+      },
+      "commit": "7251a96af1ee3c8eaf8d36ebdea1a5707e1074a7",
+      "files": [
+        {
+          "path": "runner/candidates/label-knn/infer.c",
+          "sha": "5accbb6e8cc2a88e786602ef9fd7bc5e5fa72e07",
+          "size": 3516,
+          "type": "file"
+        },
+        {
+          "path": "runner/candidates/label-knn/train.py",
+          "sha": "5b0c617fddefff78bdf574a55778e71f07f40a70",
+          "size": 3630,
+          "type": "file"
+        }
+      ],
+      "path": "runner/candidates/label-knn"
+    },
+    {
+      "code": {
+        "infer.c": "2d97a9c4a20fbff9ec36615f456cfea274d060b624a09406da5045684ab44dff",
+        "train.py": "5d4623fe64298ed46984530abf8e98965f9039d3ccf5f22120a8b3fa25c4f480"
+      },
+      "commit": "ef9b4ade87cf669aa6c96249ca8b1665d1a2b996",
+      "files": [
+        {
+          "path": "runner/candidates/label-knn/infer.c",
+          "sha": "9f87a18aaa07b1ed7510a7c7909938611f2add5a",
+          "size": 3426,
+          "type": "file"
+        },
+        {
+          "path": "runner/candidates/label-knn/train.py",
+          "sha": "5b0c617fddefff78bdf574a55778e71f07f40a70",
+          "size": 3630,
+          "type": "file"
+        }
+      ],
+      "path": "runner/candidates/label-knn"
+    },
+    {
+      "code": {
+        "infer.c": "2d97a9c4a20fbff9ec36615f456cfea274d060b624a09406da5045684ab44dff",
+        "train.py": "ea98fe9afe804fe4d70069461b356e575cd5007bb15153031af21716bfb749de"
+      },
+      "commit": "8f46c378151ce1317e52261cd02efc00834f3aac",
+      "files": [
+        {
+          "path": "runner/candidates/label-knn/infer.c",
+          "sha": "9f87a18aaa07b1ed7510a7c7909938611f2add5a",
+          "size": 3426,
+          "type": "file"
+        },
+        {
+          "path": "runner/candidates/label-knn/train.py",
+          "sha": "50ca1656e5d7c8e6ee9f875f287c26166c8282a1",
+          "size": 3612,
+          "type": "file"
+        }
+      ],
+      "path": "runner/candidates/label-knn"
+    },
+    {
+      "code": {
+        "infer.c": "b02282d10c0d4e56df82463c206ad5e0d21fb9f6ae579e49460c1755a5c2af9d",
+        "train.py": "316655ae9efb0064c1566332e8c5296c84a45b7ded88dd4abf79396ef1a864b4"
+      },
+      "commit": "cf637e570a304fd0469f4547a6cec060ea0515b1",
+      "files": [
+        {
+          "path": "runner/candidates/sat-walksat/infer.c",
+          "sha": "3d61ab52fefdd7cb41af6b40683d6c7b2b7f4389",
+          "size": 4762,
+          "type": "file"
+        },
+        {
+          "path": "runner/candidates/sat-walksat/train.py",
+          "sha": "01daab26d9b1163379aca98b57ef154f41ea401a",
+          "size": 272,
+          "type": "file"
+        }
+      ],
+      "path": "runner/candidates/sat-walksat"
+    },
+    {
+      "code": {
+        "infer.c": "ca124a440345036f78f2ab58dc7dc6d10d9b9f9e4b06dc089ee277d729945567",
+        "train.py": "316655ae9efb0064c1566332e8c5296c84a45b7ded88dd4abf79396ef1a864b4"
+      },
+      "commit": "9d241eb3401a5d06a10aede86b6a048659e85223",
+      "files": [
+        {
+          "path": "runner/candidates/sat-walksat/infer.c",
+          "sha": "0858dcc71465849a1371926b2c5d1e2d3bb789c2",
+          "size": 4683,
+          "type": "file"
+        },
+        {
+          "path": "runner/candidates/sat-walksat/train.py",
+          "sha": "01daab26d9b1163379aca98b57ef154f41ea401a",
+          "size": 272,
+          "type": "file"
+        }
+      ],
+      "path": "runner/candidates/sat-walksat"
+    },
+    {
+      "code": {
+        "infer.c": "d3c6f9997daa8e0a4d4ea210ac5c49f60ffffc8ef7e66aa0422d09f7d0cbb062",
+        "train.py": "316655ae9efb0064c1566332e8c5296c84a45b7ded88dd4abf79396ef1a864b4"
+      },
+      "commit": "249be529b9f625b7efc0cd739a58b25f470a515b",
+      "files": [
+        {
+          "path": "runner/candidates/sat-walksat/infer.c",
+          "sha": "8a5154a973822d5d206fb4d706c74d5df6df8536",
+          "size": 4528,
+          "type": "file"
+        },
+        {
+          "path": "runner/candidates/sat-walksat/train.py",
+          "sha": "01daab26d9b1163379aca98b57ef154f41ea401a",
+          "size": 272,
+          "type": "file"
+        }
+      ],
+      "path": "runner/candidates/sat-walksat"
+    }
+  ],
+  "new_native_references": 9,
+  "newly_frozen": 3,
+  "population_commit": "eb45f2cf23ebdf751602cb569bf03fe2f516897e",
+  "records": 9,
+  "references_after": 45,
+  "references_before": 36,
+  "source_commit": "c92cceb82ae0dacf123358a9f937862d6a8c872a",
+  "target_rows": 9,
+  "verified_source_blobs": 71
+}
