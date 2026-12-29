@@ -98823,7 +98823,7 @@
    "id": "K599",
    "title": "Paired outside-vs-self comparison of run_one runs in outside_compare.run(), experiment field kept",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-28T22:47:35Z",
@@ -98917,6 +98917,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The item asks for outside records from run_outside.run_one('outside_calibrate', tmpdir), but the diff instead uses run_outside.measure on a new self-record subprocess script that adds subprocess execution, file writes and tempfile use the item did not request, and it also rewrites an existing test."
+     ],
+     "at": "2026-12-29T00:47:51Z",
+     "worker": "tier-claude-haiku-5-5-run52419579315",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #943 not merged: model verdict: reject; model: The item asks for outside records from run_outside.run_one('outside_calibrate', tmpdir), but the diff instead uses run_outside.measure on a new self-record subprocess script that adds subprocess execution, file writes and tempfile use the item did not request, and it also rewrites an existing test",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ]
   },
