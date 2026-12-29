@@ -21,6 +21,8 @@ def check_tool(tool_fn, spec):
     """Run tool_fn on each known answer's input and compare with the spec's expected output. Checks against the spec as
     given (copied first), so a tool that mutates spec["known_answers"] is still graded on the original list."""
     answers = copy.deepcopy(spec.get("known_answers") or [])
+    if not answers:   # no known answers checks nothing: a pass here would let K592 file an unchecked gap
+        return {"pass": False, "failures": [{"case": None, "reason": "spec has no known answers"}]}
     failures = []
     for k, a in enumerate(answers):
         try:

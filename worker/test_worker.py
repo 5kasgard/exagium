@@ -4019,6 +4019,11 @@ class ToolGapCheck(unittest.TestCase):
         self.assertFalse(res["pass"])
         self.assertEqual(res["failures"][0]["expected"], 3)
 
+    def test_spec_without_known_answers_fails(self):
+        import tool_gap as TG
+        res = TG.check_tool(lambda ab: 0, TG.spec_card({"name": "empty"}))
+        self.assertFalse(res["pass"])
+
 
 class FulltextPdfUrl(unittest.TestCase):
     """K357: pure OpenAlex open-access PDF URL picker in fulltext.py."""
