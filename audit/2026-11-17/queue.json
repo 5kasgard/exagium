@@ -101213,7 +101213,7 @@
    "id": "K616",
    "title": "Q93: workflow_verdict rule() returns invalid for malformed rows and fails only on known deploy and idle rows",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-29T03:42:17Z",
@@ -101319,6 +101319,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-29T09:11:45Z",
+     "worker": "tier-claude-haiku-5-5-run52485715494",
+     "result": "tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The changes add a test expecting 'fails' for rule(run()), but the item requires rule(run()) to return 'holds', so the implementation does not meet the specification.",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ]
   },
