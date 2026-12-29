@@ -102303,7 +102303,7 @@
    "id": "K624",
    "title": "Paired runs in outside_compare.run(n): each of 20 calibration no-op runs gives an outside record and the child's own self-report",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-29T07:07:07Z",
@@ -102398,6 +102398,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff changes an existing test (test_stub_rule_is_invalid is renamed and its assertion weakened), which the item explicitly forbade by requiring the existing tests to stay unchanged."
+     ],
+     "at": "2026-12-29T13:16:19Z",
+     "worker": "tier-claude-haiku-5-5-run52528441114",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #972 not merged: model verdict: reject; model: The diff changes an existing test (test_stub_rule_is_invalid is renamed and its assertion weakened), which the item explicitly forbade by requiring the existing tests to stay unchanged.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ]
   },
