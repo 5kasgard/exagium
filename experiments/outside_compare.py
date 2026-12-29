@@ -64,6 +64,8 @@ def pair_runs(outside_recs, self_recs):
     return {"pairs": pairs, "agree_share": (agreed / len(pairs)) if pairs else None, "missing": missing}
 
 MIN_PAIRS = 20
+AGREE_MIN = 0.9   # the agreed threshold: at least 90% of pairs must agree
+META = {"experiment": "outside_compare"}   # the sub-item's metadata
 OVERHEAD_LIMIT_S = 0.01 * 180   # 1% of the 180 s run: 1.8 s
 NOT_BUILT = "telemetry-off runner not built"
 
@@ -90,7 +92,7 @@ def run(n=20, bare_argv=BARE_ARGV):
         effect = round(on_med - off_med, 6)
         cost = round(sum(b - a for a, b in zip(off, on)) / n, 6)
         reason = None
-    return {"experiment": "outside_compare", "pairs": [],
+    return {**META, "pairs": [],
             "calibration": None, "calibration_reason": "no calibration record attached to this result",
             "telemetry_off_median_s": off_med, "telemetry_on_median_s": on_med,
             "observer_effect": effect, "observer_effect_reason": reason,
@@ -111,6 +113,8 @@ def rule(r):
                 why = (rec.get("reasons") or {}).get(k) or (pair.get("reasons") or {}).get(k)
                 if not _num(rec.get(k)) and not why:
                     return {"verdict": "fails", "why": f"pair {i}: {name} {k} is missing with no reason"}
+    if share < AGREE_MIN:
+        return {"verdict": "fails", "why": f"agreement share {share} is below the agreed {AGREE_MIN} of {len(pairs)} pairs"}
     overhead = (r.get("calibration") or {}).get("overhead_wall_s_p50")
     if not _num(overhead):
         return {"verdict": "fails", "why": f"overhead unknown: {r.get('calibration_reason') or 'no calibration record'}"}

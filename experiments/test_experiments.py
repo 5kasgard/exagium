@@ -3341,6 +3341,15 @@ class OutsideCompare(unittest.TestCase):
             self.assertIsInstance(r[k], (int, float))
         self.assertAlmostEqual(r["observer_effect"], r["telemetry_on_median_s"] - r["telemetry_off_median_s"], places=5)
 
+    def test_verdict_on_pair_count_and_agreement(self):
+        import outside_compare as m
+        self.assertEqual(m.run(n=1, bare_argv=["python3", "-I", "-c", "pass"])["experiment"], "outside_compare")
+        good = {"wall_s": 1.0, "self_cpu_user_s": 0.5, "self_cpu_system_s": 0.1}
+        out = {"wall_s": 1.2, "user_s": 0.6, "sys_s": 0.2}
+        cal = {"overhead_wall_s_p50": 1.0}
+        self.assertEqual(m.rule({"pairs": [{"self": dict(good), "outside": dict(out)}] * 19, "calibration": cal})["verdict"], "invalid")
+        self.assertEqual(m.rule({"pairs": [{"self": dict(good), "outside": dict(out)}] * 20, "calibration": cal})["verdict"], "holds")
+
 
 if __name__ == "__main__":
     unittest.main()
