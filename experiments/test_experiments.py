@@ -3245,6 +3245,18 @@ class OutsideCalibrate(unittest.TestCase):
 
 
 class OutsideCompare(unittest.TestCase):
+    def test_run_one_wrapper_records(self):
+        import run_outside
+        with tempfile.TemporaryDirectory() as tmp:
+            r = run_outside.run_one("no_such_experiment", tmp)
+            self.assertNotEqual(r["exit_code"], 0)
+            self.assertIsInstance(r["wall_s"], (int, float))
+            self.assertIsNone(r["signal"])
+            self.assertEqual(r["reasons"]["signal"], "not signalled")
+            r = run_outside.run_one("source_domain_credibility", tmp)
+            self.assertIsInstance(r["user_s"], (int, float))
+            self.assertIsInstance(r["sys_s"], (int, float))
+
     def test_key_names_are_telemetry_s(self):
         import outside_compare as m
         for k in m.SELF_KEYS:

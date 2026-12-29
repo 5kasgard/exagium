@@ -43,11 +43,17 @@ def measure(argv, timeout_s):
         r["reasons"]["exit_code"] = "killed by signal"
     else:
         r["exit_code"] = os.WEXITSTATUS(status)
+        r["reasons"]["signal"] = "not signalled"
     if ru is None:
         r["reasons"].update(user_s="no wait4", sys_s="no wait4", peak_rss_kb="no wait4")
     else:
         r.update(user_s=round(ru.ru_utime, 6), sys_s=round(ru.ru_stime, 6), peak_rss_kb=ru.ru_maxrss)
     return r
+
+
+def run_one(name, out_dir, timeout_s=600):
+    """One experiment run by run_one.py as a measured child; the record is measure()'s, unchanged."""
+    return measure(["python3", "-I", "experiments/run_one.py", name, out_dir], timeout_s)
 
 
 def run():
