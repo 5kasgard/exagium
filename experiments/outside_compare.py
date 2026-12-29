@@ -1,7 +1,9 @@
 """Agreement between a run's own telemetry (run_one.Telemetry) and the outside measurement of the same run (run_outside.measure).
 agree() is a pure function; no experiment is run from here (K559)."""
 from statistics import median
+import json
 import os
+import tempfile
 import run_outside
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -69,28 +71,59 @@ NOT_BUILT = "telemetry-off runner not built"
 
 
 BARE_ARGV = ["python3", "-I", "-c", "pass"]
+SELF_WRITE = ("import subprocess, sys, json\nsys.path.insert(0, %r)\nimport run_one\n"
+              "t = run_one.Telemetry()\nt.start()\nsubprocess.run(%r)\njson.dump(t.stop('returned'), open(%r, 'w'))\n")
+
+
+def _self_report(path):
+    """The child's Telemetry fields from its file; each unreadable one is null with a reason, never 0."""
+    try:
+        with open(path) as f:
+            rec = json.load(f)
+        if not isinstance(rec, dict):
+            raise ValueError("not an object")
+    except (OSError, ValueError) as e:
+        why = f"self-report unreadable: {type(e).__name__}"
+        return {**{k: None for k in SELF_KEYS}, "reasons": {k: why for k in SELF_KEYS}}
+    got = rec.get("unavailable") or {}
+    out = {k: rec.get(k) if _num(rec.get(k)) else None for k in SELF_KEYS}
+    out["reasons"] = {k: got.get(k) or "field missing from self-report" for k in SELF_KEYS if out[k] is None}
+    return out
+
+
+def _pairs(n, measure):
+    """n runs of the no-op under the wrapper: the outside record and the child's own self-report for each."""
+    pairs = []
+    for _ in range(n):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "telemetry.json")
+            outside = measure(["python3", "-I", "-c", SELF_WRITE % (HERE, BARE_ARGV, path)], 30)
+            pairs.append({"outside": outside, "self": _self_report(path)})
+    return pairs
 WRAPPED = ("import subprocess, sys\nsys.path.insert(0, %r)\nimport run_one\n"
            "t = run_one.Telemetry()\nt.start()\nsubprocess.run(%r)\nt.stop('returned')\n")
 
 
-def _arm(argv, n):
+def _arm(argv, n, measure):
     """(walls, median of the n outside wall_s readings); the median is None unless every reading is numeric."""
-    walls = [run_outside.measure(argv, 30)["wall_s"] for _ in range(n)]
+    walls = [measure(argv, 30)["wall_s"] for _ in range(n)]
     ok = [w for w in walls if _num(w)]
     return walls, (median(ok) if len(ok) == n else None)
 
 
-def run(n=20, bare_argv=BARE_ARGV):
+def run(n=20, bare_argv=BARE_ARGV, measure_fn=None):
+    measure = measure_fn or run_outside.measure   # looked up at call time
     bare_argv = list(bare_argv)
-    off, off_med = _arm(bare_argv, n)
-    on, on_med = _arm(["python3", "-I", "-c", WRAPPED % (HERE, bare_argv)], n)
+    pairs = _pairs(n, measure)
+    off, off_med = _arm(bare_argv, n, measure)
+    on, on_med = _arm(["python3", "-I", "-c", WRAPPED % (HERE, bare_argv)], n, measure)
     if off_med is None or on_med is None:
         effect, cost, reason = None, None, "an outside wall_s reading was unreadable in one arm"
     else:
         effect = round(on_med - off_med, 6)
         cost = round(sum(b - a for a, b in zip(off, on)) / n, 6)
         reason = None
-    return {"experiment": "outside_compare", "pairs": [],
+    return {"experiment": "outside_compare", "pairs": pairs,
             "calibration": None, "calibration_reason": "no calibration record attached to this result",
             "telemetry_off_median_s": off_med, "telemetry_on_median_s": on_med,
             "observer_effect": effect, "observer_effect_reason": reason,

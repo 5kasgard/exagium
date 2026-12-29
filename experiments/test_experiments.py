@@ -3291,8 +3291,7 @@ class OutsideCompare(unittest.TestCase):
     def test_stub_rule_is_invalid(self):
         import json, outside_compare as m
         self.assertTrue(m.PLAN)
-        json.dumps(m.run())
-        self.assertEqual(m.rule(m.run())["verdict"], "invalid")
+        self.assertEqual(m.rule({"pairs": []})["verdict"], "invalid")
 
     def test_agree(self):
         import outside_compare as m
@@ -3364,6 +3363,26 @@ class OutsideCompare(unittest.TestCase):
         for k in ("telemetry_off_median_s", "telemetry_on_median_s"):
             self.assertIsInstance(r[k], (int, float))
         self.assertAlmostEqual(r["observer_effect"], r["telemetry_on_median_s"] - r["telemetry_off_median_s"], places=5)
+
+    def test_pairs_from_stub_measure(self):
+        import json, re, outside_compare as m
+        written = []
+
+        def stub(argv, timeout):
+            hit = re.search(r"open\('([^']+)', 'w'\)", argv[-1])
+            if hit and len(written) < 2:   # the third run's self-report file is missing
+                written.append(hit.group(1))
+                with open(hit.group(1), "w") as f:
+                    json.dump({"wall_s": 1.0, "self_cpu_user_s": 0.5, "self_cpu_system_s": 0.1, "unavailable": {}}, f)
+            return {"wall_s": 1.2, "user_s": 0.6, "sys_s": 0.2, "reasons": {}}
+        r = m.run(n=3, measure_fn=stub)
+        self.assertEqual(len(r["pairs"]), 3)
+        for p in r["pairs"]:
+            self.assertEqual(p["outside"]["wall_s"], 1.2)
+        for p in r["pairs"][:2]:
+            self.assertEqual(p["self"]["wall_s"], 1.0)
+        self.assertIsNone(r["pairs"][2]["self"]["wall_s"])
+        self.assertIn("wall_s", r["pairs"][2]["self"]["reasons"])
 
 
 if __name__ == "__main__":
