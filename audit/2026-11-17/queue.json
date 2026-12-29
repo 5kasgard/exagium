@@ -101205,7 +101205,7 @@
    "id": "K616",
    "title": "Q93: workflow_verdict rule() returns invalid for malformed rows and fails only on known deploy and idle rows",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-29T03:42:17Z",
@@ -101276,6 +101276,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: rule() validates and re-derives from the module-level ROWS instead of the rows run() returns, as the item requires; the added test asserts rule(run()) is 'fails' on a-deploy.yml where the item requires 'holds'; and the diff does not match the requested single malformed-dict test plus single holds test."
+     ],
+     "at": "2026-12-29T07:01:06Z",
+     "worker": "tier-claude-haiku-5-5-run52468956090",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #964 not merged: model verdict: reject; model: rule() validates and re-derives from the module-level ROWS instead of the rows run() returns, as the item requires; the added test asserts rule(run()) is 'fails' on a-deploy.yml where the item requires 'holds'; and the diff does not match the requested single malformed-dict test plus single holds ",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ]
   },
