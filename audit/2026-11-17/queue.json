@@ -100440,7 +100440,7 @@
    "id": "K611",
    "title": "Give outside_compare its experiment verdict: rule() on the 20 paired runs of run()",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-29T02:42:44Z",
@@ -100517,8 +100517,19 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-29T06:01:47Z",
+     "worker": "worker-52460506177",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
-   ]
+   ],
+   "claimed_by": "worker-52460506177",
+   "claimed_at": "2026-12-29T06:01:47Z",
+   "lease_until": "2026-12-29T08:01:47Z"
   },
   {
    "id": "K612",
