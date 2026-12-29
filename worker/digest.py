@@ -318,6 +318,16 @@ def cost_per_accepted(rows):
     return out
 
 
+def claude_tokens_per_landed(rows, pool_key, pool, token_keys, landed_key):
+    """K618: per pool, tokens summed over the pool's landed rows divided by the count of those rows
+    (None when the pool has no landed row). Takes plain rows; the caller passes every key name and the
+    pool label, so no field name or label is guessed. Reads no file and makes no call."""
+    landed = [r for r in rows if r.get(pool_key) == pool and r.get(landed_key)]
+    if not landed:
+        return None
+    return float(sum(sum(r[k] for k in token_keys) for r in landed) / len(landed))
+
+
 def flag(summary):
     out = []
     for s in re.split(r"(?<=[.!?])\s+", summary or ""):
