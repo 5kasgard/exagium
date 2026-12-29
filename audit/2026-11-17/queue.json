@@ -100168,7 +100168,7 @@
    "id": "K609",
    "title": "Experiment: per-item agreement of the emitted C student with the optdigits teacher on dev",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P19",
    "generated_at": "2026-12-29T02:42:44Z",
@@ -100307,6 +100307,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T06:05:29Z",
+     "worker": "drain-script-run52460753364",
+     "result": "closed by rule: failed sub-item of P19 (parent live); last: tier (claude-haiku-5-5): PR #958 not merged: model verdict: reject; model: The diff mostly matches the item, but run() calls DO._ensure_numpy() and DO._ensure_valgrind(), whose behavior is not shown and may install packages over the network, which the item did not ask for; the training subprocess and temp-directory cleanup are also not ex",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -100314,7 +100322,7 @@
    "id": "K610",
    "title": "Paired outside vs self-report runs of the calibration no-op in outside_compare.run(n)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-29T02:42:44Z",
@@ -100433,6 +100441,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T06:05:29Z",
+     "worker": "drain-script-run52460753364",
+     "result": "closed by rule: failed sub-item of Q105 (parent live); last: tier (claude-haiku-5-5): PR #961 not merged: model verdict: reject; model: The diff never reads the child's own run_one.Telemetry reading as the item requires; it hardcodes every self side to null, and it also modifies the existing test_stub_rule_is_invalid, which the item forbids.; parked for a smaller split",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -100692,7 +100708,7 @@
    "id": "K613",
    "title": "Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-29T02:42:44Z",
@@ -100804,6 +100820,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T06:05:29Z",
+     "worker": "drain-script-run52460753364",
+     "result": "closed by rule: failed sub-item of G7 (parent live); last: tier (claude-haiku-5-5): PR #957 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The item asks to update the existing Digest test that counted moves from commit subjects, but the diff only adds new tests and leaves that test untouched, and it shows no removal ",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
