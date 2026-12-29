@@ -19,6 +19,65 @@ from worker import provenance  # noqa: E402
 
 
 class TestProvenance(unittest.TestCase):
+    def test_process_formulation_changes_procedure_when_catalogue_changes(self):
+        from worker import process_formulation as pf, repo_index as ri
+        sources = {"worker/a.py": b"pass", "worker/b.py": b"pass",
+                   "worker/test_a.py": b"from worker import a"}
+        claims = b'{"untested":["worker/a.py","worker/b.py"]}'
+        expected = {"kind": "contradictions", "paths": {"worker/a.py": ["worker/test_a.py"]}}
+        verify = lambda raw: json.loads(raw) == expected
+        rank = lambda recipe: len(recipe["steps"])
+        limits = dict(max_bytes=50000, max_states=40, max_events=40)
+        roots = ri.reference_process_inputs(claims, sources)
+        bulk = ri.reference_process_operators()
+        spec = [{"operator": op.name, "revision": op.revision}
+                for op in bulk if op.name != "bulk-read"]
+        incremental = pf.select_operators(bulk, json.loads(json.dumps(spec)))
+        with self.assertRaisesRegex(ValueError, "unavailable or changed"):
+            pf.select_operators(bulk, [{"operator": "unknown", "revision": "v1"}])
+        results = []
+        for ops in (bulk, incremental):
+            search = ri.formulate_reference_process(
+                claims, sources, verify, rank, operators=ops, max_probes=5000, **limits)
+            self.assertEqual(search["status"], "saturated")
+            recipe = search["recipes"][0]
+            self.assertEqual(json.loads(pf.replay(recipe, roots, ops, verify, **limits)), expected)
+            results.append(recipe)
+        self.assertEqual(len(results[0]["steps"]), 4)
+        self.assertEqual(len(results[1]["steps"]), 6)
+        with self.assertRaisesRegex(ValueError, "unavailable or changed"):
+            pf.replay(results[0], roots, incremental, verify, **limits)
+        from dataclasses import replace
+        changed = [replace(op, revision="different") for op in bulk]
+        with self.assertRaisesRegex(ValueError, "unavailable or changed"):
+            pf.replay(results[0], roots, changed, verify, **limits)
+        changed_roots = ri.reference_process_inputs(claims, dict(sources, **{"worker/test_a.py": b"pass"}))
+        with self.assertRaisesRegex(ValueError, "input scope"):
+            pf.replay(results[0], changed_roots, bulk, verify, **limits)
+        with self.assertRaisesRegex(ValueError, "independent verification"):
+            pf.replay(results[0], changed_roots, bulk, verify, exact=False, **limits)
+        empty = pf.formulate(roots, bulk, verify, rank, max_probes=0, **limits)
+        self.assertEqual((empty["status"], empty["recipes"]), ("probe_budget", []))
+        tiny = pf.formulate(roots, bulk, verify, rank, max_probes=100,
+                            max_bytes=sum(map(len, roots)), max_states=40, max_events=40)
+        self.assertEqual((tiny["status"], tiny["recipes"]), ("retention_budget", []))
+
+    def test_process_formulation_ordered_multi_input_and_new_scope(self):
+        from worker import process_formulation as pf
+        ops = [pf.Operator("join", "v1", 2, lambda d: d[0] != d[1], lambda d: b"".join(d))]
+        limits = dict(max_bytes=20, max_states=10, max_events=10)
+        verify = lambda raw: raw == b"ba"
+        search = pf.formulate((b"a", b"b"), ops, verify, lambda r: len(r["steps"]),
+                              max_probes=10, **limits)
+        recipe = search["recipes"][0]
+        self.assertEqual(recipe["steps"][0]["inputs"], [1, 0])
+        self.assertEqual(pf.replay(recipe, (b"c", b"d"), ops, lambda x: x == b"dc",
+                                   exact=False, **limits), b"dc")
+        tampered = json.loads(json.dumps(recipe))
+        tampered["steps"][0]["inputs"] = [-1, 0]
+        with self.assertRaisesRegex(ValueError, "invalid recipe input"):
+            pf.replay(tampered, (b"a", b"b"), ops, verify, **limits)
+
     def _fixture(self):
         queue = {
             "items": [

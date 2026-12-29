@@ -1,0 +1,276 @@
+{
+  "cases": {
+    "bulk_available": {
+      "catalogue_specification": [
+        {
+          "operator": "compare",
+          "revision": "36354c789efb449ee7336f8a8979a77f261e69d931010253a63d9188213596fa"
+        },
+        {
+          "operator": "link",
+          "revision": "36354c789efb449ee7336f8a8979a77f261e69d931010253a63d9188213596fa"
+        },
+        {
+          "operator": "incremental-read",
+          "revision": "36354c789efb449ee7336f8a8979a77f261e69d931010253a63d9188213596fa"
+        },
+        {
+          "operator": "extract-claims",
+          "revision": "36354c789efb449ee7336f8a8979a77f261e69d931010253a63d9188213596fa"
+        },
+        {
+          "operator": "bulk-read",
+          "revision": "36354c789efb449ee7336f8a8979a77f261e69d931010253a63d9188213596fa"
+        }
+      ],
+      "limits": {
+        "max_bytes": 42262752,
+        "max_events": 48,
+        "max_probes": 11520,
+        "max_states": 48
+      },
+      "search": {
+        "calls": 13,
+        "probes": 252,
+        "recipes": [
+          {
+            "output": 5,
+            "roots": [
+              "00f4524791bf5c688a6a1e2290b8d00e030294fc04ab0c7dd969706d2855acd2",
+              "d8daae3a46b3d520cbc8b95995ffd560f08831184e23b022c3241487a0506ab4"
+            ],
+            "sha256": "169051abf31301dd6dd7ed72e6f469f479fd8f4a1f51d305afd90f3943ccdb25",
+            "steps": [
+              {
+                "inputs": [
+                  0
+                ],
+                "operator": "extract-claims",
+                "revision": "36354c789efb449ee7336f8a8979a77f261e69d931010253a63d9188213596fa"
+              },
+              {
+                "inputs": [
+                  1
+                ],
+                "operator": "bulk-read",
+                "revision": "36354c789efb449ee7336f8a8979a77f261e69d931010253a63d9188213596fa"
+              },
+              {
+                "inputs": [
+                  3
+                ],
+                "operator": "link",
+                "revision": "36354c789efb449ee7336f8a8979a77f261e69d931010253a63d9188213596fa"
+              },
+              {
+                "inputs": [
+                  2,
+                  4
+                ],
+                "operator": "compare",
+                "revision": "36354c789efb449ee7336f8a8979a77f261e69d931010253a63d9188213596fa"
+              }
+            ]
+          }
+        ],
+        "retained_bytes": 3733748,
+        "states": 15,
+        "status": "saturated"
+      },
+      "verified_output": {
+        "kind": "contradictions",
+        "paths": {
+          "worker/admission_probe.py": [
+            "worker/test_provenance.py"
+          ],
+          "worker/shadow_sched.py": [
+            "worker/test_worker.py"
+          ],
+          "worker/source_ledger.py": [
+            "worker/test_worker.py"
+          ],
+          "worker/state_session.py": [
+            "worker/test_provenance.py"
+          ]
+        }
+      }
+    },
+    "bulk_removed": {
+      "catalogue_specification": [
+        {
+          "operator": "compare",
+          "revision": "36354c789efb449ee7336f8a8979a77f261e69d931010253a63d9188213596fa"
+        },
+        {
+          "operator": "link",
+          "revision": "36354c789efb449ee7336f8a8979a77f261e69d931010253a63d9188213596fa"
+        },
+        {
+          "operator": "incremental-read",
+          "revision": "36354c789efb449ee7336f8a8979a77f261e69d931010253a63d9188213596fa"
+        },
+        {
+          "operator": "extract-claims",
+          "revision": "36354c789efb449ee7336f8a8979a77f261e69d931010253a63d9188213596fa"
+        }
+      ],
+      "limits": {
+        "max_bytes": 39621330,
+        "max_events": 45,
+        "max_probes": 8100,
+        "max_states": 45
+      },
+      "search": {
+        "calls": 12,
+        "probes": 238,
+        "recipes": [
+          {
+            "output": 13,
+            "roots": [
+              "00f4524791bf5c688a6a1e2290b8d00e030294fc04ab0c7dd969706d2855acd2",
+              "d8daae3a46b3d520cbc8b95995ffd560f08831184e23b022c3241487a0506ab4"
+            ],
+            "sha256": "169051abf31301dd6dd7ed72e6f469f479fd8f4a1f51d305afd90f3943ccdb25",
+            "steps": [
+              {
+                "inputs": [
+                  1
+                ],
+                "operator": "incremental-read",
+                "revision": "36354c789efb449ee7336f8a8979a77f261e69d931010253a63d9188213596fa"
+              },
+              {
+                "inputs": [
+                  0
+                ],
+                "operator": "extract-claims",
+                "revision": "36354c789efb449ee7336f8a8979a77f261e69d931010253a63d9188213596fa"
+              },
+              {
+                "inputs": [
+                  2
+                ],
+                "operator": "incremental-read",
+                "revision": "36354c789efb449ee7336f8a8979a77f261e69d931010253a63d9188213596fa"
+              },
+              {
+                "inputs": [
+                  4
+                ],
+                "operator": "incremental-read",
+                "revision": "36354c789efb449ee7336f8a8979a77f261e69d931010253a63d9188213596fa"
+              },
+              {
+                "inputs": [
+                  5
+                ],
+                "operator": "incremental-read",
+                "revision": "36354c789efb449ee7336f8a8979a77f261e69d931010253a63d9188213596fa"
+              },
+              {
+                "inputs": [
+                  6
+                ],
+                "operator": "incremental-read",
+                "revision": "36354c789efb449ee7336f8a8979a77f261e69d931010253a63d9188213596fa"
+              },
+              {
+                "inputs": [
+                  7
+                ],
+                "operator": "incremental-read",
+                "revision": "36354c789efb449ee7336f8a8979a77f261e69d931010253a63d9188213596fa"
+              },
+              {
+                "inputs": [
+                  8
+                ],
+                "operator": "incremental-read",
+                "revision": "36354c789efb449ee7336f8a8979a77f261e69d931010253a63d9188213596fa"
+              },
+              {
+                "inputs": [
+                  9
+                ],
+                "operator": "incremental-read",
+                "revision": "36354c789efb449ee7336f8a8979a77f261e69d931010253a63d9188213596fa"
+              },
+              {
+                "inputs": [
+                  10
+                ],
+                "operator": "incremental-read",
+                "revision": "36354c789efb449ee7336f8a8979a77f261e69d931010253a63d9188213596fa"
+              },
+              {
+                "inputs": [
+                  11
+                ],
+                "operator": "link",
+                "revision": "36354c789efb449ee7336f8a8979a77f261e69d931010253a63d9188213596fa"
+              },
+              {
+                "inputs": [
+                  3,
+                  12
+                ],
+                "operator": "compare",
+                "revision": "36354c789efb449ee7336f8a8979a77f261e69d931010253a63d9188213596fa"
+              }
+            ]
+          }
+        ],
+        "retained_bytes": 3733748,
+        "states": 14,
+        "status": "saturated"
+      },
+      "verified_output": {
+        "kind": "contradictions",
+        "paths": {
+          "worker/admission_probe.py": [
+            "worker/test_provenance.py"
+          ],
+          "worker/shadow_sched.py": [
+            "worker/test_worker.py"
+          ],
+          "worker/source_ledger.py": [
+            "worker/test_worker.py"
+          ],
+          "worker/state_session.py": [
+            "worker/test_provenance.py"
+          ]
+        }
+      }
+    }
+  },
+  "claims_blob": "4cabaf1a7a75290db346e1ace5f374730268fb5b",
+  "independent_expected": {
+    "kind": "contradictions",
+    "paths": {
+      "worker/admission_probe.py": [
+        "worker/test_provenance.py"
+      ],
+      "worker/shadow_sched.py": [
+        "worker/test_worker.py"
+      ],
+      "worker/source_ledger.py": [
+        "worker/test_worker.py"
+      ],
+      "worker/state_session.py": [
+        "worker/test_provenance.py"
+      ]
+    }
+  },
+  "source_blobs": {
+    "worker/admission_probe.py": "de4972af8c9603bc891293e785851e44f84761c4",
+    "worker/note.py": "d9a36b609df912aaad669ee5e279f348c2c77554",
+    "worker/pick_arm.py": "0e7f000e72daa97ab68e2f4200cb722bb5778b78",
+    "worker/shadow_sched.py": "784a2c319947f74b9fbf27cfbbff77c2b53c5a21",
+    "worker/source_ledger.py": "53104a769fbafe2b064b8426a95b2d8e4a4b336e",
+    "worker/spine.py": "fa1baeb38c63ea7f32d3f5a131b00dda7a749d58",
+    "worker/state_session.py": "df9a44095e80609434d09ca59eda14acb7a213a9",
+    "worker/test_provenance.py": "ef5d6bd64f76c9e4d224bbb2e5a505664b3a97aa",
+    "worker/test_worker.py": "fde4b45a9bd9d4afe2c8ef18659dfbe09646df09"
+  },
+  "source_commit": "eb45f2cf23ebdf751602cb569bf03fe2f516897e"
+}

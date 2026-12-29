@@ -148,6 +148,79 @@ def link_test_imports(mods):
 
 
 
+def reference_process_inputs(claims, sources):
+    """Encode a prior untested-list record and explicit path-to-source-byte scope."""
+    import base64
+    def encode(value):
+        return json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+    return (encode({"kind": "claim-record", "record": json.loads(claims)}),
+            encode({"kind": "source-bundle", "sources": [
+                [path, base64.b64encode(raw).decode("ascii")] for path, raw in sorted(sources.items())]}))
+
+
+def reference_process_operators():
+    """Trusted lexical-reference operations; callers can replace or omit any operator."""
+    import base64
+    if __package__:
+        from .process_formulation import Operator
+    else:
+        from process_formulation import Operator
+    with open(__file__, "rb") as f:
+        revision = hashlib.sha256(f.read()).hexdigest()
+
+    def encode(value):
+        return json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+
+    def kinds(*expected):
+        return lambda data: tuple(json.loads(x).get("kind") for x in data) == expected
+
+    def claims(data):
+        return encode({"kind": "claims", "paths": sorted(set(json.loads(data[0])["record"]["untested"]))})
+
+    def parse(entry):
+        path, raw = entry
+        return {"path": path, "import_refs": import_refs(ast.parse(base64.b64decode(raw)), path)}
+
+    def bulk_read(data):
+        return encode({"kind": "parsed", "modules": [parse(x) for x in json.loads(data[0])["sources"]]})
+
+    def increment(data):
+        state = json.loads(data[0])
+        pending = state["sources"]
+        modules = state.get("modules", []) + ([parse(pending[0])] if pending else [])
+        if len(pending) <= 1:
+            return encode({"kind": "parsed", "modules": modules})
+        return encode({"kind": "partial", "sources": pending[1:], "modules": modules})
+
+    def link(data):
+        modules = link_test_imports(json.loads(data[0])["modules"])
+        return encode({"kind": "references", "paths": {m["path"]: m["tested_by"] for m in modules}})
+
+    def compare(data):
+        claimed = json.loads(data[0])["paths"]
+        refs = json.loads(data[1])["paths"]
+        return encode({"kind": "contradictions", "paths": {p: refs[p] for p in claimed if refs.get(p)}})
+
+    ops = [
+        Operator("compare", revision, 2, kinds("claims", "references"), compare),
+        Operator("link", revision, 1, kinds("parsed"), link),
+        Operator("incremental-read", revision, 1,
+                 lambda data: json.loads(data[0]).get("kind") in ("source-bundle", "partial"), increment),
+        Operator("extract-claims", revision, 1, kinds("claim-record"), claims),
+        Operator("bulk-read", revision, 1, kinds("source-bundle"), bulk_read),
+    ]
+    return ops
+
+
+def formulate_reference_process(claims, sources, verify, rank, *, operators, **limits):
+    """Formulate a lexical-reference audit from a caller-supplied operation catalogue and goal."""
+    if __package__:
+        from .process_formulation import formulate
+    else:
+        from process_formulation import formulate
+    return formulate(reference_process_inputs(claims, sources), operators, verify, rank, **limits)
+
+
 def documents(mods, include_members=False):
     """Historical rank input by default; callers can opt into method-level terms."""
     return {m["path"]: words(m["path"] + " " + m["doc"] + " " + " ".join(
