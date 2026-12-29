@@ -100456,7 +100456,7 @@
    "id": "K611",
    "title": "Give outside_compare its experiment verdict: rule() on the 20 paired runs of run()",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-29T02:42:44Z",
@@ -100541,11 +100541,26 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/962",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52460506177",
+     "edits": 4,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-52460506177",
+     "at": "2026-12-29T06:13:20Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-52460506177",
-   "claimed_at": "2026-12-29T06:01:47Z",
-   "lease_until": "2026-12-29T08:01:47Z"
+   ]
   },
   {
    "id": "K612",
