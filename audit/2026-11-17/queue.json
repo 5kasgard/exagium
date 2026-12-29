@@ -102564,7 +102564,7 @@
    "id": "K627",
    "title": "Run experiment distill_adult (P19)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P19",
    "generated_at": "2026-12-29T09:53:38Z",
@@ -102586,7 +102586,24 @@
    "blocked_by": [
     "K626"
    ],
-   "batch": "B9"
+   "batch": "B9",
+   "runs": [
+    {
+     "derived_from": [
+      {
+       "item": "K626",
+       "ordinal": 0,
+       "sha256": "bcf319a70cfb5e4aa4f941a4e01114f92ba55bd01a9bd7df2c36803cfb408a6f"
+      }
+     ],
+     "at": "2026-12-29T09:53:48Z",
+     "worker": "generator-run52494928851",
+     "result": "derived decision: source code gate accepted",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K628",
