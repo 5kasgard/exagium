@@ -302,6 +302,22 @@ def loop_metrics(q, since, ledgers):
             f"after nothing but calls without an answer or runs that died: {share(retry_yield(q, fortnight, False))} (before: 9, 0.11, 0.00)"]
 
 
+def moves_from_runs(runs, since):
+    """(moves, lease expiries) counted from run records. Keys and values as the run-record writer in runner/run.py
+    writes them: keys 'at', 'worker', 'outcome', 'lost_lease'; outcome values 'claim', 'merged', 'failed',
+    'guard_blocked', 'pr'; 'at' is ISO UTC text, so string comparison with `since` is enough. A claim is not a
+    move (P37b, as metrics() above already treats it); a run with lost_lease is a lease expiry."""
+    moves = expired = 0
+    for r in runs:
+        if str(r.get("at") or "") < since:
+            continue
+        if r.get("lost_lease"):
+            expired += 1
+        if r.get("outcome") != "claim":
+            moves += 1
+    return moves, expired
+
+
 def cost_per_accepted(rows):
     """K490: per pool, the total usd, the count of accepted rows, and usd per accepted item (None when none was accepted).
     Takes plain rows {'pool', 'usd', 'accepted'}; reads no file and makes no call. Sorted by pool name."""

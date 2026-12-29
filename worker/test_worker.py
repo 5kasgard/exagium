@@ -4170,6 +4170,19 @@ class NoHumanTrend(unittest.TestCase):
         ])
 
 
+class MovesFromRuns(unittest.TestCase):
+    """K632: (moves, lease expiries) from run records, with the exact keys and values runner/run.py's run-record
+    writer uses (at, worker, outcome, lost_lease; outcomes claim/merged/failed/guard_blocked/pr; at ISO UTC)."""
+
+    def test_move_expiry_and_before_window(self):
+        runs = [
+            {"at": "2026-12-29T12:00:00Z", "worker": "worker-1", "outcome": "merged", "lost_lease": False},
+            {"at": "2026-12-29T13:00:00Z", "worker": "worker-2", "outcome": "claim", "lost_lease": True},
+            {"at": "2026-12-29T01:00:00Z", "worker": "worker-3", "outcome": "failed", "lost_lease": False},
+        ]
+        self.assertEqual(digest.moves_from_runs(runs, "2026-12-29T10:00:00Z"), (1, 1))
+
+
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)
