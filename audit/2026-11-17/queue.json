@@ -103676,7 +103676,7 @@
    "id": "K637",
    "title": "Canary 3: main finds E1-E5 lines by content tokens, not LINES",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-29T18:03:40Z",
@@ -103744,16 +103744,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52585830066",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52585830066",
+     "edits": 0,
+     "kind": "rejected",
+     "why": [
+      "reviewer: reject: The change introduces use of line_for without defining it, breaking execution and failing the new test."
+     ],
+     "worker": "worker-52585830066",
+     "at": "2026-12-29T18:48:29Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.984
    },
    "work_types_key": "098693ec879df04f",
-   "work_types_at": "2026-12-29T18:03:54Z",
-   "claimed_by": "worker-52585830066",
-   "claimed_at": "2026-12-29T18:29:19Z",
-   "lease_until": "2026-12-29T20:29:19Z"
+   "work_types_at": "2026-12-29T18:03:54Z"
   }
  ],
  "batches": [
