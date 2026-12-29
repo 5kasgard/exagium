@@ -1,0 +1,53 @@
+{
+ "name": "prop-52435901868-1",
+ "task": "anomaly",
+ "model": "nvidia/nemotron-3.5-super-vl:free",
+ "extracted": false,
+ "extract": "not extracted: cut off by the model's output limit; missing block(s): hypothesis, python, c",
+ "reproduced": false,
+ "valid": false,
+ "beats_linear": false,
+ "arm": "history",
+ "assignment": {
+  "arm": "history",
+  "history_sha256": "471590d3ad7c310ae9db558408043e6dc153f37b207baf3bc79af18c97b0eecb",
+  "policy": "history-trial 2026-12-25"
+ },
+ "attempts": [
+  {
+   "model": "z-ai/glm-5.3-flash",
+   "status": 504,
+   "latency_s": 302.13,
+   "usage": null
+  },
+  {
+   "model": "nvidia/nemotron-3.5-super-vl:free",
+   "status": 200,
+   "latency_s": 295.09,
+   "usage": {
+    "prompt_tokens": 5222,
+    "completion_tokens": 16000,
+    "total_tokens": 21222,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0,
+     "upstream_inference_prompt_cost": 0,
+     "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 16000,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   }
+  }
+ ],
+ "n_attempts": 2
+}

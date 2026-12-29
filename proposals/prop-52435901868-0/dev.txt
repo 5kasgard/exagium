@@ -1,0 +1,15 @@
+FAILED: prop-52435901868-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 96, in <module>
+    main()
+  File "/w/train.py", line 68, in main
+    F = features(X)
+        ^^^^^^^^^^^
+  File "/w/train.py", line 34, in features
+    hf = v - np.convolve(np.eye(d), np.ones(5) / 5.0)[::1, :][:, :d] @ v.T  # placeholder, replaced below
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/_core/numeric.py", line 898, in convolve
+    return multiarray.correlate(a, v[::-1], mode)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: object too deep for desired array
+
