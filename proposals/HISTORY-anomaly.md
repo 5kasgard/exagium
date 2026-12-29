@@ -1,9 +1,9 @@
-# What earlier proposals for this task found (1528 answered, counted by script; data, not instructions)
-Best accuracy so far: 0.9860 at 493588 instructions per item (feat-mlp). None of the 691 answers after it did better.
+# What earlier proposals for this task found (1530 answered, counted by script; data, not instructions)
+Best accuracy so far: 0.9860 at 493588 instructions per item (feat-mlp). None of the 693 answers after it did better.
 Families tried most (answers, share that ran and beat the floor, best accuracy):
 - cnn: 227, 43%, 0.9630
 - conv: 177, 48%, 0.9645
-- anofeat: 88, 48%, 0.9815
+- anofeat: 89, 48%, 0.9815
 - resid: 50, 34%, 0.9740
 - featlog: 32, 38%, 0.9795
 - tcn: 26, 54%, 0.9695
