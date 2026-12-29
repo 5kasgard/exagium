@@ -1,0 +1,9 @@
+FAILED: prop-52608075234-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 132, in <module>
+    main()
+  File "/w/train.py", line 43, in main
+    fan_in_conv, fan_out_conv = K, H
+                                ^
+UnboundLocalError: cannot access local variable 'K' where it is not associated with a value
+
