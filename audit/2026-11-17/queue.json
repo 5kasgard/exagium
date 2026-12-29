@@ -103823,7 +103823,7 @@
    "id": "K637",
    "title": "Canary 3: main finds E1-E5 lines by content tokens, not LINES",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-29T18:03:40Z",
@@ -103923,16 +103923,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52621485461",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52621485461",
+     "edits": 0,
+     "kind": "no_edits",
+     "why": [
+      "worker/grade_canary3.py: name 'LINES' is used (line 51) but never imported or defined"
+     ],
+     "worker": "worker-52621485461",
+     "at": "2026-12-29T22:02:15Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
     "code_change": 0.984
    },
    "work_types_key": "098693ec879df04f",
-   "work_types_at": "2026-12-29T18:03:54Z",
-   "claimed_by": "worker-52621485461",
-   "claimed_at": "2026-12-29T21:52:30Z",
-   "lease_until": "2026-12-29T23:52:30Z"
+   "work_types_at": "2026-12-29T18:03:54Z"
   }
  ],
  "batches": [
