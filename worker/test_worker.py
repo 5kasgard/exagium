@@ -458,7 +458,13 @@ class ResearchFaultsBacktest(unittest.TestCase):
         bad = [b"[]", b"null", b'{"answers": [1]}', b'{"answers": {"c0": 5, "s0": 5}}',
                b'{"answers": {"c0": {"noul": "0.9"}, "s0": {"noul": true}}}', b'{"error": "rate limited"}',
                b'{"answers": {"c0": {"noul": NaN}, "s0": {"noul": NaN}, "s1": {"noul": NaN}, "s2": {"noul": NaN}}}',
-               b'{"error": "partial", "answers": {"c0": {"noul": 0.9}, "s0": {"noul": 0.9}, "s1": {"noul": 0.0}, "s2": {"noul": 0.5}}}']
+               b'{"error": "partial", "answers": {"c0": {"noul": 0.9}, "s0": {"noul": 0.9}, "s1": {"noul": 0.0}, "s2": {"noul": 0.5}}}',
+               b'{"answers": {"c0": {"noul": 1.7}, "s0": {"noul": 0.9}, "s1": {"noul": -0.2}, "s2": {"noul": 0.5}}, "results": []}',
+               # GPT's second pass: controls failing, an empty or partial results list, and an error next to complete
+               # results were logged ok=True although the caller rejected the reply
+               b'{"answers": {"c0": {"noul": 0.9e9}, "s0": {"noul": 0.1}, "s1": {"noul": 0.0}, "s2": {"noul": 0.5}},'
+               b' "results": [{"index": 5, "relevance_score": 0.5}]}',
+               b'{"error": "partial", "results": [{"index": 0, "relevance_score": 0.5}]}']
 
         def run(body):
             calls = []
@@ -1220,6 +1226,15 @@ class Generate(unittest.TestCase):
             calls = []
             self.assertIsNone(G.decide([("q", "t", "n")], calls)[0])
             self.assertFalse(calls[0]["ok"])
+        # GPT's second pass: one rule for the row and the result (an error next to complete answers; p outside [0, 1])
+        for body, ok in ((b'{"error": "partial", "answers": {"p0": {"noul": 0.5}}}', False),
+                         (b'{"answers": {"p0": {"noul": 2}}}', False), (b'{"answers": {"p0": {"noul": 0.5}}}', True)):
+            calls = []
+            with unittest.mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "k"}), \
+                    unittest.mock.patch("urllib.request.urlopen", lambda *a, **k: Resp(body)):
+                ps, why = G.decide([("q", "t", "n")], calls)
+            self.assertEqual((ps is not None, calls[0]["ok"]), (ok, ok), body)
+            self.assertEqual(calls[0]["status"], 200)
 
     def test_gate_controls(self):
         import generate as G

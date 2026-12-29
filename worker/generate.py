@@ -135,7 +135,8 @@ def noul(resp, key):
     answers = resp.get("answers") if isinstance(resp, dict) else None
     entry = answers.get(key) if isinstance(answers, dict) else None
     p = entry.get("noul") if isinstance(entry, dict) else None
-    return p if isinstance(p, (int, float)) and not isinstance(p, bool) and math.isfinite(p) else None   # json reads NaN
+    ok = isinstance(p, (int, float)) and not isinstance(p, bool) and math.isfinite(p) and 0 <= p <= 1   # json reads NaN
+    return p if ok else None   # json reads NaN
 
 
 def decide(pairs, calls, ask=ASK_RESEARCH, label="QUESTION", next_len=600):
@@ -153,14 +154,18 @@ def decide(pairs, calls, ask=ASK_RESEARCH, label="QUESTION", next_len=600):
         resp, st = {"error": str(e)[:200]}, getattr(e, "code", 0)
     if not isinstance(resp, dict):
         resp = {"error": f"reply body is a JSON {type(resp).__name__}, not an object"}
-    ps = [noul(resp, f"p{k}") for k in range(len(pairs))] if st == 200 else []
-    usable = st == 200 and "error" not in resp and all(p is not None for p in ps)   # ok means usable, not only HTTP 200
-    calls.append({"t": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "engine": "openrouter", "model": DECIDER,
-                  "ok": usable, "status": st, "latency_s": round(time.time() - t0, 2),
-                  "usage": (resp.get("usage") if isinstance(resp.get("usage"), dict) else None) or {}})
-    if not usable:   # the same test as the record: a reply logged as unusable is not used
-        return None, f"status {st}: {str(resp.get('error', 'missing answers'))[:150]}"
-    return ps, None
+    ps = [noul(resp, f"p{k}") for k in range(len(pairs))]
+    why = (f"status {st}: {str(resp.get('error', 'no error text'))[:150]}" if st != 200 or resp.get("error")
+           else f"{sum(p is None for p in ps)} of {len(ps)} answers missing" if any(p is None for p in ps)
+           else None)
+    # one rule for the row and the result: ok is True exactly when the reply is used; the real status stays for spend
+    rec = {"t": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "engine": "openrouter", "model": DECIDER,
+           "ok": why is None, "status": st, "latency_s": round(time.time() - t0, 2),
+           "usage": (resp.get("usage") if isinstance(resp.get("usage"), dict) else None) or {}}
+    if why:
+        rec["error"] = why[:200]
+    calls.append(rec)
+    return (None, why) if why else (ps, None)
 
 
 def controls():
