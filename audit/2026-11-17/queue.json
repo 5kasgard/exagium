@@ -97842,7 +97842,7 @@
    "id": "K592",
    "title": "File an unmet capability as a research item only after its checker passes",
    "kind": "fix",
-   "status": "waiting on the owner",
+   "status": "open",
    "origin": "generated",
    "split_from": "P13",
    "generated_at": "2026-12-28T11:53:54Z",
@@ -98003,6 +98003,14 @@
      "outcome": "escalate",
      "from": "review",
      "to": "waiting on the owner"
+    },
+    {
+     "at": "2026-12-29T17:28:51Z",
+     "worker": "claude-shift",
+     "result": "PR #936 is wrong: file_gap calls check_tool(gap['spec'].get('reference_tool')) with one argument, but tool_gap.check_tool(tool_fn, spec) takes two (TypeError against the real module); the test passes only because it mocks check_tool with a 1-argument lambda; and it reads result['reason'], which check_tool does not return (it returns failures).",
+     "outcome": "decide_open",
+     "from": "waiting on the owner",
+     "to": "open"
     }
    ],
    "work_types": {
