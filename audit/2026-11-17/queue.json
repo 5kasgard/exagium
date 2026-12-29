@@ -102279,7 +102279,7 @@
    "id": "K624",
    "title": "Paired runs in outside_compare.run(n): each of 20 calibration no-op runs gives an outside record and the child's own self-report",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-29T07:07:07Z",
@@ -102356,11 +102356,26 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/972",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52491657322",
+     "edits": 3,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-52491657322",
+     "at": "2026-12-29T09:50:30Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-52491657322",
-   "claimed_at": "2026-12-29T09:35:26Z",
-   "lease_until": "2026-12-29T11:35:26Z"
+   ]
   },
   {
    "id": "K625",
