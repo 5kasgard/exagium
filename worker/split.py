@@ -392,18 +392,38 @@ def recently_tried(i, q=None):
     return dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(t.replace("Z", "+00:00")) < dt.timedelta(days=RETRY_DAYS)
 
 
-def mark_tried(wt, ids):
-    """Record on each item that the splitter found nothing worker-sized in it (not a status change)."""
+def mark_tried(wt, ids, feedbacks=None, abstained=()):
+    """Record an unsuccessful formulation only against the evidence offered."""
     if not ids:
         return
+    feedbacks = feedbacks or {}
     for _ in range(Q.TRIES):
         Q.sync(wt)
         q = Q.load(wt)
+        marked = []
         for i in q["items"]:
-            if i["id"] in ids:
-                i["split_tried"] = Q.iso(Q.now())
+            if i["id"] not in ids:
+                continue
+            offered = feedbacks.get(i["id"])
+            if offered is not None:
+                if owner_feedback(q, i) != offered:
+                    continue  # don't consume a changed or newly arrived result
+                used = {r["item"]: r for r in i.get("owner_feedback_attempts", [])}
+                retry = {r["event"]["item"]: r for r in i.get("owner_feedback_retry", [])}
+                for ref in offered["events"]:
+                    if i["id"] in abstained:
+                        used[ref["item"]] = ref
+                        retry.pop(ref["item"], None)
+                    else:
+                        retry[ref["item"]] = {"event": ref, "at": Q.iso(Q.now())}
+                i["owner_feedback_attempts"] = list(used.values())
+                i["owner_feedback_retry"] = list(retry.values())
+            i["split_tried"] = Q.iso(Q.now())
+            marked.append(i["id"])
+        if not marked:
+            return
         Q.save(wt, q)
-        if Q.commit_push(wt, f"splitter: nothing worker-sized in {', '.join(sorted(ids))} (retry after {RETRY_DAYS} days)"):
+        if Q.commit_push(wt, f"splitter: nothing worker-sized in {', '.join(sorted(marked))} (retry after {RETRY_DAYS} days)"):
             return
 
 
@@ -424,6 +444,94 @@ def splittable(i):
     return i.get("kind") in ("build", "fix")
 
 
+def owner_feedback(q, parent):
+    """Allow independent reconsideration, never an owner decision or closure.
+
+    All unfinished children must actually be awaiting the owner, with known
+    write scopes. Only a new substantive experiment event can enable it.
+    """
+    if (parent.get("status") != "open" or parent.get("needs") == "the owner"
+            or not splittable(parent) or Q.job_type(parent) or parent.get("experiment")):
+        return None
+    if any(sum(i["id"] == b and i.get("status") == "done" for i in q["items"]) != 1
+           or sum(i["id"] == b for i in q["items"]) != 1 for b in parent.get("blocked_by", [])):
+        return None
+    children = [i for i in q["items"] if i.get("split_from") == parent["id"]]
+    active = [i for i in children if i.get("status") not in ("done", "parked")]
+    if not active or any(i.get("status") != "waiting on the owner" for i in active):
+        return None
+    if len({i["id"] for i in children}) != len(children):
+        return None
+    holds = []
+    for item in active:
+        scope = Q.held_feedback_scope(item)
+        ref = G.event_ref(item, len(item.get("runs") or []) - 1) if item.get("runs") else None
+        if scope is None or ref is None or G.resolve_event(q, ref) is None:
+            return None
+        holds.append({"id": item["id"], "scope": scope, "event": ref})
+    seen = parent.get("owner_feedback_attempts", [])
+    if (not isinstance(seen, list) or
+            any(not isinstance(r, dict) or not isinstance(r.get("item"), str) for r in seen)):
+        return None
+    seen = list(seen)
+    retry = parent.get("owner_feedback_retry", [])
+    if not isinstance(retry, list):
+        return None
+    try:
+        for entry in retry:
+            ref, at = entry["event"], entry["at"]
+            if not isinstance(ref, dict) or not isinstance(ref.get("item"), str) or not isinstance(at, str):
+                return None
+            if recently_tried({"split_tried": at}):
+                seen.append(ref)
+    except (TypeError, ValueError, KeyError, AttributeError):
+        return None
+    for item in children:
+        manifest = resolve_formulation_inputs(item, q)
+        if manifest is None and ("formulation_inputs" in item or "formulation_inputs_ref" in item):
+            return None
+        if manifest:
+            history = manifest.get("history", [])
+            earlier = manifest.get("owner_feedback", {})
+            if not isinstance(history, list) or not isinstance(earlier, dict) or not isinstance(earlier.get("events", []), list):
+                return None
+            for h in history:
+                if not isinstance(h, dict):
+                    return None
+                exp = h.get("experiment", {})
+                if not isinstance(exp, dict):
+                    return None
+                if exp.get("status") == "recorded":
+                    seen.append(exp.get("event"))
+            seen.extend(earlier.get("events", []))
+    # A legacy wall-clock attempt may have considered an older result but
+    # did not retain exact offered refs. Conservatively don't reopen it.
+    legacy_cutoff = (parent.get("split_tried") or "") if not any(
+        k in parent for k in ("owner_feedback_attempts", "owner_feedback_retry")) else ""
+    events, names = [], {}
+    for item in children:
+        ref = E.latest(item)
+        loc = E.locator(q, ref) if ref is not None else None
+        event = G.resolve_event(q, ref) if loc else None
+        at = event.get("at") if event else None
+        if (item.get("status") == "done" and loc and loc["verdict"] in ("holds", "fails")
+                and isinstance(at, str) and at > legacy_cutoff and ref not in seen):
+            events.append(ref)
+            names[item["id"]] = loc["name"]
+    if not events:
+        return None
+    return {"parent": parent["id"], "objective_sha256": objective_digest(parent),
+            "parent_route": Q.feedback_route(parent), "holds": holds, "events": events, "names": names}
+
+
+def feedback_disjoint(sub, feedback):
+    paths = Q.feedback_touch_scope(list(sub["files"]) + [sub["test"]])
+    if paths is None:
+        return False
+    return not any(a == b or a.startswith(b + "/") or b.startswith(a + "/")
+                   for a in paths for h in feedback["holds"] for b in h["scope"])
+
+
 def candidates(q):
     import drain as DR
     by = {i["id"]: i for i in q["items"]}
@@ -440,7 +548,7 @@ def candidates(q):
     busy = {p for p, ss in kids.items() if any(s not in ("done", "parked") for s in ss)}
     goal = lambda i: ((i.get("status") == "open" and splittable(i) and not Q.job_type(i) and not i.get("experiment")
                        and i.get("needs") != "the owner") or failed_leaf(i))
-    out = [i for i in q["items"] if goal(i) and i["id"] not in busy and not recently_tried(i, q)
+    out = [i for i in q["items"] if goal(i) and ((i["id"] not in busy and not recently_tried(i, q)) or owner_feedback(q, i) is not None)
            and all(by.get(b, {}).get("status") == "done" for b in i.get("blocked_by", []))]
     return sorted(out, key=lambda i: ({"high": 0, "medium": 1, "low": 2}.get(i.get("value"), 3), G.area_rank(i), i["id"]))
 
@@ -485,6 +593,8 @@ def failed_prerequisite(q, item):
 
 
 def gate_context(q, item):
+    if not Q.owner_feedback_current(q, item):
+        return None
     status, refs = plan_evidence(q, item)
     return {"prerequisite_evidence": refs} if status == "ready" and refs else {} if status == "ready" else None
 
@@ -604,6 +714,10 @@ def regate(wt, decide_fn, calls):
     Q.sync(wt)
     q = Q.load(wt)
     by = {i["id"]: i for i in q["items"]}
+    withheld = [i["id"] for i in q["items"] if i.get("status") in ("proposed", "open") and
+                i.get("owner_feedback_required") and not Q.owner_feedback_current(q, i)]
+    if withheld:
+        print("split: owner-feedback proposal/claim withheld; reconsider source or scope:", withheld)
     pend = [i for i in q["items"] if i.get("status") == "proposed" and i.get("split_from") in by and i.get("code")
             and gate_context(q, i) is not None][:6]
     if not pend:
@@ -648,6 +762,8 @@ def run(wt, repo, out, ask=None, decide_fn=None):
         listing = "\n".join(f"{p} ({n})" for p, n in sorted(lines.items()) if CJ.allowed(p))
         subs, achieved = [], []
         offered = {}
+        feedbacks = {}
+        abstained = set()
         tried = set()
         parents = candidates(q)[:MAX_PARENTS]
         observations = E.for_parents(q, {p["id"] for p in parents}, repo, refresh=live)
@@ -657,34 +773,65 @@ def run(wt, repo, out, ask=None, decide_fn=None):
             log.append({"experiment_context": iid, "observation": ref})
             print("split: experiment context", json.dumps({"item": iid, **ref}, ensure_ascii=True))
         for parent in parents:
+            feedback = owner_feedback(q, parent)
+            if feedback is not None:
+                available = [ref for ref in feedback["events"] if
+                             observations.get(ref["item"], {}).get("event") == ref and
+                             observations[ref["item"]].get("status") == "recorded" and
+                             "data" in observations[ref["item"]]]
+                if len(available) != len(feedback["events"]):
+                    log.append({"parent": parent["id"], "ok": False, "why": "owner-held feedback unavailable"})
+                    continue
+                feedbacks[parent["id"]] = feedback
             query, explicit = RI.context_query(parent, inventory)
-            selected = RI.context_rank(mods, inventory, query, 8, preferred=preferred, explicit=explicit)
+            references = E.tracked_references(observations, inventory,
+                                             [k["id"] for k in q["items"] if k.get("split_from") == parent["id"]])
+            selected = RI.context_rank(mods, inventory, query, 8, preferred=preferred,
+                                       explicit=explicit + tuple(references))
             parts = RI.show_context(selected)
             history = [(k["id"], *outcome_observation(k, observations.get(k["id"]))) for k in q["items"] if k.get("split_from") == parent["id"]]
             hist = [line for _, line, _ in history]
             prompt = PROMPT.format(id=parent["id"], title=parent["title"], next=parent.get("next", "")[:3000],
                                    files=listing, tests=", ".join(tests), parts=parts or "(none matched)",
                                    history="\n".join(hist) or "(none)")
+            if feedback is not None:
+                prompt += ("\nOWNER-HELD SIBLINGS REMAIN UNCHANGED. Consider only independently justified work "
+                           "with write scopes disjoint from these held items; do not claim achieved: " +
+                           json.dumps(feedback["holds"], ensure_ascii=True))
             manifest = formulation_inputs(parent, history, selected, prompt,
                                           {k["id"]: k for k in q["items"] if k.get("split_from") == parent["id"]},
                                           observations)
+            if references:
+                manifest["result_path_candidates"] = len(references)
+                manifest["result_path_references"] = [
+                    {**observation_path(m["path"]), "sources": references[m["path"]]}
+                    for m in selected if m["path"] in references]
+            if feedback is not None:
+                manifest["owner_feedback"] = feedback
             offered[parent["id"]] = manifest
             reply = ask(prompt)
             d = first_json(reply or "")
             if isinstance(d, dict) and d.get("achieved") is True:
                 ev = evidence(parent, q)
                 log.append({"parent": parent["id"], "achieved_claim": True, "evidence": ev[1], "why": str(d.get("why", ""))[:300]})
-                if ev[0]:   # a claim with no verified sub-item is not evidence
+                if ev[0] and feedback is None:   # do not close a goal around an owner's pending decisions
                     achieved.append((parent, ev, str(d.get("why", ""))))
                     continue
             if not isinstance(d, dict) or not isinstance(d.get("subitems"), list):
                 log.append({"parent": parent["id"], "ok": False, "why": "reply not the asked JSON", "raw": (reply or "")[:2500]})
                 d = {}
             elif not d["subitems"]:
+                if feedback is not None and d.get("achieved") is not True:
+                    abstained.add(parent["id"])
                 log.append({"parent": parent["id"], "ok": False, "why": "model: nothing worker-sized", "raw": (reply or "")[:600]})
             got = 0
             raw = d.get("subitems") or []
-            checked, reasons = PL.compile_plan(raw, lambda x, future: check(x, lines, tests, future), MAX_SUB)
+            def check_scope(x, future):
+                ok, why = check(x, lines, tests, future)
+                if ok and feedback is not None and not feedback_disjoint(ok, feedback):
+                    return None, "write scope overlaps an owner-held child"
+                return ok, why
+            checked, reasons = PL.compile_plan(raw, check_scope, MAX_SUB)
             for sub, ok, why in zip(raw, checked, reasons):
                 log.append({"parent": parent["id"], "ok": bool(ok), "why": why, "sub": sub})
                 if ok:
@@ -698,7 +845,11 @@ def run(wt, repo, out, ask=None, decide_fn=None):
         log.append({"goals_closed": closed})
         # a goal judged not achieved (or not judged) waits for new evidence like any other: no re-ask every run
         # (fresh_outcome() re-opens it when a sub-item finishes) (review 2026-12-16)
-        mark_tried(wt, tried | {g["id"] for g, _, _ in achieved if g["id"] not in closed})
+        no_work = tried | {g["id"] for g, _, _ in achieved if g["id"] not in closed}
+        if feedbacks:
+            mark_tried(wt, no_work, feedbacks, abstained)
+        else:
+            mark_tried(wt, no_work)
         if not subs:
             print("split: nothing passed the script check;", json.dumps(log)[:4000])
             return 0
@@ -713,6 +864,14 @@ def run(wt, repo, out, ask=None, decide_fn=None):
         for _ in range(Q.TRIES):
             Q.sync(wt)
             q = Q.load(wt)
+            # Never enqueue an earlier independent-work plan after an owner hold,
+            # the parent revision, or the authorising observation has changed.
+            special = {p["id"] for p, _ in subs if p["id"] in feedbacks}
+            if any(len([i for i in q["items"] if i["id"] == pid]) != 1 or
+                   owner_feedback(q, next(i for i in q["items"] if i["id"] == pid)) != feedbacks[pid]
+                   for pid in special):
+                log.append({"gate": "owner-held feedback changed before enqueue"})
+                break
             n = max([int(m.group(1)) for i in q["items"] for m in [re.fullmatch(r"K(\d+)", str(i["id"]))] if m] or [0]) + 1
             made, runs, local_ids = [], {}, {}
             for p, s in subs:
@@ -737,6 +896,8 @@ def run(wt, repo, out, ask=None, decide_fn=None):
                 q["items"].append({"id": kid, "title": s["title"], "kind": "fix", "status": "proposed", "origin": "generated",
                                    "split_from": p["id"], "generated_at": Q.iso(Q.now()),
                                    **source,
+                                   **({"owner_feedback_required": True, "owner_feedback": feedbacks[pid]}
+                                      if pid in feedbacks else {}),
                                    "code": {"files": s["files"], "test": s["test"], "context": s["context"], "new": s["new"], "lane": s["lane"],
                                             **({"experiment": s["experiment"]} if s.get("experiment") else {}),
                                             **({"required_context": s["required_context"]} if s.get("required_context") else {})},   # code_job.dry_run: its run starts when this lands

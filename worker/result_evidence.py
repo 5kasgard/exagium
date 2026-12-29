@@ -280,3 +280,31 @@ def history_projection(observation, original, budget=HISTORY_CHARS, allow_full=T
     if len(tag) >= budget:
         return tag[:budget]
     return old[:budget - len(tag)] + tag
+
+
+def tracked_references(observations, inventory, items):
+    """Exact tracked-path strings in substantive structured observations.
+
+    Observations have passed observe()'s bounded decoding. These are candidate
+    references, not facts about a path, instructions, or an access grant.
+    """
+    if inventory is None:
+        return {}
+    names = {a["path"] for a in inventory["artifacts"]}
+    found = {}
+    for iid in items:
+        o = observations.get(iid, {})
+        if o.get("status") != "recorded" or "data" not in o or not o.get("result_sha256"):
+            continue
+        stack = [o["data"]]
+        seen = set()
+        while stack:
+            v = stack.pop()
+            if isinstance(v, dict):
+                stack.extend(reversed([x for pair in v.items() for x in pair]))
+            elif isinstance(v, list):
+                stack.extend(reversed(v))
+            elif isinstance(v, str) and v in names and v not in seen:
+                seen.add(v)
+                found.setdefault(v, []).append({k: o[k] for k in ("event", "commit", "result_sha256")})
+    return found
