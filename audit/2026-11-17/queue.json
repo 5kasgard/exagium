@@ -100317,7 +100317,7 @@
    "id": "K612",
    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records, with one test",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-29T02:42:44Z",
@@ -100406,11 +100406,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52444238532",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52444238532",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "worker/test_worker.py rc 1: test_move_lease_and_one_before_since: AssertionError: Tuples differ: (2, 1) != (1, 1)"
+     ],
+     "worker": "worker-52444238532",
+     "at": "2026-12-29T04:06:10Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
-   ],
-   "claimed_by": "worker-52444238532",
-   "claimed_at": "2026-12-29T03:52:59Z",
-   "lease_until": "2026-12-29T05:52:59Z"
+   ]
   },
   {
    "id": "K613",
