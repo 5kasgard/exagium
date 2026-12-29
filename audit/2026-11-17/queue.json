@@ -103315,7 +103315,7 @@
    "id": "K634",
    "title": "Experiment stub: distil the adult task's trained model into a student (PLAN, run, rule returns invalid)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P19",
    "generated_at": "2026-12-29T16:41:45Z",
@@ -103347,7 +103347,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B9"
+   "batch": "B9",
+   "runs": [
+    {
+     "at": "2026-12-29T16:41:47Z",
+     "worker": "generator-run52565410609",
+     "result": "decision model p=0.235; controls 0.991/0.003",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
