@@ -194,6 +194,21 @@ LANDED = {"merged", "confirm", "solved", "decide_done"}
 PAID_POOLS = ("openrouter_paid", "anthropic")
 
 
+def moves_from_runs(runs, since):
+    """K600: (moves, lease expiries) from parsed run records at or after `since`, in `since` string order.
+    A move is any recorded action; a claim is not one (P37b), as metrics() and loop_metrics() count it. A lease
+    expiry is the record's lost_lease marker (facts() prints it as "(lease lost)")."""
+    moves = expiry = 0
+    for r in runs:
+        if str(r.get("at") or "") < since:
+            continue
+        if r.get("outcome") != "claim":
+            moves += 1
+        if r.get("lost_lease"):
+            expiry += 1
+    return moves, expiry
+
+
 def actor(w):
     w = str(w or "")
     return ("free worker" if w.startswith("worker-") else "Claude API tier" if w.startswith("tier-")
