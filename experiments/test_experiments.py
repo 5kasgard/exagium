@@ -3292,7 +3292,23 @@ class OutsideCompare(unittest.TestCase):
         import json, outside_compare as m
         self.assertTrue(m.PLAN)
         json.dumps(m.run())
-        self.assertEqual(m.rule(m.run())["verdict"], "invalid")
+        # K624: run() now produces real pairs, so the only thing missing is the calibration record: fails, not invalid
+        self.assertEqual(m.rule(m.run())["verdict"], "fails")
+
+    def test_run_pairs_with_measure_mocked(self):
+        from unittest import mock
+        import outside_compare as m
+        import run_outside
+        fake = dict.fromkeys(run_outside.FIELDS, None)
+        fake.update(wall_s=1.0, user_s=0.5, sys_s=0.1, exit_code=0, killed=False, reasons={})
+        with mock.patch.object(m.run_outside, "measure", return_value=dict(fake)):   # no subprocess starts
+            r = m.run(n=3)
+        self.assertEqual(len(r["pairs"]), 3)
+        for p in r["pairs"]:
+            self.assertIsInstance(p["outside"], dict)
+            self.assertTrue(p["self"] is None or isinstance(p["self"], dict))
+            if p["self"] is None:
+                self.assertTrue(all(p["reasons"].get(k) for k in m.SELF_KEYS))
 
     def test_agree(self):
         import outside_compare as m

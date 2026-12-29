@@ -1,7 +1,7 @@
 """Agreement between a run's own telemetry (run_one.Telemetry) and the outside measurement of the same run (run_outside.measure).
 agree() is a pure function; no experiment is run from here (K559)."""
 from statistics import median
-import os
+import json, os, tempfile
 import run_outside
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -68,9 +68,27 @@ OVERHEAD_LIMIT_S = 0.01 * 180   # 1% of the 180 s run: 1.8 s
 NOT_BUILT = "telemetry-off runner not built"
 
 
-BARE_ARGV = ["python3", "-I", "-c", "pass"]
-WRAPPED = ("import subprocess, sys\nsys.path.insert(0, %r)\nimport run_one\n"
-           "t = run_one.Telemetry()\nt.start()\nsubprocess.run(%r)\nt.stop('returned')\n")
+BARE_ARGV = ["python3", "-I", "-c", "pass"]   # the calibration no-op child outside_calibrate.py measures
+# The calibration child wrapped so it can self-report: it takes the out path as its first argument and
+# dumps its own run_one.Telemetry stop() record there (K624); the parent reads that file back.
+WRAPPED = ("import json, subprocess, sys\nsys.path.insert(0, %r)\nimport run_one\n"
+           "t = run_one.Telemetry()\nt.start()\nsubprocess.run(%r)\n"
+           "json.dump(t.stop('returned'), open(sys.argv[1], 'w'))\n")
+
+
+def _self_report(path):
+    """The child's own Telemetry for the SELF_KEYS, read from the record run_one.Telemetry wrote to the
+    out dir; (None, {key: reason}) when no readable record is there, never a silent 0."""
+    try:
+        t = json.load(open(path))
+    except (OSError, ValueError) as e:
+        return None, {k: f"self telemetry unreadable: {type(e).__name__}" for k in SELF_KEYS}
+    rec = {k: t.get(k) for k in SELF_KEYS}
+    rec["reasons"] = {k: w for k, w in (t.get("unavailable") or {}).items() if k in SELF_KEYS}
+    for k in SELF_KEYS:
+        if not _num(rec.get(k)) and k not in rec["reasons"]:
+            rec["reasons"][k] = "not in the telemetry record"
+    return rec, None
 
 
 def _arm(argv, n):
@@ -83,14 +101,26 @@ def _arm(argv, n):
 def run(n=20, bare_argv=BARE_ARGV):
     bare_argv = list(bare_argv)
     off, off_med = _arm(bare_argv, n)
-    on, on_med = _arm(["python3", "-I", "-c", WRAPPED % (HERE, bare_argv)], n)
+    on, on_med, pairs = [], None, []
+    for _ in range(n):   # one paired run per iteration: the same calibration child, measured outside and self-reported
+        with tempfile.TemporaryDirectory() as tmp:   # the out dir the child's run_one.Telemetry record lands in
+            out_path = os.path.join(tmp, "self.json")
+            outside = run_outside.measure(["python3", "-I", "-c", WRAPPED % (HERE, bare_argv), out_path], 30)
+            self_rec, why = _self_report(out_path)
+        pair = {"outside": outside, "self": self_rec}
+        if why:
+            pair["reasons"] = why
+        pairs.append(pair)
+        on.append(outside["wall_s"])
+    ok = [w for w in on if _num(w)]
+    on_med = median(ok) if len(ok) == n else None
     if off_med is None or on_med is None:
         effect, cost, reason = None, None, "an outside wall_s reading was unreadable in one arm"
     else:
         effect = round(on_med - off_med, 6)
         cost = round(sum(b - a for a, b in zip(off, on)) / n, 6)
         reason = None
-    return {"experiment": "outside_compare", "pairs": [],
+    return {"experiment": "outside_compare", "pairs": pairs,
             "calibration": None, "calibration_reason": "no calibration record attached to this result",
             "telemetry_off_median_s": off_med, "telemetry_on_median_s": on_med,
             "observer_effect": effect, "observer_effect_reason": reason,
