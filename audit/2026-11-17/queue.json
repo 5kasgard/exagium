@@ -100196,7 +100196,7 @@
    "id": "K611",
    "title": "Give outside_compare its experiment verdict: rule() on the 20 paired runs of run()",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-29T02:42:44Z",
@@ -100232,7 +100232,17 @@
     "experiment": 0.8
    },
    "work_types_key": "57a0b2fb58ce7c26",
-   "work_types_at": "2026-12-29T02:42:54Z"
+   "work_types_at": "2026-12-29T02:42:54Z",
+   "runs": [
+    {
+     "at": "2026-12-29T03:32:01Z",
+     "worker": "generator-run52441402547",
+     "result": "decision model p=0.919; controls 0.997/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K612",
