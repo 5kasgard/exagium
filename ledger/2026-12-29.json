@@ -70,7 +70,8 @@
    "worker-52441727307": "50b877e49993e9769876cb6d71a45f062658b4c2866d3420d1bf8167309a60ed",
    "worker-52442179033": "a61fa53993d2d051cbff18bc15a7960061acc4f9c9952358d6bc5e19b6d1454a",
    "worker-52443838745": "efb50cb0d0f4b82f2cdc81432fe81d2836cbce45b3bb5291d0568945f12096ae",
-   "worker-52444235816": "95ddba336e4e7c84115d2b14fdb6b8a2d1178bfc22827b6162e1675173033974"
+   "worker-52444235816": "95ddba336e4e7c84115d2b14fdb6b8a2d1178bfc22827b6162e1675173033974",
+   "worker-52444238532": "e6f02771f11295f1ab1c6c7106c7f9169ec185d2ddaa16002a9a6755198d71c1"
   }
  },
  "anthropic": {
@@ -94,12 +95,8 @@
   "calls": 48,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-52444238532": 3
-  },
-  "pending_usd": {
-   "worker-52444238532": 0.03
-  },
+  "pending_calls": {},
+  "pending_usd": {},
   "reserved": 171,
   "runs": [
    "split-52412807165",
@@ -164,16 +161,14 @@
  "groq": {
   "by_dept": {
    "worker": {
-    "calls": 18,
+    "calls": 21,
     "neurons": 0.0
    }
   },
-  "calls": 18,
+  "calls": 21,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-52444238532": 1
-  },
+  "pending_calls": {},
   "reserved": 16,
   "runs": [
    "worker-52413207301",
@@ -193,7 +188,7 @@
    "worker-52443838745",
    "worker-52444238532"
   ],
-  "tokens": 33509
+  "tokens": 38443
  },
  "nvidia": {
   "by_dept": {
@@ -202,16 +197,15 @@
     "neurons": 0.0
    },
    "worker": {
-    "calls": 34,
+    "calls": 38,
     "neurons": 0.0
    }
   },
-  "calls": 83,
+  "calls": 87,
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "propose-52445698024": 3,
-   "worker-52444238532": 2
+   "propose-52445698024": 3
   },
   "reserved": 75,
   "runs": [
@@ -345,12 +339,8 @@
   "calls": 4,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-52444238532": 3
-  },
-  "pending_usd": {
-   "worker-52444238532": 0.024
-  },
+  "pending_calls": {},
+  "pending_usd": {},
   "reserved": 60,
   "runs": [
    "worker-52413207301",
