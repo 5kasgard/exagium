@@ -55,4 +55,23 @@ def run():
 
 
 def rule(result):
-    return {"verdict": "invalid", "why": "stub until the trap rows are checked"}
+    vs = result.get("verdicts") if isinstance(result, dict) else None
+    if not isinstance(vs, dict) or not vs:
+        return {"verdict": "invalid", "why": "no verdicts dict in result"}
+    rows = {r["name"]: r for r in ROWS}
+    for name, row in rows.items():
+        if name not in vs:
+            return {"verdict": "invalid", "why": f"no verdict recorded for {name}"}
+        if vs[name] != verdict(row):
+            return {"verdict": "fails",
+                    "why": f"{name}: run() recorded {vs[name]!r}, verdict() on the row says {verdict(row)!r}"}
+    bad = [n for n, v in vs.items() if v not in ("keep", "merge", "archive")]
+    # a -deploy.yml row with no shape twin is not a merge candidate: it must be 'keep'
+    dep = [n for n, v in sorted(vs.items())
+           if n.endswith("-deploy.yml") and (n not in rows or not rows[n]["shape_twin"]) and v != "keep"]
+    if bad or dep:
+        return {"verdict": "fails",
+                "why": f"verdict words outside keep/merge/archive: {bad}; -deploy.yml rows without a shape "
+                       f"twin that are not 'keep': {dep}"}
+    return {"verdict": "holds", "why": f"{len(vs)} rows rechecked with verdict(), all agree; every word is "
+                                       f"keep/merge/archive and -deploy.yml rows without a shape twin keep"}

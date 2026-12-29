@@ -8,6 +8,25 @@ import aim_kinds  # noqa: E402
 import proposer_stall  # noqa: E402
 
 
+class WorkflowVerdict(unittest.TestCase):
+    def test_rule_rechecks_each_row(self):
+        """K604: rule() rechecks every run() row with verdict(row); one altered verdict must be named."""
+        import workflow_verdict as m
+        r = m.run()
+        self.assertEqual(m.rule(r)["verdict"], "holds")
+        bad = json.loads(json.dumps(r))
+        name = sorted(bad["verdicts"])[0]
+        others = sorted({"keep", "merge", "archive"} - {bad["verdicts"][name]})
+        bad["verdicts"][name] = others[0]
+        v = m.rule(bad)
+        self.assertEqual(v["verdict"], "fails")
+        self.assertIn(name, v["why"])
+
+    def test_rule_on_wrong_shape_is_invalid(self):
+        import workflow_verdict as m
+        self.assertEqual(m.rule({})["verdict"], "invalid")
+
+
 class ToolGapScan(unittest.TestCase):
     def test_run_and_rule_speak_the_runner_s_words(self):
         import tool_gap_scan as m
