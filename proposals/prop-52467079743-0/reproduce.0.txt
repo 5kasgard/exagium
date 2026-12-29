@@ -1,0 +1,9 @@
+FAILED: prop-52467079743-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 79, in <module>
+    main()
+  File "/w/train.py", line 70, in main
+    T2 = ZP.reshape(-1, 1) * Wpair.reshape(-1, 1, C)                 # (P, Q*Q, C)
+         ~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~
+numpy._core._exceptions._ArrayMemoryError: Unable to allocate 10.1 TiB for an array with shape (2016, 69092352, 10) and data type float64
+
