@@ -580,7 +580,11 @@ class NativeLoopIntegration(unittest.TestCase):
         self.assertEqual(dep["status"], "proposed")
         self.assertEqual(self.regate(SP, q, lambda _: ([.99, .01, .95], None)), [(dep["id"], "accept")])
         self.assertEqual([i["id"] for i in SP.Q.ready(q, SP.Q.now())], [dep["id"]])
+        # review of #981 (2026-12-29): a later bookkeeping close of an already merged producer does not
+        # undo the merge, so the accepted child stays ready; only an explicit rule failure revokes it
         SP.Q.event(producer, "drain-script-runfixture", "decide_done", "done", "done", "administrative closure")
+        self.assertEqual([i["id"] for i in SP.Q.ready(q, SP.Q.now())], [dep["id"]])
+        SP.Q.event(producer, "drain-script-runfixture", "decide_done", "done", "done", "closed by rule: not success")
         self.assertEqual(SP.Q.ready(q, SP.Q.now()), [])
         self.assertEqual(SP.resolve_formulation_inputs(producer, q), m)
 

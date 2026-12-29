@@ -81,7 +81,7 @@ def closure(item):
     status, runs = item.get("status"), item.get("runs") or []
     if status not in ("done", "parked") or not isinstance(runs, list):
         return "waiting", None
-    state, last = "proposed", None
+    state, last, admin = "proposed", None, None
     for n, ev in enumerate(runs):
         if not isinstance(ev, dict):
             return "waiting", None
@@ -100,12 +100,26 @@ def closure(item):
         expected = T.TABLE.get((f, o))
         if expected != t and not (expected == "open" and t == "escalated" and o in ("failed", "lease_expired", "lost")):
             return "waiting", None
-        if f != t or o == "decide_done":
-            last = (n, ev)
+        if f != t:
+            last, admin = (n, ev), None
+        elif o == "decide_done":
+            admin = (n, ev)
         state = t
     if state != status or last is None:
         return "waiting", None
-    n, ev = last
+    # A later administrative decide_done on an already closed item (done -> done)
+    # may record an explicit rule failure, but a plain settlement must not erase an
+    # earlier success witness; only a reopening transition can.
+    outcome = _witness(item, runs, status, *last)
+    if admin is None:
+        return outcome
+    later = _witness(item, runs, status, *admin)
+    if later[0] == "failed" or outcome[0] not in ("success", "failed"):
+        return later
+    return outcome
+
+
+def _witness(item, runs, status, n, ev):
     o, actor = ev.get("outcome"), ev.get("worker")
     if not isinstance(actor, str) or not actor:
         return "waiting", None
@@ -142,9 +156,10 @@ def closure(item):
         return "failed", n
     if status == "done" and o == "decide_done" and actor.startswith("drain-script") and str(ev.get("result", "")).startswith("closed by rule:"):
         return "failed", n
-    # A valid administrative settlement ends this plan's wait but cannot
-    # establish that the producer succeeded. Ambiguous sync evidence still waits.
-    if status == "done" and o == "decide_done" and not actor.startswith(("pr-sync", "drain-script")):
+    # Any other coherent closure to done (manual decide_done, solved, achieved, or a
+    # confirm without the tier merge witness) ends this plan's wait but cannot
+    # establish that the producer succeeded. Ambiguous sync/drain evidence still waits.
+    if status == "done" and not actor.startswith(("pr-sync", "drain-script")):
         return "settled", n
     return "waiting", None
 

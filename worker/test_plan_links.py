@@ -246,9 +246,61 @@ class NativePlanLinks(unittest.TestCase):
                 Q.event(root, "worker-fixture", "unchanged", "in progress", "review", "unchanged")
                 Q.event(root, "tier-fixture", "confirm", "review", "done", "unchanged confirmed; model: not merged PR #7")
             root["status"] = "done"
-            self.assertEqual(PL.state(q, dep)[0], "waiting")
-            self.assertEqual(regate(q, mock.Mock(side_effect=AssertionError("no eligible gate"))), [])
-            self.assertEqual(dep["status"], "proposed")
+            no_gate = mock.Mock(side_effect=AssertionError("no eligible gate"))
+            if mode == "jump":   # incoherent chain: still waits, nothing moves
+                self.assertEqual(PL.state(q, dep)[0], "waiting")
+                self.assertEqual(regate(q, no_gate), [])
+                self.assertEqual(dep["status"], "proposed")
+            else:   # coherent done without a success witness: never admitted, but not stranded
+                self.assertEqual(PL.state(q, dep)[0], "settled")
+                regate(q, no_gate)
+                self.assertEqual(dep["status"], "parked")
+                self.assertIn("without evidence of success", dep["runs"][-1]["result"])
+
+    def test_other_normal_closures_settle_rather_than_strand(self):
+        # review of #981 (2026-12-29): solved, achieved and a confirm by a non-tier actor
+        # are coherent closures to done; before, they left the dependent proposed forever.
+        for mode in ("solved", "achieved", "shift_confirm"):
+            raw = [node("dep", ["root"]), node("root", file="worker/other.py")]
+            p = parent()
+            q = {"items": [p]}
+            generate(q, [p], raw)
+            dep, root = q["items"][1:]
+            if mode == "solved":
+                Q.event(root, "worker-fixture", "claim", "open", "in progress", "claimed")
+                Q.event(root, "worker-fixture", "guard_blocked", "in progress", "escalated", "blocked")
+                Q.event(root, "claude-shift-fixture", "solved", "escalated", "done", "fixed by hand")
+            elif mode == "achieved":
+                Q.event(root, "split-fixture", "achieved", "open", "done", "outcomes met")
+            else:
+                Q.event(root, "worker-fixture", "claim", "open", "in progress", "claimed")
+                Q.event(root, "worker-fixture", "unchanged", "in progress", "review", "unchanged")
+                Q.event(root, "claude-shift-fixture", "confirm", "review", "done", "checked by hand")
+            root["status"] = "done"
+            self.assertEqual(PL.closure(root)[0], "settled", mode)
+            regate(q, mock.Mock(side_effect=AssertionError("no model")))
+            self.assertEqual(dep["status"], "parked", mode)
+            self.assertIn(p, SP.candidates(q), mode)
+
+    def test_later_administrative_close_keeps_success_witness(self):
+        # review of #981: a done -> done decide_done after a real merge must not turn success into settled
+        raw = [node("dep", ["root"]), node("root", file="worker/other.py")]
+        q = {"items": [parent()]}
+        generate(q, q["items"][:], raw)
+        dep, root = q["items"][1:]
+        complete(root)
+        Q.event(root, "owner", "decide_done", "done", "done", "tidy up")
+        self.assertEqual(PL.closure(root)[0], "success")
+        self.assertEqual(PL.state(q, dep)[0], "ready")
+        self.assertEqual(regate(q, lambda _: ([.99, .01, .95], None)), [(dep["id"], "accept")])
+        # a drain rule failure after a settlement still reads as failed, as before
+        q2 = {"items": [parent()]}
+        generate(q2, q2["items"][:], raw)
+        dep2, root2 = q2["items"][1:]
+        root2["status"] = "done"
+        Q.event(root2, "owner", "decide_done", "open", "done", "manual close")
+        Q.event(root2, "drain-script-runfixture", "decide_done", "done", "done", "closed by rule: failed")
+        self.assertEqual(PL.closure(root2)[0], "failed")
 
     def test_claim_requires_same_evidence_as_accepted_gate(self):
         raw = [node("dep", ["root"]), node("root", file="worker/other.py")]

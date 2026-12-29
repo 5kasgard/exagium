@@ -52,3 +52,12 @@ The P13 fixture is historical and contains seven queue records. Its held
 statuses describe that snapshot only. No authority is inferred from a
 historical goal, no live queue was changed, and no workflows were enabled.
 Downstream tests of the keyed worker require separate review before activation.
+
+## Review follow-up (2026-12-29, Claude)
+- `plan_links.closure()` now treats every coherent closure to `done` that has no success witness and no rule failure
+  (manual `decide_done`, `solved`, `achieved`, or a `confirm` without the tier merge witness) as `settled`, so its
+  dependent is parked for replanning instead of staying `proposed`. Incoherent chains and ambiguous pr-sync or drain
+  evidence still wait.
+- A later `done -> done` decide_done keeps an earlier success witness unless it records an explicit rule failure
+  (`drain-script`, "closed by rule:"). Tests: `worker/test_plan_links.py` (solved/achieved/shift confirm, merged then
+  owner close) and the updated drain case in `worker/test_backlog.py`.
