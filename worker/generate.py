@@ -129,6 +129,15 @@ ASK_RESEARCH = ("Pair {k}: would published research that answers its QUESTION di
                 "Off-topic, too vague to search, or about something the item does not need: no.")
 
 
+def noul(resp, key):
+    """The number a Decisions reply gives for `key`, or None if the reply, its answers or that entry has another shape
+    (same rule as research_job.noul; GPT's review of #983: {"answers": [1]} raised AttributeError)."""
+    answers = resp.get("answers") if isinstance(resp, dict) else None
+    entry = answers.get(key) if isinstance(answers, dict) else None
+    p = entry.get("noul") if isinstance(entry, dict) else None
+    return p if isinstance(p, (int, float)) and not isinstance(p, bool) else None
+
+
 def decide(pairs, calls, ask=ASK_RESEARCH, label="QUESTION", next_len=600):
     """One Decisions API request: one yes/no question per (candidate, item title, item next) pair. Returns p per pair."""
     state = "\n\n".join(f"PAIR {k}:\n{label}: {qq}\nITEM: {t}\nNEXT STEP: {nx[:next_len]}" for k, (qq, t, nx) in enumerate(pairs))
@@ -144,9 +153,11 @@ def decide(pairs, calls, ask=ASK_RESEARCH, label="QUESTION", next_len=600):
         resp, st = {"error": str(e)[:200]}, getattr(e, "code", 0)
     if not isinstance(resp, dict):
         resp = {"error": f"reply body is a JSON {type(resp).__name__}, not an object"}
+    ps = [noul(resp, f"p{k}") for k in range(len(pairs))] if st == 200 else []
+    usable = st == 200 and "error" not in resp and all(p is not None for p in ps)   # ok means usable, not only HTTP 200
     calls.append({"t": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "engine": "openrouter", "model": DECIDER,
-                  "ok": st == 200, "status": st, "latency_s": round(time.time() - t0, 2), "usage": resp.get("usage") or {}})
-    ps = [((resp.get("answers") or {}).get(f"p{k}") or {}).get("noul") for k in range(len(pairs))] if st == 200 else []
+                  "ok": usable, "status": st, "latency_s": round(time.time() - t0, 2),
+                  "usage": (resp.get("usage") if isinstance(resp.get("usage"), dict) else None) or {}})
     if st != 200 or any(not isinstance(p, (int, float)) for p in ps):
         return None, f"status {st}: {str(resp.get('error', 'missing answers'))[:150]}"
     return ps, None

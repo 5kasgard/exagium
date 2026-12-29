@@ -351,6 +351,26 @@ def post_json(req, timeout=120):
     return resp, st
 
 
+def noul(resp, key):
+    """The number a Decisions reply gives for question `key`, or None when the reply, its answers or that entry is not the
+    expected shape (GPT's review of #983: {"answers": [1]} or a non-object entry raised AttributeError)."""
+    answers = resp.get("answers") if isinstance(resp, dict) else None
+    entry = answers.get(key) if isinstance(answers, dict) else None
+    p = entry.get("noul") if isinstance(entry, dict) else None
+    return p if isinstance(p, (int, float)) and not isinstance(p, bool) else None
+
+
+def _call_record(model, st, resp, t0, usable, **extra):
+    """One calls.jsonl row. ok means the reply was usable, not only that HTTP said 200: before GPT's review of #983 a 200
+    with a list or null body was logged ok=True (spend attribution keeps the real status)."""
+    rec = {"t": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "engine": "openrouter", "model": model, **extra,
+           "ok": bool(st == 200 and usable), "status": st, "latency_s": round(time.time() - t0, 2),
+           "usage": (resp.get("usage") if isinstance(resp.get("usage"), dict) else None) or {}}
+    if not rec["ok"] and resp.get("error"):
+        rec["error"] = str(resp["error"])[:200]
+    return rec
+
+
 def _rerank(question, pool, calls):
     docs = [f"{s['title']}. {s['abstract'][:1000]}" for s in pool]
     body = {"model": RERANKER, "query": question, "documents": docs, "top_n": len(docs)}
@@ -358,9 +378,8 @@ def _rerank(question, pool, calls):
                                  headers={"Authorization": "Bearer " + os.environ["OPENROUTER_API_KEY"], "Content-Type": "application/json"})
     t0 = time.time()
     resp, st = post_json(req)
-    calls.append({"t": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "engine": "openrouter", "model": RERANKER,
-                  "ok": st == 200, "status": st, "latency_s": round(time.time() - t0, 2), "usage": resp.get("usage") or {}})
     res = resp.get("results") if st == 200 else None
+    calls.append(_call_record(RERANKER, st, resp, t0, isinstance(res, list) and "error" not in resp))
     if not isinstance(res, list):
         return None, f"status {st}: {str(resp.get('error', 'no results'))[:150]}"
     scores = [None] * len(docs)
@@ -440,10 +459,8 @@ def decide_claims(q, kept, calls):
                                  headers={"Authorization": "Bearer " + os.environ["OPENROUTER_API_KEY"], "Content-Type": "application/json"})
     t0 = time.time()
     resp, st = post_json(req)
-    lat = round(time.time() - t0, 2)
-    calls.append({"t": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "engine": "openrouter", "model": DECIDER,
-                  "slot": "decider", "ok": st == 200, "status": st, "latency_s": lat, "usage": resp.get("usage") or {}})
-    ps = [((resp.get("answers") or {}).get(f"c{i}") or {}).get("noul") for i in range(len(kept))] if st == 200 else []
+    ps = [noul(resp, f"c{i}") for i in range(len(kept))] if st == 200 else []
+    calls.append(_call_record(DECIDER, st, resp, t0, "error" not in resp and all(p is not None for p in ps), slot="decider"))
     if st != 200 or any(not isinstance(p, (int, float)) for p in ps):
         return {"keep": None, "error": f"status {st}: {str(resp.get('error', 'missing answers'))[:150]}"}
     return {"keep": [i for i, p in enumerate(ps) if p >= 0.5], "p_keep": [round(p, 4) for p in ps]}
@@ -481,9 +498,8 @@ def relevance(q, pool, calls):
                                      headers={"Authorization": "Bearer " + os.environ["OPENROUTER_API_KEY"], "Content-Type": "application/json"})
         t0 = time.time()
         resp, st = post_json(req)
-        calls.append({"t": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "engine": "openrouter", "model": DECIDER,
-                      "slot": "relevance", "ok": st == 200, "status": st, "latency_s": round(time.time() - t0, 2), "usage": resp.get("usage") or {}})
-        ps = [((resp.get("answers") or {}).get(f"s{i}") or {}).get("noul") for i in range(len(docs))] if st == 200 else []
+        ps = [noul(resp, f"s{i}") for i in range(len(docs))] if st == 200 else []
+        calls.append(_call_record(DECIDER, st, resp, t0, "error" not in resp and all(p is not None for p in ps), slot="relevance"))
         missing = sum(not isinstance(p, (int, float)) for p in ps)
         if st != 200 or missing or not (ps[0] >= REL_KEEP and ps[1] < REL_KEEP):
             # why, kept for the run's record: 5 of 8 research runs on 2026-11-21 failed here unseen (HTTP 200 every time)

@@ -452,6 +452,30 @@ class ResearchFaultsBacktest(unittest.TestCase):
             self.assertIsNone(R.relevance("q", [{"title": "t", "abstract": "a"}], calls))
         self.assertTrue(calls and not any(c["ok"] for c in calls))
 
+    def test_call_records_say_ok_only_for_a_usable_reply(self):
+        # GPT's review of #983: a 200 with a list or null body was logged ok=True; {"answers": [1]} raised AttributeError
+        claims, pool = [{"claim": "c", "quote": "q"}], [{"title": "t", "abstract": "a"}]
+        bad = [b"[]", b"null", b'{"answers": [1]}', b'{"answers": {"c0": 5, "s0": 5}}',
+               b'{"answers": {"c0": {"noul": "0.9"}, "s0": {"noul": true}}}', b'{"error": "rate limited"}']
+
+        def run(body):
+            calls = []
+            with unittest.mock.patch.object(R.urllib.request, "urlopen", lambda *a, **k: self._Resp(body)), \
+                    unittest.mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "k"}):
+                out = (R.decide_claims("q", claims, calls)["keep"], R.relevance("q", pool, calls),
+                       R._rerank("q", pool, calls)[0])
+            return out, [c["ok"] for c in calls], calls
+        for body in bad:
+            out, oks, calls = run(body)
+            self.assertEqual(out, (None, None, None), body)
+            self.assertEqual(oks, [False, False, False], body)
+            self.assertEqual([c["status"] for c in calls], [200] * 3, body)   # the real status stays, for spend
+        good = json.dumps({"answers": {"c0": {"noul": 0.9}, "s0": {"noul": 0.9}, "s1": {"noul": 0.0}, "s2": {"noul": 0.5}},
+                           "results": [{"index": 0, "relevance_score": 0.5}], "usage": {"cost": 0}}).encode()
+        out, oks, _ = run(good)
+        self.assertEqual(out, ([0], [0.5], [0.5]))
+        self.assertEqual(oks, [True, True, True])
+
     def test_all_sources_down_is_an_outage_not_no_claims(self):
         # g004: every source API failed and the card read "no claims", as if the literature held none
         with tempfile.TemporaryDirectory() as d:
@@ -505,27 +529,57 @@ class LedgerPushFailure(unittest.TestCase):
         import subprocess
         return subprocess.run(["git", *a], cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
 
+    def _ledger(self, d):
+        """A ledger worktree pushed to a bare remote, then the remote moved away (GitHub unreachable). Returns (wt, base)."""
+        import shutil
+        remote, wt = os.path.join(d, "remote.git"), os.path.join(d, "wt")
+        self._git("init", "-q", "--bare", remote)
+        self._git("init", "-q", wt)
+        self._git("checkout", "-q", "-b", L.BRANCH, cwd=wt)
+        os.makedirs(os.path.join(wt, "ledger"))
+        open(os.path.join(wt, "ledger", "calls.jsonl"), "w").write("")
+        open(os.path.join(wt, "notes.txt"), "w").write("base\n")
+        self._git("add", "-A", cwd=wt)
+        self._git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "init", cwd=wt)
+        self._git("remote", "add", "origin", remote, cwd=wt)
+        self._git("push", "-q", "origin", f"HEAD:{L.BRANCH}", cwd=wt)
+        base = self._git("rev-parse", "HEAD", cwd=wt)
+        shutil.move(remote, remote + ".gone")   # every fetch and push fails from here
+        # edits that are not the ledger's (GPT's review of #983): the rollback must leave them alone
+        open(os.path.join(wt, "notes.txt"), "a").write("someone else's edit\n")
+        open(os.path.join(wt, "scratch.txt"), "w").write("untracked\n")
+        return wt, base
+
+    def _others_intact(self, wt):
+        self.assertEqual(open(os.path.join(wt, "notes.txt")).read(), "base\nsomeone else's edit\n")
+        self.assertTrue(os.path.exists(os.path.join(wt, "scratch.txt")))
+
     def test_record_does_not_report_success_when_nothing_was_pushed(self):
-        import shutil, unittest.mock as M
+        import unittest.mock as M
         with tempfile.TemporaryDirectory() as d:
-            remote, wt = os.path.join(d, "remote.git"), os.path.join(d, "wt")
-            self._git("init", "-q", "--bare", remote)
-            self._git("init", "-q", wt)
-            self._git("checkout", "-q", "-b", L.BRANCH, cwd=wt)
-            os.makedirs(os.path.join(wt, "ledger"))
-            open(os.path.join(wt, "ledger", "calls.jsonl"), "w").write("")
-            self._git("add", "-A", cwd=wt)
-            self._git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "init", cwd=wt)
-            self._git("remote", "add", "origin", remote, cwd=wt)
-            self._git("push", "-q", "origin", f"HEAD:{L.BRANCH}", cwd=wt)
-            base = self._git("rev-parse", "HEAD", cwd=wt)
-            shutil.move(remote, remote + ".gone")   # GitHub unreachable: every fetch and push fails
+            wt, base = self._ledger(d)
             calls = os.path.join(d, "calls.jsonl")
             open(calls, "w").write(json.dumps({"engine": "groq", "status": 200, "usage": {"requests": 1}}) + "\n")
             with M.patch.object(L, "TRIES", 3):
                 rc = L.record(wt, "run-77", calls)
-            self.assertNotEqual(rc, 0)
-            self.assertEqual(self._git("rev-parse", "HEAD", cwd=wt), base)   # no stray local commit for the next try to trust
+                self.assertNotEqual(rc, 0)
+                self.assertEqual(self._git("rev-parse", "HEAD", cwd=wt), base)   # no stray local commit for the next try to trust
+                self.assertNotEqual(L.record(wt, "run-77", calls), 0)   # the retry still knows nothing reached the ledger
+            self.assertEqual(open(os.path.join(wt, "ledger", "calls.jsonl")).read(), "")
+            self._others_intact(wt)
+
+    def test_reserve_retry_does_not_book_twice_locally(self):
+        # g041's other half: reserve() after a failed push saw its own unpushed booking and added another on top
+        import unittest.mock as M
+        with tempfile.TemporaryDirectory() as d:
+            wt, base = self._ledger(d)
+            with M.patch.object(L, "TRIES", 2):
+                self.assertNotEqual(L.reserve(wt, "run-78", "groq:3"), 0)
+                self.assertNotEqual(L.reserve(wt, "run-78", "groq:3"), 0)
+            self.assertEqual(self._git("rev-parse", "HEAD", cwd=wt), base)
+            p = L.day_path(wt)
+            self.assertFalse(os.path.exists(p) and (L.load(p).get("groq") or {}).get("reserved"))   # nothing booked locally
+            self._others_intact(wt)
 
 
 class TierRetryCode(unittest.TestCase):
@@ -1158,6 +1212,12 @@ class Generate(unittest.TestCase):
             self.assertIsNone(ps, body)
             self.assertIn("not an object", why, body)
             self.assertEqual(calls[0]["usage"], {})
+            self.assertFalse(calls[0]["ok"], body)
+        with unittest.mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "k"}), \
+                unittest.mock.patch("urllib.request.urlopen", lambda *a, **k: Resp(b'{"answers": [1]}')):
+            calls = []
+            self.assertIsNone(G.decide([("q", "t", "n")], calls)[0])
+            self.assertFalse(calls[0]["ok"])
 
     def test_gate_controls(self):
         import generate as G
