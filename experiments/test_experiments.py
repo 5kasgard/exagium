@@ -3288,11 +3288,27 @@ class OutsideCompare(unittest.TestCase):
         for k in m.SELF_KEYS:
             self.assertIn(k, run_one.Telemetry.FIELDS)
 
-    def test_stub_rule_is_invalid(self):
+    def test_run_gives_a_rule_verdict(self):
         import json, outside_compare as m
         self.assertTrue(m.PLAN)
-        json.dumps(m.run())
-        self.assertEqual(m.rule(m.run())["verdict"], "invalid")
+        r = m.run()
+        json.dumps(r)
+        self.assertIn(m.rule(r)["verdict"], ("holds", "fails", "invalid"))
+
+    def test_paired_runs_without_subprocesses(self):
+        import outside_compare as m
+        from unittest import mock
+        fake = {"wall_s": 1.0, "user_s": 0.5, "sys_s": 0.1, "peak_rss_kb": 1000,
+                "exit_code": 0, "signal": None, "kill_s": 0.0, "killed": False, "reason": None, "reasons": {}}
+        with mock.patch.object(m.run_outside, "measure", return_value=dict(fake)) as q:
+            r = m.run(n=3)
+        self.assertEqual(q.call_count, 3 + 2 * 3)   # n pair runs plus both observer arms
+        self.assertEqual(len(r["pairs"]), 3)
+        for p in r["pairs"]:
+            self.assertEqual(p["outside"]["wall_s"], 1.0)
+            self.assertIsNone(p["self"])
+            self.assertEqual(set(p["reasons"]), set(m.SELF_KEYS))
+            self.assertTrue(all(p["reasons"].values()))
 
     def test_agree(self):
         import outside_compare as m

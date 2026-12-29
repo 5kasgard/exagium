@@ -1,7 +1,7 @@
 """Agreement between a run's own telemetry (run_one.Telemetry) and the outside measurement of the same run (run_outside.measure).
 agree() is a pure function; no experiment is run from here (K559)."""
 from statistics import median
-import os
+import json, os, tempfile
 import run_outside
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -80,6 +80,19 @@ def _arm(argv, n):
     return walls, (median(ok) if len(ok) == n else None)
 
 
+def _self(out):
+    """The child's own telemetry (run_one.Telemetry) from the verdict.json run_one wrote in out; None if absent."""
+    try:
+        with open(os.path.join(out, "verdict.json")) as f:
+            t = (json.load(f) or {}).get("telemetry") or {}
+    except (OSError, ValueError):
+        return None
+    rec = {k: t.get(k) for k in SELF_KEYS}
+    rec["reasons"] = {k: (t.get("unavailable") or {}).get(k) or "absent from run_one's telemetry"
+                      for k in SELF_KEYS if not _num(rec[k])}
+    return rec
+
+
 def run(n=20, bare_argv=BARE_ARGV):
     bare_argv = list(bare_argv)
     off, off_med = _arm(bare_argv, n)
@@ -90,7 +103,21 @@ def run(n=20, bare_argv=BARE_ARGV):
         effect = round(on_med - off_med, 6)
         cost = round(sum(b - a for a, b in zip(off, on)) / n, 6)
         reason = None
-    return {"experiment": "outside_compare", "pairs": [],
+    # Paired runs (K624): each pass measures the calibration no-op child from outside and pairs that record
+    # with the child's own telemetry, which run_one.py writes into the out dir (verdict.json). The child is
+    # run_one driving run_outside (a no-op run), so both sides describe the same process.
+    child = ["python3", "-I", os.path.join(HERE, "run_one.py"), "run_outside"]
+    pairs = []
+    with tempfile.TemporaryDirectory(prefix="outside_compare_") as tmp:
+        for i in range(n):
+            out = os.path.join(tmp, "run_%d" % i)
+            outside = run_outside.measure(child + [out], 30)
+            self_rec = _self(out)
+            pair = {"outside": outside, "self": self_rec}
+            if self_rec is None:
+                pair["reasons"] = {k: "no run_one verdict.json in the out dir" for k in SELF_KEYS}
+            pairs.append(pair)
+    return {"experiment": "outside_compare", "pairs": pairs,
             "calibration": None, "calibration_reason": "no calibration record attached to this result",
             "telemetry_off_median_s": off_med, "telemetry_on_median_s": on_med,
             "observer_effect": effect, "observer_effect_reason": reason,
