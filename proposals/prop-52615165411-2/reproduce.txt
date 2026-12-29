@@ -1,0 +1,12 @@
+FAILED: prop-52615165411-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 129, in <module>
+    main()
+  File "/w/train.py", line 80, in main
+    conv_out = np.einsum('bdk,kk->bd', col, conv_w) + conv_b  # (B, d)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/_core/einsumfunc.py", line 1608, in einsum
+    return c_einsum(*operands, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: dimensions in operand 1 for collapsing index 'k' don't match (16 != 5)
+
