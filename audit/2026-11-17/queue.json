@@ -99156,7 +99156,7 @@
    "id": "K604",
    "title": "Q93: rule() in workflow_verdict rechecks each run() row with verdict(row) and reports holds or fails",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-29T00:00:40Z",
@@ -99196,8 +99196,19 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-29T00:02:16Z",
+     "worker": "worker-52413207301",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
-   ]
+   ],
+   "claimed_by": "worker-52413207301",
+   "claimed_at": "2026-12-29T00:02:16Z",
+   "lease_until": "2026-12-29T02:02:16Z"
   },
   {
    "id": "K605",
