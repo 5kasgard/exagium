@@ -1,0 +1,89 @@
+{
+ "name": "prop-52538472786-2",
+ "task": "anomaly",
+ "model": "nvidia/nemotron-3.5-super-vl:free",
+ "extracted": true,
+ "extract": "extracted",
+ "reproduced": true,
+ "valid": true,
+ "beats_linear": false,
+ "arm": "control",
+ "assignment": {
+  "arm": "control",
+  "history_sha256": "1ec19bc2ff1497d4bcc5f74ae1b0202e6e1b16401ee5543ca8df9bfc881001c7",
+  "policy": "history-trial 2026-12-25"
+ },
+ "attempts": [
+  {
+   "model": "nvidia/nemotron-3.5-super-vl:free",
+   "status": 200,
+   "latency_s": 241.76,
+   "usage": {
+    "prompt_tokens": 4533,
+    "completion_tokens": 13971,
+    "total_tokens": 18504,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 4336,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0,
+     "upstream_inference_prompt_cost": 0,
+     "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 11788,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   }
+  }
+ ],
+ "n_attempts": 1,
+ "mean": 0.9275,
+ "se": 0.005799887442629692,
+ "ir_per_item": 2405.224,
+ "ns_per_item": 316.44699999999995,
+ "over_floor": 0.0325,
+ "over_floor_se": 0.003966073608738871,
+ "ir_per_item_with_startup": 2473.467,
+ "ns_per_item_with_startup": 728.4495,
+ "over_linear": -0.0015,
+ "over_linear_se": 0.0015,
+ "refs": {
+  "label-gbdt": {
+   "mean": 0.9315,
+   "se": 0.005649764147064789,
+   "ir_per_item": 5098.134
+  },
+  "label-knn": {
+   "mean": 0.935,
+   "se": 0.005513864466114064,
+   "ir_per_item": 3121055.327
+  },
+  "label-linear": {
+   "mean": 0.929,
+   "se": 0.005744214306500019,
+   "ir_per_item": 1920.254
+  },
+  "label-mlp16": {
+   "mean": 0.9345,
+   "se": 0.005533550857500658,
+   "ir_per_item": 7724.5525
+  },
+  "label-mlp2l": {
+   "mean": 0.95,
+   "se": 0.004874615978769019,
+   "ir_per_item": 33627.232
+  },
+  "label-wisard": {
+   "mean": 0.9215,
+   "se": 0.006015560529513615,
+   "ir_per_item": 28232.256
+  }
+ }
+}
