@@ -102777,7 +102777,7 @@
    "id": "K629",
    "title": "Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-29T09:53:38Z",
@@ -102839,6 +102839,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-29T13:16:34Z",
+     "worker": "tier-claude-haiku-5-5-run52528441114",
+     "result": "tier: one retry, told why: reviewer: reject: The change adds moves_from_runs but does not delete the existing commit‑subject regex parsing, so it does not fully meet the item’s requirement.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
