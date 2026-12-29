@@ -76,5 +76,70 @@ class TestReplay(unittest.TestCase):
         self.assertEqual(session.state_count, 4)
 
 
+class TestChallenge(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from . import challenge
+        cls.c = challenge
+        cls.sources = (challenge.pinned(0), challenge.pinned(1))
+        cls.outcome = challenge.pinned(2)
+
+    def test_forecast_exact_and_no_outcome_before_prediction(self):
+        from fractions import Fraction
+        from unittest.mock import patch
+        events = []
+        c = self.c
+        def read(index):
+            events.append(index)
+            if index == 2:
+                self.assertEqual(events, [0, 1, "forecast", 2])
+            return self.outcome if index == 2 else self.sources[index]
+        original = c.forecast
+        def predict(sources, workload):
+            out = original(sources, workload)
+            events.append("forecast")
+            return out
+        with patch.object(c, "pinned", side_effect=read), patch.object(c, "forecast", side_effect=predict):
+            result = c.run()
+        self.assertEqual(events, [0, 1, "forecast", 2, "forecast"])
+        m, e = map(json.loads, self.sources)
+        batch = json.loads(self.outcome)
+        for task, a in m["tasks"].items():
+            rows = {"original": a["rows"]["uniform"]["original"],
+                    "shared": a["rows"]["uniform"]["shared_dictionary"],
+                    "materialized": e["tasks"][task]["uniform"]}
+            for name, row in rows.items():
+                first, last = [x[0]["Ir"] for x in row["counts"]]
+                base = Fraction((last-first)*batch["N"], a["n"])
+                for kind, expected in (("recurrence", base), ("affine", first+base)):
+                    self.assertEqual(Fraction(result["forecast"]["forecasts"][kind][task]["Ir"][name]), expected)
+        self.assertEqual(c.run(), result)
+
+    def test_wrong_scope(self):
+        c = self.c
+        before = c.forecast(self.sources, c.N + 1)
+        with self.assertRaisesRegex(ValueError, "workload"):
+            c.assess(before, self.sources, self.outcome)
+
+    def test_wrong_identity(self):
+        c = self.c
+        before = c.forecast(self.sources, c.N)
+        b = json.loads(self.outcome)
+        b["tasks"]["text"]["rows"]["shared"]["weights_sha256"] = b["tasks"]["text"]["rows"]["original"]["weights_sha256"]
+        with self.assertRaisesRegex(ValueError, "identity"):
+            c.assess(before, self.sources, r.encode(b))
+
+    def test_wrong_forecast_binding(self):
+        c = self.c
+        before = json.loads(c.forecast(self.sources, c.N))
+        for edit in (lambda b: b["source_sha256"].reverse(),
+                     lambda b: b["specifications"].update(affine="N*s"),
+                     lambda b: b["forecasts"]["affine"]["text"]["Ir"].update(original="0")):
+            wrong = json.loads(r.encode(before))
+            edit(wrong)
+            with self.assertRaisesRegex(ValueError, "forecast specification or source"):
+                c.assess(r.encode(wrong), self.sources, self.outcome)
+
+
 if __name__ == "__main__":
     unittest.main()

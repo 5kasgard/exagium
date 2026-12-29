@@ -1,0 +1,290 @@
+{
+  "affine_selection_hypothesis_supported": false,
+  "comparisons": {
+    "affine": {
+      "adult": {
+        "absolute_error": {
+          "materialized": "140546815/6513",
+          "original": "36189505/2171",
+          "shared": "121479733/6513"
+        },
+        "actual_Ir": {
+          "materialized": 10150970,
+          "original": 9451199,
+          "shared": 10837030
+        },
+        "actual_optima": [
+          "original"
+        ],
+        "exact_forecast": false,
+        "signed_forecast_minus_actual": {
+          "materialized": "140546815/6513",
+          "original": "36189505/2171",
+          "shared": "121479733/6513"
+        },
+        "worst_regret": 0
+      },
+      "anomaly": {
+        "absolute_error": {
+          "materialized": "7862551/125",
+          "original": "1548449/25",
+          "shared": "7648046/125"
+        },
+        "actual_Ir": {
+          "materialized": 12492819,
+          "original": 12163699,
+          "shared": 13474989
+        },
+        "actual_optima": [
+          "original"
+        ],
+        "exact_forecast": false,
+        "signed_forecast_minus_actual": {
+          "materialized": "7862551/125",
+          "original": "1548449/25",
+          "shared": "7648046/125"
+        },
+        "worst_regret": 0
+      },
+      "optdigits": {
+        "absolute_error": {
+          "materialized": "32550319/239",
+          "original": "34268184/239",
+          "shared": "33667160/239"
+        },
+        "actual_Ir": {
+          "materialized": 12244076,
+          "original": 11546325,
+          "shared": 13031044
+        },
+        "actual_optima": [
+          "original"
+        ],
+        "exact_forecast": false,
+        "signed_forecast_minus_actual": {
+          "materialized": "32550319/239",
+          "original": "34268184/239",
+          "shared": "33667160/239"
+        },
+        "worst_regret": 0
+      },
+      "text": {
+        "absolute_error": {
+          "materialized": "333587/15",
+          "original": "728477/25",
+          "shared": "2492963/75"
+        },
+        "actual_Ir": {
+          "materialized": 23069259,
+          "original": 24030211,
+          "shared": 27324546
+        },
+        "actual_optima": [
+          "materialized"
+        ],
+        "exact_forecast": false,
+        "signed_forecast_minus_actual": {
+          "materialized": "333587/15",
+          "original": "728477/25",
+          "shared": "2492963/75"
+        },
+        "worst_regret": 0
+      }
+    },
+    "recurrence": {
+      "adult": {
+        "absolute_error": {
+          "materialized": "5887944602/6513",
+          "original": "822592965/2171",
+          "shared": "1664508614/6513"
+        },
+        "actual_Ir": {
+          "materialized": 10150970,
+          "original": 9451199,
+          "shared": 10837030
+        },
+        "actual_optima": [
+          "original"
+        ],
+        "exact_forecast": false,
+        "signed_forecast_minus_actual": {
+          "materialized": "-5887944602/6513",
+          "original": "-822592965/2171",
+          "shared": "-1664508614/6513"
+        },
+        "worst_regret": 0
+      },
+      "anomaly": {
+        "absolute_error": {
+          "materialized": "59984199/125",
+          "original": "6901051/25",
+          "shared": "19550329/125"
+        },
+        "actual_Ir": {
+          "materialized": 12492819,
+          "original": 12163699,
+          "shared": 13474989
+        },
+        "actual_optima": [
+          "original"
+        ],
+        "exact_forecast": false,
+        "signed_forecast_minus_actual": {
+          "materialized": "-59984199/125",
+          "original": "-6901051/25",
+          "shared": "-19550329/125"
+        },
+        "worst_regret": 0
+      },
+      "optdigits": {
+        "absolute_error": {
+          "materialized": "283873492/239",
+          "original": "165206235/239",
+          "shared": "32146748/239"
+        },
+        "actual_Ir": {
+          "materialized": 12244076,
+          "original": 11546325,
+          "shared": 13031044
+        },
+        "actual_optima": [
+          "original"
+        ],
+        "exact_forecast": false,
+        "signed_forecast_minus_actual": {
+          "materialized": "-283873492/239",
+          "original": "-165206235/239",
+          "shared": "-32146748/239"
+        },
+        "worst_regret": 0
+      },
+      "text": {
+        "absolute_error": {
+          "materialized": "26911333/15",
+          "original": "74830923/25",
+          "shared": "19607062/75"
+        },
+        "actual_Ir": {
+          "materialized": 23069259,
+          "original": 24030211,
+          "shared": 27324546
+        },
+        "actual_optima": [
+          "materialized"
+        ],
+        "exact_forecast": false,
+        "signed_forecast_minus_actual": {
+          "materialized": "-26911333/15",
+          "original": "-74830923/25",
+          "shared": "-19607062/75"
+        },
+        "worst_regret": 960952
+      }
+    }
+  },
+  "forecast": {
+    "N": 32768,
+    "forecasts": {
+      "affine": {
+        "adult": {
+          "Ir": {
+            "materialized": "66253814425/6513",
+            "original": "20554742534/2171",
+            "shared": "70703056123/6513"
+          },
+          "optima": [
+            "original"
+          ]
+        },
+        "anomaly": {
+          "Ir": {
+            "materialized": "1569464926/125",
+            "original": "305640924/25",
+            "shared": "1692021671/125"
+          },
+          "optima": [
+            "original"
+          ]
+        },
+        "optdigits": {
+          "Ir": {
+            "materialized": "2958884483/239",
+            "original": "2793839859/239",
+            "shared": "3148086676/239"
+          },
+          "optima": [
+            "original"
+          ]
+        },
+        "text": {
+          "Ir": {
+            "materialized": "346372472/15",
+            "original": "601483752/25",
+            "shared": "2051833913/75"
+          },
+          "optima": [
+            "materialized"
+          ]
+        }
+      },
+      "recurrence": {
+        "adult": {
+          "Ir": {
+            "materialized": "60225323008/6513",
+            "original": "19695960064/2171",
+            "shared": "68917067776/6513"
+          },
+          "optima": [
+            "original"
+          ]
+        },
+        "anomaly": {
+          "Ir": {
+            "materialized": "1501618176/125",
+            "original": "297191424/25",
+            "shared": "1664823296/125"
+          },
+          "optima": [
+            "original"
+          ]
+        },
+        "optdigits": {
+          "Ir": {
+            "materialized": "2642460672/239",
+            "original": "2594365440/239",
+            "shared": "3082272768/239"
+          },
+          "optima": [
+            "original"
+          ]
+        },
+        "text": {
+          "Ir": {
+            "materialized": "319127552/15",
+            "original": "525924352/25",
+            "shared": "2029733888/75"
+          },
+          "optima": [
+            "original"
+          ]
+        }
+      }
+    },
+    "source_sha256": [
+      "18ec17f763c4b6870fe7258b096267ed9272656d62b3014bf855c18e83f4fb2d",
+      "fb1f3571af54ce0f42436bc7ac7a6d07be7dcf50d8e4c6b508022341b595283c"
+    ],
+    "specifications": {
+      "affine": "Ir_empty+N*s",
+      "recurrence": "N*s"
+    }
+  },
+  "forecast_minima_disagree": {
+    "adult": false,
+    "anomaly": false,
+    "optdigits": false,
+    "text": true
+  },
+  "forecast_sha256": "6072fda18a56a60ece709b0f3636d4ac7a2b5e67487a1742799cc12875af70af",
+  "outcome_sha256": "d48915039c4c180663d8e700244ac33b9e41d8158bbbe078a06443c3bf2aff6b"
+}
