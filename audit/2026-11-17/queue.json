@@ -100632,18 +100632,18 @@
    "id": "R243",
    "title": "What established techniques verify per-item prediction agreement between a machine learning teacher model and an emitted C implementation on standard classifica",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K609",
    "generated_at": "2026-12-29T03:41:50Z",
    "research": {
-    "question": "What established techniques verify per-item prediction agreement between a machine learning teacher model and an emitted C implementation on standard classification benchmarks?",
+    "question": "What published differential-testing methods check that a trained neural network and its ported or compiled implementation give the same prediction on each test input?",
     "queries": [
-     "verify C implementation matches Python model predictions per item",
-     "model distillation C code numerical parity validation",
-     "optdigits teacher student classification agreement benchmark",
-     "compiled C inference equivalence testing machine learning model",
-     "regression testing ML model C port agreement dev set"
+     "differential testing neural network implementation predictions",
+     "cross-implementation consistency testing deep learning models",
+     "neural network porting equivalence testing C",
+     "model conversion prediction agreement evaluation",
+     "differential testing DNN frameworks output discrepancy"
     ]
    },
    "touches": [
@@ -100693,13 +100693,33 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-29T04:30:02Z",
+     "worker": "tier-claude-haiku-5-5-run52448991746",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The sources were mostly about compiler bug-finding and LLM code verification, so none addressed per-item prediction agreement between a model and its C port, and a narrower question on differential testing of model ports may find relevant work.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
     "literature": 0.994
    },
    "work_types_key": "f9cc09bbb8189714",
-   "work_types_at": "2026-12-29T03:42:25Z"
+   "work_types_at": "2026-12-29T03:42:25Z",
+   "research_history": [
+    {
+     "question": "What established techniques verify per-item prediction agreement between a machine learning teacher model and an emitted C implementation on standard classification benchmarks?",
+     "queries": [
+      "verify C implementation matches Python model predictions per item",
+      "model distillation C code numerical parity validation",
+      "optdigits teacher student classification agreement benchmark",
+      "compiled C inference equivalence testing machine learning model",
+      "regression testing ML model C port agreement dev set"
+     ]
+    }
+   ]
   },
   {
    "id": "R244",
