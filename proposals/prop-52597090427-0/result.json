@@ -1,0 +1,32 @@
+{
+ "name": "prop-52597090427-0",
+ "task": "optdigits",
+ "model": "z-ai/glm-5.3-flash",
+ "extracted": true,
+ "extract": "extracted",
+ "reproduced": true,
+ "valid": false,
+ "beats_linear": false,
+ "arm": "control",
+ "assignment": {
+  "arm": "control",
+  "history_sha256": "95bbf3bfe44008a9854e0bd93d6e0084fc768f12c9f7a30b40e4cb4f089cda0e",
+  "policy": "history-trial 2026-12-25"
+ },
+ "attempts": [
+  {
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "status": 404,
+   "latency_s": 0.09,
+   "usage": null
+  },
+  {
+   "model": "z-ai/glm-5.3-flash",
+   "status": 200,
+   "latency_s": 155.85,
+   "usage": null
+  }
+ ],
+ "n_attempts": 2,
+ "failed_why": "FAILED: prop-52597090427-0: infer exited 3"
+}
