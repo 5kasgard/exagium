@@ -100538,6 +100538,71 @@
      "to": "parked"
     }
    ]
+  },
+  {
+   "id": "K616",
+   "title": "Q93: workflow_verdict rule() returns invalid for malformed rows and fails only on known deploy and idle rows",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q93",
+   "generated_at": "2026-12-29T03:42:17Z",
+   "code": {
+    "files": [
+     "experiments/workflow_verdict.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/workflow_code_refs.py",
+     "experiments/run_one.py"
+    ],
+    "new": [],
+    "lane": "auto",
+    "experiment": "workflow_verdict"
+   },
+   "touches": [
+    "experiments/workflow_verdict.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In experiments/workflow_verdict.py, change rule(result) so that it re-derives each row's verdict by calling verdict(row) on the rows run() returns, using only the keys run() sets. Return {\"verdict\": \"invalid\", \"why\": ...} when the input is not a dict, a row lacks a key, or a verdict word is outside keep/merge/archive. Return \"fails\" only when a known *-deploy.yml row is not keep, or a known idle row (no run in 14 days, no reference, no open item) is not archive. Otherwise return \"holds\" with the counts. Do not change ROWS, verdict(), or PLAN. In experiments/test_experiments.py, add one test that passes a malformed dict to rule() and asserts verdict \"invalid\", and one that asserts rule(run()) is \"holds\" with the existing test file's import pattern. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today.",
+   "refs": [
+    "queue Q93",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K617",
+   "title": "Run experiment workflow_verdict (Q93)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q93",
+   "generated_at": "2026-12-29T03:42:17Z",
+   "experiment": {
+    "name": "workflow_verdict"
+   },
+   "touches": [
+    "router-runs:experiments/workflow_verdict/"
+   ],
+   "next": "Runs experiments/workflow_verdict.py once K616 lands; its own rule decides.",
+   "refs": [
+    "queue K616",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [
+    "K616"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
