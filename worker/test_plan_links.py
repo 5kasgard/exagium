@@ -192,6 +192,31 @@ class NativePlanLinks(unittest.TestCase):
         import drain
         self.assertEqual({i for i, _ in drain.plan(q)}, {root["id"], middle["id"], leaf["id"], run["id"]})
 
+    def test_manual_settlement_does_not_strand_mixed_or_transitive_dependents(self):
+        for mixed in (True, False):
+            raw = ([node("dep", ["root", "other"]), node("root"), node("other", file="worker/other.py")]
+                   if mixed else [node("leaf", ["dep"]), node("dep", ["root"]), node("root")])
+            p = parent()
+            q = {"items": [p]}
+            generate(q, [p], raw)
+            if mixed:
+                dep, root, other = q["items"][1:]
+            else:
+                leaf, dep, root = q["items"][1:]
+            root["status"] = "done"
+            Q.event(root, "owner", "decide_done", "open", "done", "administrative")
+            no_gate = mock.Mock(side_effect=AssertionError("no model"))
+            if mixed:
+                self.assertEqual(regate(q, no_gate), [])
+                complete(other)
+            regate(q, no_gate)
+            self.assertEqual(dep["status"], "parked")
+            self.assertIn("without evidence of success", dep["runs"][-1]["result"])
+            self.assertIn(Q.event_ref(root, len(root["runs"])-1), dep["runs"][-1]["derived_from"])
+            if not mixed:
+                self.assertEqual(leaf["status"], "parked")
+            self.assertIn(p, SP.candidates(q))
+
     def test_ambiguous_closure_abstains(self):
         raw = [node("dep", ["root"]), node("root", file="worker/other.py")]
         q = {"items": [parent()]}
@@ -200,7 +225,7 @@ class NativePlanLinks(unittest.TestCase):
         root["status"] = "done"
         self.assertEqual(PL.state(q, dep)[0], "waiting")
         Q.event(root, "owner", "decide_done", "open", "done", "manual close")
-        self.assertEqual(PL.state(q, dep)[0], "waiting")
+        self.assertEqual(PL.state(q, dep)[0], "settled")
         Q.event(root, "drain-script-runfixture", "decide_done", "done", "done", "closed by rule: failed")
         self.assertEqual(PL.state(q, dep)[0], "failed")
 

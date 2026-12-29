@@ -1270,6 +1270,7 @@ class NativeOwnerFeedback(unittest.TestCase):
                 "next": "Compare the independently observed test references to the reported gap.",
                 "files": ["experiments/tool_gap_scan.py"], "test": "experiments/test_experiments.py"}
 
+    @mock.patch.dict(os.environ, {"EXAGIUM_INVESTIGATIONS": "1"})
     def test_investigation_native_retention_and_reuse(self):
         """Fixture transport, real native scope selection, pinned git blob reads and CAS logic."""
         import copy, json
@@ -1309,6 +1310,7 @@ class NativeOwnerFeedback(unittest.TestCase):
             self.assertFalse(SP.retain_investigation("fixture", parent, second))
             save.assert_not_called()
 
+    @mock.patch.dict(os.environ, {"EXAGIUM_INVESTIGATIONS": "1"})
     def test_investigation_removed_before_enqueue_withholds_proposal(self):
         import repo_index as RI
         SP, q, parent, root, _ = self.fixture()
@@ -1345,6 +1347,115 @@ class NativeOwnerFeedback(unittest.TestCase):
         repaired, _ = SP.investigate_observation(parent, [observation], mods, root)
         self.assertEqual(repaired["question"]["id"], first["question"]["id"])
         self.assertEqual(repaired["status"], "unresolved")
+
+    def test_cutoff_persists_through_abstention_and_retry(self):
+        import copy
+        for abstain in (True, False):
+            SP, q, parent, root, _ = self.fixture()
+            child = next(i for i in q["items"] if i["id"] == "K590")
+            baseline = child["runs"][-1]["at"]
+            parent["split_tried"] = baseline
+            later = copy.deepcopy(child)
+            later["id"] = "K999"
+            ev = later["runs"][-1]
+            ev.update(worker="experiment-run999999", at="2026-12-28T16:00:00Z",
+                      result=ev["result"].replace("52327277082", "999999"))
+            q["items"].append(later)
+            feedback = SP.owner_feedback(q, parent)
+            self.assertEqual([r["item"] for r in feedback["events"]], ["K999"])
+            with mock.patch.object(SP.Q, "sync"), mock.patch.object(SP.Q, "load", return_value=q), \
+                    mock.patch.object(SP.Q, "save"), mock.patch.object(SP.Q, "commit_push", return_value=True):
+                SP.mark_tried("fixture", {"P13"}, {"P13": feedback}, {"P13"} if abstain else ())
+            self.assertEqual(parent["feedback_legacy_cutoff"], baseline)
+            self.assertIsNone(SP.owner_feedback(q, parent))
+
+    def test_missing_result_cools_down_and_held_rounds_stop(self):
+        SP, q, parent, root, _ = self.fixture(missing=True)
+        self.run_split(SP, q, root, {"subitems": []})
+        self.assertNotIn(parent, SP.candidates(q))
+        self.assertNotIn("feedback_rounds", parent)
+        SP, q, parent, root, _ = self.fixture()
+        for _ in range(SP.HOLD_ROUNDS):
+            seen, _, _ = self.run_split(SP, q, root, None)
+            self.assertEqual(len(seen), 1)
+            parent["owner_feedback_retry"][0]["at"] = "2025-01-01T00:00:00Z"
+        self.assertEqual(self.run_split(SP, q, root, None)[0], [])
+
+    def test_reader_default_off_and_optional_fault(self):
+        for flag in ("0", "1"):
+            SP, q, parent, root, _ = self.fixture()
+            with mock.patch.dict(os.environ, {"EXAGIUM_INVESTIGATIONS": flag}), \
+                    mock.patch.object(SP, "investigate_observation", side_effect=RuntimeError("fixture")) as reader:
+                seen, _, _ = self.run_split(SP, q, root, {"subitems": []})
+            self.assertEqual(reader.call_count, int(flag))
+            self.assertNotIn("investigation_records", parent)
+            self.assertNotIn("SCOPED INVESTIGATION", seen[0])
+
+    def test_depth_one_historical_scope_is_unavailable(self):
+        import pathlib, tempfile, repo_index as RI
+        SP, q, parent, root, _ = self.fixture()
+        obs = SP.E.for_parents(q, {"P13"}, str(root))["K590"]
+        prior = RI.artifact_inventory(root)["commit"]
+        (root / "later").write_text("later")
+        subprocess.run(["git", "-C", str(root), "add", "later"], check=True)
+        subprocess.run(["git", "-C", str(root), "commit", "-qm", "later"], check=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            shallow = pathlib.Path(tmp) / "shallow"
+            subprocess.run(["git", "clone", "-q", "--depth=1", root.as_uri(), str(shallow)], check=True)
+            self.assertTrue((shallow / ".git/shallow").exists())
+            modules = RI.build(shallow)
+            for commit in (obs["reported_source"]["file_commit"], prior):
+                obs["reported_source"]["file_commit"] = commit
+                self.assertEqual(SP.investigate_observation(parent, [obs], modules, shallow),
+                                 (None, "pinned_source_unavailable"))
+            self.assertNotIn("investigation_records", parent)
+            self.assertNotEqual(subprocess.run(["git", "-C", str(shallow), "cat-file", "-e", prior],
+                                              capture_output=True).returncode, 0)
+
+    def test_record_limit_preserves_existing_evidence(self):
+        import investigation as I, repo_index as RI
+        SP, q, parent, root, _ = self.fixture()
+        obs = SP.E.for_parents(q, {"P13"}, str(root))["K590"]
+        parent["investigation_records"] = [I.seal({"fixture": i}) for i in range(SP.RECORD_LIMIT)]
+        self.assertEqual(SP.investigate_observation(parent, [obs], RI.build(root), root),
+                         (None, "retention_capacity"))
+        report = I.seal({"question": {"spec": {"evidence": {"event": obs["event"]}}}})
+        with mock.patch.object(SP.Q, "sync"), mock.patch.object(SP.Q, "load", return_value=q), \
+                mock.patch.object(SP.Q, "save") as save:
+            self.assertFalse(SP.retain_investigation("fixture", parent, report))
+            save.assert_not_called()
+
+    def test_hold_note_does_not_replenish_rounds(self):
+        SP, q, parent, root, _ = self.fixture()
+        feedback = SP.owner_feedback(q, parent)
+        parent["feedback_rounds"] = {"holds": SP.hold_key(feedback)}
+        self.assertFalse(SP.round_available(parent, feedback))
+        parent["feedback_rounds"]["count"] = SP.HOLD_ROUNDS
+        held = next(i for i in q["items"] if i["id"] == "K591")
+        SP.Q.event(held, "owner", "note", held["status"], held["status"], "no scope change")
+        fresh = SP.owner_feedback(q, parent)
+        self.assertNotEqual(feedback, fresh)
+        self.assertFalse(SP.round_available(parent, fresh))
+
+    def test_no_live_held_round_by_default(self):
+        import tempfile, types
+        SP, q, parent, root, _ = self.fixture()
+        engine = mock.Mock(side_effect=AssertionError("no paid request"))
+        with tempfile.TemporaryDirectory() as out, mock.patch.dict(os.environ, {"EXAGIUM_HELD_FEEDBACK": "0"}), \
+                mock.patch.dict(sys.modules, {"engines": types.SimpleNamespace(anthropic_call=engine)}), \
+                mock.patch.object(SP.Q, "sync"), mock.patch.object(SP.Q, "load", return_value=q), \
+                mock.patch.object(SP.Q, "save") as save, mock.patch.object(SP.E, "remote_snapshot",
+                    side_effect=AssertionError("no held-parent retrieval")), mock.patch("sys.stdout"):
+            self.assertEqual(SP.run("fixture", str(root), out, decide_fn=engine), 0)
+            engine.assert_not_called()
+            save.assert_not_called()
+
+    def test_history_projection_bounded(self):
+        import split as SP
+        rows = [(str(i), "line", None) for i in range(SP.HISTORY_ROWS + 7)]
+        m = SP.formulation_inputs({"id":"P", "title":"goal"}, rows, [], "prompt")
+        self.assertEqual(m["omitted_history_count"], 7)
+        self.assertEqual([r["item"] for r in m["history"]], [i for i, _, _ in rows[7:]])
 
     def test_actual_p13_native_formulation(self):
         import copy, json
@@ -1519,4 +1630,4 @@ class NativeOwnerFeedback(unittest.TestCase):
         parent["split_tried"] = SP.Q.iso(SP.Q.now())
         self.assertNotIn(parent, SP.candidates(q))
         parent["owner_feedback_attempts"] = []
-        self.assertIn(parent, SP.candidates(q))  # ref-aware record, no event consumed
+        self.assertNotIn(parent, SP.candidates(q))  # missing original cutoff is ambiguous

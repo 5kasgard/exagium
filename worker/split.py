@@ -175,6 +175,16 @@ def observation_path(path):
         return {"path_bytes_hex": os.fsencode(path).hex()}
 
 
+# Trial row allowance from Forge Mail 316. The aggregate digest preserves
+# identity of omitted exposures. Raw events remain in the queue.
+HISTORY_ROWS = 20
+# Trial bounds, uncalibrated. Two rounds allow one retry under unchanged holds.
+HOLD_ROUNDS = 2
+# Two scopes in native_investigation_reuse/result.json. Stop at capacity
+# instead of deleting records that admitted proposals reference.
+RECORD_LIMIT = 2
+
+
 def formulation_inputs(parent, history, selected, prompt, history_items=None, observations=None):
     """Record sources offered to this invocation without inferring causation.
     History contains (item_id, rendered line, exact event ref or None).
@@ -194,7 +204,10 @@ def formulation_inputs(parent, history, selected, prompt, history_items=None, ob
     return {"kind": "split-input-v1", "run": os.environ.get("GITHUB_RUN_ID"),
             "parent": parent["id"], "objective_sha256": objective_digest(parent),
             "prompt_sha256": text_digest(prompt),
-            "history": records,
+            "history": records[-HISTORY_ROWS:],
+            **({"omitted_history_count": len(records) - HISTORY_ROWS,
+                "omitted_history_sha256": formulation_digest(records[:-HISTORY_ROWS])}
+               if len(records) > HISTORY_ROWS else {}),
             "artifacts": [{**observation_path(m["path"]), "commit": m["artifact"]["commit"],
                            "blob": m["artifact"]["blob"], "view": m["view"]}
                           if "artifact" in m else {**observation_path(m["path"]), "commit": None, "blob": None, "view": "unpinned"}
@@ -211,6 +224,8 @@ def formulation_snapshot_check(manifest, q):
             current.setdefault(i["id"], []).append(outcome_observation(i))
             current_items.setdefault(i["id"], []).append(i)
     old_ids = [h["item"] for h in manifest["history"]]
+    omitted = manifest.get("omitted_history_count", 0)
+    visible = list(current)[omitted:]
     history_changed, unresolved_experiments = [], []
     for n, h in enumerate(manifest["history"]):
         matches = current.get(h["item"], [])
@@ -237,8 +252,9 @@ def formulation_snapshot_check(manifest, q):
             "history_without_event": [n for n, h in enumerate(manifest["history"]) if h["event"] is None],
             "unresolved_history": [n for n, h in enumerate(manifest["history"])
                                    if h["event"] is not None and G.resolve_event(q, h["event"]) is None],
-            "history_changed": history_changed, "new_history_items": [iid for iid in current if iid not in old_ids],
-            "history_order_matches": list(current) == old_ids,
+            "history_changed": history_changed, "new_history_items": [iid for iid in visible if iid not in old_ids][:HISTORY_ROWS],
+            **({"omitted_history_unchecked": omitted} if omitted else {}),
+            "history_order_matches": visible == old_ids and not omitted,
             **({"unresolved_experiment_observations": unresolved_experiments}
                if any("experiment" in h for h in manifest["history"]) else {})}
 
@@ -411,6 +427,7 @@ def mark_tried(wt, ids, feedbacks=None, abstained=()):
             if offered is not None:
                 if owner_feedback(q, i) != offered:
                     continue  # don't consume a changed or newly arrived result
+                i.setdefault("feedback_legacy_cutoff", i.get("split_tried") or "")
                 used = {r["item"]: r for r in i.get("owner_feedback_attempts", [])}
                 retry = {r["event"]["item"]: r for r in i.get("owner_feedback_retry", [])}
                 for ref in offered["events"]:
@@ -489,6 +506,7 @@ def owner_feedback(q, parent):
                 seen.append(ref)
     except (TypeError, ValueError, KeyError, AttributeError):
         return None
+    exposure_cutoffs = []
     for item in children:
         manifest = resolve_formulation_inputs(item, q)
         if manifest is None and ("formulation_inputs" in item or "formulation_inputs_ref" in item):
@@ -507,10 +525,19 @@ def owner_feedback(q, parent):
                 if exp.get("status") == "recorded":
                     seen.append(exp.get("event"))
             seen.extend(earlier.get("events", []))
+            if manifest.get("omitted_history_count"):
+                # Only a digest remains for older exposures. Never spend on an
+                # ambiguous replay unless the result is newer than that proposal.
+                created = item.get("generated_at")
+                if not isinstance(created, str) or not created:
+                    return None
+                exposure_cutoffs.append(created)
     # A legacy wall-clock attempt may have considered an older result but
     # did not retain exact offered refs. Conservatively don't reopen it.
-    legacy_cutoff = (parent.get("split_tried") or "") if not any(
-        k in parent for k in ("owner_feedback_attempts", "owner_feedback_retry")) else ""
+    legacy_cutoff = parent.get("feedback_legacy_cutoff", parent.get("split_tried") or "")
+    if not isinstance(legacy_cutoff, str):
+        return None
+    legacy_cutoff = max([legacy_cutoff, *exposure_cutoffs])
     events, names = [], {}
     for item in children:
         ref = E.latest(item)
@@ -590,6 +617,8 @@ def plan_evidence(q, item):
 
 def failed_prerequisite(q, item):
     status, refs = plan_evidence(q, item)
+    if status == "settled":
+        return "reject", "prerequisite closed without evidence of success; reformulate", refs
     if status == "failed":
         return "reject", "declared successful-closure prerequisite failed", refs
     return None
@@ -738,6 +767,40 @@ def regate(wt, decide_fn, calls):
     return moved + (G.move_all(wt, [i["id"] for i in pend], outcomes, ps, precondition=still) if outcomes else [])
 
 
+def hold_key(feedback):
+    # Notes change the CAS witness but must not replenish the paid allowance.
+    return formulation_digest(sorted((h["id"], sorted(h["scope"])) for h in feedback["holds"]))
+
+
+def round_available(parent, feedback):
+    if "feedback_rounds" not in parent:
+        return True
+    row = parent["feedback_rounds"]
+    return (isinstance(row, dict) and type(row.get("count")) is int
+            and isinstance(row.get("holds"), str) and re.fullmatch(r"[0-9a-f]{64}", row["holds"]) is not None
+            and row["count"] >= 0 and
+            (row.get("holds") != hold_key(feedback) or row["count"] < HOLD_ROUNDS))
+
+
+def reserve_round(wt, parent, feedback):
+    """Reserve before asking. A crash or unusable reply consumes its allowance."""
+    for _ in range(Q.TRIES):
+        Q.sync(wt)
+        q = Q.load(wt)
+        rows = [i for i in q["items"] if i["id"] == parent["id"]]
+        if len(rows) != 1 or owner_feedback(q, rows[0]) != feedback or not round_available(rows[0], feedback):
+            return False
+        row = rows[0]
+        prior = row.get("feedback_rounds", {})
+        key = hold_key(feedback)
+        count = prior.get("count", 0) if key == prior.get("holds") else 0
+        row["feedback_rounds"] = {"holds": key, "count": count + 1}
+        Q.save(wt, q)
+        if Q.commit_push(wt, "splitter: reserve held-feedback round for " + parent["id"]):
+            return True
+    return False
+
+
 def investigation_current(parent, digest):
     from investigation import valid_record
     records = parent.get("investigation_records", [])
@@ -751,7 +814,7 @@ def investigation_current(parent, digest):
 def retain_investigation(wt, parent, record):
     """Persist an observational record using existing queue CAS, without status writes."""
     from investigation import valid_record
-    if not valid_record(record):
+    if not valid_record(record) or len(E.compact(record)) > E.MAX_ARTIFACT:
         return False
     parent_id = parent["id"]
     def authority(i):
@@ -773,6 +836,8 @@ def retain_investigation(wt, parent, record):
             return False
         if any(r.get("record_sha256") == record["record_sha256"] for r in records if isinstance(r, dict)):
             return investigation_current(matches[0], record["record_sha256"])
+        if len(records) >= RECORD_LIMIT:
+            return False
         records.append(record)
         Q.save(wt, q)
         if Q.commit_push(wt, f"splitter: retain scoped investigation of {ref['item']} for {parent_id}"):
@@ -792,6 +857,8 @@ def investigate_observation(parent, observations, modules, repo):
     previous = parent.get("investigation_records", [])
     if not isinstance(previous, list):
         return None, "invalid_retention_record"
+    if len(previous) >= RECORD_LIMIT:
+        return None, "retention_capacity"
     reasons = set()
     adapter = R.interpretation()
     for observation in observations:
@@ -862,7 +929,15 @@ def run(wt, repo, out, ask=None, decide_fn=None):
         feedbacks = {}
         abstained = set()
         tried = set()
-        parents = candidates(q)[:MAX_PARENTS]
+        parents = []
+        for candidate in candidates(q):
+            feedback = owner_feedback(q, candidate)
+            if feedback and ((live and os.environ.get("EXAGIUM_HELD_FEEDBACK") != "1")
+                             or not round_available(candidate, feedback)):
+                continue
+            parents.append(candidate)
+            if len(parents) == MAX_PARENTS:
+                break
         observations = E.for_parents(q, {p["id"] for p in parents}, repo, refresh=live)
         for iid, observation in observations.items():
             # Exact recorded inputs, not a claim they are true or used in the final decision.
@@ -877,6 +952,7 @@ def run(wt, repo, out, ask=None, decide_fn=None):
                              observations[ref["item"]].get("status") == "recorded" and
                              "data" in observations[ref["item"]]]
                 if len(available) != len(feedback["events"]):
+                    mark_tried(wt, {parent["id"]}, {parent["id"]: feedback})
                     log.append({"parent": parent["id"], "ok": False, "why": "owner-held feedback unavailable"})
                     continue
                 feedbacks[parent["id"]] = feedback
@@ -886,33 +962,41 @@ def run(wt, repo, out, ask=None, decide_fn=None):
             selected = RI.context_rank(mods, inventory, query, 8, preferred=preferred,
                                        explicit=explicit + tuple(references))
             parts = RI.show_context(selected)
-            child_ids = {k["id"] for k in q["items"] if k.get("split_from") == parent["id"]}
-            related_observations = [o for iid, o in observations.items() if iid in child_ids]
-            report, investigation_reason = investigate_observation(parent, related_observations, mods, repo)
-            if report is None and investigation_reason != "no_observation":
-                log.append({"parent": parent["id"], "investigation": "abstained",
-                            "reason": investigation_reason})
-            if report is not None:
+            report = view = None
+            fresh_view = False
+            if os.environ.get("EXAGIUM_INVESTIGATIONS") == "1":
                 try:
-                    retained = retain_investigation(wt, parent, report)
-                except (RuntimeError, OSError, subprocess.CalledProcessError):
-                    retained = False
-                log.append({"parent": parent["id"], "investigation": report["record_sha256"],
-                            "status": report["status"], "retained": retained})
-                # Retention does not alter the existing paid formulation/gating semantics.
-                if not retained:
-                    report = None
-            # Re-expose a relevant retained observation when no fresh verified one
-            # is available. Keep its historical label; do not equate it to rerunning.
-            import reference_investigation as R
-            view = R.retained_view(report, related_observations) if report is not None else None
-            fresh_view = view is not None
-            previous = parent.get("investigation_records", [])
-            if view is None and isinstance(previous, list):
-                for old in reversed(previous):
-                    view = R.retained_view(old, related_observations)
-                    if view is not None:
-                        break
+                    child_ids = {k["id"] for k in q["items"] if k.get("split_from") == parent["id"]}
+                    related_observations = [o for iid, o in observations.items() if iid in child_ids]
+                    report, investigation_reason = investigate_observation(parent, related_observations, mods, repo)
+                    if report is None and investigation_reason != "no_observation":
+                        log.append({"parent": parent["id"], "investigation": "abstained",
+                                    "reason": investigation_reason})
+                    if report is not None:
+                        try:
+                            retained = retain_investigation(wt, parent, report)
+                        except (RuntimeError, OSError, subprocess.CalledProcessError):
+                            retained = False
+                        log.append({"parent": parent["id"], "investigation": report["record_sha256"],
+                                    "status": report["status"], "retained": retained})
+                        # Retention does not alter the existing paid formulation/gating semantics.
+                        if not retained:
+                            report = None
+                    # Re-expose a relevant retained observation when no fresh verified one
+                    # is available. Keep its historical label; do not equate it to rerunning.
+                    import reference_investigation as R
+                    view = R.retained_view(report, related_observations) if report is not None else None
+                    fresh_view = view is not None
+                    previous = parent.get("investigation_records", [])
+                    if view is None and isinstance(previous, list):
+                        for old in reversed(previous):
+                            view = R.retained_view(old, related_observations)
+                            if view is not None:
+                                break
+                except Exception as exc:
+                    report = view = None
+                    log.append({"parent": parent["id"], "investigation": "abstained",
+                                "reason": type(exc).__name__})
             history = [(k["id"], *outcome_observation(k, observations.get(k["id"]))) for k in q["items"] if k.get("split_from") == parent["id"]]
             hist = [line for _, line, _ in history]
             prompt = PROMPT.format(id=parent["id"], title=parent["title"], next=parent.get("next", "")[:3000],
@@ -945,6 +1029,9 @@ def run(wt, repo, out, ask=None, decide_fn=None):
             if feedback is not None:
                 manifest["owner_feedback"] = feedback
             offered[parent["id"]] = manifest
+            if feedback is not None and not reserve_round(wt, parent, feedback):
+                log.append({"parent": parent["id"], "ok": False, "why": "feedback round withheld"})
+                continue
             reply = ask(prompt)
             d = first_json(reply or "")
             if isinstance(d, dict) and d.get("achieved") is True:
@@ -1020,6 +1107,11 @@ def run(wt, repo, out, ask=None, decide_fn=None):
             # Evaluate once per parent on the reloaded record, before this batch inserts siblings.
             checked = {pid: dict(offered[pid], at_enqueue=formulation_snapshot_check(offered[pid], q))
                        for pid in {p["id"] for p, _ in subs}}
+            # Keep exact authority proofs intact. Refuse an oversized record
+            # instead of truncating a source or dropping an owner-held scope.
+            if any(len(E.compact(m)) > E.MAX_ARTIFACT for m in checked.values()):
+                log.append({"gate": "formulation exceeds existing artifact byte limit"})
+                break
             if any(m["at_enqueue"].get("investigation_record_current") is False for m in checked.values()):
                 log.append({"gate": "retained investigation changed before enqueue"})
                 break

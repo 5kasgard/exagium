@@ -142,11 +142,15 @@ def closure(item):
         return "failed", n
     if status == "done" and o == "decide_done" and actor.startswith("drain-script") and str(ev.get("result", "")).startswith("closed by rule:"):
         return "failed", n
+    # A valid administrative settlement ends this plan's wait but cannot
+    # establish that the producer succeeded. Ambiguous sync evidence still waits.
+    if status == "done" and o == "decide_done" and not actor.startswith(("pr-sync", "drain-script")):
+        return "settled", n
     return "waiting", None
 
 
 def state(q, item):
-    """(ready|failed|waiting|invalid, exact source records as (item, ordinal)).
+    """(ready|failed|settled|waiting|invalid, exact source records as (item, ordinal)).
     No declaration preserves existing closure-only semantics. Explicit links may
     only restrict admission; they name actual generated code siblings."""
     if "requires_success" not in item:
@@ -157,7 +161,7 @@ def state(q, item):
             or any(k not in blockers or k == item.get("id") for k in deps)
             or item.get("origin") != "generated" or not item.get("split_from")):
         return "invalid", []
-    successes, failures, waiting = [], [], False
+    successes, failures, settled, waiting = [], [], [], False
     for k in deps:
         sources = [x for x in q["items"] if x.get("id") == k]
         if len(sources) != 1:
@@ -170,8 +174,12 @@ def state(q, item):
             successes.append((source, n))
         elif outcome == "failed":
             failures.append((source, n))
+        elif outcome == "settled":
+            settled.append((source, n))
         else:
             waiting = True
     if failures:
         return "failed", failures
+    if settled and not waiting:
+        return "settled", settled + successes
     return ("waiting", []) if waiting else ("ready", successes)
