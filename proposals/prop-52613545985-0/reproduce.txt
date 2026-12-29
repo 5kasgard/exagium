@@ -1,0 +1,9 @@
+FAILED: prop-52613545985-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 121, in <module>
+    main()
+  File "/w/train.py", line 106, in main
+    T = T1[None, :, :] * v[None, :, :]  # broadcasting: [1, d, H] * [256, 1, 1] -> [256, d, H]
+        ~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (1,64,16) (1,256,1) 
+
