@@ -1,0 +1,9 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-52591014870-1/infer.c does not compile in the jail:
+/w/infer.c: In function 'main':
+/w/infer.c:106:28: warning: implicit declaration of function 'mean_of_first8' [-Wimplicit-function-declaration]
+  106 |         f[10] = e8 / 8.0 - mean_of_first8(r);
+      |                            ^~~~~~~~~~~~~~
+/usr/bin/ld: /tmp/ccEjQJ5D.o: in function `main':
+infer.c:(.text.startup+0x636): undefined reference to `mean_of_first8'
+collect2: error: ld returned 1 exit status
+
