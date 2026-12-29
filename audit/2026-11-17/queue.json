@@ -101090,7 +101090,7 @@
    "id": "R245",
    "title": "What published guidance exists for setting a minimum paired-sample count, an agreement-proportion threshold, and acceptable per-side missingness when converting",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "K611",
    "generated_at": "2026-12-29T04:04:34Z",
@@ -101191,6 +101191,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52454554215",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52454554215",
+     "edits": 0,
+     "kind": "no claims",
+     "why": [
+      "no claim survived both checks; the card was not written",
+      "stages: sources 8, reader_claims 2, script_dropped 1, script_kept 1, checker_kept 0"
+     ],
+     "worker": "worker-52454554215",
+     "at": "2026-12-29T05:21:17Z",
+     "lost_lease": false,
+     "outcome": "no_claims",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -101208,10 +101225,7 @@
       "holds fails invalid verdict paired statistical comparison"
      ]
     }
-   ],
-   "claimed_by": "worker-52454554215",
-   "claimed_at": "2026-12-29T05:16:28Z",
-   "lease_until": "2026-12-29T07:16:28Z"
+   ]
   },
   {
    "id": "R246",
