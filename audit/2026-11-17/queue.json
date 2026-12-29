@@ -101213,7 +101213,7 @@
    "id": "K616",
    "title": "Q93: workflow_verdict rule() returns invalid for malformed rows and fails only on known deploy and idle rows",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-29T03:42:17Z",
@@ -101295,8 +101295,19 @@
      "outcome": "redo",
      "from": "review",
      "to": "open"
+    },
+    {
+     "at": "2026-12-29T08:02:33Z",
+     "worker": "worker-52473042330",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
-   ]
+   ],
+   "claimed_by": "worker-52473042330",
+   "claimed_at": "2026-12-29T08:02:33Z",
+   "lease_until": "2026-12-29T10:02:33Z"
   },
   {
    "id": "K617",
