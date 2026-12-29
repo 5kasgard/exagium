@@ -98743,7 +98743,7 @@
    "id": "K598",
    "title": "Outside wrapper for a named experiment: run_outside.run_one(name, out_dir) starts run_one.py as a measured child",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-28T22:47:35Z",
@@ -98850,6 +98850,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff modifies measure(), which the item said to keep unchanged, by adding a reasons['signal'] line, and it does not fix the existing test test_unknown_name_exits_nonzero_and_readings_are_honest as the item required (it only adds a new test)."
+     ],
+     "at": "2026-12-29T02:32:01Z",
+     "worker": "tier-claude-haiku-5-5-run52433619534",
+     "result": "tier (claude-haiku-5-5): PR #945 not merged: model verdict: reject; model: The diff modifies measure(), which the item said to keep unchanged, by adding a reasons['signal'] line, and it does not fix the existing test test_unknown_name_exits_nonzero_and_readings_are_honest as the item required (it only adds a new test).; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ]
   },
