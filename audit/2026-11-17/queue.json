@@ -98586,7 +98586,7 @@
    "id": "K597",
    "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py, keyed from the ledger's written record format",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-28T19:36:43Z",
@@ -98723,6 +98723,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T00:48:28Z",
+     "worker": "drain-script-run52419585300",
+     "result": "closed by rule: failed sub-item of P9 (parent live); last: tier (claude-haiku-5-5): PR #940 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff does not show the required test output, and the key names it claims to copy from router/engines.py and worker/source_ledger.py cannot be verified from the diff alone, so ",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -99101,7 +99109,7 @@
    "id": "K602",
    "title": "Q93: rule() in the verdict experiment rechecks run()'s own output against verdict(row)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-28T22:47:35Z",
@@ -99146,6 +99154,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T00:48:28Z",
+     "worker": "drain-script-run52419585300",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.224; controls 0.997/0.001",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -99153,7 +99169,7 @@
    "id": "K603",
    "title": "Run experiment workflow_verdict (Q93)",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-28T22:47:35Z",
@@ -99198,6 +99214,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T00:48:28Z",
+     "worker": "drain-script-run52419585300",
+     "result": "closed by rule: rejected at the generator gate; last: derived decision: source code gate rejected",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
