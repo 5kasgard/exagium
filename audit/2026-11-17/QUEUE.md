@@ -165,9 +165,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q101 | - | K618 | B3 | worker/test_worker.py |
 | Q101 | - | K632 | B3 | worker/test_worker.py |
 | Q101 | - | K633 | B3 | worker/test_worker.py |
+| Q101 | - | K637 | B3 | worker/test_worker.py |
 | K591 | B9 | K618 | B3 | worker/test_worker.py |
 | K591 | B9 | K632 | B3 | worker/test_worker.py |
 | K591 | B9 | K633 | B3 | worker/test_worker.py |
+| K591 | B9 | K637 | B3 | worker/test_worker.py |
 
 ## Batches (related items done together)
 
@@ -184,11 +186,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K633 | B3 |  | minor | medium | fix | Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed | In worker/digest.py, change facts() to call moves_from_runs on the run records for the window and use its counts for moves and lease expiries. Remove the regex that parses move and lease-expiry events from commit subjects. Keep the git log call only if it is still needed for the 'Commits on main' line, and in that case keep its original format string unchanged. In worker/test_worker.py, find the existing test in class Digest that counts moves from commit subjects and change its fixture to write run records (keys as in runner/run.py) instead of subject lines, with the expected counts worked out by hand from that fixture. Add one test showing that a commit whose subject says 'moved' but has no run record is not counted as a move. Run python3 -m unittest worker/test_worker.py and confirm it passes. | queue G7; worker/split.py |
+| K637 | B3 |  | minor | medium | fix | Canary 3: main finds E1-E5 lines by content tokens, not LINES | In worker/grade_canary3.py main(), stop reading target lines from the fixed LINES dict. For each of E1-E5, find its line with line_for(lines, TOKENS[id]). Set TOKENS[id] to words copied verbatim from that entry's text in tests/worker-canary-3.md, one distinctive token set per entry. Do not use placeholder tokens such as "1." or tokens that could match another entry. If an entry has no distinctive words, leave it out and say so in the reply. Keep the existing ok() logic. Also keep LINES only if something else still needs it; otherwise delete it. Add a test in worker/test_worker.py that writes a copy of the canary file with blank lines inserted above the target lines (the original test-data format), runs main() on it, and expects the same grades as on the unshifted file. On the current code this test fails, because LINES points at the wrong lines. Before writing it, check the file's existing imports (tempfile, os, json) and add any the test uses, since an earlier attempt failed for missing imports. | queue G20; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (77)
 
@@ -321,11 +324,10 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K563 | B3 |  | minor | medium | fix | Writer-clustered SE helper in judge.py (function and tests only) | In runner/proposals/judge.py, next to paired(a, b), add clustered_se(diffs, writers): the mean of the per-item differences and its standard error when items are grouped by writer id. Use the same mean-and-SE convention as paired() so the two are comparable. Each writer's sum of deviations is one cluster; use the G/(G-1) small-sample correction, and return None when there are fewer than 2 writers. In runner/proposals/test_proposals.py, which already imports judge, add three tests: (1) with one writer per item, clustered_se equals paired()'s SE; (2) with several items per writer and identical values inside each writer, the clustered SE is larger than paired()'s SE; (3) with fewer than 2 writers, it returns None. Shift 2026-12-29: PR #898 merged by the shift as 32ff28b15 (reviewed; 98 tests passed on main+PR), against AGENTS.md keyed-merge (owner-only). clustered_se has no caller on main. Owner: ratify (decide_done) or revert. | queue Q81; worker/split.py |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Proposed by the generator (a gate with known-answer controls decides; P27) (2)
+## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
-| K637 | B3 |  | minor | medium | fix | Canary 3: main finds E1-E5 lines by content tokens, not LINES | In worker/grade_canary3.py main(), stop reading target lines from the fixed LINES dict. For each of E1-E5, find its line with line_for(lines, TOKENS[id]). Set TOKENS[id] to words copied verbatim from that entry's text in tests/worker-canary-3.md, one distinctive token set per entry. Do not use placeholder tokens such as "1." or tokens that could match another entry. If an entry has no distinctive words, leave it out and say so in the reply. Keep the existing ok() logic. Also keep LINES only if something else still needs it; otherwise delete it. Add a test in worker/test_worker.py that writes a copy of the canary file with blank lines inserted above the target lines (the original test-data format), runs main() on it, and expects the same grades as on the unshifted file. On the current code this test fails, because LINES points at the wrong lines. Before writing it, check the file's existing imports (tempfile, os, json) and add any the test uses, since an earlier attempt failed for missing imports. | queue G20; worker/split.py |
 | R250 | B3 |  | minor | medium | test | What does published evidence say about the reliability of deriving operational audit facts such as moves, lease expirations, and escalations from structured run | Worker job (research): literature card for K629. Why: The question and queries gather evidence on whether structured run records are a more dependable source than commit-subject regexes for move, lease-expiry, and escalation counts, which directly justif | queue K629; queue P27 (generator) |
 
 ## Parked (79)
