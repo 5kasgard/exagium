@@ -4124,6 +4124,37 @@ class ReaderBakeZeroBaseline(unittest.TestCase):
         self.assertFalse(summary["readers"]["alt,m1"]["qualifies"])
 
 
+class DigestFactsFromRunRecords(unittest.TestCase):
+    """K621: facts() takes moves and lease expiries from run records; commit subjects are not parsed."""
+
+    def facts_with(self, runs):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        q = {"items": [{"id": "K1", "title": "t", "status": "done", "runs": runs}]}
+        with unittest.mock.patch.object(digest.Q, "load", return_value=q), \
+                unittest.mock.patch.object(digest, "queue_at", return_value=({}, "none found")), \
+                unittest.mock.patch.object(digest, "git", return_value=""), \
+                unittest.mock.patch.object(digest, "silent_models", return_value=[]), \
+                unittest.mock.patch.object(digest, "metrics", return_value=[]), \
+                unittest.mock.patch.object(digest, "loop_metrics", return_value=[]):
+            digest.facts("m", "q", tmp.name, os.path.join(tmp.name, "out"))
+        return open(os.path.join(tmp.name, "out", "facts.md")).read()
+
+    def test_moves_and_expiries_from_run_records(self):
+        text = self.facts_with([
+            {"at": "2999-01-01T00:00:00Z", "outcome": "merged", "commit": "abc1234 fix thing"},
+            {"at": "2999-01-01T00:00:00Z", "outcome": "failed"},
+            {"at": "2999-01-01T00:00:00Z", "outcome": "none", "lost_lease": True}])
+        self.assertIn("## Worker runs (3, 2 moves, 1 lease expiries)", text)
+        self.assertIn("## Commits on main (1)", text)
+        self.assertIn("- abc1234 fix thing", text)
+
+    def test_move_like_subject_with_no_run_record_is_zero_moves(self):
+        text = self.facts_with([{"at": "2999-01-01T00:00:00Z", "outcome": "none",
+                                 "result": "worker: worker-1 moves K1 to done"}])
+        self.assertIn("## Worker runs (1, 0 moves, 0 lease expiries)", text)
+
+
 class CostPerAccepted(unittest.TestCase):
     """K490: pure cost per accepted item per pool (digest.cost_per_accepted)."""
 
