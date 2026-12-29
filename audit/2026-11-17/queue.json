@@ -100349,7 +100349,7 @@
    "id": "K612",
    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records, with one test",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-29T02:42:44Z",
@@ -100480,6 +100480,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff does not show that runner/run.py was read first, as the item required, so the keys 'at', 'lost_lease' and 'outcome' and the string timestamp comparison are unverified guesses that the test then reproduces, and the test run is not evidenced."
+     ],
+     "at": "2026-12-29T04:30:28Z",
+     "worker": "tier-claude-haiku-5-5-run52448991746",
+     "result": "tier (claude-haiku-5-5): PR #955 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff does not show that runner/run.py was read first, as the item required, so the keys 'at', 'lost_lease' and 'outcome' and the string timestamp comparison are unverified guesses that the test then reproduces, and the test run is not evidenced.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ]
   },
