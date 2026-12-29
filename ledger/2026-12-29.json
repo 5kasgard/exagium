@@ -1,32 +1,41 @@
 {
  "_meta": {
   "recorded_runs": {
-   "gen-52412807165": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+   "gen-52412807165": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "split-52412807165": "76464074617e3d8a7382bd1ee9ea259381e903e6ca575565e6ad5022578f822a"
   }
  },
  "anthropic": {
-  "calls": 0,
+  "by_dept": {
+   "split": {
+    "calls": 1,
+    "neurons": 0.0,
+    "usd": 0.00238
+   }
+  },
+  "calls": 1,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "split-52412807165": 6
-  },
-  "pending_usd": {
-   "split-52412807165": 0.024
-  },
+  "pending_calls": {},
+  "pending_usd": {},
   "reserved": 6,
   "runs": [
    "split-52412807165"
   ],
-  "tokens": 0
+  "tokens": 17749,
+  "usd": 0.00238
  },
  "openrouter": {
-  "calls": 0,
+  "by_dept": {
+   "split": {
+    "calls": 1,
+    "neurons": 0.0
+   }
+  },
+  "calls": 1,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "split-52412807165": 1
-  },
+  "pending_calls": {},
   "reserved": 5,
   "runs": [
    "gen-52412807165",
