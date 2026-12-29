@@ -522,7 +522,8 @@ class Contract(unittest.TestCase):
             self.assertEqual(packet_pilot.rule({"baseline": b, "repair": r})["verdict"], "invalid", (b, r))
         with tempfile.TemporaryDirectory() as d:   # run() drops a record with a negative count instead of summing it
             rows = [{"arm": "baseline", "valid": True, "calls": 1, "correct": 1},
-                    {"arm": "baseline", "valid": True, "calls": -3, "correct": 0}]
+                    {"arm": "baseline", "valid": True, "calls": -3, "correct": 0},
+                    {"arm": "baseline", "valid": True, "calls": 1, "correct": 5}]   # impossible on its own row
             open(os.path.join(d, "r.json"), "w").write(json.dumps(rows))
             self.assertEqual(packet_pilot.run(d)["baseline"], arm(1, 1, 1, 1))
 

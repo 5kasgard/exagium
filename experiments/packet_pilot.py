@@ -5,6 +5,8 @@ RESULTS_DIR = os.path.join(os.path.dirname(HERE), "runner", "results", "packet-p
 PLAN = """About 50 proposals per arm: one-call baseline versus packet plus repair.
 Measure valid rate and accuracy per call. Keep the repair loop only if its per-call
 success exceeds one-third and its valid rate is not below the baseline's."""
+# Records: {"arm", "valid": bool, "calls": int, "correct": int}, one per proposal. A baseline row records calls=1 (its one
+# call): an arm with no calls is not a measurement, so rule() gives "invalid".
 ARMS = ("baseline", "repair")
 
 
@@ -31,7 +33,7 @@ def run(results_dir=None):
             if not isinstance(r, dict) or r.get("arm") not in ARMS:
                 continue
             valid, calls, correct = r.get("valid"), r.get("calls"), r.get("correct")
-            if (not isinstance(valid, bool) or not _count(calls) or not _count(correct)):
+            if (not isinstance(valid, bool) or not _count(calls) or not _count(correct) or correct > calls):
                 continue   # negative counts too (GPT's review of #984): they were summed into the arm
             a = r["arm"]
             out[a]["proposals"] += 1
