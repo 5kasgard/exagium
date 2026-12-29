@@ -103310,6 +103310,44 @@
      "to": "open"
     }
    ]
+  },
+  {
+   "id": "K634",
+   "title": "Experiment stub: distil the adult task's trained model into a student (PLAN, run, rule returns invalid)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P19",
+   "generated_at": "2026-12-29T16:41:45Z",
+   "code": {
+    "files": [
+     "experiments/distill_adult.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/distill_optdigits.py",
+     "experiments/adult_mechanism_transfer/evaluate.py"
+    ],
+    "new": [
+     "experiments/distill_adult.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/distill_adult.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/distill_adult.py (under 60 lines) with a PLAN string stating that the adult task's trained model is distilled into a small student, and that agreement with the teacher on dev is metered for both, with the pass rule that agreement is at least 0.99 at lower Ir per item. Write run() to return a JSON-able dict with the teacher and student sizes it can find on disk, or an explicit 'missing' marker when none exist. Write rule(result) to return {\"verdict\": \"invalid\", \"why\": \"stub: no student yet\"}. Do not add the \"experiment\" key here. In experiments/test_experiments.py, the existing per-file test already loads every experiments/*.py; check that PLAN, run() and rule() exist and that rule returns a verdict dict. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine.",
+   "refs": [
+    "queue P19",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
   }
  ],
  "batches": [
