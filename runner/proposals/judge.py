@@ -281,6 +281,8 @@ def one(name, extract_status, rep_path, dev_path, task=""):
             return v
         v["extract"] = "not scored"
         v["not_scored_why"] = ("no entry for this candidate in dev.json" if c is None
+                               else f"this candidate's dev.json entry is a {type(c).__name__}, not an object"
+                               if not isinstance(c, dict)
                                else "this candidate's dev.json entry has no items field" if "items" not in c
                                else "this candidate's dev.json entry has an empty items list")
         v["not_scored_log"] = log_evidence(os.path.splitext(dev_path)[0] + ".txt")

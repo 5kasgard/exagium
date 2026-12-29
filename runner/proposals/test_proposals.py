@@ -301,7 +301,8 @@ class TestOwnFault(unittest.TestCase):
             rep, dev = os.path.join(d, "reproduce.json"), os.path.join(d, "dev.json")
             json.dump([{"candidate": "p-1", "identical": True}], open(rep, "w"))
             open(os.path.join(d, "dev.txt"), "w").write("scoring adult\nkilled\n")
-            for entry, why in (({"mean": 0.5}, "no items field"), ({"items": []}, "an empty items list")):
+            for entry, why in (({"mean": 0.5}, "no items field"), ({"items": []}, "an empty items list"),
+                               (42, "is a int, not an object")):   # GPT's second pass: a non-object entry raised TypeError
                 json.dump({"task": "adult", "floor": {"baseline": "b"},
                            "candidates": {"b": {"items": [0.5, 0.5]}, "p-1": entry}}, open(dev, "w"))
                 v = judge.one("p-1", "extracted", rep, dev, "adult")

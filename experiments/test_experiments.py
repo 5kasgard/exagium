@@ -520,12 +520,18 @@ class Contract(unittest.TestCase):
                      (good_b, arm(10, 4.0, 10, 4)),         # not an integer count
                      (good_b, arm(10, True, 10, 4))):
             self.assertEqual(packet_pilot.rule({"baseline": b, "repair": r})["verdict"], "invalid", (b, r))
-        with tempfile.TemporaryDirectory() as d:   # run() drops a record with a negative count instead of summing it
-            rows = [{"arm": "baseline", "valid": True, "calls": 1, "correct": 1},
-                    {"arm": "baseline", "valid": True, "calls": -3, "correct": 0},
-                    {"arm": "baseline", "valid": True, "calls": 1, "correct": 5}]   # impossible on its own row
-            open(os.path.join(d, "r.json"), "w").write(json.dumps(rows))
-            self.assertEqual(packet_pilot.run(d)["baseline"], arm(1, 1, 1, 1))
+        # GPT's second pass: rows are checked one by one, and a bad row makes the trial invalid, not dropped. Its example:
+        # repair rows (1 call, 2 correct) and (1 call, 0 correct) sum to a possible-looking 2 of 2 and gave "holds"
+        row = lambda a, v, c, k: {"arm": a, "valid": v, "calls": c, "correct": k}
+        control = [row("baseline", True, 1, 0), row("repair", True, 1, 1), row("repair", True, 1, 0)]
+        cases = [[row("baseline", True, 1, 0), row("repair", True, 1, 2), row("repair", True, 1, 0)],   # offset
+                 control + [row("baseline", True, -3, 0)], control + [row("baseline", True, 2, 0)],
+                 control + [row("repair", True, 0, 0)], control + [row("repair", "yes", 1, 0)]]
+        for rows in [control] + cases:
+            with tempfile.TemporaryDirectory() as d:
+                open(os.path.join(d, "r.json"), "w").write(json.dumps(rows))
+                v = packet_pilot.rule(packet_pilot.run(d))["verdict"]
+            self.assertEqual(v, "holds" if rows is control else "invalid", rows)
 
     def test_packet_pilot_ignores_unrelated_json(self):
         import packet_pilot
