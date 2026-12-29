@@ -99622,7 +99622,7 @@
    "id": "K606",
    "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py that takes its field names as arguments",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-29T00:49:32Z",
@@ -99669,11 +99669,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52425033686",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52425033686",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "worker/test_worker.py rc 1: test_landed_rows_only_same_pool: AssertionError: 225.0 != 200.0"
+     ],
+     "worker": "worker-52425033686",
+     "at": "2026-12-29T02:00:14Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
-   ],
-   "claimed_by": "worker-52425033686",
-   "claimed_at": "2026-12-29T01:27:08Z",
-   "lease_until": "2026-12-29T03:27:08Z"
+   ]
   },
   {
    "id": "R242",
