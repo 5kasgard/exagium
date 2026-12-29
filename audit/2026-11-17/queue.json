@@ -99203,7 +99203,7 @@
    "id": "K605",
    "title": "Run experiment workflow_verdict (Q93)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-29T00:00:40Z",
@@ -99225,7 +99225,24 @@
    "blocked_by": [
     "K604"
    ],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "derived_from": [
+      {
+       "item": "K604",
+       "ordinal": 0,
+       "sha256": "398bc3aabd132cf87813a83c18e331631d605f782417ab771e4589f9120f8dd8"
+      }
+     ],
+     "at": "2026-12-29T00:00:46Z",
+     "worker": "generator-run52412807165",
+     "result": "derived decision: source code gate accepted",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
