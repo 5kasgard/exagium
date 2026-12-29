@@ -101898,7 +101898,7 @@
    "id": "K623",
    "title": "Experiment: per-item agreement of the emitted C student with the optdigits teacher on dev",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P19",
    "generated_at": "2026-12-29T06:24:09Z",
@@ -101930,7 +101930,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B9"
+   "batch": "B9",
+   "runs": [
+    {
+     "at": "2026-12-29T06:24:14Z",
+     "worker": "generator-run52463202250",
+     "result": "decision model p=0.855; controls 0.998/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
