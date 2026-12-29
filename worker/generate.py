@@ -16,7 +16,7 @@ it: "accept" -> open, "reject" -> parked. Steps:
 Caps: MAX_PER_DAY generated items per UTC day. Nothing here runs model text; the queue changes go through
 queue_ops' compare-and-push and render.py's transition check.
 """
-import datetime as dt, hashlib, json, os, re, sys, time, urllib.request
+import datetime as dt, json, os, re, sys, time, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 import importlib.util
@@ -180,31 +180,9 @@ def _actor():
     return f"generator-run{os.environ.get('GITHUB_RUN_ID', 'local')}"
 
 
-def event_ref(item, ordinal):
-    """Content-address one queue event, without claiming that the logger was correct."""
-    if type(ordinal) is not int or ordinal < 0:
-        return None
-    iid, runs = item.get("id"), item.get("runs")
-    if not isinstance(iid, str) or not iid or not isinstance(runs, list) or ordinal >= len(runs):
-        return None
-    if not isinstance(runs[ordinal], dict):
-        return None
-    try:
-        encoded = json.dumps(runs[ordinal], sort_keys=True, separators=(",", ":"), ensure_ascii=False,
-                             allow_nan=False).encode("utf-8")
-    except (ValueError, TypeError, UnicodeError):
-        return None
-    return {"item": iid, "ordinal": ordinal, "sha256": hashlib.sha256(encoded).hexdigest()}
-
-
-def resolve_event(q, ref):
-    """Resolve only an exact, unambiguous observation in this snapshot."""
-    if not isinstance(ref, dict) or set(ref) != {"item", "ordinal", "sha256"}:
-        return None
-    matches = [i for i in q["items"] if i.get("id") == ref["item"]]
-    if len(matches) != 1 or event_ref(matches[0], ref["ordinal"]) != ref:
-        return None
-    return matches[0]["runs"][ref["ordinal"]]
+# Preserve the existing interface; queue_ops owns the event record carrier.
+event_ref = Q.event_ref
+resolve_event = Q.resolve_event
 
 
 def move_derived(wt, ids, derive):
@@ -227,9 +205,15 @@ def move_derived(wt, ids, derive):
     return _move_decisions(wt, ids, decision)
 
 
-def move_all(wt, ids, outcomes, ps):
-    def decision(_q, _i, k):
-        return outcomes[k], f"decision model p={ps[k + 2]:.3f}; controls {ps[0]:.3f}/{ps[1]:.3f}", {}
+def move_all(wt, ids, outcomes, ps, precondition=None):
+    def decision(q, i, k):
+        extra = precondition(q, i) if precondition is not None else {}
+        if extra is None:
+            return None
+        refs = extra.get("prerequisite_evidence", [])
+        if any(resolve_event(q, ref) is None or ref["item"] == i["id"] for ref in refs):
+            return None
+        return outcomes[k], f"decision model p={ps[k + 2]:.3f}; controls {ps[0]:.3f}/{ps[1]:.3f}", extra
     return _move_decisions(wt, ids, decision)
 
 

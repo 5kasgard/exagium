@@ -4198,3 +4198,5 @@ from worker.test_spine import TestSpine  # noqa: E402, F401
 
 
 from worker.test_relation_gate import EvidenceRelation  # noqa: E402, F401
+
+from worker.test_plan_links import NativePlanLinks  # noqa: E402, F401
