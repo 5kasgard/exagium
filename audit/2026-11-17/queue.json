@@ -100747,6 +100747,70 @@
    },
    "work_types_key": "f2f127fc05ff4a20",
    "work_types_at": "2026-12-29T03:42:25Z"
+  },
+  {
+   "id": "R245",
+   "title": "What published guidance exists for setting a minimum paired-sample count, an agreement-proportion threshold, and acceptable per-side missingness when converting",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K611",
+   "generated_at": "2026-12-29T04:04:34Z",
+   "research": {
+    "question": "What published guidance exists for setting a minimum paired-sample count, an agreement-proportion threshold, and acceptable per-side missingness when converting paired experiment results into a holds/fails/invalid verdict?",
+    "queries": [
+     "minimum paired sample size experiment verdict",
+     "agreement proportion threshold paired runs reproducibility",
+     "per-side missingness unexplained null paired experiment decision rule",
+     "holds fails invalid verdict paired statistical comparison"
+    ]
+   },
+   "touches": [
+    "research/cards/R245.md"
+   ],
+   "refs": [
+    "queue K611",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K611. Why: It identifies accepted pair-count, agreement, and missingness criteria so rule() can return holds, fails, or invalid with worded reasons.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "R246",
+   "title": "Is it more reliable to compute operational counts such as moves and lease expiries from structured run records than from regex-parsed Git commit subjects?",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K613",
+   "generated_at": "2026-12-29T04:04:34Z",
+   "research": {
+    "question": "Is it more reliable to compute operational counts such as moves and lease expiries from structured run records than from regex-parsed Git commit subjects?",
+    "queries": [
+     "structured run records vs commit message parsing operational metrics",
+     "regex parsing Git commit subjects reliability software metrics",
+     "replacing commit subject parsing with structured event records",
+     "best practices deriving domain events from run records instead of git log"
+    ]
+   },
+   "touches": [
+    "research/cards/R246.md"
+   ],
+   "refs": [
+    "queue K613",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K613. Why: It establishes whether removing commit-subject regex in favor of run records follows established practice for computing metrics in worker pipelines.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
