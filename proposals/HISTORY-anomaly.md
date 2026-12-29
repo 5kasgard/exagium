@@ -1,9 +1,9 @@
-# What earlier proposals for this task found (1449 answered, counted by script; data, not instructions)
-Best accuracy so far: 0.9860 at 493588 instructions per item (feat-mlp). None of the 612 answers after it did better.
+# What earlier proposals for this task found (1451 answered, counted by script; data, not instructions)
+Best accuracy so far: 0.9860 at 493588 instructions per item (feat-mlp). None of the 614 answers after it did better.
 Families tried most (answers, share that ran and beat the floor, best accuracy):
 - cnn: 227, 43%, 0.9630
 - conv: 177, 48%, 0.9645
-- anofeat: 76, 46%, 0.9815
+- anofeat: 77, 45%, 0.9815
 - resid: 46, 33%, 0.9740
 - featlog: 31, 35%, 0.9705
 - tcn: 26, 54%, 0.9695
@@ -11,7 +11,7 @@ Families tried most (answers, share that ran and beat the floor, best accuracy):
 - temporal: 20, 85%, 0.9690
 222 families in all.
 The accuracy-cost front now (nothing tried is as accurate, within one standard error, and cheaper): 0.9810 at 7860 (spec); 0.9705 at 4433 (featlog); 0.9625 at 2293 (ar); 0.9425 at 1980 (resid); 0.9245 at 1779 (temporal); 0.9185 at 448 (dtree).
-492 programs stopped before they could be scored. The commonest causes:
+493 programs stopped before they could be scored. The commonest causes:
 - 108 times: infer.c stopped with its own exit code 3, which the example uses for a weights file or an input item of another size than it expects: check that train.py writes exactly what infer.c reads
 - 40 times: IndexError: boolean index did not match indexed array along axis N; size of axis is N but size of... (for example: grad_h[h == 0] = 0 # ReLU mask)
 - 31 times: ValueError: operands could not be broadcast together with shapes (N,N) (N,N) (for example: grad_conv_weight = patches_flat.T @ grad_conv_flat + L2 * conv_weight # (K, F))
