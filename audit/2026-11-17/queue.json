@@ -99554,7 +99554,7 @@
    "id": "R241",
    "title": "How do Python subprocess wrappers reliably measure wall-clock time, CPU user/system time, peak resident memory, and distinguish normal exit codes from terminati",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K598",
    "generated_at": "2026-12-29T00:49:12Z",
@@ -99646,6 +99646,14 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-29T02:31:57Z",
+     "worker": "worker-52433626453",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "research_history": [
@@ -99659,7 +99667,10 @@
       "site:github.com Python wrapper measure subprocess resources exit signal"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-52433626453",
+   "claimed_at": "2026-12-29T02:31:57Z",
+   "lease_until": "2026-12-29T04:31:57Z"
   },
   {
    "id": "K606",
