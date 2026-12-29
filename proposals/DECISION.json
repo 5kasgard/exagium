@@ -4,10 +4,10 @@
  "tasks": [
   "anomaly",
   "anomaly",
-  "anomaly"
+  "optdigits"
  ],
  "window": 864,
- "seed": "propose-52418952395",
+ "seed": "propose-52420621980",
  "arms": {
   "adult": {
    "proposals": 1716,
@@ -18,7 +18,7 @@
    "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard"
   },
   "anomaly": {
-   "proposals": 1446,
+   "proposals": 1448,
    "hits": 19,
    "hits_last_window": 8,
    "last_hit": 1423,
@@ -42,7 +42,7 @@
    "reference": "families label-gbdt, label-kn, label-knn, label-linear, label-mlp16, label-wisard"
   }
  },
- "no_reply": 2808,
+ "no_reply": 2809,
  "wait_minutes": 0,
  "rule": "runner/proposals/arms.py (reward: extends the task's known accuracy-cost frontier when scored)"
 }
