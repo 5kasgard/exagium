@@ -100858,6 +100858,41 @@
      "to": "parked"
     }
    ]
+  },
+  {
+   "id": "K618",
+   "title": "Add a pure Claude-tokens-per-landed-item helper to digest.py that takes its key names as arguments",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P9",
+   "generated_at": "2026-12-29T04:05:03Z",
+   "code": {
+    "files": [
+     "worker/digest.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/source_ledger.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/digest.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/digest.py, next to cost_per_accepted, add def claude_tokens_per_landed(rows, pool_key, pool, token_keys, landed_key): rows is a list of dicts; pool_key names the key holding the pool label, and rows whose row[pool_key] == pool are the pool's rows; token_keys is a tuple of field names whose values are summed per row; landed_key names the key whose truthy value marks a landed row. Return the summed tokens over the pool's landed rows divided by the count of those rows, as a float, or None when the pool has no landed row. Do not hardcode any key name, pool label or token field: the caller passes them, so no field name is guessed. Read worker/source_ledger.py only to confirm the keys the caller will later pass; this sub-item does not write them. In worker/test_worker.py, add class ClaudeTokensPerLanded with a test over rows [{'pool':'claude','landed':True,'p':100,'c':50}, {'pool':'claude','landed':True,'p':200,'c':0}, {'pool':'claude','landed':False,'p':999,'c':999}, {'pool':'other','landed':True,'p':7,'c':7}] that asserts claude_tokens_per_landed(rows,'pool','claude',('p','c'),'landed') == 175.0, and a test that a pool with no landed row returns None. Run python3 -m unittest worker/test_worker.py and show it passes.",
+   "refs": [
+    "queue P9",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
