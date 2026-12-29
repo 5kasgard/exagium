@@ -6,6 +6,7 @@ sys.path.insert(0, HERE)
 import run_one  # noqa: E402
 import aim_kinds  # noqa: E402
 import proposer_stall  # noqa: E402
+from experiments.revisable_evaluation.test_replay import TestReplay  # noqa: E402
 
 
 class ToolGapScan(unittest.TestCase):
