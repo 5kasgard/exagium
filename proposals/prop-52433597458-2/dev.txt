@@ -1,0 +1,9 @@
+FAILED: prop-52433597458-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 82, in <module>
+    main()
+  File "/w/train.py", line 50, in main
+    S = A[Xi, cols[None, :], :].sum(axis=1) + B[Di, np.arange(d - 1)[None, :], :].sum(axis=1) + b
+        ~^^^^^^^^^^^^^^^^^^^^^^
+IndexError: index 91 is out of bounds for axis 0 with size 64
+
