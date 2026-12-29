@@ -2208,6 +2208,120 @@ class Classify(unittest.TestCase):
         self.assertIsNone(CL.judge(items, lambda pairs: ([0.2, 0.1] + [0.9] * n, None)))   # control failed: nothing used
         self.assertEqual(CL.todo({"items": [dict(items[0], status="open", work_types_key=CL.key(items[0]))]}, 5), [])
 
+    def revision_run(self, items, on_decide=None, on_push=None):
+        """Actual classify.run against a disposable compare-and-push transport."""
+        import copy
+        import classify as CL
+        from unittest import mock
+        remote = {"items": copy.deepcopy(items)}
+        staged, pushes = None, []
+        def load(_):
+            return copy.deepcopy(remote)
+        def save(_, q):
+            nonlocal staged
+            staged = copy.deepcopy(q)
+        def push(_, message):
+            nonlocal remote
+            pushes.append(message)
+            if on_push is not None and not on_push(remote, len(pushes)):
+                return False
+            remote = staged
+            return True
+        def decide(pairs):
+            if on_decide:
+                on_decide(remote)
+            count = len(pairs) - 2
+            return [.99, .01] + [.9 if i % len(CL.TYPES) == 0 else .1 for i in range(count)], None
+        with tempfile.TemporaryDirectory() as out, mock.patch.object(CL.Q, "sync"), \
+                mock.patch.object(CL.Q, "load", side_effect=load), mock.patch.object(CL.Q, "save", side_effect=save), \
+                mock.patch.object(CL.Q, "commit_push", side_effect=push), mock.patch("sys.stdout"):
+            CL.run("fixture", out, decide_fn=decide)
+            with open(os.path.join(out, "classify.json")) as f:
+                log = json.load(f)
+        return remote["items"], pushes, log
+
+    @staticmethod
+    def objective(i):
+        return dict(id=i, title="Objective", next="Original revision", status="open", work_types={"held": .91},
+                    work_types_key="old", work_types_at="previous")
+
+    def test_concurrent_objective_change_cannot_get_stale_score_under_new_key(self):
+        import classify as CL
+        a, b = self.objective("P1"), self.objective("P2")
+        revised, pushes, log = self.revision_run([a, b], lambda q: q["items"][0].update(next="New active objective"))
+        first, second = revised
+        self.assertEqual(first["work_types"], a["work_types"])
+        self.assertEqual(first["work_types_key"], "old")
+        self.assertEqual(CL.todo({"items": revised}, 5), [first])
+        self.assertEqual(second["work_types_key"], CL.key(second))
+        self.assertEqual(second["work_types"], {"code_change": .9})
+        self.assertEqual(log[-1]["persisted"], ["P2"])
+        self.assertEqual(log[-1]["write_skipped"]["P1"], "input_changed")
+
+    def test_lost_cas_retry_resolves_current_revision_again(self):
+        import classify as CL
+        a = self.objective("P1")
+        def conflict(q, attempt):
+            if attempt == 1:
+                q["items"][0]["title"] = "Revised objective"
+                return False
+            return True
+        revised, pushes, log = self.revision_run([a], on_push=conflict)
+        self.assertEqual(len(pushes), 1)
+        self.assertEqual(revised[0]["work_types"], a["work_types"])
+        self.assertEqual(revised[0]["work_types_key"], "old")
+        self.assertEqual(CL.todo({"items": revised}, 5), revised)
+        self.assertEqual(log[-1]["persisted"], [])
+        self.assertEqual(log[-1]["write_skipped"], {"P1": "input_changed"})
+
+    def test_concurrent_current_judgement_does_not_get_overwritten(self):
+        import classify as CL
+        a = self.objective("P1")
+        def current(q):
+            q["items"][0].update(work_types={"experiment": .95}, work_types_key=CL.key(a), work_types_at="newer")
+        revised, pushes, log = self.revision_run([a], current)
+        self.assertEqual(pushes, [])
+        self.assertEqual(revised[0]["work_types"], {"experiment": .95})
+        self.assertEqual(revised[0]["work_types_at"], "newer")
+        self.assertEqual(log[-1]["write_skipped"], {"P1": "already_current"})
+
+    def test_moved_absent_and_duplicate_target_never_written(self):
+        import copy
+        for state in ("done", "parked", "missing", "duplicate"):
+            with self.subTest(state=state):
+                a = self.objective("P1")
+                def change(q):
+                    if state in ("done", "parked"):
+                        q["items"][0]["status"] = state
+                    elif state == "missing":
+                        q["items"].clear()
+                    else:
+                        q["items"].append(copy.deepcopy(q["items"][0]))
+                revised, pushes, log = self.revision_run([a], change)
+                self.assertEqual(pushes, [])
+                self.assertTrue(all(i["work_types_key"] == "old" for i in revised))
+                self.assertEqual(log[-1]["persisted"], [])
+                self.assertEqual(log[-1]["write_skipped"]["P1"],
+                                 "terminal" if state in ("done", "parked") else "missing_or_ambiguous")
+
+    def test_input_snapshot_ignores_ambiguous_initial_id_and_uses_exact_text(self):
+        import copy
+        a = self.objective("P1")
+        b = copy.deepcopy(a)
+        revised, pushes, _ = self.revision_run([a, b])
+        self.assertEqual(pushes, [])
+        self.assertTrue(all(i["work_types_key"] == "old" for i in revised))
+        # Existing key encoding joins text with newlines: still match exact fields, not only its hash.
+        a.update(title="a\nb", next="c")
+        def boundary(q):
+            q["items"][0].update(title="a", next="b\nc")
+        revised, pushes, log = self.revision_run([a], boundary)
+        self.assertEqual(pushes, [])
+        self.assertEqual(revised[0]["work_types_key"], "old")
+        self.assertEqual(log[-1]["write_skipped"], {"P1": "input_changed"})
+
+
+
 
 
 class Experiments(unittest.TestCase):

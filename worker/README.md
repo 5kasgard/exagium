@@ -12,6 +12,9 @@ writes the handoff. Claude designs and spot-checks; it is not in the loop.
 **How it decides (hypotheses, measured by the digest):**
 - **Claims:** git is the lock. A claim is a commit to the queue branch, and git refuses the second of two concurrent
   pushes. Leases last 2 h. A chat's claim always wins. An item whose files a live claim touches is skipped.
+- **Proposed revision binding:** `classify.run` stores a judgment only for the exact title/next offered at inference,
+  revalidated on each push attempt. The [fixed historical-snapshot and fixture test](../experiments/classification_revision_binding/RESULT.md)
+  reproduces stale-key writes but does not reclassify objectives or establish live task utility; draft pending keyed approval.
 - **Job types**, by what an item carries:
   - `targets` (exact file and line ranges): a doc fix (`doc_job.py`);
   - `research` (a question and queries): a literature card (`research_job.py`, P7). Sources, by kind: papers and
