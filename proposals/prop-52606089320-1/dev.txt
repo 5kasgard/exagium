@@ -1,0 +1,9 @@
+FAILED: prop-52606089320-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 107, in <module>
+    main()
+  File "/w/train.py", line 77, in main
+    drelu[conv_out <= 0] = 0
+    ~~~~~^^^^^^^^^^^^^^^
+IndexError: boolean index did not match indexed array along axis 1; size of axis is 1 but size of corresponding boolean axis is 64
+
