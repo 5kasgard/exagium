@@ -70,11 +70,13 @@
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
+   "propose-52414774342": 3,
    "worker-52413207301": 2
   },
-  "reserved": 2,
+  "reserved": 5,
   "runs": [
-   "worker-52413207301"
+   "worker-52413207301",
+   "propose-52414774342"
   ],
   "tokens": 0
  },
@@ -92,12 +94,15 @@
   "calls": 2,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {},
-  "reserved": 9,
+  "pending_calls": {
+   "propose-52414774342": 3
+  },
+  "reserved": 12,
   "runs": [
    "gen-52412807165",
    "split-52412807165",
-   "classify-52412807165"
+   "classify-52412807165",
+   "propose-52414774342"
   ],
   "tokens": 0
  },
