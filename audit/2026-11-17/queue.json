@@ -103148,7 +103148,7 @@
    "id": "K631",
    "title": "outside_compare.run(): collect 20 paired runs of the calibration no-op, outside record and the child's own self-report, with the measurer passed in",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-29T16:32:31Z",
@@ -103178,7 +103178,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-29T16:32:37Z",
+     "worker": "generator-run52564091870",
+     "result": "decision model p=0.635; controls 0.998/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K632",
