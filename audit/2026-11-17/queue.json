@@ -103332,7 +103332,7 @@
    "id": "K632",
    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-29T16:32:31Z",
@@ -103434,6 +103434,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The test is placed in a new class MovesFromRuns instead of the required class Digest , and the diff gives no evidence that the keys and outcome values were checked against runner/run.py as the item requires."
+     ],
+     "at": "2026-12-29T21:13:49Z",
+     "worker": "tier-claude-haiku-5-5-run52614827318",
+     "result": "tier (claude-haiku-5-5): PR #977 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The test is placed in a new class `MovesFromRuns` instead of the required class `Digest`, and the diff gives no evidence that the keys and outcome values were checked against runner/run.py as the item requires.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
