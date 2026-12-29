@@ -427,5 +427,82 @@ class TestProvenance(unittest.TestCase):
             no_events.apply((), "never invoked", lambda _: self.fail("event budget should refuse before call"))
 
 
+    def test_interface_discovery_existing_primitives(self):
+        from worker import repo_index as RI
+        modules = {m["path"]: m for m in RI.build(REPO)}
+        ss = modules["worker/state_session.py"]
+        ap = modules["worker/admission_probe.py"]
+        for m in (ss, ap):
+            self.assertIn("worker/test_provenance.py", m["tested_by"])
+            self.assertTrue(any(ref["path"] == "worker/test_provenance.py"
+                                and ref["kind"] in ("qualified", "member")
+                                for ref in m["test_imports"]))
+        summary = RI.show([ss], max_parts=15)
+        for method in ("Session.__init__(self, *, max_bytes, max_states, max_events)",
+                       "Session.capture(self, payload, label)", "Session.apply(self, inputs, label, operation)",
+                       "Session.read(self, ref)", "Session.copy(self, ref, label)"):
+            self.assertIn(method, summary)
+        bounded = RI.show([ss], max_parts=3)
+        self.assertIn("class StateRef", bounded)
+        self.assertIn("class Event", bounded)
+        self.assertIn("class Session", bounded)
+        self.assertNotIn("def Session.apply", bounded)
+        self.assertIn("not coverage", summary)
+
+    def test_interface_discovery_import_forms_and_optional_members(self):
+        from pathlib import Path
+        from worker import repo_index as RI
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            files = {
+                "worker/session.py": '"""Snapshots."""\nclass S:\n    def materialise_alternative(self, *, source):\n        pass\n    def _private(self):\n        pass\nraise RuntimeError("not executed")\n',
+                "router/session.py": '"""Decoy route."""\nclass Other:\n    pass\n',
+                "worker/sub/session.py": '"""Nested decoy."""\n',
+                "worker/test_qualified.py": "import router.session as other\n",
+                "worker/test_member.py": "from worker import session as s\n",
+                "worker/test_relative.py": "from . import session\n",
+                "worker/test_bare.py": "import session\n",
+                "worker/sub/test_up.py": "from .. import session\n",
+                "worker/sub/test_invalid.py": "from ... import session\n",
+                "worker/pkg.py": "class P: pass\n",
+                "worker/pkg/__init__.py": "class Q: pass\n",
+                "worker/test_ambiguous.py": "from worker import pkg\n",
+                "worker/router.py": "",
+                "router/__init__.py": "",
+                "worker/test_top_package.py": "import router\n",
+                "worker/pkg/submodule.py": "",
+                "worker/test_local_dotted.py": "from pkg import submodule\nimport pkg.submodule\nfrom pkg.submodule import obj\n",
+
+            }
+            for path, source in files.items():
+                p = root / path
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(source)
+            mods = RI.build(d)
+            by = {m["path"]: m for m in mods}
+            self.assertEqual(set(by["worker/session.py"]["tested_by"]),
+                             {"worker/test_bare.py", "worker/test_member.py",
+                              "worker/test_relative.py", "worker/sub/test_up.py"})
+            self.assertEqual(by["router/session.py"]["tested_by"], ["worker/test_qualified.py"])
+            self.assertEqual(by["worker/sub/session.py"]["tested_by"], [])
+            for path in ("worker/pkg.py", "worker/pkg/__init__.py"):
+                self.assertIn({"path": "worker/test_ambiguous.py", "reference": "worker.pkg",
+                               "kind": "member-ambiguous"}, by[path]["test_imports"])
+            self.assertIn({"path": "worker/test_top_package.py", "reference": "router",
+                           "kind": "bare-ambiguous"}, by["worker/router.py"]["test_imports"])
+            self.assertIn({"path": "worker/test_top_package.py", "reference": "router",
+                           "kind": "absolute-bare-ambiguous"}, by["router/__init__.py"]["test_imports"])
+            self.assertEqual({ref["kind"] for ref in by["worker/pkg/submodule.py"]["test_imports"]},
+                             {"local-member", "local-qualified"})
+            detail = RI.show([by["worker/session.py"]], max_parts=2)
+            self.assertIn("S.materialise_alternative(self, *, source)", detail)
+            self.assertNotIn("S._private", detail)
+            for fn in (RI.rank, RI.rank_bm25):
+                self.assertNotIn("worker/session.py", [m["path"] for m in fn(mods, "materialise alternative", 1)])
+                self.assertEqual(fn(mods, "materialise alternative", 1, include_members=True)[0]["path"],
+                                 "worker/session.py")
+                self.assertEqual(fn(mods, "router/session.py", 1, include_members=True)[0]["path"], "router/session.py")
+
+
 if __name__ == "__main__":
     unittest.main()

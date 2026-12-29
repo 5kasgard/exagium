@@ -15,7 +15,7 @@ Rules (P8, owner 2026-11-18; a hypothesis to measure, not a final design):
 - order is the queue's own order (it is ordered by how the work actually happens).
 Exit codes: 0 done (claim: an item was claimed, or none was ready, see OUT_JSON); 1 lost the race too often; 3 failure.
 """
-import datetime as dt, json, os, re, subprocess, sys
+import datetime as dt, hashlib, json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import transitions as T  # noqa: E402  the only place an item's next status is decided (Q60)
@@ -134,6 +134,18 @@ def ready(q, t):
             continue
         if any(by.get(b, {}).get("status") != "done" for b in i.get("blocked_by", [])):
             continue
+        if "requires_success" in i:
+            import plan_links as PL
+            relation, sources = PL.state(q, i)
+            if relation != "ready":
+                continue
+            refs = [event_ref(source, n) for source, n in sources]
+            accepted = [e for e in i.get("runs", []) if isinstance(e, dict)
+                        and e.get("from") == "proposed" and e.get("outcome") == "accept" and e.get("to") == "open"
+                        and str(e.get("result", "")).startswith("decision model p=")]
+            if (len(accepted) != 1 or any(ref is None for ref in refs)
+                    or accepted[0].get("prerequisite_evidence") != refs):
+                continue
         if any(_overlap(x, h) for x in i.get("touches", []) for h in held):
             continue
         out.append(i)
@@ -218,6 +230,33 @@ def commit_push(wt, msg):
     git(wt, "add", QUEUE, QUEUE_MD)
     git(wt, "-c", "user.name=exagium-worker", "-c", "user.email=worker@exagium.invalid", "commit", "-qm", msg)
     return git(wt, "push", "-q", "origin", f"HEAD:{BRANCH}", check=False).returncode == 0
+
+
+def event_ref(item, ordinal):
+    """Content-address one queue event, without claiming that the logger was correct."""
+    if type(ordinal) is not int or ordinal < 0:
+        return None
+    iid, runs = item.get("id"), item.get("runs")
+    if not isinstance(iid, str) or not iid or not isinstance(runs, list) or ordinal >= len(runs):
+        return None
+    if not isinstance(runs[ordinal], dict):
+        return None
+    try:
+        encoded = json.dumps(runs[ordinal], sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+                             allow_nan=False).encode("utf-8")
+    except (ValueError, TypeError, UnicodeError):
+        return None
+    return {"item": iid, "ordinal": ordinal, "sha256": hashlib.sha256(encoded).hexdigest()}
+
+
+def resolve_event(q, ref):
+    """Resolve only an exact, unambiguous observation in this snapshot."""
+    if not isinstance(ref, dict) or set(ref) != {"item", "ordinal", "sha256"}:
+        return None
+    matches = [i for i in q["items"] if i.get("id") == ref["item"]]
+    if len(matches) != 1 or event_ref(matches[0], ref["ordinal"]) != ref:
+        return None
+    return matches[0]["runs"][ref["ordinal"]]
 
 
 def event(i, actor, outcome, frm, to, result, t=None, **extra):
