@@ -4127,6 +4127,18 @@ class ReaderBakeZeroBaseline(unittest.TestCase):
 class CostPerAccepted(unittest.TestCase):
     """K490: pure cost per accepted item per pool (digest.cost_per_accepted)."""
 
+    def test_moves_from_runs_counts_moves_and_expiries_in_window(self):
+        """K620: one move and one lease expiry inside the window, one move before it: exactly (1, 1)."""
+        runs = [
+            {"at": "2026-12-29T09:00:00Z", "outcome": "released", "worker": "worker-1"},  # before `since`
+            {"at": "2026-12-29T11:00:00Z", "outcome": "released", "worker": "worker-1"},
+            {"at": "2026-12-29T12:00:00Z", "lost_lease": True, "worker": "worker-2"},
+        ]
+        self.assertEqual(digest.moves_from_runs(runs, "2026-12-29T10:00:00Z"), (1, 1))
+        self.assertEqual(digest.moves_from_runs([], "2026-12-29T10:00:00Z"), (0, 0))
+        self.assertEqual(digest.moves_from_runs([{"at": "2026-12-29T11:00:00Z", "outcome": "claim"}],
+                                                "2026-12-29T10:00:00Z"), (0, 0))
+
     def test_two_pools_one_with_no_accepted(self):
         rows = [
             {"pool": "a", "usd": 1.0, "accepted": True},
