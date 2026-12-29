@@ -19,7 +19,16 @@ FILES = {"a.md": "one\ntwo\nthree\nfour"}
 
 
 class DigestOwnerShare(unittest.TestCase):
-    """S1-03: the share of new code items that land on the owner's merge list."""
+    """S1-03: the share of new code items that land on the owner's merge list. Also K632: moves and lease expiries counted from run records."""
+
+    def test_move_expiry_and_before_window(self):
+        # Keys and values as runner/run.py writes them: at (ISO Z), outcome, lost_lease
+        runs = [
+            {"at": "2026-12-23T10:00:00Z", "outcome": "merged", "lost_lease": False, "worker": "worker-1"},
+            {"at": "2026-12-23T11:00:00Z", "outcome": "failed", "lost_lease": True, "worker": "worker-2"},
+            {"at": "2026-12-22T09:00:00Z", "outcome": "pr", "lost_lease": False, "worker": "worker-3"},
+        ]
+        self.assertEqual(digest.moves_from_runs(runs, "2026-12-23T00:00:00Z"), (1, 1))
 
     def test_two_code_items_one_owner(self):
         q = {"items": [
