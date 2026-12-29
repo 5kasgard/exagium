@@ -1,6 +1,6 @@
 # Strategic continuity baseline — 2026-12-28
 
-Recorded by: ChatGPT Dot. Kind: dated, read-only evidence record and hypotheses for independent review. This is not a governing specification, queue instruction, proposed permanent orchestrator, or permission to run work. No provider model calls initiated from the repository; no runtime, queue, guard, infrastructure, workflow or credential changes. Review status: independent critique requested, not yet obtained.
+Recorded by: ChatGPT Dot. Kind: dated, read-only evidence record and hypotheses for independent review. This is not a governing specification, queue instruction, proposed permanent orchestrator, or permission to run work. No provider model calls initiated from the repository; no runtime, queue, guard, infrastructure, workflow or credential changes. Independent review of 18048db received on 2026-12-29. ChatGPT added the provenance correction below on 2026-12-30.
 
 ## Purpose and boundary
 
@@ -19,7 +19,9 @@ Observed 2026-12-28 around 09:36 UTC. Pinned sources:
 | P13 — Tool-making | open | P11, P5: both done | held 0.979 |
 | P10 — Whole-system auditor | open | Q07: done | already_done 0.54; code_change 0.319; review 0.26; build 0.215 |
 
-Both classifications are recorded at 2026-12-28T09:30:55Z. P13's historical Nov 19 queue-only/no-work instruction is expressly superseded in its Dec 28 owner direction, which calls for the system to discover an actual capability gap and own the selection, evaluation and follow-up under its existing boundaries. P10's existing weekly indicator machinery is described as landed, but its Dec 28 follow-up asks Exagium to interpret and respond to the evidence it produces. The record explicitly distinguishes these from completed objectives.
+**Provenance correction.** The [P13 revision](https://github.com/5kasgard/exagium/commit/8e7a7e2bc2190d77cb04c1d858df0035c21ad795) at 09:19:13 UTC and [P10 revision](https://github.com/5kasgard/exagium/commit/78ba63112e9804d9f590a0fea90e0f1aff5469be) at 09:29:38 UTC were recorded via GPT-6.2 using the owner's GitHub account. They preceded the [classification](https://github.com/5kasgard/exagium/commit/d42aa912de7d66c3090f78fd7d5e29a514e83ead). The queue wording records an agent's interpretation of the owner's direction. It does not independently confirm approval of the exact text or authorise spending.
+
+Both classifications are recorded at 2026-12-28T09:30:55Z. P13's historical Nov 19 queue-only/no-work instruction is expressly superseded in its Dec 28 queue revision, which calls for the system to discover an actual capability gap and own the selection, evaluation and follow-up under its existing boundaries. P10's existing weekly indicator machinery is described as landed, but its Dec 28 follow-up asks Exagium to interpret and respond to the evidence it produces. The record explicitly distinguishes these from completed objectives.
 
 [Classifier source, lines 18–59](https://github.com/5kasgard/exagium/blob/7ba1d70c0e7e7aba3f5c140b0e284f6b6bdf502e/worker/classify.py#L18-L59): the input to each type decision is the item's title and its `next` text, including historical and current material together. The known-answer control distinguishes a documentation typo from an experiment, not superseded authority, active vs historical holds, or partial vs demonstrated completion.
 
