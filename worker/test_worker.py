@@ -4154,6 +4154,23 @@ class CardCheckedBy(unittest.TestCase):
             self.assertNotIn(R.DECIDER, line)
 
 
+class DigestMovesFromRuns(unittest.TestCase):
+    """K613: moves and lease expiries in facts() come from run records, not commit subjects."""
+
+    def test_moves_and_expiries_come_from_run_records(self):
+        q = {"items": [{"id": "K1", "runs": [
+            {"at": "2026-12-12T11:00:00Z", "outcome": "claim"},
+            {"at": "2026-12-12T11:30:00Z", "outcome": "failed"},
+            {"at": "2026-12-12T11:45:00Z", "outcome": "failed", "lost_lease": True},
+            {"at": "2026-12-11T09:00:00Z", "outcome": "failed"},
+        ]}]}
+        self.assertEqual(digest.moves_from_runs(q, "2026-12-12T10:00:00Z"), (2, 1))
+
+    def test_commit_saying_moved_without_run_record_counts_zero_moves(self):
+        # a commit subject such as "moved K1 to done" is not an input: with no run record there is no move
+        self.assertEqual(digest.moves_from_runs({"items": []}, "2026-12-12T10:00:00Z"), (0, 0))
+
+
 class NoHumanTrend(unittest.TestCase):
     """K505: pure weekly no-human share trend (digest.no_human_trend)."""
 

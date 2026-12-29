@@ -45,6 +45,7 @@ def facts(main_wt, queue_wt, runs_wt, out, hours=24):
     changed = [(i["id"], old_status.get(i["id"], "new"), i.get("status"), i["title"][:110]) for i in q["items"]
                if old_status.get(i["id"], "new") != i.get("status")]
     runs = [(i["id"], r) for i in q["items"] for r in i.get("runs", []) if r.get("at", "") >= since]
+    moves, expiries = moves_from_runs(q, since)
     commits = git(main_wt, "log", f"--since={since}", "--format=%h %s").strip().splitlines()
     ledgers = {}
     day = (t - dt.timedelta(hours=hours)).date()
@@ -63,7 +64,7 @@ def facts(main_wt, queue_wt, runs_wt, out, hours=24):
     share = owner_share(q, since)
     lines = lines[:2] + [f"## Waiting on your merge ({len(merges)}: tested and approved code on paths only a person merges; [card] = a research card from text anyone can write)"] + (
         merges or ["- none"]) + [f"- Owner-merge share of new code items: {share[0]}/{share[1]}"] + [""] + lines[2:]
-    lines += ["", f"## Worker runs ({len(runs)})"]
+    lines += ["", f"## Worker runs ({len(runs)}; moves {moves}, lease expiries {expiries})"]
     lines += [f"- {a}: {r.get('result')} by {r.get('worker') or 'a chat'} at {r.get('at')}; {r.get('where', '')} {('(lease lost)' if r.get('lost_lease') else '')}".rstrip()
               for a, r in runs] or ["- none"]
     lines += ["", f"## Commits on main ({len(commits)})"] + ([f"- {c}" for c in commits] or ["- none"])
@@ -151,6 +152,18 @@ def owner_share(q, since):
         if any(f and not T.merge_allowed(f) for f in files):
             owner += 1
     return owner, total
+
+
+def moves_from_runs(q, since):
+    """(moves, lease expiries) in the window, from the items' run records only, not commit subjects. A move is any run
+    that did something (not a claim); an expiry is a run that lost its lease."""
+    moves = expiries = 0
+    for i in q["items"]:
+        for r in i.get("runs", []):
+            if r.get("at", "") >= since and r.get("outcome") != "claim":
+                moves += 1
+                expiries += bool(r.get("lost_lease"))
+    return moves, expiries
 
 
 def metrics(queue_wt, since, q):
