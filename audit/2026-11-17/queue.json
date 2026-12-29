@@ -99554,18 +99554,17 @@
    "id": "R241",
    "title": "How do Python subprocess wrappers reliably measure wall-clock time, CPU user/system time, peak resident memory, and distinguish normal exit codes from terminati",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K598",
    "generated_at": "2026-12-29T00:49:12Z",
    "research": {
-    "question": "How do Python subprocess wrappers reliably measure wall-clock time, CPU user/system time, peak resident memory, and distinguish normal exit codes from termination by signal?",
+    "question": "How does Python's resource module report a child process's peak resident memory and user and system CPU time after it exits?",
     "queries": [
-     "Python subprocess measure wall time user sys time peak RSS",
-     "Python subprocess exit code versus signal termination",
-     "resource.getrusage ru_maxrss child process Python",
-     "subprocess timeout kill signal Python measured child",
-     "site:github.com Python wrapper measure subprocess resources exit signal"
+     "resource.getrusage RUSAGE_CHILDREN ru_maxrss",
+     "Python os.wait4 rusage child process",
+     "subprocess.Popen wait resource usage",
+     "ru_maxrss units Linux kilobytes macOS bytes"
     ]
    },
    "touches": [
@@ -99639,6 +99638,26 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-29T02:31:47Z",
+     "worker": "tier-claude-haiku-5-5-run52433619534",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: No sources were read because the run hit HTTP 429 rate limits and the multi-part question failed the relevance filter, so a single-focus question about rusage reporting should be answerable from published docs and can be retried after a backoff.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
+    }
+   ],
+   "research_history": [
+    {
+     "question": "How do Python subprocess wrappers reliably measure wall-clock time, CPU user/system time, peak resident memory, and distinguish normal exit codes from termination by signal?",
+     "queries": [
+      "Python subprocess measure wall time user sys time peak RSS",
+      "Python subprocess exit code versus signal termination",
+      "resource.getrusage ru_maxrss child process Python",
+      "subprocess timeout kill signal Python measured child",
+      "site:github.com Python wrapper measure subprocess resources exit signal"
+     ]
     }
    ]
   },
