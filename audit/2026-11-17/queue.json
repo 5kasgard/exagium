@@ -102249,7 +102249,7 @@
    "id": "K624",
    "title": "Paired runs in outside_compare.run(n): each of 20 calibration no-op runs gives an outside record and the child's own self-report",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-29T07:07:07Z",
@@ -102302,11 +102302,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52485724891",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52485724891",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "experiments/test_experiments.py rc 1: test_stub_rule_is_invalid: AssertionError: 'fails' != 'invalid'"
+     ],
+     "worker": "worker-52485724891",
+     "at": "2026-12-29T09:20:02Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
-   ],
-   "claimed_by": "worker-52485724891",
-   "claimed_at": "2026-12-29T08:55:04Z",
-   "lease_until": "2026-12-29T10:55:04Z"
+   ]
   },
   {
    "id": "K625",
