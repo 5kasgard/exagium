@@ -103231,7 +103231,7 @@
    "id": "K632",
    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-29T16:32:31Z",
@@ -103296,6 +103296,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff gives no evidence that runner/run.py was opened, so the keys (at, outcome, lost_lease, worker) and outcome values ('claim', 'merged', 'failed', 'pr') cannot be verified against the run-record writer as the item requires. The test class docstring was also edited, which goes beyond the requested single test."
+     ],
+     "at": "2026-12-29T16:53:43Z",
+     "worker": "tier-claude-haiku-5-5-run52568343245",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #976 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff gives no evidence that runner/run.py was opened, so the keys (at, outcome, lost_lease, worker) and outcome values ('claim', 'merged', 'failed', 'pr') cannot be verified against the run-record writer as ",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
