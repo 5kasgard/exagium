@@ -1,0 +1,9 @@
+FAILED: prop-52638631118-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 120, in <module>
+    main()
+  File "/w/train.py", line 93, in main
+    grad_Wc_flat = cols.T @ grad_conv_flat + L2 * Wc_flat
+                   ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (9,16) (16,9) 
+
