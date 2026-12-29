@@ -101907,7 +101907,7 @@
    "id": "K621",
    "title": "Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-29T06:06:22Z",
@@ -102008,6 +102008,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff changes things the item said to keep: the 'Commits on main' data now comes from run records instead of git log, and the 'Worker runs' header gains move and lease-expiry counts. It also adds a new test class rather than updating the existing Digest test, and it does not show the commit-subject regexes being removed or any evidence that the test run passed."
+     ],
+     "at": "2026-12-29T09:32:25Z",
+     "worker": "tier-claude-haiku-5-5-run52491646691",
+     "result": "tier (claude-haiku-5-5): PR #971 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff changes things the item said to keep: the 'Commits on main' data now comes from run records instead of git log, and the 'Worker runs' header gains move and lease-expiry counts. It also adds a new test class rather than updating the existing Digest test, and it does not show the commit-subject regexes being removed or any evidence that the test run passed.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
