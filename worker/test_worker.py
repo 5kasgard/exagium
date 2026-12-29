@@ -18,6 +18,26 @@ ITEM = {"id": "Q99", "title": "t", "next": "n", "targets": [{"path": "a.md", "li
 FILES = {"a.md": "one\ntwo\nthree\nfour"}
 
 
+class Digest(unittest.TestCase):
+    """K633: moves and lease expiries are counted from run records (the keys runner/run.py writes), replacing
+    the old test that counted them from commit subjects. A commit subject is never evidence of a move."""
+
+    def test_moves_counted_from_run_records(self):
+        runs = [("Q1", {"at": "2026-01-01T00:00:00Z", "worker": "worker-1", "result": "moved Q1 in worker/x.py",
+                        "outcome": "merged"}),
+                ("Q1", {"at": "2026-01-01T01:00:00Z", "worker": "worker-1", "result": "", "outcome": "claim"}),
+                ("Q2", {"at": "2026-01-01T02:00:00Z", "worker": "worker-2", "result": "x.py rc 1",
+                        "outcome": "failed", "lost_lease": True}),
+                ("Q3", {"at": "2026-01-01T03:00:00Z", "worker": "worker-3", "result": "ok", "outcome": "pr"})]
+        self.assertEqual(digest.moves_from_runs(runs), (3, 1))
+
+    def test_commit_subject_saying_moved_without_run_record_not_counted(self):
+        # the subject says 'moved', but the item's only run record is a claim: not a move, not an expiry
+        runs = [("Q1", {"at": "2026-01-01T00:00:00Z", "worker": "worker-1",
+                        "result": "moved Q1 to worker/x.py", "outcome": "claim"})]
+        self.assertEqual(digest.moves_from_runs(runs), (0, 0))
+
+
 class DigestOwnerShare(unittest.TestCase):
     """S1-03: the share of new code items that land on the owner's merge list."""
 
