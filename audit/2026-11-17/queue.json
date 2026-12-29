@@ -100269,7 +100269,7 @@
    "id": "K610",
    "title": "Paired outside vs self-report runs of the calibration no-op in outside_compare.run(n)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-29T02:42:44Z",
@@ -100322,11 +100322,26 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/956",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52451738970",
+     "edits": 4,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "second",
+     "worker": "worker-52451738970",
+     "at": "2026-12-29T05:09:45Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-52451738970",
-   "claimed_at": "2026-12-29T04:51:30Z",
-   "lease_until": "2026-12-29T06:51:30Z"
+   ]
   },
   {
    "id": "K611",
