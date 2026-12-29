@@ -102227,7 +102227,7 @@
    "id": "K625",
    "title": "outside_compare gets its experiment verdict: PLAN states the adoption rule already in rule(), and the file is registered as experiment 'outside_compare'",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-29T07:07:07Z",
@@ -102263,7 +102263,17 @@
     "experiment": 0.404
    },
    "work_types_key": "1c52acc32f035f4b",
-   "work_types_at": "2026-12-29T07:07:15Z"
+   "work_types_at": "2026-12-29T07:07:15Z",
+   "runs": [
+    {
+     "at": "2026-12-29T08:08:24Z",
+     "worker": "generator-run52478375739",
+     "result": "decision model p=0.420; controls 0.997/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "R249",
