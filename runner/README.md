@@ -50,14 +50,17 @@ cover a no-provider producer that uses task-card contracts and compatible histor
 It does not change the paid proposer trial. It freezes a lineage, comparators, code hashes and native input identities;
 a separate run invokes the existing reproduce/evaluate commands only after revalidation. One eligible mutation
 operator is implemented, not general program synthesis. Historical records may be incompatible; abstention is expected.
-No fresh task utility is asserted by construction alone.
+No fresh task utility is asserted by construction alone. The [fixed historical replay](proposals/HISTORICAL_CONSTRUCTION_RESULT.md)
+found 9 freezes across 24 verified historical records, but only 3 distinct changed-source identities (5 task/variant pairs).
+11 records had changed contracts, 3 SAT records had no applicable mutation, and one anomaly record had no eligible
+reference. The existing jail refused this host and valgrind was absent; none of the generated code was run.
 
 ```sh
-python3 -I runner/proposals/native_construct.py freeze --task sat \
-  --evidence runner/results/2026-11-19-p3-step1/ci/dev-sat.json \
-  --variants 2 --out /tmp/sat-construction
+python3 -I runner/proposals/native_construct.py freeze --task drift \
+  --evidence runner/results/2026-12-03-k144/dryrun-dev-drift.json \
+  --variants 1 --out /tmp/drift-construction
 # Only if status=frozen, with the exact manifest_sha256 printed by freeze:
-python3 -I runner/proposals/native_construct.py run --out /tmp/sat-construction \
+python3 -I runner/proposals/native_construct.py run --out /tmp/drift-construction \
   --manifest-sha MANIFEST_SHA --data /tmp/built
 ```
 
