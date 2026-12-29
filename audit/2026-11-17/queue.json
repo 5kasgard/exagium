@@ -103483,6 +103483,73 @@
      "to": "done"
     }
    ]
+  },
+  {
+   "id": "K635",
+   "title": "Experiment: distil the adult task's trained model into a table student and meter agreement with the teacher on dev",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P19",
+   "generated_at": "2026-12-29T17:18:37Z",
+   "code": {
+    "files": [
+     "experiments/distill_adult.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/distill_optdigits.py",
+     "transfer/tasks.py"
+    ],
+    "new": [
+     "experiments/distill_adult.py"
+    ],
+    "lane": "auto",
+    "experiment": "distill_adult"
+   },
+   "touches": [
+    "experiments/distill_adult.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/distill_adult.py (under 80 lines) with PLAN, run() and rule() from its first commit. Copy the shape of experiments/distill_optdigits.py: load the adult task card through transfer/tasks.py, train the teacher, fit the same small table student, and return a JSON-able dict with per-item agreement on dev, dev accuracy of both, and Ir/item for each. Use only the dev split, no LLM calls, and no network. rule(result) returns holds when agreement is at least 0.98 and the student costs less than the teacher, fails when agreement is below 0.98, and invalid when either number is missing. In experiments/test_experiments.py, add a check that rule() returns one of the three verdicts for a toy result dict. Keep the file under 80 lines by using the existing helpers rather than new ones. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today.",
+   "refs": [
+    "queue P19",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
+  },
+  {
+   "id": "K636",
+   "title": "Run experiment distill_adult (P19)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P19",
+   "generated_at": "2026-12-29T17:18:37Z",
+   "experiment": {
+    "name": "distill_adult"
+   },
+   "touches": [
+    "router-runs:experiments/distill_adult/"
+   ],
+   "next": "Runs experiments/distill_adult.py once K635 lands; its own rule decides.",
+   "refs": [
+    "queue K635",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K635"
+   ],
+   "batch": "B9"
   }
  ],
  "batches": [
