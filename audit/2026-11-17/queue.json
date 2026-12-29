@@ -101805,6 +101805,39 @@
    },
    "work_types_key": "e0c65f9be0c13b40",
    "work_types_at": "2026-12-29T06:06:37Z"
+  },
+  {
+   "id": "R248",
+   "title": "What are the documented risks and recommended alternatives to extracting structured operational data from Git commit subject lines with regular expressions inst",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K621",
+   "generated_at": "2026-12-29T06:23:47Z",
+   "research": {
+    "question": "What are the documented risks and recommended alternatives to extracting structured operational data from Git commit subject lines with regular expressions instead of using structured run records?",
+    "queries": [
+     "regex parsing git commit subject lines risks",
+     "extracting structured data from commit messages vs run records",
+     "mining software repositories commit message parsing best practices",
+     "replace commit message parsing with structured build data",
+     "unit testing refactor git log parsing to data source"
+    ]
+   },
+   "touches": [
+    "research/cards/R248.md"
+   ],
+   "refs": [
+    "queue K621",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K621. Why: It identifies whether published evidence supports removing commit-subject regex parsing in favor of run records and what pitfalls to avoid during the refactor and tests.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
