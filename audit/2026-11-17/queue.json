@@ -99156,7 +99156,7 @@
    "id": "K604",
    "title": "Q93: rule() in workflow_verdict rechecks each run() row with verdict(row) and reports holds or fails",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-29T00:00:40Z",
@@ -99204,11 +99204,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52413207301",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52413207301",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "experiments/test_experiments.py rc 1: test_rule_rechecks_each_row: AssertionError: 'fails' != 'holds'"
+     ],
+     "worker": "worker-52413207301",
+     "at": "2026-12-29T00:12:40Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
-   ],
-   "claimed_by": "worker-52413207301",
-   "claimed_at": "2026-12-29T00:02:16Z",
-   "lease_until": "2026-12-29T02:02:16Z"
+   ]
   },
   {
    "id": "K605",
