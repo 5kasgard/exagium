@@ -110,7 +110,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26a | B3 | Q98 | - | experiments/shift_route.py |
 | P26a | B3 | Q99 | - | experiments/loop_rounds.py |
 | P26a | B3 | Q105 | - | experiments/run_outside.py, experiments/test_run_outside.py |
-| P26a | B3 | K626 | B9 | experiments/distill_adult.py, experiments/test_experiments.py |
 | P26c | B3 | P33 | - | router/slots.py |
 | P26c | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26c | B3 | K127 | B1 | experiments/proof_arms.py |
@@ -118,21 +117,18 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26c | B3 | Q98 | - | experiments/shift_route.py |
 | P26c | B3 | Q99 | - | experiments/loop_rounds.py |
 | P26c | B3 | Q105 | - | experiments/run_outside.py, experiments/test_run_outside.py |
-| P26c | B3 | K626 | B9 | experiments/distill_adult.py, experiments/test_experiments.py |
 | P26e | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26e | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26e | B3 | K135 | B1 | experiments/proof_search.py |
 | P26e | B3 | Q98 | - | experiments/shift_route.py |
 | P26e | B3 | Q99 | - | experiments/loop_rounds.py |
 | P26e | B3 | Q105 | - | experiments/run_outside.py, experiments/test_run_outside.py |
-| P26e | B3 | K626 | B9 | experiments/distill_adult.py, experiments/test_experiments.py |
 | P26g | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26g | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26g | B3 | K135 | B1 | experiments/proof_search.py |
 | P26g | B3 | Q98 | - | experiments/shift_route.py |
 | P26g | B3 | Q99 | - | experiments/loop_rounds.py |
 | P26g | B3 | Q105 | - | experiments/run_outside.py, experiments/test_run_outside.py |
-| P26g | B3 | K626 | B9 | experiments/distill_adult.py, experiments/test_experiments.py |
 | Q63 | B3 | Q89 | None | ledger |
 | Q66 | B3 | P33 | - | .github/workflows/worker.yml |
 | Q66 | B3 | Q84 | - | .github/workflows/keys-probe.yml, .github/workflows/router.yml |
@@ -168,7 +164,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q101 | - | K591 | B9 | worker/test_worker.py |
 | Q101 | - | K618 | B3 | worker/test_worker.py |
 | Q101 | - | K629 | B3 | worker/test_worker.py |
-| P45 | B3 | K626 | B9 | experiments/test_experiments.py |
 | K591 | B9 | K618 | B3 | worker/test_worker.py |
 | K591 | B9 | K629 | B3 | worker/test_worker.py |
 
@@ -304,11 +299,10 @@ No open item has a job a worker can claim.
 | R236 | B3 |  | minor | medium | test | What are published patterns for validating deterministic experiment outputs against fixed archive/merge/keep rules while safely handling missing fields and empt | Worker job (research): literature card for K581. Why: Published validation patterns will show how to recompute per-row verdicts, enforce known row categories, and return holds/fails/invalid without raising exceptions. | queue K581; queue P27 (generator) |
 | R241 | B3 |  | minor | medium | test | How do Python subprocess wrappers reliably measure wall-clock time, CPU user/system time, peak resident memory, and distinguish normal exit codes from terminati | Worker job (research): literature card for K598. Why: The results will establish accepted patterns for resource measurement and exit-code/signal reporting that run_outside.run_one must implement when wrapping run_one.py as a measured child process. | queue K598; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (3)
+## Escalated (a check failed; the next tier takes it) (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
-| K626 | B9 | 1 | minor | high | fix | Experiment: distil the adult task's trained model into the same kind of student and meter agreement with the teacher | Create experiments/distill_adult.py with PLAN (on the adult task card, distil the trained teacher into the same student form used for optdigits, measure per-item agreement with the teacher on the dev split and Ir/item for both, and pass only if agreement is at least 0.99 and the student costs less than the teacher). Write run() returning a JSON-able dict with agreement, accuracies, and the Ir/item of both models, and rule(result) returning {"verdict": "holds"|"fails"|"invalid", "why": ...}, with "invalid" when the adult data or teacher is missing. Mirror the structure of distill_optdigits.py and reuse its agreement helper. Add to experiments/test_experiments.py a test that the module loads and rule() returns a valid verdict on a toy result dict. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today. | queue P19; worker/split.py |
 | K411 | B3 |  | minor | high | test | Run experiment tier_recheck_rule (K408) | Runs experiments/tier_recheck_rule.py once K410 lands; its own rule decides. | queue K410; experiments/README.md |
 | K629 | B3 |  | minor | medium | fix | Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed | In worker/digest.py, change facts() so the move count, lease-expiry count and escalation history come from moves_from_runs over the run records, and delete the regex that parses move and lease events from the `git log --format=%h %s` subjects. Keep the 'Commits on main' line and its git call unchanged. In the same change, find the existing Digest test in worker/test_worker.py that counts moves from commit subjects and update its expected values and inputs to the run-record source, so it passes. Add one test in class Digest where a commit subject reads like a move but there is no matching run record, and assert that facts() reports zero moves. Run python3 -m unittest worker/test_worker.py and confirm all tests pass before finishing. | queue G7; worker/split.py |
 
@@ -329,11 +323,12 @@ No open item has a job a worker can claim.
 |---|---|---|---|---|---|---|---|---|
 | R250 | B3 |  | minor | medium | test | What does published evidence say about the reliability of deriving operational audit facts such as moves, lease expirations, and escalations from structured run | Worker job (research): literature card for K629. Why: The question and queries gather evidence on whether structured run records are a more dependable source than commit-subject regexes for move, lease-expiry, and escalation counts, which directly justif | queue K629; queue P27 (generator) |
 
-## Parked (81)
+## Parked (82)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K260 | B3 | 1 | minor | high | fix | Proposer stall (S1-01 SWITCH, 0 front hits in the last 1,000): offline experiment that tells chance, validity collapse, exhaustion and a harder front apart | Create experiments/proposer_stall.py with a PLAN string, a pure blocks(results, size=500) -> per block {n, valid, hits} (hits = proposals that entered the front or beat the fixed bar, as runner/proposals/judge.py counts them), and rule(r): invalid if fewer than 3,000 proposals; 'chance' holds if the last 1,000 hits are consistent with the earlier rate (one-sided binomial p >= 0.05; base rate 13 in 4,694 per judge.py, so P(0 in 1,000) is about 0.06); 'validity' holds if the last-1,000 valid share is <= 0.75 x the earlier share; holds if exactly one of the two holds, else fails. One test with a synthetic list per verdict. Exhaustion and harder-front checks are K265, after this lands. [2026-12-16 09:40Z, Claude chat: re-cut smaller. Measured: drafts for this spec were 192, 112 and 98 changed lines (draft artifact, worker run 49749607183) against the 80-line gate, and a Haiku reply hit its 12,000-token limit (run 49759999124). Do only what this next step says.] Shift 2026-12-22: K377 parked (stub rule, superseded); re-cut this under #627's contract: one code item adds run() reading the proposals branch's scored records and the rule() below, its test with a known-answer fixture; then one run item. The proposer stopped again 2026-12-21T08:07Z (arms.py STOP: every arm 974+ proposals, no hit in last 974; DECISION.json on proposals branch, run 50757158356): this experiment is the evidence for what to change. | queue S1-01; queue P5d; queue P5e; runner/proposals/judge.py rolling_verdict; claude.ai chat 2026-12-16 (whole-pipeline loss count; audit/notes/2026-12-16/) |
+| K626 | B9 | 1 | minor | high | fix | Experiment: distil the adult task's trained model into the same kind of student and meter agreement with the teacher | Create experiments/distill_adult.py with PLAN (on the adult task card, distil the trained teacher into the same student form used for optdigits, measure per-item agreement with the teacher on the dev split and Ir/item for both, and pass only if agreement is at least 0.99 and the student costs less than the teacher). Write run() returning a JSON-able dict with agreement, accuracies, and the Ir/item of both models, and rule(result) returning {"verdict": "holds"|"fails"|"invalid", "why": ...}, with "invalid" when the adult data or teacher is missing. Mirror the structure of distill_optdigits.py and reuse its agreement helper. Add to experiments/test_experiments.py a test that the module loads and rule() returns a valid verdict on a toy result dict. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today. | queue P19; worker/split.py |
 | K167 | B3 | 1 | minor | medium | fix | Experiment: does domain credibility beat source kind for kept claims? | Create experiments/source_domain_credibility.py with PLAN text: from the research runs in the worker-runs artifacts, score each source domain by kept/offered claims (worker/source_ledger.py score) using only runs dated before a fixed cut date; predict whether each claim after the cut is kept; compare AUC of the domain score against AUC of source kind alone (paper/forum/Q&A). Pass rule, fixed before running: the domain score must beat kind by at least 0.05 AUC. run() returns {auc_kind, auc_domain, n_claims, n_domains} (or {'missing': true} if no run artifacts are readable); rule(result) returns 'invalid' when missing or n_claims is under 50, 'holds' when auc_domain - auc_kind >= 0.05, else 'fails' with the numbers as why. Add to experiments/test_experiments.py: rule({'missing': True}) is 'invalid', and rule with auc_domain 0.70 vs auc_kind 0.62 on 200 claims is 'fails' (difference under 0.05). PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test. | queue P26a; worker/split.py |
 | Q42 |  | 1 | minor | medium | fix | linear/thermo infer.c do not validate N: negative N writes out of bounds, huge N crashes (frozen by plan 2) | Ruled by data 2026-11-18 (owner: decisions follow the data; checked by a separate agent). Fix in the next plan's baselines (frozen by plan 2; harness supplies N; F finding 2, ASan). | F finding 2 |
 | K104 | None |  | minor | high | fix | Q86 step 1: decide each no-run parked item from its record, undecidable stays 'unknown' | Create worker/parked_no_runs.py (under 80 lines) with decide(item) that returns 'resplit', 'park', 'reject', or 'unknown' for a parked item with no parking run, using only fields on the item record (its history, its split_tried, its notes). Fixed rule: if no record evidence matches a reason, return 'unknown' and leave the item parked. Add a unittest in worker/test_backlog.py with one fixture per outcome, including an item with no evidence that must return 'unknown'. Do not change backlog.py's output. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: worker/parked_no_runs.py, worker/test_backlog.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines. | queue Q86; worker/split.py |
