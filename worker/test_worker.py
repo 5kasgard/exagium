@@ -4139,6 +4139,18 @@ class CostPerAccepted(unittest.TestCase):
         })
 
 
+class MovesFromRuns(unittest.TestCase):
+    """K612: moves and lease expiries counted from run records (digest.moves_from_runs)."""
+
+    def test_move_expiry_and_old_record(self):
+        runs = [
+            {"at": "2026-12-12T11:00:00Z", "outcome": "merged", "worker": "worker-1"},
+            {"at": "2026-12-12T12:00:00Z", "outcome": "release", "worker": "worker-1", "lost_lease": True},
+            {"at": "2026-12-12T09:00:00Z", "outcome": "merged", "worker": "worker-1"},
+        ]
+        self.assertEqual(digest.moves_from_runs(runs, "2026-12-12T10:00:00Z"), (1, 1))
+
+
 class CardCheckedBy(unittest.TestCase):
     """The card names the model that decided which claims stay: the decision model when it answered, else the majority."""
 
