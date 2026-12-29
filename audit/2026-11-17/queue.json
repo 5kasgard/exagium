@@ -102303,7 +102303,7 @@
    "id": "K624",
    "title": "Paired runs in outside_compare.run(n): each of 20 calibration no-op runs gives an outside record and the child's own self-report",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-29T07:07:07Z",
@@ -102446,6 +102446,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T16:31:56Z",
+     "worker": "drain-script-run52564091870",
+     "result": "closed by rule: failed sub-item of Q105 (parent live); last: tier (claude-haiku-5-5): PR #974 not merged: model verdict: reject; model: The diff edits the existing test test_stub_rule_is_invalid (changing its expected verdict from 'invalid' to 'fails'), which the item explicitly forbids, and it also changes the calibration child argv by adding an out-path argument and rewriting WRAPPED instead of ",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -102563,7 +102571,7 @@
    "id": "K626",
    "title": "Experiment: distil the adult task's trained model into the same kind of student and meter agreement with the teacher",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P19",
    "generated_at": "2026-12-29T09:53:38Z",
@@ -102719,6 +102727,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T16:31:56Z",
+     "worker": "drain-script-run52564091870",
+     "result": "closed by rule: failed sub-item of P19 (parent live); last: tier: failed after its retry, parked for a smaller split; last: the change is 86 changed lines; the merge gate takes at most 80: keep only what the item's next step needs (shorter code, fewer and smaller tests)",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -102732,7 +102748,7 @@
    "id": "K627",
    "title": "Run experiment distill_adult (P19)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "generated",
    "split_from": "P19",
    "generated_at": "2026-12-29T09:53:38Z",
@@ -102770,6 +102786,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-29T16:31:56Z",
+     "worker": "drain-script-run52564091870",
+     "result": "closed by rule: waited on K626 (directly or through a sibling), a failed sub-item of P19 closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -102783,7 +102807,7 @@
    "id": "K628",
    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records, with one test",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-29T09:53:38Z",
@@ -102896,6 +102920,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T16:31:56Z",
+     "worker": "drain-script-run52564091870",
+     "result": "closed by rule: failed sub-item of G7 (parent live); last: tier (claude-haiku-5-5): PR #975 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff never shows that runner/run.py was read, so the field names 'at', 'outcome', and 'lost_lease' and the rule that any outcome except 'claim' is a move are unverified, and t",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -102908,7 +102940,7 @@
    "id": "K629",
    "title": "Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-29T09:53:38Z",
@@ -103010,6 +103042,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T16:31:56Z",
+     "worker": "drain-script-run52564091870",
+     "result": "closed by rule: failed sub-item of G7 (parent live); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The changes add a new test class instead of updating the existing Digest test and the new test is not placed inside the required Digest class, so the item’s test updates are incomplete.",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
