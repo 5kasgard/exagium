@@ -32,9 +32,14 @@ global cost optimiser; equal payloads from different paths may lose alternative
 lineage. Probe and retained-byte counts are not time, memory, or energy
 measurements. The search costs more operations than replay in both cases.
 
-Local targeted worker.test_provenance: all 15 passed. The two new tests cover
+Local targeted worker.test_provenance: all 16 passed. The three new tests cover
 catalogue replacement, revision and input binding, replay on new scope with a
 fresh verifier, probe/retention limits and ordered multi-input composition.
+Review exposed an oversized-output blind spot: one rejected retention used to
+stop the search before a feasible sibling. The correction consumes the probe/call,
+records the rejection and continues where feasible, without claiming saturation.
+The new regression exercises both catalogue orders. The historical cases have
+zero retention rejections and their measured counts and recipes are unchanged.
 Broader local suite on the partial checkout is not a full-repository CI result;
 it had failures/errors including missing checkout context. No external model,
 paid call, queue mutation, new privileges, or autonomous live selection exercised.

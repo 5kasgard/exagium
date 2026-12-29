@@ -78,6 +78,20 @@ class TestProvenance(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid recipe input"):
             pf.replay(tampered, (b"a", b"b"), ops, verify, **limits)
 
+    def test_process_formulation_rejects_oversized_candidate_not_feasible_sibling(self):
+        from worker import process_formulation as pf
+        def applicable(data):
+            return data == (b"a",)
+        ops = [pf.Operator("grow", "v1", 1, applicable, lambda d: b"x" * 1024),
+               pf.Operator("direct", "v1", 1, applicable, lambda d: b"z")]
+        for catalogue in (ops, list(reversed(ops))):
+            result = pf.formulate((b"a",), catalogue, lambda x: x == b"z",
+                                  lambda recipe: len(recipe["steps"]),
+                                  max_bytes=3, max_states=5, max_events=5, max_probes=10)
+            self.assertEqual(result["status"], "retention_budget")
+            self.assertEqual(result["retention_rejections"], 1)
+            self.assertEqual(result["recipes"][0]["steps"][0]["operator"], "direct")
+
     def _fixture(self):
         queue = {
             "items": [

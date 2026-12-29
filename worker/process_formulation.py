@@ -97,7 +97,7 @@ def formulate(roots, operators, verify, rank, *, max_probes, max_bytes, max_stat
     refs = tuple(session.capture(data) for data in roots)
     frontier, seen = [], set()
     producers, accepted, tried = {}, [], set()
-    probes = calls = 0
+    probes = calls = retention_rejections = 0
 
     def consider(ref):
         if verify(session.read(ref)) is True:
@@ -141,8 +141,12 @@ def formulate(roots, operators, verify, rank, *, max_probes, max_bytes, max_stat
                     # disguise an operator failure as a valid candidate.
                     if str(exc) not in ("caller retained-byte budget exceeded",):
                         raise
-                    status, stop = "retention_budget", True
-                    break
+                    # One oversized output need not exclude a feasible sibling.
+                    # The rejected candidate consumes a probe/call, but no retained
+                    # event or state. Do not claim saturation after such exclusion.
+                    retention_rejections += 1
+                    status = "retention_budget"
+                    continue
                 producers[ref.ordinal] = (op, key[1])
                 consider(ref)
                 if ref.sha256 not in seen:
@@ -154,7 +158,7 @@ def formulate(roots, operators, verify, rank, *, max_probes, max_bytes, max_stat
             break
     accepted.sort(key=lambda pair: pair[0])
     return {"status": status, "probes": probes, "calls": calls,
-            "states": session.state_count, "retained_bytes": session.retained_bytes,
+            "retention_rejections": retention_rejections, "states": session.state_count, "retained_bytes": session.retained_bytes,
             "recipes": [recipe for _, recipe in accepted]}
 
 
