@@ -1,0 +1,12 @@
+FAILED: prop-52556552339-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 84, in <module>
+    main()
+  File "/w/train.py", line 61, in main
+    F0 = feats(X[:1]).shape[1]
+         ^^^^^^^^^^^^
+  File "/w/train.py", line 38, in feats
+    sm5 = (c[:, 4:] - np.concatenate([np.zeros((n, 1)), c[:, :-4]], axis=1)) / 5.0
+           ~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (1,60) (1,61) 
+
