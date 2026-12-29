@@ -101591,7 +101591,7 @@
    "id": "R247",
    "title": "What published evidence exists on rule-based systems that re-derive classification verdicts from execution run outputs instead of stored state, particularly for",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K616",
    "generated_at": "2026-12-29T06:05:52Z",
@@ -101626,6 +101626,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T06:23:28Z",
+     "worker": "drain-script-run52463202250",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.146; controls 0.982/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -101633,7 +101641,7 @@
    "id": "K619",
    "title": "Experiment file: per-item agreement of the emitted C student with the optdigits teacher on dev (run only, rule stubbed)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P19",
    "generated_at": "2026-12-29T06:06:22Z",
@@ -101674,6 +101682,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T06:23:28Z",
+     "worker": "drain-script-run52463202250",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.394; controls 0.997/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
