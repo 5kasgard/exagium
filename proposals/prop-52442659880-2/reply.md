@@ -1,0 +1,2 @@
+```hypothesis
+label-curv: logistic regression on per-window smoothness/discontinuity statistics (max/mean/RMS of 1st and 2nd differences, range, spikiness, amplitude stats) built from per-position z-scored bytes, with an accuracy-optimal logit threshold chosen on the card's tuning split (last 20% of train.in) and final training on all of train. Normal sinusoids are smooth and position-invariant,
