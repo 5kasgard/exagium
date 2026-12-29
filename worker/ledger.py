@@ -130,9 +130,17 @@ def day_path(wt):
 
 
 def push(wt, paths, msg):
+    """Commit and push; on a failed push the local commit is undone, so the next try starts from the remote's state.
+    Before 2026-12-30 a failed push left the commit in place: if the retry's fetch also failed (GitHub unreachable),
+    record() found its own unpushed mark, took it for a replay and returned 0 with the usage never pushed, and reserve()
+    booked the same reservation twice (backtest of 2026-12-29, blind test g041; still so on 9cab27b)."""
+    base = git(wt, "rev-parse", "HEAD").stdout.strip()
     git(wt, "add", *paths)
     git(wt, "-c", "user.name=exagium-worker", "-c", "user.email=worker@exagium.invalid", "commit", "-qm", msg)
-    return git(wt, "push", "-q", "origin", f"HEAD:{BRANCH}", check=False).returncode == 0
+    if git(wt, "push", "-q", "origin", f"HEAD:{BRANCH}", check=False).returncode == 0:
+        return True
+    git(wt, "reset", "-q", "--hard", base)
+    return False
 
 
 def load(p):

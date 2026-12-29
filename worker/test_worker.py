@@ -409,6 +409,118 @@ class Research(unittest.TestCase):
             self.assertNotIn(bad, t)
 
 
+class ResearchFaultsBacktest(unittest.TestCase):
+    """Faults the blind fault-injection and known-answer tests of the 2026-12-29 backtest found still on main 9cab27b."""
+
+    class _Resp:
+        status = 200
+        def __init__(self, body):
+            self._b = body
+        def read(self):
+            return self._b
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+
+    def _post(self, fault):
+        def urlopen(*a, **k):
+            if isinstance(fault, BaseException):
+                raise fault
+            return self._Resp(fault)
+        with unittest.mock.patch.object(R.urllib.request, "urlopen", urlopen):
+            return R.post_json(R.urllib.request.Request("https://example.invalid", data=b"{}"))
+
+    def test_transport_faults_are_recorded_not_raised(self):
+        # g004/g009/g058/g059: only URLError, TimeoutError and ValueError were caught, so a reset or a cut body ended the job
+        import http.client
+        for fault in (ConnectionResetError("reset"), http.client.RemoteDisconnected("closed"),
+                      http.client.IncompleteRead(b"{"), TimeoutError("slow"), b"[]", b"null"):
+            resp, st = self._post(fault)
+            self.assertIsInstance(resp, dict, fault)
+            self.assertIn("error", resp, fault)
+
+    def test_decide_claims_and_relevance_survive_a_reset(self):
+        import http.client
+        def urlopen(*a, **k):
+            raise http.client.RemoteDisconnected("closed")
+        claims = [{"claim": "c", "quote": "q"}]
+        with unittest.mock.patch.object(R.urllib.request, "urlopen", urlopen), \
+                unittest.mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "k"}):
+            calls = []
+            self.assertIsNone(R.decide_claims("q", claims, calls)["keep"])
+            self.assertIsNone(R.relevance("q", [{"title": "t", "abstract": "a"}], calls))
+        self.assertTrue(calls and not any(c["ok"] for c in calls))
+
+    def test_all_sources_down_is_an_outage_not_no_claims(self):
+        # g004: every source API failed and the card read "no claims", as if the literature held none
+        with tempfile.TemporaryDirectory() as d:
+            repo, out = os.path.join(d, "repo"), os.path.join(d, "out")
+            os.makedirs(repo); os.makedirs(out)
+            item = {"id": "R900", "touches": ["research/cards/R900.md"], "research": {"question": "q?", "queries": ["q"]}}
+            log = [{"api": "openalex", "query": "q", "error": "URLError: down"},
+                   {"api": "arxiv", "query": "q", "error": "TimeoutError: slow"}]
+            json.dump({"item": item, "sources": [], "log": log, "pool": []}, open(os.path.join(out, "search.json"), "w"))
+            R._read(out, json.load(open(os.path.join(out, "search.json"))), "q?", [], None)
+            R.card(repo, out)
+            res = json.load(open(os.path.join(out, "result.json")))
+        self.assertEqual(res["result"], "outage")
+        self.assertIsNone(R.search_outage(log + [{"api": "crossref", "query": "q", "n": 0}]))   # one source answered: a real "none"
+        self.assertIsNone(R.search_outage([{"api": "x", "query": "q", "skipped": "no key"}]))
+
+    def test_card_keeps_the_checker_indexes_in_place(self):
+        # g061: card() re-verified the list as a whole and indexed the survivors, so when the re-check dropped claim 0,
+        # keep=[1] published claim 2 (rejected) and lost claim 1 (kept)
+        src = [{"sid": "S1", "kind": "paper", "via": "openalex", "title": "T", "year": 2025, "url": "https://example.org/a",
+                "abstract": "Model A reaches 91 points on the benchmark. Model B reaches 87 points on the same benchmark."}]
+        c = lambda claim, quote: {"source": "S1", "claim": claim, "quote": quote, "evidence": "measured", "kind": "result"}
+        kept = [c("Model A reaches 93 points", "Model A reaches 91 points on the benchmark"),   # fails the re-check (93)
+                c("Model A reaches 91 points", "Model A reaches 91 points on the benchmark"),   # the checker kept this one
+                c("Model B reaches 87 points", "Model B reaches 87 points on the same benchmark")]   # the checker rejected it
+        with tempfile.TemporaryDirectory() as d:
+            repo, out = os.path.join(d, "repo"), os.path.join(d, "out")
+            os.makedirs(repo); os.makedirs(out)
+            item = {"id": "R901", "touches": ["research/cards/R901.md"], "research": {"question": "q?"}}
+            json.dump({"item": item, "sources": src, "log": []}, open(os.path.join(out, "search.json"), "w"))
+            json.dump({"reading": {"claims": kept}, "script_kept": kept, "script_dropped": [], "model_fail": [],
+                       "check": {"keep": [1], "grades": {}}}, open(os.path.join(out, "read.json"), "w"))
+            R.card(repo, out)
+            text = open(os.path.join(repo, "research/cards/R901.md")).read()
+        self.assertIn("Model A reaches 91 points", text)
+        self.assertNotIn("Model B reaches 87 points", text)
+
+
+class LedgerPushFailure(unittest.TestCase):
+    """Backtest 2026-12-29 (blind test g041): with GitHub unreachable, record() returned 0 and the usage never reached the
+    ledger, because the failed push left a local commit that the retry read back as "already recorded"."""
+
+    def _git(self, *a, cwd=None):
+        import subprocess
+        return subprocess.run(["git", *a], cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
+
+    def test_record_does_not_report_success_when_nothing_was_pushed(self):
+        import shutil, unittest.mock as M
+        with tempfile.TemporaryDirectory() as d:
+            remote, wt = os.path.join(d, "remote.git"), os.path.join(d, "wt")
+            self._git("init", "-q", "--bare", remote)
+            self._git("init", "-q", wt)
+            self._git("checkout", "-q", "-b", L.BRANCH, cwd=wt)
+            os.makedirs(os.path.join(wt, "ledger"))
+            open(os.path.join(wt, "ledger", "calls.jsonl"), "w").write("")
+            self._git("add", "-A", cwd=wt)
+            self._git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "init", cwd=wt)
+            self._git("remote", "add", "origin", remote, cwd=wt)
+            self._git("push", "-q", "origin", f"HEAD:{L.BRANCH}", cwd=wt)
+            base = self._git("rev-parse", "HEAD", cwd=wt)
+            shutil.move(remote, remote + ".gone")   # GitHub unreachable: every fetch and push fails
+            calls = os.path.join(d, "calls.jsonl")
+            open(calls, "w").write(json.dumps({"engine": "groq", "status": 200, "usage": {"requests": 1}}) + "\n")
+            with M.patch.object(L, "TRIES", 3):
+                rc = L.record(wt, "run-77", calls)
+            self.assertNotEqual(rc, 0)
+            self.assertEqual(self._git("rev-parse", "HEAD", cwd=wt), base)   # no stray local commit for the next try to trust
+
+
 class TierRetryCode(unittest.TestCase):
     def retried(self, last):
         import tier

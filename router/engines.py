@@ -50,10 +50,25 @@ def _get(url, headers):
     return _send(urllib.request.Request(url, headers=headers))
 
 
+def _obj(j):
+    """A reply body that parsed but is not a JSON object (a list, null, a number) becomes an error record: every caller
+    reads it with .get, and before 2026-12-30 a 200 with a list or null body raised AttributeError in the caller instead of
+    returning a failed call (backtest of 2026-12-29, blind tests g000, g005, g008, g036, g048; still so on 9cab27b)."""
+    return j if isinstance(j, dict) else {"_error": f"reply body is a JSON {type(j).__name__}, not an object"}
+
+
+def _first_choice(j):
+    """The first choice's message and finish_reason of an OpenAI-style reply, ({}, None) when the shape is wrong. Pure."""
+    c = j.get("choices")
+    c0 = c[0] if isinstance(c, list) and c and isinstance(c[0], dict) else {}
+    m = c0.get("message")
+    return (m if isinstance(m, dict) else {}), c0.get("finish_reason")
+
+
 def _send(req):
     try:
         with urllib.request.urlopen(_ua(req), timeout=TIMEOUT) as r:
-            return r.status, json.loads(r.read().decode())
+            return r.status, _obj(json.loads(r.read().decode()))
     except urllib.error.HTTPError as e:
         return e.code, {"_error": _scrub(e.read().decode(errors="replace"))[:600]}   # scrub, then cut (GLM F043)
     except Exception as e:  # network, timeout, bad JSON
@@ -187,7 +202,7 @@ def _send_h(req):
         return {k.lower(): v for k, v in (h or {}).items() if "ratelimit" in k.lower() or "retry" in k.lower()}
     try:
         with urllib.request.urlopen(_ua(req), timeout=TIMEOUT) as r:
-            return r.status, json.loads(r.read().decode()), pick(r.headers)
+            return r.status, _obj(json.loads(r.read().decode())), pick(r.headers)
     except urllib.error.HTTPError as e:
         return e.code, {"_error": _scrub(e.read().decode(errors="replace"))[:600]}, pick(e.headers)
     except Exception as e:
@@ -212,7 +227,7 @@ def _stream_h(req):
         with urllib.request.urlopen(_ua(req), timeout=TIMEOUT) as r:
             limits = {k.lower(): v for k, v in r.headers.items() if "ratelimit" in k.lower() or "retry" in k.lower()}
             if "text/event-stream" not in (r.headers.get("Content-Type") or ""):   # the server answered in one piece
-                return r.status, json.loads(r.read().decode()), limits
+                return r.status, _obj(json.loads(r.read().decode())), limits
             for raw in r:
                 if time.time() > t0 + TIMEOUT:   # the socket timeout only bounds each silence
                     came = (f"{sum(map(len, text))} characters of answer and {think} of reasoning came, the first after {first:.0f} s"
@@ -226,11 +241,15 @@ def _stream_h(req):
                 if data == "[DONE]":
                     break
                 j = json.loads(data)
+                if not isinstance(j, dict):
+                    raise ValueError(f"a stream event is a JSON {type(j).__name__}, not an object")
                 if j.get("error"):
                     return 0, {"_error": _scrub("error in the stream: " + json.dumps(j["error"]))[:600]}, limits
                 usage = j.get("usage") or usage
                 for c in j.get("choices") or []:
-                    d = c.get("delta") or {}
+                    if not isinstance(c, dict):
+                        continue
+                    d = c.get("delta") if isinstance(c.get("delta"), dict) else {}
                     text.append(d.get("content") or "")
                     r1 = d.get("reasoning_content") or d.get("reasoning")   # NIM uses either name, by model
                     think += len(r1) if isinstance(r1, str) else 0   # a count for the record must never fail a good answer
@@ -276,8 +295,10 @@ def compat_call(name, model, prompt, max_tokens=64, schema=None, stream=False, e
                                  data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json", "Authorization": "Bearer " + key})
     st, j, h = _stream_h(req) if stream else _send_h(req)
-    text = (j.get("choices") or [{}])[0].get("message", {}).get("content") if st == 200 else None
-    finish = (j.get("choices") or [{}])[0].get("finish_reason") if st == 200 else None   # "length" = cut off (P5, 2026-11-19)
+    msg, fin = _first_choice(j)
+    text = msg.get("content") if st == 200 else None
+    text = text if isinstance(text, str) else None
+    finish = fin if st == 200 else None   # "length" = cut off (P5, 2026-11-19)
     return log_usage({"t": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t0)), "engine": name, "model": model,
             "ok": text is not None, "status": st, "latency_s": round(time.time() - t0, 2), "usage": j.get("usage"),
             "finish": finish,
@@ -329,8 +350,9 @@ def anthropic_call(model, prompt, max_tokens=2000, system=None):
         body["system"] = system
     st, j = _post("https://api.anthropic.com/v1/messages", body,
                   {"x-api-key": os.environ["CLAUDE_API_KEY"], "anthropic-version": "2023-06-01"})
-    text = "".join(b.get("text", "") for b in (j.get("content") or []) if b.get("type") == "text") if st == 200 else None
-    u = j.get("usage") or {}
+    blocks = j.get("content") if isinstance(j.get("content"), list) else []
+    text = "".join(str(b.get("text", "")) for b in blocks if isinstance(b, dict) and b.get("type") == "text") if st == 200 else None
+    u = j.get("usage") if isinstance(j.get("usage"), dict) else {}
     inp, out = int(u.get("input_tokens") or 0), int(u.get("output_tokens") or 0)
     usage = {"prompt_tokens": inp, "completion_tokens": out, "total_tokens": inp + out,
              "cost": claude_cost(model, inp, out)} if st == 200 else {}
@@ -382,7 +404,7 @@ def call(engine, model, prompt, system=None, max_tokens=2000, allow_paid=False, 
         st, j = _post("https://openrouter.ai/api/v1/chat/completions", body,
                       {"Authorization": "Bearer " + os.environ["OPENROUTER_API_KEY"]})
         if st == 200 and j.get("choices"):
-            text, usage = j["choices"][0]["message"].get("content"), j.get("usage")
+            text, usage = _first_choice(j)[0].get("content"), j.get("usage")
         if st == 200 and not text and j.get("provider") and paid and paid_slot("openrouter_paid"):   # the retry is a request too
             # 2026-11-21: 17 of 49 paid DeepSeek calls came back 200 with no text (one seen: provider Cohere); one retry that
             # skips the provider which returned nothing (OpenRouter provider routing), so a paid call is not wasted
@@ -390,9 +412,9 @@ def call(engine, model, prompt, system=None, max_tokens=2000, allow_paid=False, 
             first = usage if isinstance(usage, dict) else {}
             st, j = _post("https://openrouter.ai/api/v1/chat/completions", dict(body, provider={"ignore": [bad]}),
                           {"Authorization": "Bearer " + os.environ["OPENROUTER_API_KEY"]})
-            usage = None
+            usage, text = None, None   # the retry's answer or nothing: the first reply's "" must not stand as an answer (g008)
             if st == 200 and j.get("choices"):
-                text, usage = j["choices"][0]["message"].get("content"), j.get("usage")
+                text, usage = _first_choice(j)[0].get("content"), j.get("usage")
             # both requests are billed: the returned record carries both, so the ledger counts 2 calls and their summed
             # cost (audit 2026-11-21, R3 F2; the record callers write to calls.jsonl keeps only usage, so it goes there)
             usage = _two_requests(first, usage if isinstance(usage, dict) else {})
@@ -403,9 +425,9 @@ def call(engine, model, prompt, system=None, max_tokens=2000, allow_paid=False, 
         st, j = _post(f"https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/{model}",
                       {"messages": msgs, "max_tokens": max_tokens},
                       {"Authorization": "Bearer " + os.environ["CLOUDFLARE_API_TOKEN"]})
-        if st == 200 and j.get("success"):
+        if st == 200 and j.get("success") and isinstance(j.get("result"), dict):
             r = j["result"]
-            text = r.get("response") or (r.get("choices") or [{}])[0].get("message", {}).get("content")
+            text = r.get("response") or _first_choice(r)[0].get("content")
             usage = r.get("usage")
     elif engine == "gemini":
         body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
@@ -414,9 +436,9 @@ def call(engine, model, prompt, system=None, max_tokens=2000, allow_paid=False, 
             body["systemInstruction"] = {"parts": [{"text": system}]}
         st, j = _post(f"https://generativelanguage.googleapis.com/v1beta/{model}:generateContent", body,
                       {"x-goog-api-key": os.environ["GEMINI_API_KEY"]})
-        if st == 200 and j.get("candidates"):
-            parts = j["candidates"][0].get("content", {}).get("parts", [])
-            text, usage = "".join(p.get("text", "") for p in parts if not p.get("thought")), j.get("usageMetadata")
+        if st == 200 and isinstance(j.get("candidates"), list) and j["candidates"] and isinstance(j["candidates"][0], dict):
+            parts = (j["candidates"][0].get("content") or {}).get("parts") or []
+            text, usage = "".join(str(p.get("text", "")) for p in parts if isinstance(p, dict) and not p.get("thought")), j.get("usageMetadata")
     else:
         raise ValueError(engine)
     if engine == "openrouter" and not model.endswith(":free"):
