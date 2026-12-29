@@ -1,0 +1,26 @@
+{
+ "name": "prop-52530070896-1",
+ "task": "anomaly",
+ "model": "z-ai/glm-5.3-flash",
+ "extracted": true,
+ "extract": "extracted",
+ "reproduced": true,
+ "valid": false,
+ "beats_linear": false,
+ "arm": "history",
+ "assignment": {
+  "arm": "history",
+  "history_sha256": "19b97a20eb1f97b97778f19a4964ed1704adba23ad5a485021b91f1d4204b84d",
+  "policy": "history-trial 2026-12-25"
+ },
+ "attempts": [
+  {
+   "model": "z-ai/glm-5.3-flash",
+   "status": 200,
+   "latency_s": 99.53,
+   "usage": null
+  }
+ ],
+ "n_attempts": 1,
+ "failed_why": "FAILED: prop-52530070896-1: infer exited 3"
+}
