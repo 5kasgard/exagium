@@ -21,6 +21,20 @@ class ToolGapScan(unittest.TestCase):
         self.assertEqual(m.rule({"files": 0, "untested": []})["verdict"], "invalid")
 
 
+class DistillCEmit(unittest.TestCase):
+    def test_toy_table_has_literals_and_argmax(self):
+        import distill_c_emit as m
+        c = m.emit_c([[[0.5, -0.5], [1.0, 0.0]], [[2.0, 0.0], [0.25, 1.5]]], [0.0, 0.0], 2)
+        self.assertIn("T[2][256][2]", c)
+        self.assertIn("b1[2]", c)
+        self.assertIn("0.5f", c)
+        self.assertIn("argmax", c)
+        r = m.run()
+        json.dumps(r)
+        self.assertEqual(m.rule(r)["verdict"], "holds")
+        self.assertEqual(m.rule({"emit_ok": False})["verdict"], "invalid")
+
+
 class Contract(unittest.TestCase):
     def test_every_experiment_has_plan_run_rule(self):
         for p in glob.glob(os.path.join(HERE, "*.py")):
