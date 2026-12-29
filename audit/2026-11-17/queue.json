@@ -100168,7 +100168,7 @@
    "id": "K609",
    "title": "Experiment: per-item agreement of the emitted C student with the optdigits teacher on dev",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P19",
    "generated_at": "2026-12-29T02:42:44Z",
@@ -100296,6 +100296,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff mostly matches the item, but run() calls DO._ensure_numpy() and DO._ensure_valgrind(), whose behavior is not shown and may install packages over the network, which the item did not ask for; the training subprocess and temp-directory cleanup are also not explicitly requested, so under the 'when in doubt, reject' rule this should be rejected until those helpers are confirmed to be local-onl"
+     ],
+     "at": "2026-12-29T05:59:28Z",
+     "worker": "tier-claude-haiku-5-5-run52460499289",
+     "result": "tier (claude-haiku-5-5): PR #958 not merged: model verdict: reject; model: The diff mostly matches the item, but run() calls DO._ensure_numpy() and DO._ensure_valgrind(), whose behavior is not shown and may install packages over the network, which the item did not ask for; the training subprocess and temp-directory cleanup are also not explicitly requested, so under the 'when in doubt, reject' rule this should be rejected until those helpers are confirmed to be ; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ]
   },
