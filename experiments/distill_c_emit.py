@@ -30,6 +30,17 @@ int main(int argc, char **argv) {{
 }}"""
 
 
+def agree(teacher_preds, student_preds):
+    """Per-item agreement between two equal-length lists of class labels."""
+    if not teacher_preds or not student_preds:
+        raise ValueError("empty predictions")
+    if len(teacher_preds) != len(student_preds):
+        raise ValueError("length mismatch: %d vs %d" % (len(teacher_preds), len(student_preds)))
+    k = sum(1 for t, s in zip(teacher_preds, student_preds) if t == s)
+    n = len(teacher_preds)
+    return {"agree": k, "n": n, "rate": k / n}
+
+
 def run():
     toy = [[[0.5, -0.5], [1.0, 0.0]], [[2.0, 0.0], [0.25, 1.5]]]
     c = emit_c(toy, [0.0, 0.0], 2)
