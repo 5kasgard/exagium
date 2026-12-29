@@ -103550,7 +103550,7 @@
    "id": "K635",
    "title": "Experiment: distil the adult task's trained model into a table student and meter agreement with the teacher on dev",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P19",
    "generated_at": "2026-12-29T17:18:37Z",
@@ -103592,6 +103592,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T18:03:07Z",
+     "worker": "drain-script-run52580847622",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.316; controls 0.994/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -103599,7 +103607,7 @@
    "id": "K636",
    "title": "Run experiment distill_adult (P19)",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P19",
    "generated_at": "2026-12-29T17:18:37Z",
@@ -103637,6 +103645,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T18:03:07Z",
+     "worker": "drain-script-run52580847622",
+     "result": "closed by rule: rejected at the generator gate; last: derived decision: source code gate rejected",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   }
