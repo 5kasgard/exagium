@@ -101848,6 +101848,79 @@
      "to": "parked"
     }
    ]
+  },
+  {
+   "id": "K622",
+   "title": "Pure per-item agreement function for the emitted C student",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P19",
+   "generated_at": "2026-12-29T06:24:09Z",
+   "code": {
+    "files": [
+     "experiments/distill_c_emit.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/distill_optdigits.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/distill_c_emit.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In experiments/distill_c_emit.py add a pure function agree(teacher_preds, student_preds) that returns {\"agree\": k, \"n\": n, \"rate\": k/n} over two equal-length lists of class labels, and raises ValueError on a length mismatch or empty input. It must not import distill_optdigits or call any _ensure_* helper, must not touch the network or subprocess, and must use only the standard library. In experiments/test_experiments.py add a test that agree([1,2,3],[1,2,0]) gives agree 2, n 3, and that a length mismatch raises ValueError. Do not add an experiment key here.",
+   "refs": [
+    "queue P19",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
+  },
+  {
+   "id": "K623",
+   "title": "Experiment: per-item agreement of the emitted C student with the optdigits teacher on dev",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P19",
+   "generated_at": "2026-12-29T06:24:09Z",
+   "code": {
+    "files": [
+     "experiments/distill_c_agree.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/distill_c_emit.py",
+     "experiments/distill_optdigits.py"
+    ],
+    "new": [
+     "experiments/distill_c_agree.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/distill_c_agree.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/distill_c_agree.py (under 80 lines) with PLAN (per-item agreement of the emitted straight-line C student with the optdigits teacher on the dev split, pass rule: agreement of 1.0000 over all dev items, verdict invalid if the dev data or teacher predictions are missing), run() returning a JSON-able dict with the agreement counts from agree() in distill_c_emit.py, and rule(result) returning {\"verdict\": \"holds\"|\"fails\"|\"invalid\", \"why\": \"...\"}. run() must use only the standard library and files already in the repo; it must not call DO._ensure_numpy, DO._ensure_valgrind, or any other helper that installs packages or runs a subprocess, and it must not use the network. If the teacher predictions cannot be read from existing data, run() returns a dict with no predictions and rule() returns invalid. Give the sub-item \"experiment\": \"distill_c_agree\". The test in experiments/test_experiments.py must load the file and check that PLAN, run and rule exist and that rule returns one of the three verdicts for a toy result. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine.",
+   "refs": [
+    "queue P19",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
   }
  ],
  "batches": [
