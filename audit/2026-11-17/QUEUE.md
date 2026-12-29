@@ -168,9 +168,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q101 | - | K591 | B9 | worker/test_worker.py |
 | Q101 | - | K618 | B3 | worker/test_worker.py |
 | Q101 | - | K628 | B3 | worker/test_worker.py |
+| Q101 | - | K629 | B3 | worker/test_worker.py |
 | P45 | B3 | K626 | B9 | experiments/test_experiments.py |
 | K591 | B9 | K618 | B3 | worker/test_worker.py |
 | K591 | B9 | K628 | B3 | worker/test_worker.py |
+| K591 | B9 | K629 | B3 | worker/test_worker.py |
 | K624 | B3 | K626 | B9 | experiments/test_experiments.py |
 
 ## Batches (related items done together)
@@ -188,12 +190,13 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (2)
+## Can run now (3)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K626 | B9 | 1 | minor | high | fix | Experiment: distil the adult task's trained model into the same kind of student and meter agreement with the teacher | Create experiments/distill_adult.py with PLAN (on the adult task card, distil the trained teacher into the same student form used for optdigits, measure per-item agreement with the teacher on the dev split and Ir/item for both, and pass only if agreement is at least 0.99 and the student costs less than the teacher). Write run() returning a JSON-able dict with agreement, accuracies, and the Ir/item of both models, and rule(result) returning {"verdict": "holds"|"fails"|"invalid", "why": ...}, with "invalid" when the adult data or teacher is missing. Mirror the structure of distill_optdigits.py and reuse its agreement helper. Add to experiments/test_experiments.py a test that the module loads and rule() returns a valid verdict on a toy result dict. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today. | queue P19; worker/split.py |
 | K628 | B3 |  | minor | medium | fix | Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records, with one test | Before writing any code, read runner/run.py to find where a run record is written: the exact key for the timestamp, the key for the outcome, and the outcome values that mean a queue move and a lease expiry. runner/records.py only defines the record store, so use the writer for field names. Then add to worker/digest.py a pure function moves_from_runs(runs, since) that takes a list of run record dicts and returns (moves, lease_expiries) for records at or after `since`, using only those verified names. In class Digest in worker/test_worker.py, add one test that builds one move record and one lease-expiry record after `since`, plus one record before `since`, and asserts exactly (1, 1). The test must fail before the function exists and pass after it. Do not change facts() or delete anything in this step. | queue G7; worker/split.py |
+| K629 | B3 |  | minor | medium | fix | Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed | In worker/digest.py, change facts() so the move count, lease-expiry count and escalation history come from moves_from_runs over the run records, and delete the regex that parses move and lease events from the `git log --format=%h %s` subjects. Keep the 'Commits on main' line and its git call unchanged. In the same change, find the existing Digest test in worker/test_worker.py that counts moves from commit subjects and update its expected values and inputs to the run-record source, so it passes. Add one test in class Digest where a commit subject reads like a move but there is no matching run record, and assert that facts() reports zero moves. Run python3 -m unittest worker/test_worker.py and confirm all tests pass before finishing. | queue G7; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (77)
 
@@ -325,12 +328,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K563 | B3 |  | minor | medium | fix | Writer-clustered SE helper in judge.py (function and tests only) | In runner/proposals/judge.py, next to paired(a, b), add clustered_se(diffs, writers): the mean of the per-item differences and its standard error when items are grouped by writer id. Use the same mean-and-SE convention as paired() so the two are comparable. Each writer's sum of deviations is one cluster; use the G/(G-1) small-sample correction, and return None when there are fewer than 2 writers. In runner/proposals/test_proposals.py, which already imports judge, add three tests: (1) with one writer per item, clustered_se equals paired()'s SE; (2) with several items per writer and identical values inside each writer, the clustered SE is larger than paired()'s SE; (3) with fewer than 2 writers, it returns None. | queue Q81; worker/split.py |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Proposed by the generator (a gate with known-answer controls decides; P27) (2)
+## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K627 | B9 |  | minor | high | test | Run experiment distill_adult (P19) | Runs experiments/distill_adult.py once K626 lands; its own rule decides. (blocked by K626) | queue K626; experiments/README.md |
-| K629 | B3 |  | minor | medium | fix | Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed | In worker/digest.py, change facts() so the move count, lease-expiry count and escalation history come from moves_from_runs over the run records, and delete the regex that parses move and lease events from the `git log --format=%h %s` subjects. Keep the 'Commits on main' line and its git call unchanged. In the same change, find the existing Digest test in worker/test_worker.py that counts moves from commit subjects and update its expected values and inputs to the run-record source, so it passes. Add one test in class Digest where a commit subject reads like a move but there is no matching run record, and assert that facts() reports zero moves. Run python3 -m unittest worker/test_worker.py and confirm all tests pass before finishing. | queue G7; worker/split.py |
 
 ## Parked (79)
 
