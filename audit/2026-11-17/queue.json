@@ -100456,7 +100456,7 @@
    "id": "K611",
    "title": "Give outside_compare its experiment verdict: rule() on the 20 paired runs of run()",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-29T02:42:44Z",
@@ -100570,6 +100570,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T07:06:43Z",
+     "worker": "drain-script-run52469634609",
+     "result": "closed by rule: failed sub-item of Q105 (parent live); last: tier (claude-haiku-5-5): PR #962 not merged: model verdict: reject; model: The diff hard-codes an agreement threshold of 0.9 that the item only calls 'the agreed threshold' and never states, and the added test calls run(), which spawns a subprocess the item did not ask for.; parked for a smaller split",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -101734,7 +101742,7 @@
    "id": "K620",
    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-29T06:06:22Z",
@@ -101847,6 +101855,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T07:06:43Z",
+     "worker": "drain-script-run52469634609",
+     "result": "closed by rule: failed sub-item of G7 (parent live); last: tier (claude-haiku-5-5): PR #965 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff gives no evidence that runner/run.py was read, so the keys and values ('at', 'outcome' == 'claim', 'lost_lease') are unverified assumptions, and the test is placed in the",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -101934,7 +101950,7 @@
    "id": "R248",
    "title": "What are the documented risks and recommended alternatives to extracting structured operational data from Git commit subject lines with regular expressions inst",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K621",
    "generated_at": "2026-12-29T06:23:47Z",
@@ -101970,6 +101986,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T07:06:43Z",
+     "worker": "drain-script-run52469634609",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.247; controls 0.976/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
