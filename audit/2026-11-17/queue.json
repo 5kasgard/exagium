@@ -99151,6 +99151,71 @@
      "to": "parked"
     }
    ]
+  },
+  {
+   "id": "K604",
+   "title": "Q93: rule() in workflow_verdict rechecks each run() row with verdict(row) and reports holds or fails",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q93",
+   "generated_at": "2026-12-29T00:00:40Z",
+   "code": {
+    "files": [
+     "experiments/workflow_verdict.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/workflow_code_refs.py",
+     "worker/workflow_guard.py"
+    ],
+    "new": [],
+    "lane": "auto",
+    "experiment": "workflow_verdict"
+   },
+   "touches": [
+    "experiments/workflow_verdict.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In experiments/workflow_verdict.py, change rule(result) only: for each row in result's rows, call verdict(row) from the same file and compare it with the value run() recorded for that row. Return {\"verdict\": \"holds\", \"why\": ...} when all rows agree, the -deploy.yml rows are 'keep', and every verdict word is one of keep, merge, archive; otherwise return {\"verdict\": \"fails\", \"why\": ...} naming the first row that disagrees. Do not change run(), PLAN, ROWS or verdict(). Test in experiments/test_experiments.py: rule(run()) returns 'holds', and rule() on a copy of run()'s output with one verdict altered returns 'fails'. Use only the keys run() sets, so the test does not depend on the row names in ROWS. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today.",
+   "refs": [
+    "queue Q93",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K605",
+   "title": "Run experiment workflow_verdict (Q93)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q93",
+   "generated_at": "2026-12-29T00:00:40Z",
+   "experiment": {
+    "name": "workflow_verdict"
+   },
+   "touches": [
+    "router-runs:experiments/workflow_verdict/"
+   ],
+   "next": "Runs experiments/workflow_verdict.py once K604 lands; its own rule decides.",
+   "refs": [
+    "queue K604",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [
+    "K604"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
