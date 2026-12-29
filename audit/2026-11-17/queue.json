@@ -99028,7 +99028,7 @@
    "id": "K600",
    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-28T22:47:35Z",
@@ -99130,6 +99130,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The item requires asserting exactly (1, 1), but the test asserts (2, 1), and the diff's field names (at, outcome, lost_lease) show no sign that runner/run.py was read first as the NEXT STEP requires."
+     ],
+     "at": "2026-12-29T02:32:10Z",
+     "worker": "tier-claude-haiku-5-5-run52433619534",
+     "result": "tier (claude-haiku-5-5): PR #946 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The item requires asserting exactly (1, 1), but the test asserts (2, 1), and the diff's field names (at, outcome, lost_lease) show no sign that runner/run.py was read first as the NEXT STEP requires.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ]
   },
