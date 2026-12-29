@@ -99391,7 +99391,7 @@
    "id": "K604",
    "title": "Q93: rule() in workflow_verdict rechecks each run() row with verdict(row) and reports holds or fails",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-29T00:00:40Z",
@@ -99540,6 +99540,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-29T02:32:29Z",
+     "worker": "tier-claude-haiku-5-5-run52433619534",
+     "result": "tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The new rule() returns \"fails\" for malformed inputs instead of the required \"invalid\", breaking existing contract tests.",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ]
   },
