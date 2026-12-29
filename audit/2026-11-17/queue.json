@@ -100314,7 +100314,7 @@
    "id": "K610",
    "title": "Paired outside vs self-report runs of the calibration no-op in outside_compare.run(n)",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-29T02:42:44Z",
@@ -100422,6 +100422,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff never reads the child's own run_one.Telemetry reading as the item requires; it hardcodes every self side to null, and it also modifies the existing test_stub_rule_is_invalid, which the item forbids."
+     ],
+     "at": "2026-12-29T05:59:37Z",
+     "worker": "tier-claude-haiku-5-5-run52460499289",
+     "result": "tier (claude-haiku-5-5): PR #961 not merged: model verdict: reject; model: The diff never reads the child's own run_one.Telemetry reading as the item requires; it hardcodes every self side to null, and it also modifies the existing test_stub_rule_is_invalid, which the item forbids.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ]
   },
