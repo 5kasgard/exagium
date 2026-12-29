@@ -4060,6 +4060,39 @@ class Canary3Ok(unittest.TestCase):
         self.assertFalse(G3.ok("E2", before, after, "merged"))
 
 
+class Canary3Shifted(unittest.TestCase):
+    """K637: main() finds each entry by its words, so blank lines above the entries change no grade."""
+
+    ORIG = ["# canary", "intro", "filler", "filler", "1. A line about something else.",
+            "2. The daily cap for the NIM pool is 400 calls.",
+            "3. The record is never changed or deleted.",
+            "4. Each card lists its sources and the quote that supports each claim.",
+            "5. Notes are never shown to anyone else."]
+
+    def run_main(self, cur_lines):
+        import grade_canary3 as G3
+        import contextlib, io
+        with tempfile.TemporaryDirectory() as t:
+            paths = {}
+            for name, lines in (("orig", self.ORIG), ("cur", cur_lines)):
+                paths[name] = os.path.join(t, name + ".md")
+                with open(paths[name], "w") as f:
+                    f.write("\n".join(lines))
+            q = os.path.join(t, "queue.json")
+            with open(q, "w") as f:
+                json.dump({"items": [{"id": i, "runs": [{"result": "merged"}]} for i in ("E2", "E3", "E4", "E5")]}, f)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                rc = G3.main(paths["orig"], paths["cur"], q)
+        return rc, out.getvalue()
+
+    def test_same_grades_with_blank_lines_above_targets(self):
+        same = self.run_main(self.ORIG)
+        shifted = self.run_main([""] * 2 + self.ORIG)
+        self.assertEqual(same[0], 0)
+        self.assertEqual(shifted, same)
+
+
 class CitationFollow(unittest.TestCase):
     """K378: pure picker of cited works from an OpenAlex record (worker/citations.py)."""
 

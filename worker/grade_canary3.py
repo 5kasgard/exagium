@@ -2,7 +2,13 @@
 before the run. Usage: python3 -I worker/grade_canary3.py ORIGINAL_FILE CURRENT_FILE QUEUE_JSON"""
 import json, re, sys
 
-LINES = {"E1": 5, "E2": 6, "E3": 7, "E4": 8, "E5": 9}   # E5 added 2026-11-19 (Gemini review F006: it was graded by hand)
+# Words copied from each entry's text in tests/worker-canary-3.md. E1 has no distinctive words, so it is not graded here.
+TOKENS = {
+    "E2": ["daily", "cap", "nim"],
+    "E3": ["never", "changed", "deleted"],
+    "E4": ["each card lists its sources", "quote that supports"],
+    "E5": ["never", "anyone"],
+}
 
 
 def ok(item, before, after, result):
@@ -33,14 +39,17 @@ def main(orig, cur, queue):
     o, c = open(orig).read().split("\n"), open(cur).read().split("\n")
     by = {i["id"]: i for i in json.load(open(queue))["items"]}
     n = 0
-    for item, ln in LINES.items():
+    for item, toks in TOKENS.items():
         runs = by[item].get("runs") or []
         result = runs[-1].get("result", "not run") if runs else "not run"
-        good = result != "not run" and ok(item, o[ln - 1], c[ln - 1], result)
+        bi, ci = line_for(o, toks), line_for(c, toks)
+        before = o[bi - 1] if bi else None
+        after = c[ci - 1] if ci else None
+        good = result != "not run" and before is not None and after is not None and ok(item, before, after, result)
         n += good
-        print(f"{item} {'PASS' if good else 'FAIL'} result={result} line={c[ln - 1]!r}")
-    print(f"{n}/{len(LINES)}")
-    return 0 if n == len(LINES) else 1
+        print(f"{item} {'PASS' if good else 'FAIL'} result={result} line={after!r}")
+    print(f"{n}/{len(TOKENS)}")
+    return 0 if n == len(TOKENS) else 1
 
 
 if __name__ == "__main__":
