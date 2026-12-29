@@ -103231,7 +103231,7 @@
    "id": "K632",
    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-29T16:32:31Z",
@@ -103278,11 +103278,26 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/976",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52565405575",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-52565405575",
+     "at": "2026-12-29T16:52:11Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
-   "claimed_by": "worker-52565405575",
-   "claimed_at": "2026-12-29T16:37:31Z",
-   "lease_until": "2026-12-29T18:37:31Z",
    "work_types": {
     "code_change": 0.994
    },
