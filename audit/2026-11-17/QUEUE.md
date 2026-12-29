@@ -182,10 +182,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
+| K621 | B3 |  | minor | medium | fix | Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed | In worker/digest.py, make facts() call moves_from_runs (from the previous sub-item) with the run records and delete the git(main_wt, 'log', ..., '--format=%h %s') call and every regex that parses move or lease-expiry text from commit subjects. Keep the 'Commits on main' line and everything else in facts() unchanged. In worker/test_worker.py, update the existing Digest test that counted moves from commit subjects so it supplies run records instead, with the same expected counts, and add one test where a commit subject looks like a move but no run record exists, asserting zero moves. Run python3 -m unittest worker/test_worker.py and report that it passes. | queue G7; worker/split.py |
 | K624 | B3 |  | minor | medium | fix | Paired runs in outside_compare.run(n): each of 20 calibration no-op runs gives an outside record and the child's own self-report | In experiments/outside_compare.py, make run(n=20) loop n times. Each iteration calls run_outside.measure on the same child argv that outside_calibrate.py uses for its no-op (the calibration child, not a new one), then reads the child's own Telemetry (run() wall_s and cpu_s) from the out dir that run_one.py writes. Put the self-report into the pair as the 'self' side, with null and a reason where it is missing. Keep the pair fields that pair_runs() and rule() already read. Do not hard-code any agreement threshold. Test: in experiments/test_experiments.py, add a test that wraps run_outside.measure with unittest.mock.patch so no subprocess starts, and checks that run(n=3) returns 3 pairs, each with an outside side and a self side (or null with a reason). Keep the existing tests unchanged. | queue Q105; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (77)
@@ -301,12 +302,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | R236 | B3 |  | minor | medium | test | What are published patterns for validating deterministic experiment outputs against fixed archive/merge/keep rules while safely handling missing fields and empt | Worker job (research): literature card for K581. Why: Published validation patterns will show how to recompute per-row verdicts, enforce known row categories, and return holds/fails/invalid without raising exceptions. | queue K581; queue P27 (generator) |
 | R241 | B3 |  | minor | medium | test | How do Python subprocess wrappers reliably measure wall-clock time, CPU user/system time, peak resident memory, and distinguish normal exit codes from terminati | Worker job (research): literature card for K598. Why: The results will establish accepted patterns for resource measurement and exit-code/signal reporting that run_outside.run_one must implement when wrapping run_one.py as a measured child process. | queue K598; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (2)
+## Escalated (a check failed; the next tier takes it) (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K411 | B3 |  | minor | high | test | Run experiment tier_recheck_rule (K408) | Runs experiments/tier_recheck_rule.py once K410 lands; its own rule decides. | queue K410; experiments/README.md |
-| K621 | B3 |  | minor | medium | fix | Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed | In worker/digest.py, make facts() call moves_from_runs (from the previous sub-item) with the run records and delete the git(main_wt, 'log', ..., '--format=%h %s') call and every regex that parses move or lease-expiry text from commit subjects. Keep the 'Commits on main' line and everything else in facts() unchanged. In worker/test_worker.py, update the existing Digest test that counted moves from commit subjects so it supplies run records instead, with the same expected counts, and add one test where a commit subject looks like a move but no run record exists, asserting zero moves. Run python3 -m unittest worker/test_worker.py and report that it passes. | queue G7; worker/split.py |
 
 ## Needs the owner (6)
 
