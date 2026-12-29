@@ -99752,6 +99752,44 @@
      "to": "parked"
     }
    ]
+  },
+  {
+   "id": "K607",
+   "title": "Pure C emitter for the table student, as a new experiments file with a stub rule",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P19",
+   "generated_at": "2026-12-29T02:28:54Z",
+   "code": {
+    "files": [
+     "experiments/distill_c.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "transfer/families.py",
+     "experiments/distill_optdigits.py"
+    ],
+    "new": [
+     "experiments/distill_c.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/distill_c.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/distill_c.py (under 80 lines) with PLAN (distilled optdigits student emitted as straight-line C, per-item agreement with the teacher on dev, both metered), a function emit_c(model) that returns C source text whose summation order matches table_predict in transfer/families.py (float32, feature order, then hidden-unit order), run() that returns {} for now, and rule(result) that returns {\"verdict\": \"invalid\", \"why\": \"not yet measured\"}. Do not set an experiment key. Test in experiments/test_experiments.py: the module loads, PLAN, run and rule exist, and emit_c on a 2-feature, 2-unit toy model returns text containing both feature terms in feature order. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine.",
+   "refs": [
+    "queue P19",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
   }
  ],
  "batches": [
