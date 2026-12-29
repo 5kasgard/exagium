@@ -99189,7 +99189,7 @@
    "id": "K604",
    "title": "Q93: rule() in workflow_verdict rechecks each run() row with verdict(row) and reports holds or fails",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-29T00:00:40Z",
@@ -99279,6 +99279,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: rule() takes its rows from the module-level ROWS instead of result's rows as the item specifies, and its -deploy.yml check reads rows[n]['shape_twin'] from ROWS, so the test depends on ROWS names and the change goes beyond the requested scope."
+     ],
+     "at": "2026-12-29T00:47:58Z",
+     "worker": "tier-claude-haiku-5-5-run52419579315",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #944 not merged: model verdict: reject; model: rule() takes its rows from the module-level ROWS instead of result's rows as the item specifies, and its -deploy.yml check reads rows[n]['shape_twin'] from ROWS, so the test depends on ROWS names and the change goes beyond the requested scope.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ]
   },
