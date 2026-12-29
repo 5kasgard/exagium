@@ -99589,6 +99589,39 @@
      "to": "open"
     }
    ]
+  },
+  {
+   "id": "R242",
+   "title": "What published patterns exist for a workflow component to recompute each row’s verdict with verdict(row), compare it to the recorded value, and enforce allowed ",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K604",
+   "generated_at": "2026-12-29T01:16:41Z",
+   "research": {
+    "question": "What published patterns exist for a workflow component to recompute each row’s verdict with verdict(row), compare it to the recorded value, and enforce allowed verdict words and deploy-row constraints before returning holds or fails?",
+    "queries": [
+     "workflow recompute recorded verdict compare row verdict pattern",
+     "self validating workflow step verdict holds fails recorded value",
+     "allowed verdict vocabulary keep merge archive workflow deploy rows",
+     "runtime result integrity verification recompute compare recorded outcome",
+     "Python workflow rule function validate verdicts against recorded rows"
+    ]
+   },
+   "touches": [
+    "research/cards/R242.md"
+   ],
+   "refs": [
+    "queue K604",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K604. Why: This identifies prior art for recomputing and comparing per-row verdicts and constraining verdict vocabularies, directly informing the rule() implementation and its holds/fails contract.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
