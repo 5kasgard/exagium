@@ -155,10 +155,12 @@ def decide(pairs, calls, ask=ASK_RESEARCH, label="QUESTION", next_len=600):
     if not isinstance(resp, dict):
         resp = {"error": f"reply body is a JSON {type(resp).__name__}, not an object"}
     ps = [noul(resp, f"p{k}") for k in range(len(pairs))]
-    why = (f"status {st}: {str(resp.get('error', 'no error text'))[:150]}" if st != 200 or resp.get("error")
+    why = (f"status {st}: {str(resp.get('error', 'no error text'))[:150]}" if st != 200 or "error" in resp
            else f"{sum(p is None for p in ps)} of {len(ps)} answers missing" if any(p is None for p in ps)
            else None)
-    # one rule for the row and the result: ok is True exactly when the reply is used; the real status stays for spend
+    # one rule for the row and the result here: ok is True exactly when decide() returns the answers (a well-formed reply);
+    # the known-answer controls are checked by the callers (gate_outcomes, classify, split), which may still discard it.
+    # The real status stays for spend.
     rec = {"t": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "engine": "openrouter", "model": DECIDER,
            "ok": why is None, "status": st, "latency_s": round(time.time() - t0, 2),
            "usage": (resp.get("usage") if isinstance(resp.get("usage"), dict) else None) or {}}

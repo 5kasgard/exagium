@@ -363,7 +363,7 @@ def noul(resp, key):
 
 def reply_problem(st, resp):
     """Why a reply can't be used before its content is read (HTTP status or an error field), or None."""
-    if st != 200 or resp.get("error"):
+    if st != 200 or "error" in resp:
         return f"status {st}: {str(resp.get('error', 'no error text'))[:150]}"
     return None
 
@@ -371,7 +371,9 @@ def reply_problem(st, resp):
 def _call_record(model, st, resp, t0, why, **extra):
     """One calls.jsonl row. One rule for the row and the caller's result: ok is True exactly when the caller uses the reply
     (why is None); otherwise why is the row's error. The real HTTP status stays for spend. Before GPT's review of #983 a
-    200 with a list or null body was logged ok=True, and after its first fix some rejected replies still were."""
+    200 with a list or null body was logged ok=True, and after its first fix some rejected replies still were.
+    ok=False therefore also covers replies rejected for their content (relevance's controls), not only transport faults:
+    spine.py's pool health reads ok, so a run of control failures can show the openrouter pool as degraded."""
     rec = {"t": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "engine": "openrouter", "model": model, **extra,
            "ok": why is None, "status": st, "latency_s": round(time.time() - t0, 2),
            "usage": (resp.get("usage") if isinstance(resp.get("usage"), dict) else None) or {}}

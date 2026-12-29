@@ -1228,6 +1228,7 @@ class Generate(unittest.TestCase):
             self.assertFalse(calls[0]["ok"])
         # GPT's second pass: one rule for the row and the result (an error next to complete answers; p outside [0, 1])
         for body, ok in ((b'{"error": "partial", "answers": {"p0": {"noul": 0.5}}}', False),
+                         (b'{"error": null, "answers": {"p0": {"noul": 0.5}}}', False),   # an error field at all
                          (b'{"answers": {"p0": {"noul": 2}}}', False), (b'{"answers": {"p0": {"noul": 0.5}}}', True)):
             calls = []
             with unittest.mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "k"}), \
