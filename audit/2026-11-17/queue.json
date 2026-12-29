@@ -102259,7 +102259,7 @@
    "id": "R249",
    "title": "What published approaches establish exact per-item agreement between a neural-network teacher and an emitted straight-line C student on standard image-classific",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K623",
    "generated_at": "2026-12-29T08:08:11Z",
@@ -102285,7 +102285,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B9"
+   "batch": "B9",
+   "runs": [
+    {
+     "at": "2026-12-29T08:08:13Z",
+     "worker": "generator-run52478375739",
+     "result": "decision model p=0.157; controls 0.965/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
