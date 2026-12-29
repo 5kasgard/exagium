@@ -42,6 +42,25 @@ def items(scores):
     return [{"score": s} for s in scores]
 
 
+class ClusteredSE(unittest.TestCase):
+    def test_one_writer_per_item_matches_paired(self):
+        a, b = items([1, 1, 0, 1, 0, 0, 1]), items([0, 1, 0, 0, 0, 1, 0])
+        m, se = judge.paired(a, b)
+        cm, cse = judge.clustered_se([x["score"] - y["score"] for x, y in zip(a, b)], list(range(7)))
+        self.assertAlmostEqual(cm, m)
+        self.assertAlmostEqual(cse, se)
+
+    def test_identical_values_within_writers_widen_the_se(self):
+        diffs = [1, 1, 1, 0, 0, 0]
+        m, se = judge.paired(items(diffs), items([0] * 6))
+        cm, cse = judge.clustered_se(diffs, ["a", "a", "a", "b", "b", "b"])
+        self.assertAlmostEqual(cm, m)
+        self.assertGreater(cse, se)
+
+    def test_fewer_than_two_writers_is_none(self):
+        self.assertIsNone(judge.clustered_se([1, 0, 1], ["a", "a", "a"]))
+
+
 class Judge(unittest.TestCase):
     def write(self, d, cand, floor, lin, identical=True):
         rep = os.path.join(d, "rep.json"); dev = os.path.join(d, "dev.json")
