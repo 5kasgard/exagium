@@ -102526,7 +102526,7 @@
    "id": "K626",
    "title": "Experiment: distil the adult task's trained model into the same kind of student and meter agreement with the teacher",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "P19",
    "generated_at": "2026-12-29T09:53:38Z",
@@ -102617,6 +102617,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-29T13:16:31Z",
+     "worker": "tier-claude-haiku-5-5-run52528441114",
+     "result": "tier: one retry, told why: the change is 99 changed lines; the merge gate takes at most 80: keep only what the item's next step needs (shorter code, fewer and smaller tests)",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
