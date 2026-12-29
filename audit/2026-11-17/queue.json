@@ -100168,7 +100168,7 @@
    "id": "K609",
    "title": "Experiment: per-item agreement of the emitted C student with the optdigits teacher on dev",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P19",
    "generated_at": "2026-12-29T02:42:44Z",
@@ -100278,11 +100278,26 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/958",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52455700003",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-52455700003",
+     "at": "2026-12-29T05:36:20Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-52455700003",
-   "claimed_at": "2026-12-29T05:24:39Z",
-   "lease_until": "2026-12-29T07:24:39Z"
+   ]
   },
   {
    "id": "K610",
