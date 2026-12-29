@@ -97849,7 +97849,7 @@
    "id": "K592",
    "title": "File an unmet capability as a research item only after its checker passes",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P13",
    "generated_at": "2026-12-28T11:53:54Z",
@@ -98048,6 +98048,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The item requires calling tool_gap.spec_card and tool_gap.check_tool from worker/tool_gap.py ( 927) and waiting for that module to land, but the diff instead adds local stand-in spec_card and check_tool functions to generate.py and tests against those, so the change does not do what the item asks."
+     ],
+     "at": "2026-12-29T21:13:28Z",
+     "worker": "tier-claude-haiku-5-5-run52614827318",
+     "result": "tier (claude-haiku-5-5): PR #979 not merged: files a person merges, or not the item's own: worker/generate.py, worker/test_backlog.py; model verdict: reject; model: The item requires calling tool_gap.spec_card and tool_gap.check_tool from worker/tool_gap.py (#927) and waiting for that module to land, but the diff instead adds local stand-in spec_card and check_tool functions to generate.py and tests against those, so the change does not do what the item asks.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
