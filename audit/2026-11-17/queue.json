@@ -101213,7 +101213,7 @@
    "id": "K616",
    "title": "Q93: workflow_verdict rule() returns invalid for malformed rows and fails only on known deploy and idle rows",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-29T03:42:17Z",
@@ -101327,6 +101327,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T09:53:02Z",
+     "worker": "drain-script-run52494928851",
+     "result": "closed by rule: failed sub-item of Q93 (parent live); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The changes add a test expecting 'fails' for rule(run()), but the item requires rule(run()) to return 'holds', so the implementation does not meet the specification.",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -101334,7 +101342,7 @@
    "id": "K617",
    "title": "Run experiment workflow_verdict (Q93)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-29T03:42:17Z",
@@ -101378,6 +101386,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-29T09:53:02Z",
+     "worker": "drain-script-run52494928851",
+     "result": "closed by rule: waited on K616 (directly or through a sibling), a failed sub-item of Q93 closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ]
   },
@@ -101907,7 +101923,7 @@
    "id": "K621",
    "title": "Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-29T06:06:22Z",
@@ -102019,6 +102035,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T09:53:02Z",
+     "worker": "drain-script-run52494928851",
+     "result": "closed by rule: failed sub-item of G7 (parent live); last: tier (claude-haiku-5-5): PR #971 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff changes things the item said to keep: the 'Commits on main' data now comes from run records instead of git log, and the 'Worker runs' header gains move and lease-expiry c",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -102381,7 +102405,7 @@
    "id": "K625",
    "title": "outside_compare gets its experiment verdict: PLAN states the adoption rule already in rule(), and the file is registered as experiment 'outside_compare'",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-29T07:07:07Z",
@@ -102426,6 +102450,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T09:53:02Z",
+     "worker": "drain-script-run52494928851",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.420; controls 0.997/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -102433,7 +102465,7 @@
    "id": "R249",
    "title": "What published approaches establish exact per-item agreement between a neural-network teacher and an emitted straight-line C student on standard image-classific",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K623",
    "generated_at": "2026-12-29T08:08:11Z",
@@ -102468,6 +102500,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-29T09:53:02Z",
+     "worker": "drain-script-run52494928851",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.157; controls 0.965/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   }
