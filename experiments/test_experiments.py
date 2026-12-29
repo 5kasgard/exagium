@@ -21,6 +21,44 @@ class ToolGapScan(unittest.TestCase):
         self.assertEqual(m.rule({"files": 0, "untested": []})["verdict"], "invalid")
 
 
+class DistillCEmit(unittest.TestCase):
+    def test_toy_table_has_literals_and_argmax(self):
+        import distill_c_emit as m
+        c = m.emit_c([[[0.5, -0.5], [1.0, 0.0]], [[2.0, 0.0], [0.25, 1.5]]], [0.0, 0.0], 2)
+        self.assertIn("T[2][256][2]", c)
+        self.assertIn("b1[2]", c)
+        self.assertIn("0.5f", c)
+        self.assertIn("argmax", c)
+        r = m.run()
+        json.dumps(r)
+        self.assertEqual(m.rule(r)["verdict"], "holds")
+        self.assertEqual(m.rule({"emit_ok": False})["verdict"], "invalid")
+
+
+class DistillCAgree(unittest.TestCase):
+    def test_plan_run_rule(self):
+        import distill_c_agree as m
+        self.assertTrue(m.PLAN)
+        r = m.run()
+        json.dumps(r)
+        self.assertEqual(r["experiment"], "distill_c_agree")
+        toy = {"dev_data_present": True, "teacher_preds_present": True, "n": 3, "n_items": 3, "agree": 2, "rate": 2 / 3}
+        self.assertIn(m.rule(toy)["verdict"], ("holds", "fails", "invalid"))
+        self.assertEqual(m.rule(toy)["verdict"], "fails")
+        self.assertEqual(m.rule({"dev_data_present": False})["verdict"], "invalid")
+
+
+class DistillCEmitAgree(unittest.TestCase):
+    def test_agree_counts_and_mismatch_raises(self):
+        import distill_c_emit as m
+        r = m.agree([1, 2, 3], [1, 2, 0])
+        self.assertEqual(r, {"agree": 2, "n": 3, "rate": 2 / 3})
+        with self.assertRaises(ValueError):
+            m.agree([1, 2], [1])
+        with self.assertRaises(ValueError):
+            m.agree([], [])
+
+
 class Contract(unittest.TestCase):
     def test_every_experiment_has_plan_run_rule(self):
         for p in glob.glob(os.path.join(HERE, "*.py")):

@@ -4139,6 +4139,23 @@ class CostPerAccepted(unittest.TestCase):
         })
 
 
+class ClaudeTokensPerLanded(unittest.TestCase):
+    """K618: pure tokens per landed item per pool (digest.claude_tokens_per_landed)."""
+
+    def test_claude_pool_landed_rows_only(self):
+        rows = [
+            {"pool": "claude", "landed": True, "p": 100, "c": 50},
+            {"pool": "claude", "landed": True, "p": 200, "c": 0},
+            {"pool": "claude", "landed": False, "p": 999, "c": 999},
+            {"pool": "other", "landed": True, "p": 7, "c": 7},
+        ]
+        self.assertEqual(digest.claude_tokens_per_landed(rows, "pool", "claude", ("p", "c"), "landed"), 175.0)
+
+    def test_pool_with_no_landed_row_is_none(self):
+        rows = [{"pool": "x", "landed": False, "p": 10, "c": 10}]
+        self.assertIsNone(digest.claude_tokens_per_landed(rows, "pool", "x", ("p", "c"), "landed"))
+
+
 class CardCheckedBy(unittest.TestCase):
     """The card names the model that decided which claims stay: the decision model when it answered, else the majority."""
 
