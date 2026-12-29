@@ -1,0 +1,17 @@
+FAILED: prop-52475481074-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 126, in <module>
+    main()
+  File "/w/train.py", line 116, in main
+    w, b, mu, sd = fit(features(X[:cut]), y[:cut])
+                       ^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 37, in features
+    m3 = medfilt(y, 3)
+         ^^^^^^^^^^^^^
+  File "/w/train.py", line 28, in medfilt
+    win = np.lib.stride_tricks.sliding_window_view(pad, 2 * r + 1)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/lib/_stride_tricks_impl.py", line 422, in sliding_window_view
+    raise ValueError(f'Since axis is `None`, must provide '
+ValueError: Since axis is `None`, must provide window_shape for all dimensions of `x`; got 1 window_shape elements and `x.ndim` is 2.
+
