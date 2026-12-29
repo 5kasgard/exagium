@@ -1,0 +1,281 @@
+{
+  "source_commit": "dffb80ec3031d8b65ab4b863931d736a1298dd84",
+  "source_sha256": {
+    "train.py": "da9f694a499d8eb76d18d1e006784bd8e237d7e483ad46c7909dfb3f1a17158f",
+    "infer.c": "3eb75bfe25ab3deff007291a02ac5d8b745c1f2b96428571a722e28e08039737"
+  },
+  "numpy": "2.3.5",
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "tasks": {
+    "optdigits": {
+      "hashes": {
+        "train.in": "28ffad9620e10ac48d4e2cffe12ca482b644140198514f99da9d8ee9ae2a7e0d",
+        "train.key": "0a62505a925d91b0a1213c7043946547802f940d419ad023fba92a810e4f506f",
+        "dev.in": "78cb337315bc25c685218580b4dd22f555a1b6354256c89dd5453be88da6d483",
+        "dev.key": "c4d6a7b1f2847cc256e2cdc6647ccf05f5634cb47173eddbdc37265814f458a5"
+      },
+      "train": 2867,
+      "dev": 956,
+      "candidates": {
+        "label-tree": {
+          "correct": 844,
+          "accuracy": 0.8828451882845189,
+          "weights_bytes": 1400,
+          "weights_sha256": "5106325ae57b89b078a229d4000ee7f14b11f9e5ca2cf8bbefbc0a103da63939",
+          "pred_sha256": "8d3a9c44a7668f9e6bcc506d044b3cc590511bb72ab3d2e85c94bf7edb1a9688",
+          "train_seconds": 0.2853960739998911,
+          "fitted_leaves": 70,
+          "tune_log": "selected 70 leaves; fitted 70",
+          "mean_tests": 6.867154811715481,
+          "max_tests": 10,
+          "byte_reproduction": "pass",
+          "python_and_transfer_output": "byte-identical",
+          "batch_seconds_16x_dev": [
+            0.012041250000038417,
+            0.0028230590000930533,
+            0.0037642659999619354,
+            0.00558009199994558,
+            0.007390337999822805,
+            0.003980917999797384,
+            0.0036857800000689167
+          ],
+          "median_seconds": 0.003980917999797384
+        },
+        "majority": {
+          "correct": 89,
+          "accuracy": 0.09309623430962342,
+          "weights_bytes": 1,
+          "weights_sha256": "e52d9c508c502347344d8c07ad91cbd6068afc75ff6292f062a09ca381c89e71",
+          "pred_sha256": "5814b6ac85ca6336646254bc44f0648c7502d2cc5b63b37bbf2cb4bcb3e7548a",
+          "train_seconds": 0.026680484999815235,
+          "batch_seconds_16x_dev": [
+            0.006824043000051461,
+            0.006097830000271642,
+            0.0039568830002281175,
+            0.0024623340000289318,
+            0.003144351999708306,
+            0.002527065999856859,
+            0.008275462000256084
+          ],
+          "median_seconds": 0.0039568830002281175
+        },
+        "label-linear": {
+          "correct": 919,
+          "accuracy": 0.9612970711297071,
+          "weights_bytes": 655416,
+          "weights_sha256": "6a4e86411a7f3b9774166103bd439d186c5183a5c2c06b3ff7c3646475e78342",
+          "pred_sha256": "549e52f9b9c2c84b906a7bdbcf2d99a9b499fc0650b3c5f87f4e82eb30468b83",
+          "train_seconds": 0.5192367059999015,
+          "batch_seconds_16x_dev": [
+            0.023062562000177422,
+            0.02509484199981671,
+            0.012959833999957482,
+            0.014872125000238157,
+            0.008923637999942002,
+            0.018370838000009826,
+            0.015492321000238007
+          ],
+          "median_seconds": 0.015492321000238007
+        }
+      }
+    },
+    "text": {
+      "hashes": {
+        "train.in": "af59c98be20ead17f0c9599b205502d2f0b393cb34b3ea4425088215a252e5a2",
+        "train.key": "6aeff15e116890238794dab4e569e9dd9cd7c5248b89066cbed861734a759899",
+        "dev.in": "5058739a7205780dd376cb33c62fc5dfa2a25ad84da3bd1422af1a6c118b5727",
+        "dev.key": "2f3c19450a8ee54220689c3c8b4d29a7d7a70e6ed72d20a898cf072d22dd2eaf"
+      },
+      "train": 24000,
+      "dev": 6000,
+      "candidates": {
+        "label-tree": {
+          "correct": 2506,
+          "accuracy": 0.4176666666666667,
+          "weights_bytes": 13300,
+          "weights_sha256": "a9eaacb8eeda32cd8e93b8eb0b646dd6e94476ce5df52605192fd2e4490f14d1",
+          "pred_sha256": "313e221243d020dca3fee745e6a8cbe1ae6e4c8d841ee67dbf7b43517c2a33c4",
+          "train_seconds": 7.270106382999984,
+          "fitted_leaves": 665,
+          "tune_log": "selected 665 leaves; fitted 665",
+          "mean_tests": 14.654666666666667,
+          "max_tests": 31,
+          "byte_reproduction": "pass",
+          "python_and_transfer_output": "byte-identical",
+          "batch_seconds_16x_dev": [
+            0.01482812299991565,
+            0.012845130999721732,
+            0.013799139000184368,
+            0.017536856999868178,
+            0.01370558999997229,
+            0.01307280399987576,
+            0.014005231999817624
+          ],
+          "median_seconds": 0.013799139000184368
+        },
+        "majority": {
+          "correct": 944,
+          "accuracy": 0.15733333333333333,
+          "weights_bytes": 1,
+          "weights_sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+          "pred_sha256": "4ff033a7b60db524e59c9d899c1106e59fb0ec5fb0c0358b8d3f1cbf27364de0",
+          "train_seconds": 0.026747901999897294,
+          "batch_seconds_16x_dev": [
+            0.006610898999952042,
+            0.008017635999749473,
+            0.005399089999627904,
+            0.018280824000157736,
+            0.005686164000053395,
+            0.005543293999835441,
+            0.004683363000367535
+          ],
+          "median_seconds": 0.005686164000053395
+        },
+        "label-linear": {
+          "correct": 2025,
+          "accuracy": 0.3375,
+          "weights_bytes": 1065236,
+          "weights_sha256": "3657542edad143cba6a36df639aac95cdcb113c30db9edcead5fea7de64e6705",
+          "pred_sha256": "169165d213b0bb17616c01dfee0b845ad3863910aed628b8d441ab5a045500e3",
+          "train_seconds": 5.092599787999916,
+          "batch_seconds_16x_dev": [
+            0.07053912400033369,
+            0.07995836300005976,
+            0.087467609000214,
+            0.0667562500002532,
+            0.0687333480000234,
+            0.07025975799979278,
+            0.06727756999998746
+          ],
+          "median_seconds": 0.07025975799979278
+        }
+      }
+    },
+    "adult": {
+      "hashes": {
+        "train.in": "eea3037cb6c5af1b1f4c166654eef231bc09c1967de0efbb79d8d174dddfc0f5",
+        "train.key": "660578a83db569ecb9d4bbdf8326c67be3719aa74caff7fd99b5bd6ddf4b474e",
+        "dev.in": "1d82cc126651f33e9cbad4b966ffa976ed06a35e211c810f8d59bdc3b4c6271e",
+        "dev.key": "7fe6acdac35eab249bfa9db27449b2bbe09fa406fdbc54dae0dce88f2cd818ec"
+      },
+      "train": 26048,
+      "dev": 6513,
+      "candidates": {
+        "label-tree": {
+          "correct": 5582,
+          "accuracy": 0.8570551205281745,
+          "weights_bytes": 1700,
+          "weights_sha256": "b897dcadd7bcac880c4351794372a1ed5b74b4e0fc6a3b2ed9369782ea4c66d1",
+          "pred_sha256": "a26b4108343ec80d68ffcd3f993f2b65bc7dd621e0981ebff39d875276bc63cc",
+          "train_seconds": 1.2010494920000383,
+          "fitted_leaves": 85,
+          "tune_log": "selected 85 leaves; fitted 85",
+          "mean_tests": 8.163826193766313,
+          "max_tests": 14,
+          "byte_reproduction": "pass",
+          "python_and_transfer_output": "byte-identical",
+          "batch_seconds_16x_dev": [
+            0.010799413999848184,
+            0.010459140999955707,
+            0.012815993999993225,
+            0.010957489000247733,
+            0.009199578999869118,
+            0.009837938000146096,
+            0.008673851000366994
+          ],
+          "median_seconds": 0.010459140999955707
+        },
+        "majority": {
+          "correct": 4913,
+          "accuracy": 0.7543374788883771,
+          "weights_bytes": 1,
+          "weights_sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+          "pred_sha256": "ed0feb3a7658962c8fcb0ff7d71e35cf4f3e39daa80a03eb26a3f46b81b57d07",
+          "train_seconds": 0.028298790999997436,
+          "batch_seconds_16x_dev": [
+            0.005852391000189527,
+            0.0076812539996353735,
+            0.0059714260000873765,
+            0.00689570399981676,
+            0.005804178999824217,
+            0.004886183000053279,
+            0.0057395540002289636
+          ],
+          "median_seconds": 0.005852391000189527
+        },
+        "label-linear": {
+          "correct": 5552,
+          "accuracy": 0.8524489482573315,
+          "weights_bytes": 28696,
+          "weights_sha256": "ab8aecade2107478c62cdd97f7add9e1b6f9418f7f03086842c7e0d8722d72cf",
+          "pred_sha256": "1ba536c67c1dda7309ec04253993a1534513a1231ba6e45b4e570f9d9bc06f78",
+          "train_seconds": 0.9237260560003051,
+          "batch_seconds_16x_dev": [
+            0.012360992000139959,
+            0.012689022999893496,
+            0.011947271000281035,
+            0.012477603999741405,
+            0.010290370999882725,
+            0.01219437999998263,
+            0.009757975000411534
+          ],
+          "median_seconds": 0.01219437999998263
+        }
+      }
+    },
+    "anomaly": {
+      "hashes": {
+        "train.in": "6810825b58ccd32d5a49c27af61ca8bd775fd32411d0a8d60c51db5cae88bc86",
+        "train.key": "f0808fe1f676a01c2f5999efaf69e1a33c2d5af29991d84b7387b52cd106520c",
+        "dev.in": "091b6aaa169c2a7333ab4a696df23719edc23985caab5cee745225873fe99d5d",
+        "dev.key": "07c1c6713dada012eb43a6186733980a21378da4abebf05935b534ddb1f552fb"
+      },
+      "train": 4000,
+      "dev": 2000,
+      "candidates": {
+        "label-tree": {
+          "correct": 1826,
+          "accuracy": 0.913,
+          "weights_bytes": 1300,
+          "weights_sha256": "9693fe2e0e1cf76ea58702699b0a4f59b589a07df5d13ff25060767a6fa5f5b5",
+          "pred_sha256": "42a3f6bc782352e380b55825e8774d93e9d146c29618ddca8aa0e407cba6ed98",
+          "train_seconds": 0.5380500379997102,
+          "fitted_leaves": 65,
+          "tune_log": "selected 65 leaves; fitted 65",
+          "mean_tests": 46.417,
+          "max_tests": 50,
+          "byte_reproduction": "pass",
+          "python_and_transfer_output": "byte-identical",
+          "batch_seconds_16x_dev": [
+            0.014378497999587125,
+            0.012045326000134082,
+            0.011769098000058875,
+            0.012955554999734886,
+            0.011565101000087452,
+            0.011605736000092293,
+            0.013206966999860015
+          ],
+          "median_seconds": 0.012045326000134082
+        },
+        "majority": {
+          "correct": 1790,
+          "accuracy": 0.895,
+          "weights_bytes": 1,
+          "weights_sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+          "pred_sha256": "43a74dd17296131ce9495eec9d81a84140ddf6a9023c06fb0dc9e24943f859a5",
+          "train_seconds": 0.016350812999917252,
+          "batch_seconds_16x_dev": [
+            0.0029359079999267124,
+            0.0031346519999715383,
+            0.00308452799981751,
+            0.002873875999739539,
+            0.0030407990002458973,
+            0.0031974349999472906,
+            0.003942687999824557
+          ],
+          "median_seconds": 0.00308452799981751
+        }
+      }
+    }
+  }
+}

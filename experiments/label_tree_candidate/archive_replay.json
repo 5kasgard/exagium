@@ -1,0 +1,631 @@
+{
+  "anomaly_unknown_signature_scored_attempts_retained": 406,
+  "archive_commit": "f36ce9b4abd70b47ad1dc98ead4a10c3d14b00f6",
+  "archive_sha256": "99bf828ceb02f07d001d8b0cb4846a650746faa576afa94b823aa158f6865e1b",
+  "compatible_anomaly_known_only_sensitivity": {
+    "arms": {
+      "adult": {
+        "active": true,
+        "hits": 10,
+        "hits_last_window": 2,
+        "last_hit": 1224,
+        "proposals": 1690,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard"
+      },
+      "anomaly": {
+        "active": true,
+        "hits": 10,
+        "hits_last_window": 10,
+        "last_hit": 306,
+        "proposals": 466,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-mlp2l, label-wisard"
+      },
+      "optdigits": {
+        "active": true,
+        "hits": 26,
+        "hits_last_window": 4,
+        "last_hit": 1423,
+        "proposals": 1749,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard"
+      },
+      "text": {
+        "active": true,
+        "hits": 14,
+        "hits_last_window": 1,
+        "last_hit": 874,
+        "proposals": 1683,
+        "reference": "families label-gbdt, label-kn, label-knn, label-linear, label-mlp16, label-wisard"
+      }
+    },
+    "no_reply": 2804,
+    "verdict": "CONTINUE",
+    "why": "4 of 4 arms active (window 864)",
+    "window": 864
+  },
+  "compatible_score_proxy_replay": {
+    "arms": {
+      "adult": {
+        "active": true,
+        "hits": 10,
+        "hits_last_window": 2,
+        "last_hit": 1224,
+        "proposals": 1690,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard"
+      },
+      "anomaly": {
+        "active": true,
+        "hits": 10,
+        "hits_last_window": 10,
+        "last_hit": 611,
+        "proposals": 872,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-mlp2l, label-wisard"
+      },
+      "optdigits": {
+        "active": true,
+        "hits": 26,
+        "hits_last_window": 4,
+        "last_hit": 1423,
+        "proposals": 1749,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard"
+      },
+      "text": {
+        "active": true,
+        "hits": 14,
+        "hits_last_window": 1,
+        "last_hit": 874,
+        "proposals": 1683,
+        "reference": "families label-gbdt, label-kn, label-knn, label-linear, label-mlp16, label-wisard"
+      }
+    },
+    "no_reply": 2804,
+    "verdict": "CONTINUE",
+    "why": "4 of 4 arms active (window 864)",
+    "window": 864
+  },
+  "excluded_known_mismatches": 225,
+  "not_scored": 3031,
+  "record_count": 9254,
+  "recorded_code_replay": {
+    "arms": {
+      "adult": {
+        "active": true,
+        "hits": 10,
+        "hits_last_window": 2,
+        "last_hit": 1224,
+        "proposals": 1690,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard"
+      },
+      "anomaly": {
+        "active": true,
+        "hits": 13,
+        "hits_last_window": 6,
+        "last_hit": 836,
+        "proposals": 1097,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-mlp2l, label-wisard"
+      },
+      "optdigits": {
+        "active": true,
+        "hits": 26,
+        "hits_last_window": 4,
+        "last_hit": 1423,
+        "proposals": 1749,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard"
+      },
+      "text": {
+        "active": true,
+        "hits": 14,
+        "hits_last_window": 1,
+        "last_hit": 874,
+        "proposals": 1683,
+        "reference": "families label-gbdt, label-kn, label-knn, label-linear, label-mlp16, label-wisard"
+      }
+    },
+    "no_reply": 2804,
+    "verdict": "CONTINUE",
+    "why": "4 of 4 arms active (window 864)",
+    "window": 864
+  },
+  "signatures": {
+    "adult": {
+      "0.85245": 810
+    },
+    "anomaly": {
+      "0.924": 225,
+      "0.929": 466
+    },
+    "optdigits": {
+      "0.9613": 1461
+    },
+    "text": {
+      "0.3375": 907
+    }
+  },
+  "source_pin": "457527c421fe045b45ad4edd1919f0cca423c047",
+  "tree_scenarios": {
+    "0.8": {
+      "arms": {
+        "adult": {
+          "active": false,
+          "hits": 3,
+          "hits_last_window": 0,
+          "last_hit": 289,
+          "proposals": 1690,
+          "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-tree, label-wisard"
+        },
+        "anomaly": {
+          "active": true,
+          "hits": 10,
+          "hits_last_window": 5,
+          "last_hit": 611,
+          "proposals": 872,
+          "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-mlp2l, label-tree, label-wisard"
+        },
+        "optdigits": {
+          "active": true,
+          "hits": 17,
+          "hits_last_window": 1,
+          "last_hit": 1068,
+          "proposals": 1749,
+          "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-tree, label-wisard"
+        },
+        "text": {
+          "active": false,
+          "hits": 5,
+          "hits_last_window": 0,
+          "last_hit": 618,
+          "proposals": 1683,
+          "reference": "families label-gbdt, label-kn, label-knn, label-linear, label-mlp16, label-tree, label-wisard"
+        }
+      },
+      "no_reply": 2804,
+      "verdict": "CONTINUE",
+      "why": "2 of 4 arms active (window 722)",
+      "window": 722
+    },
+    "1.0": {
+      "arms": {
+        "adult": {
+          "active": false,
+          "hits": 3,
+          "hits_last_window": 0,
+          "last_hit": 289,
+          "proposals": 1690,
+          "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-tree, label-wisard"
+        },
+        "anomaly": {
+          "active": true,
+          "hits": 10,
+          "hits_last_window": 5,
+          "last_hit": 611,
+          "proposals": 872,
+          "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-mlp2l, label-tree, label-wisard"
+        },
+        "optdigits": {
+          "active": true,
+          "hits": 17,
+          "hits_last_window": 1,
+          "last_hit": 1068,
+          "proposals": 1749,
+          "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-tree, label-wisard"
+        },
+        "text": {
+          "active": false,
+          "hits": 5,
+          "hits_last_window": 0,
+          "last_hit": 618,
+          "proposals": 1683,
+          "reference": "families label-gbdt, label-kn, label-knn, label-linear, label-mlp16, label-tree, label-wisard"
+        }
+      },
+      "no_reply": 2804,
+      "verdict": "CONTINUE",
+      "why": "2 of 4 arms active (window 722)",
+      "window": 722
+    },
+    "1.2": {
+      "arms": {
+        "adult": {
+          "active": false,
+          "hits": 3,
+          "hits_last_window": 0,
+          "last_hit": 289,
+          "proposals": 1690,
+          "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-tree, label-wisard"
+        },
+        "anomaly": {
+          "active": true,
+          "hits": 10,
+          "hits_last_window": 5,
+          "last_hit": 611,
+          "proposals": 872,
+          "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-mlp2l, label-tree, label-wisard"
+        },
+        "optdigits": {
+          "active": true,
+          "hits": 17,
+          "hits_last_window": 1,
+          "last_hit": 1068,
+          "proposals": 1749,
+          "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-tree, label-wisard"
+        },
+        "text": {
+          "active": false,
+          "hits": 5,
+          "hits_last_window": 0,
+          "last_hit": 618,
+          "proposals": 1683,
+          "reference": "families label-gbdt, label-kn, label-knn, label-linear, label-mlp16, label-tree, label-wisard"
+        }
+      },
+      "no_reply": 2804,
+      "verdict": "CONTINUE",
+      "why": "2 of 4 arms active (window 722)",
+      "window": 722
+    }
+  },
+  "tree_scenarios_known_anomaly_only": {
+    "0.8": {
+      "arms": {
+        "adult": {
+          "active": false,
+          "hits": 3,
+          "hits_last_window": 0,
+          "last_hit": 289,
+          "proposals": 1690,
+          "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-tree, label-wisard"
+        },
+        "anomaly": {
+          "active": true,
+          "hits": 10,
+          "hits_last_window": 10,
+          "last_hit": 306,
+          "proposals": 466,
+          "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-mlp2l, label-tree, label-wisard"
+        },
+        "optdigits": {
+          "active": true,
+          "hits": 17,
+          "hits_last_window": 1,
+          "last_hit": 1068,
+          "proposals": 1749,
+          "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-tree, label-wisard"
+        },
+        "text": {
+          "active": false,
+          "hits": 5,
+          "hits_last_window": 0,
+          "last_hit": 618,
+          "proposals": 1683,
+          "reference": "families label-gbdt, label-kn, label-knn, label-linear, label-mlp16, label-tree, label-wisard"
+        }
+      },
+      "no_reply": 2804,
+      "verdict": "CONTINUE",
+      "why": "2 of 4 arms active (window 722)",
+      "window": 722
+    },
+    "1.0": {
+      "arms": {
+        "adult": {
+          "active": false,
+          "hits": 3,
+          "hits_last_window": 0,
+          "last_hit": 289,
+          "proposals": 1690,
+          "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-tree, label-wisard"
+        },
+        "anomaly": {
+          "active": true,
+          "hits": 10,
+          "hits_last_window": 10,
+          "last_hit": 306,
+          "proposals": 466,
+          "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-mlp2l, label-tree, label-wisard"
+        },
+        "optdigits": {
+          "active": true,
+          "hits": 17,
+          "hits_last_window": 1,
+          "last_hit": 1068,
+          "proposals": 1749,
+          "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-tree, label-wisard"
+        },
+        "text": {
+          "active": false,
+          "hits": 5,
+          "hits_last_window": 0,
+          "last_hit": 618,
+          "proposals": 1683,
+          "reference": "families label-gbdt, label-kn, label-knn, label-linear, label-mlp16, label-tree, label-wisard"
+        }
+      },
+      "no_reply": 2804,
+      "verdict": "CONTINUE",
+      "why": "2 of 4 arms active (window 722)",
+      "window": 722
+    },
+    "1.2": {
+      "arms": {
+        "adult": {
+          "active": false,
+          "hits": 3,
+          "hits_last_window": 0,
+          "last_hit": 289,
+          "proposals": 1690,
+          "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-tree, label-wisard"
+        },
+        "anomaly": {
+          "active": true,
+          "hits": 10,
+          "hits_last_window": 10,
+          "last_hit": 306,
+          "proposals": 466,
+          "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-mlp2l, label-tree, label-wisard"
+        },
+        "optdigits": {
+          "active": true,
+          "hits": 17,
+          "hits_last_window": 1,
+          "last_hit": 1068,
+          "proposals": 1749,
+          "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-tree, label-wisard"
+        },
+        "text": {
+          "active": false,
+          "hits": 5,
+          "hits_last_window": 0,
+          "last_hit": 618,
+          "proposals": 1683,
+          "reference": "families label-gbdt, label-kn, label-knn, label-linear, label-mlp16, label-tree, label-wisard"
+        }
+      },
+      "no_reply": 2804,
+      "verdict": "CONTINUE",
+      "why": "2 of 4 arms active (window 722)",
+      "window": 722
+    }
+  },
+  "valid_signatures": {
+    "adult": {
+      "0.85245": 729
+    },
+    "anomaly": {
+      "0.924": 189,
+      "0.929": 395
+    },
+    "optdigits": {
+      "0.9613": 1388
+    },
+    "text": {
+      "0.3375": 843
+    }
+  },
+  "warning": "Read-only counterfactual, not a guarded score or exact dataset audit. Reference signatures are proxies, unknown unsuccessful attempts retained except in sensitivity. Cross-host local Ir scales are illustrative, not measured calibration.",
+  "whole_run_board_scenario": {
+    "adult": {
+      "board_points_tree_would_cover": [
+        "prop-45319134398-0",
+        "prop-47046798213-2",
+        "prop-47734713468-2"
+      ],
+      "confirmed_board_points": 4,
+      "other_reference_dominators": [],
+      "reference_sources": [
+        {
+          "_c": 2325.4,
+          "mean": 0.8591,
+          "name": "label-mlp16",
+          "se": 0.0043,
+          "source": "runner/results/2026-11-19-p3-step1/ci/dev-adult.txt",
+          "task": "adult"
+        },
+        {
+          "_c": 719.1,
+          "mean": 0.8524,
+          "name": "label-linear",
+          "se": 0.0044,
+          "source": "runner/results/2026-11-19-p3-step1/ci/dev-adult.txt",
+          "task": "adult"
+        },
+        {
+          "_c": 7570.4,
+          "mean": 0.8664,
+          "name": "label-gbdt",
+          "se": 0.0042,
+          "source": "runner/results/2026-11-19-p3-step1/ci/dev-adult.txt",
+          "task": "adult"
+        },
+        {
+          "_c": 4701632.0,
+          "mean": 0.8523,
+          "name": "label-knn",
+          "se": 0.0044,
+          "source": "runner/results/2026-11-19-p3-step1/ci/dev-adult.txt",
+          "task": "adult"
+        },
+        {
+          "_c": 20923.3,
+          "mean": 0.8276,
+          "name": "label-wisard",
+          "se": 0.0047,
+          "source": "runner/results/2026-11-19-p3-step1/ci/dev-adult.txt",
+          "task": "adult"
+        }
+      ],
+      "tree_marginal_ir": 253.6973744818056,
+      "tree_mean": 0.8570551205281745,
+      "tree_whole_ir": 274.1956087824351
+    },
+    "anomaly": {
+      "board_points_tree_would_cover": [],
+      "confirmed_board_points": 5,
+      "other_reference_dominators": [],
+      "reference_sources": [
+        {
+          "_c": 5098.134,
+          "mean": 0.9315,
+          "name": "label-gbdt",
+          "se": 0.005649764147064789,
+          "source": "prop-49925333389-0",
+          "task": "anomaly"
+        },
+        {
+          "_c": 3121055.327,
+          "mean": 0.935,
+          "name": "label-knn",
+          "se": 0.005513864466114064,
+          "source": "prop-49925333389-0",
+          "task": "anomaly"
+        },
+        {
+          "_c": 1920.254,
+          "mean": 0.929,
+          "name": "label-linear",
+          "se": 0.005744214306500019,
+          "source": "prop-49925333389-0",
+          "task": "anomaly"
+        },
+        {
+          "_c": 7724.5525,
+          "mean": 0.9345,
+          "name": "label-mlp16",
+          "se": 0.005533550857500658,
+          "source": "prop-49925333389-0",
+          "task": "anomaly"
+        },
+        {
+          "_c": 33627.232,
+          "mean": 0.95,
+          "name": "label-mlp2l",
+          "se": 0.004874615978769019,
+          "source": "prop-49925333389-0",
+          "task": "anomaly"
+        },
+        {
+          "_c": 28232.256,
+          "mean": 0.9215,
+          "name": "label-wisard",
+          "se": 0.006015560529513615,
+          "source": "prop-49925333389-0",
+          "task": "anomaly"
+        }
+      ],
+      "tree_marginal_ir": 675.9275,
+      "tree_mean": 0.913,
+      "tree_whole_ir": 742.286
+    },
+    "optdigits": {
+      "board_points_tree_would_cover": [
+        "prop-45968583364-1",
+        "prop-48712265511-0"
+      ],
+      "confirmed_board_points": 5,
+      "other_reference_dominators": [],
+      "reference_sources": [
+        {
+          "_c": 8685.5,
+          "mean": 0.977,
+          "name": "label-mlp16",
+          "se": 0.0049,
+          "source": "runner/results/2026-11-19-p3-step1/ci/dev-optdigits.txt",
+          "task": "optdigits"
+        },
+        {
+          "_c": 5058.6,
+          "mean": 0.9613,
+          "name": "label-linear",
+          "se": 0.0062,
+          "source": "runner/results/2026-11-19-p3-step1/ci/dev-optdigits.txt",
+          "task": "optdigits"
+        },
+        {
+          "_c": 41742.7,
+          "mean": 0.9791,
+          "name": "label-gbdt",
+          "se": 0.0046,
+          "source": "runner/results/2026-11-19-p3-step1/ci/dev-optdigits.txt",
+          "task": "optdigits"
+        },
+        {
+          "_c": 2237451.6,
+          "mean": 0.9718,
+          "name": "label-knn",
+          "se": 0.0054,
+          "source": "runner/results/2026-11-19-p3-step1/ci/dev-optdigits.txt",
+          "task": "optdigits"
+        },
+        {
+          "_c": 34076.3,
+          "mean": 0.9582,
+          "name": "label-wisard",
+          "se": 0.0065,
+          "source": "runner/results/2026-11-19-p3-step1/ci/dev-optdigits.txt",
+          "task": "optdigits"
+        }
+      ],
+      "tree_marginal_ir": 243.2510460251046,
+      "tree_mean": 0.8828451882845189,
+      "tree_whole_ir": 382.31276150627616
+    },
+    "text": {
+      "board_points_tree_would_cover": [
+        "prop-46556378746-2"
+      ],
+      "confirmed_board_points": 4,
+      "other_reference_dominators": [],
+      "reference_sources": [
+        {
+          "_c": 7359.9,
+          "mean": 0.3375,
+          "name": "label-linear",
+          "se": 0.0061,
+          "source": "runner/results/2026-11-19-p3-step1/ci/dev-text.txt",
+          "task": "text"
+        },
+        {
+          "_c": 10130.3,
+          "mean": 0.326,
+          "name": "label-mlp16",
+          "se": 0.0061,
+          "source": "runner/results/2026-11-19-p3-step1/ci/dev-text.txt",
+          "task": "text"
+        },
+        {
+          "_c": 131153.7,
+          "mean": 0.3923,
+          "name": "label-gbdt",
+          "se": 0.0063,
+          "source": "runner/results/2026-11-19-p3-step1/ci/dev-text.txt",
+          "task": "text"
+        },
+        {
+          "_c": 4904077.0,
+          "mean": 0.2387,
+          "name": "label-knn",
+          "se": 0.0055,
+          "source": "runner/results/2026-11-19-p3-step1/ci/dev-text.txt",
+          "task": "text"
+        },
+        {
+          "_c": 119868.7,
+          "mean": 0.1747,
+          "name": "label-wisard",
+          "se": 0.0049,
+          "source": "runner/results/2026-11-19-p3-step1/ci/dev-text.txt",
+          "task": "text"
+        },
+        {
+          "_c": 80395.6,
+          "mean": 0.5157,
+          "name": "label-kn",
+          "se": 0.006451789286701791,
+          "source": "judge.BAR",
+          "task": "text"
+        }
+      ],
+      "tree_marginal_ir": 325.3163333333333,
+      "tree_mean": 0.4176666666666667,
+      "tree_whole_ir": 351.28066666666666
+    }
+  }
+}
