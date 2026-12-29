@@ -497,6 +497,15 @@ class Contract(unittest.TestCase):
         result["repair"]["correct"] = 3
         self.assertEqual(packet_pilot.rule(result)["verdict"], "fails")
 
+    def test_packet_pilot_crashed_run_is_invalid_not_fails(self):
+        # backtest 2026-12-29 (blind tests g044, g069): a run that measured nothing must not close the item as a result
+        import packet_pilot
+        for result in ({"baseline": {"proposals": 10, "valid": 3}},                       # repair arm missing
+                       {"error": "proposer crashed"},
+                       {"baseline": {"proposals": 0, "valid": 0}, "repair": {"proposals": 0, "valid": 0, "calls": 0, "correct": 0}},
+                       {"baseline": {"proposals": 10, "valid": 3}, "repair": {"proposals": 10, "valid": 3, "calls": 0, "correct": 0}}):
+            self.assertEqual(packet_pilot.rule(result)["verdict"], "invalid", result)
+
     def test_packet_pilot_ignores_unrelated_json(self):
         import packet_pilot
         with tempfile.TemporaryDirectory() as d:

@@ -463,8 +463,10 @@ def _recheck(rec, input_dir, reps):
     tf = tool_fingerprint(exe)
     if {k: tf[k] for k in ("launcher", "cachegrind")} != {k: rec["tool"]["files"][k] for k in ("launcher", "cachegrind")}:
         return 2, "a different valgrind launcher or cachegrind binary"
-    if not rec["verdict"]["exact"] or rec["verdict"]["client_request_code"] != []:
-        return 2, "the recorded run was not a clean exact count (reps differ or counting could be switched off)"
+    if not rec["verdict"]["exact"] or not rec["verdict"]["stdout_identical"] or rec["verdict"]["client_request_code"] != []:
+        # stdout_identical added 2026-12-30: the README promises 0 only for "same counts, processes and output", and a
+        # record whose reps printed different output was vouched for (backtest of 2026-12-29, blind test g067)
+        return 2, "the recorded run was not a clean exact count (reps differ in counts or output, or counting could be switched off)"
     h = host()
     if h["machine"] != rec["host"]["machine"]:
         return 2, "different architecture"
@@ -490,6 +492,8 @@ def _recheck(rec, input_dir, reps):
             diffs.append(f"{k} differs")
     if new["verdict"]["client_request_code"] != []:
         diffs.append("code that can switch counting off is now present")
+    if not new["verdict"]["stdout_identical"]:
+        diffs.append("output differs between the recount's reps")
     if not diffs and new["verdict"]["exact"]:
         return 0, "identical counts and output"
     return 1, (f"differs: {', '.join(diffs) or 'reps not exact'} "

@@ -254,6 +254,16 @@ def one(name, extract_status, rep_path, dev_path, task=""):
     dev = json.load(open(dev_path))
     c = dev["candidates"].get(name)
     if not c or "items" not in c:
+        # The dev step ran but has no scores for this candidate: the same class as a missing dev.json (F038). Its own
+        # failure line makes it not valid; anything else is infrastructure and not scored. Before 2026-12-30 every such
+        # candidate counted as not valid without its log being read, so infrastructure losses lowered the valid rate
+        # (backtest of 2026-12-29, blind test g046; still so on 9cab27b).
+        why = own_fault(os.path.splitext(dev_path)[0] + ".txt", name)
+        if why:
+            v["failed_why"] = why
+            return v
+        v["extract"] = "not scored"
+        v["not_scored_why"] = "no scores for this candidate in dev.json"
         return v
     floor = dev["candidates"][dev["floor"]["baseline"]]
     lin = dev["candidates"].get("label-linear")

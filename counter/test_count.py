@@ -239,6 +239,25 @@ class Counter(unittest.TestCase):
         code = count.main(["--reps", "2", "--out-dir", self.out_dir(), "--", os.path.join(self.td, "randout")])
         self.assertEqual(code, 1)
 
+    def test_check_will_not_vouch_for_a_record_whose_output_differed(self):
+        # backtest 2026-12-29 (blind test g067): the README promises 0 only for "same counts, processes and output"
+        # identical counts, different output: one random byte written raw, so no formatting path depends on its value
+        src = os.path.join(self.td, "randbyte.c")
+        with open(src, "w") as f:
+            f.write("#include <unistd.h>\n#include <sys/random.h>\nint main(void){ unsigned char b = 0; "
+                    "if (getrandom(&b, 1, 0) != 1) return 1; return write(1, &b, 1) == 1 ? 0 : 1; }\n")
+        subprocess.run(["gcc", "-O2", "-o", src[:-2], src], check=True)
+        for _ in range(5):   # 1 chance in 256 per try that both reps drew the same byte
+            rec = count.count([src[:-2]], reps=2)
+            if not rec["verdict"]["stdout_identical"]:
+                break
+        self.assertTrue(rec["verdict"]["exact"])
+        self.assertFalse(rec["verdict"]["stdout_identical"])
+        p = count.write_record(rec, self.out_dir())
+        # refused before any recount (2: not a clean record), as for inexact counts; a recount whose rep 0 happened to
+        # print the recorded output would otherwise have returned 0
+        self.assertEqual(count.check(p)[0], 2)
+
     def test_check_will_not_vouch_for_a_flagged_or_inexact_record(self):
         if not os.path.exists(os.path.join(self.td, "stop")):
             self.skipTest("needs valgrind headers")

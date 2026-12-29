@@ -41,13 +41,20 @@ def run(results_dir=None):
 def rule(result):
     if not isinstance(result, dict) or result.get("status") == "no_pilot":
         return {"verdict": "invalid", "why": "no pilot result"}
+    if result.get("error"):
+        return {"verdict": "invalid", "why": f"the pilot did not run: {str(result['error'])[:200]}"}
+    # A run that measured nothing tells nothing about the repair: "invalid", not "fails". Before 2026-12-30 a crashed run
+    # with no per-arm counts, or with no proposals or calls, closed the item as a result (backtest of 2026-12-29,
+    # blind tests g044 and g069; still so on 9cab27b).
     try:
         b, r = result["baseline"], result["repair"]
-        br = b["valid"] / b["proposals"] if b["proposals"] else 0.0
-        rr = r["valid"] / r["proposals"] if r["proposals"] else 0.0
-        pc = r["correct"] / r["calls"] if r["calls"] else 0.0
+        if not (b["proposals"] and r["proposals"] and r["calls"]):
+            return {"verdict": "invalid", "why": "an arm made no proposals or the repair made no calls"}
+        br = b["valid"] / b["proposals"]
+        rr = r["valid"] / r["proposals"]
+        pc = r["correct"] / r["calls"]
     except (KeyError, TypeError, ZeroDivisionError):
-        return {"verdict": "fails", "why": "missing per-arm counts"}
+        return {"verdict": "invalid", "why": "missing per-arm counts"}
     if pc > 1 / 3 and rr >= br:
         return {"verdict": "holds",
                 "why": f"repair per-call success {pc:.3f} > 1/3 and valid rate {rr:.3f} >= baseline {br:.3f}"}
