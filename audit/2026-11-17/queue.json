@@ -100673,7 +100673,7 @@
    "id": "K613",
    "title": "Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-29T02:42:44Z",
@@ -100774,6 +100774,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The item asks to update the existing Digest test that counted moves from commit subjects, but the diff only adds new tests and leaves that test untouched, and it shows no removal of the subject regex that the item says to delete."
+     ],
+     "at": "2026-12-29T05:59:50Z",
+     "worker": "tier-claude-haiku-5-5-run52460499289",
+     "result": "tier (claude-haiku-5-5): PR #957 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The item asks to update the existing Digest test that counted moves from commit subjects, but the diff only adds new tests and leaves that test untouched, and it shows no removal of the subject regex that the item says to delete.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ]
   },
