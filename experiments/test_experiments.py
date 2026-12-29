@@ -35,6 +35,17 @@ class DistillCEmit(unittest.TestCase):
         self.assertEqual(m.rule({"emit_ok": False})["verdict"], "invalid")
 
 
+class DistillCEmitAgree(unittest.TestCase):
+    def test_agree_counts_and_mismatch_raises(self):
+        import distill_c_emit as m
+        r = m.agree([1, 2, 3], [1, 2, 0])
+        self.assertEqual(r, {"agree": 2, "n": 3, "rate": 2 / 3})
+        with self.assertRaises(ValueError):
+            m.agree([1, 2], [1])
+        with self.assertRaises(ValueError):
+            m.agree([], [])
+
+
 class Contract(unittest.TestCase):
     def test_every_experiment_has_plan_run_rule(self):
         for p in glob.glob(os.path.join(HERE, "*.py")):
