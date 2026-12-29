@@ -456,7 +456,9 @@ class ResearchFaultsBacktest(unittest.TestCase):
         # GPT's review of #983: a 200 with a list or null body was logged ok=True; {"answers": [1]} raised AttributeError
         claims, pool = [{"claim": "c", "quote": "q"}], [{"title": "t", "abstract": "a"}]
         bad = [b"[]", b"null", b'{"answers": [1]}', b'{"answers": {"c0": 5, "s0": 5}}',
-               b'{"answers": {"c0": {"noul": "0.9"}, "s0": {"noul": true}}}', b'{"error": "rate limited"}']
+               b'{"answers": {"c0": {"noul": "0.9"}, "s0": {"noul": true}}}', b'{"error": "rate limited"}',
+               b'{"answers": {"c0": {"noul": NaN}, "s0": {"noul": NaN}, "s1": {"noul": NaN}, "s2": {"noul": NaN}}}',
+               b'{"error": "partial", "answers": {"c0": {"noul": 0.9}, "s0": {"noul": 0.9}, "s1": {"noul": 0.0}, "s2": {"noul": 0.5}}}']
 
         def run(body):
             calls = []

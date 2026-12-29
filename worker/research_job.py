@@ -18,7 +18,7 @@ verbatim in the source's abstract, and every number in a claim must occur in its
 Claude judges last (the card says so). Nothing a model writes is executed. An item opts in with
 "research": {"question": "...", "queries": ["...", ...]} and "touches": ["research/cards/<ID>.md"].
 """
-import json, os, re, sys, time, urllib.parse, urllib.request
+import json, math, os, re, sys, time, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -357,7 +357,7 @@ def noul(resp, key):
     answers = resp.get("answers") if isinstance(resp, dict) else None
     entry = answers.get(key) if isinstance(answers, dict) else None
     p = entry.get("noul") if isinstance(entry, dict) else None
-    return p if isinstance(p, (int, float)) and not isinstance(p, bool) else None
+    return p if isinstance(p, (int, float)) and not isinstance(p, bool) and math.isfinite(p) else None   # json reads NaN
 
 
 def _call_record(model, st, resp, t0, usable, **extra):
@@ -460,8 +460,9 @@ def decide_claims(q, kept, calls):
     t0 = time.time()
     resp, st = post_json(req)
     ps = [noul(resp, f"c{i}") for i in range(len(kept))] if st == 200 else []
-    calls.append(_call_record(DECIDER, st, resp, t0, "error" not in resp and all(p is not None for p in ps), slot="decider"))
-    if st != 200 or any(not isinstance(p, (int, float)) for p in ps):
+    usable = st == 200 and "error" not in resp and all(p is not None for p in ps)
+    calls.append(_call_record(DECIDER, st, resp, t0, usable, slot="decider"))
+    if not usable:   # the same test as the record: a reply logged as unusable is not used
         return {"keep": None, "error": f"status {st}: {str(resp.get('error', 'missing answers'))[:150]}"}
     return {"keep": [i for i, p in enumerate(ps) if p >= 0.5], "p_keep": [round(p, 4) for p in ps]}
 
@@ -499,9 +500,10 @@ def relevance(q, pool, calls):
         t0 = time.time()
         resp, st = post_json(req)
         ps = [noul(resp, f"s{i}") for i in range(len(docs))] if st == 200 else []
-        calls.append(_call_record(DECIDER, st, resp, t0, "error" not in resp and all(p is not None for p in ps), slot="relevance"))
+        usable = st == 200 and "error" not in resp and all(p is not None for p in ps)
+        calls.append(_call_record(DECIDER, st, resp, t0, usable, slot="relevance"))
         missing = sum(not isinstance(p, (int, float)) for p in ps)
-        if st != 200 or missing or not (ps[0] >= REL_KEEP and ps[1] < REL_KEEP):
+        if st != 200 or missing or "error" in resp or not (ps[0] >= REL_KEEP and ps[1] < REL_KEEP):
             # why, kept for the run's record: 5 of 8 research runs on 2026-11-21 failed here unseen (HTTP 200 every time)
             REL_FAIL[:] = [f"batch {b // REL_BATCH + 1} of {-(-len(pool) // REL_BATCH)}: " + (
                 f"HTTP {st} {str(resp.get('error', ''))[:120]}" if st != 200 else f"{missing} of {len(ps)} answers missing"

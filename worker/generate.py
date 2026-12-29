@@ -16,7 +16,7 @@ it: "accept" -> open, "reject" -> parked. Steps:
 Caps: MAX_PER_DAY generated items per UTC day. Nothing here runs model text; the queue changes go through
 queue_ops' compare-and-push and render.py's transition check.
 """
-import datetime as dt, hashlib, json, os, re, sys, time, urllib.request
+import datetime as dt, hashlib, json, math, os, re, sys, time, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 import importlib.util
@@ -135,7 +135,7 @@ def noul(resp, key):
     answers = resp.get("answers") if isinstance(resp, dict) else None
     entry = answers.get(key) if isinstance(answers, dict) else None
     p = entry.get("noul") if isinstance(entry, dict) else None
-    return p if isinstance(p, (int, float)) and not isinstance(p, bool) else None
+    return p if isinstance(p, (int, float)) and not isinstance(p, bool) and math.isfinite(p) else None   # json reads NaN
 
 
 def decide(pairs, calls, ask=ASK_RESEARCH, label="QUESTION", next_len=600):
@@ -158,7 +158,7 @@ def decide(pairs, calls, ask=ASK_RESEARCH, label="QUESTION", next_len=600):
     calls.append({"t": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "engine": "openrouter", "model": DECIDER,
                   "ok": usable, "status": st, "latency_s": round(time.time() - t0, 2),
                   "usage": (resp.get("usage") if isinstance(resp.get("usage"), dict) else None) or {}})
-    if st != 200 or any(not isinstance(p, (int, float)) for p in ps):
+    if not usable:   # the same test as the record: a reply logged as unusable is not used
         return None, f"status {st}: {str(resp.get('error', 'missing answers'))[:150]}"
     return ps, None
 
