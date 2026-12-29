@@ -142,6 +142,8 @@ def decide(pairs, calls, ask=ASK_RESEARCH, label="QUESTION", next_len=600):
             resp, st = json.loads(r.read()), r.status
     except Exception as e:
         resp, st = {"error": str(e)[:200]}, getattr(e, "code", 0)
+    if not isinstance(resp, dict):
+        resp = {"error": f"reply body is a JSON {type(resp).__name__}, not an object"}
     calls.append({"t": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "engine": "openrouter", "model": DECIDER,
                   "ok": st == 200, "status": st, "latency_s": round(time.time() - t0, 2), "usage": resp.get("usage") or {}})
     ps = [((resp.get("answers") or {}).get(f"p{k}") or {}).get("noul") for k in range(len(pairs))] if st == 200 else []

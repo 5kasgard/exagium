@@ -437,10 +437,14 @@ def call(engine, model, prompt, system=None, max_tokens=2000, allow_paid=False, 
         st, j = _post(f"https://generativelanguage.googleapis.com/v1beta/{model}:generateContent", body,
                       {"x-goog-api-key": os.environ["GEMINI_API_KEY"]})
         if st == 200 and isinstance(j.get("candidates"), list) and j["candidates"] and isinstance(j["candidates"][0], dict):
-            parts = (j["candidates"][0].get("content") or {}).get("parts") or []
+            content = j["candidates"][0].get("content")
+            parts = content.get("parts") if isinstance(content, dict) else None
+            parts = parts if isinstance(parts, list) else []
             text, usage = "".join(str(p.get("text", "")) for p in parts if isinstance(p, dict) and not p.get("thought")), j.get("usageMetadata")
     else:
         raise ValueError(engine)
+    if text is not None and not isinstance(text, str):   # a list or number from a provider is not an answer
+        j, text = {"_error": f"reply text is a JSON {type(text).__name__}, not a string"}, None
     if engine == "openrouter" and not model.endswith(":free"):
         engine = "openrouter_paid"   # logged as its own pool, not the free one (GLM F039)
     return log_usage({"t": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t0)), "engine": engine, "model": model,

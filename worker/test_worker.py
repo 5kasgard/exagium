@@ -461,9 +461,16 @@ class ResearchFaultsBacktest(unittest.TestCase):
             log = [{"api": "openalex", "query": "q", "error": "URLError: down"},
                    {"api": "arxiv", "query": "q", "error": "TimeoutError: slow"}]
             json.dump({"item": item, "sources": [], "log": log, "pool": []}, open(os.path.join(out, "search.json"), "w"))
-            R._read(out, json.load(open(os.path.join(out, "search.json"))), "q?", [], None)
+            asked = []
+
+            def reader(slot, prompt, ask, parse, **kw):   # a working reader: on main it was asked about nothing, found nothing
+                asked.append(slot)
+                return {"claims": [], "open_questions": []}, {"ok": True}, 1
+            with unittest.mock.patch.object(R.slots, "run", reader):
+                R._read(out, json.load(open(os.path.join(out, "search.json"))), "q?", [], lambda *a, **k: None)
             R.card(repo, out)
             res = json.load(open(os.path.join(out, "result.json")))
+        self.assertEqual(asked, [])   # no reader call on no sources
         self.assertEqual(res["result"], "outage")
         self.assertIsNone(R.search_outage(log + [{"api": "crossref", "query": "q", "n": 0}]))   # one source answered: a real "none"
         self.assertIsNone(R.search_outage([{"api": "x", "query": "q", "skipped": "no key"}]))
@@ -1132,6 +1139,25 @@ class Generate(unittest.TestCase):
                                    ["How strong are tuned gradient-boosted decision trees against MLPs on tabular data?"]))
         self.assertFalse(G.near_dup("How reliable are LLM judges?", ["What limits CPU inference of TabPFN?"]))
         self.assertEqual(G.next_rid({"items": [{"id": "R9"}, {"id": "R19"}, {"id": "P5"}]}), 20)
+
+    def test_decide_survives_a_reply_body_that_is_not_an_object(self):
+        # agent review of #983: the same fault as research_job's (g000): a 200 with a JSON list or null raised AttributeError
+        import generate as G
+
+        class Resp:
+            status = 200
+            def __init__(self, b): self.b = b
+            def read(self): return self.b
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+        for body in (b"[]", b"null", b"[1, 2]"):
+            calls = []
+            with unittest.mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "k"}), \
+                    unittest.mock.patch("urllib.request.urlopen", lambda *a, **k: Resp(body)):
+                ps, why = G.decide([("q", "t", "n")], calls)
+            self.assertIsNone(ps, body)
+            self.assertIn("not an object", why, body)
+            self.assertEqual(calls[0]["usage"], {})
 
     def test_gate_controls(self):
         import generate as G

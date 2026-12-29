@@ -509,6 +509,22 @@ class NonObjectReplyBodies(unittest.TestCase):
         self.assertFalse(r["ok"])
         self.assertIn("timed out", r["error"])
 
+    def test_call_text_that_is_not_a_string_is_not_an_answer(self):
+        # agent review of #983: openrouter and cloudflare text, and gemini content, were not type-checked in call()
+        cases = [("openrouter", "m:free", {"choices": [{"message": {"content": ["a", "b"]}}]}),
+                 ("cloudflare", "@cf/m", {"success": True, "result": {"response": 7}}),
+                 ("gemini", "models/m", {"candidates": [{"content": ["x"]}]})]
+        env = {"OPENROUTER_API_KEY": "key-or-1", "CLOUDFLARE_ACCOUNT_ID": "acct-cf-1", "CLOUDFLARE_API_TOKEN": "tok-cf-1", "GEMINI_API_KEY": "key-gm-1"}
+        for engine, model, body in cases:
+            with mock.patch.object(engines, "_post", lambda *a, **k: (200, body)), mock.patch.dict(os.environ, env), \
+                    mock.patch.object(engines, "paid_guard", lambda *a: None), mock.patch.object(engines, "log_usage", lambda r: r):
+                r = engines.call(engine, model, "hi")
+            if engine == "gemini":   # no parts: an empty answer, not a crash
+                self.assertEqual(r["text"], "", engine)
+            else:
+                self.assertFalse(r["ok"], engine)
+                self.assertIn("not a string", r["error"], engine)
+
 
 class CompatCallOpenRouter(unittest.TestCase):
     """The proposer's second model (2026-12-24): OpenRouter through the same call as the other free hosts, for its free models only."""
