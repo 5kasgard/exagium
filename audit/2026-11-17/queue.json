@@ -99377,6 +99377,39 @@
      "to": "open"
     }
    ]
+  },
+  {
+   "id": "R241",
+   "title": "How do Python subprocess wrappers reliably measure wall-clock time, CPU user/system time, peak resident memory, and distinguish normal exit codes from terminati",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K598",
+   "generated_at": "2026-12-29T00:49:12Z",
+   "research": {
+    "question": "How do Python subprocess wrappers reliably measure wall-clock time, CPU user/system time, peak resident memory, and distinguish normal exit codes from termination by signal?",
+    "queries": [
+     "Python subprocess measure wall time user sys time peak RSS",
+     "Python subprocess exit code versus signal termination",
+     "resource.getrusage ru_maxrss child process Python",
+     "subprocess timeout kill signal Python measured child",
+     "site:github.com Python wrapper measure subprocess resources exit signal"
+    ]
+   },
+   "touches": [
+    "research/cards/R241.md"
+   ],
+   "refs": [
+    "queue K598",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K598. Why: The results will establish accepted patterns for resource measurement and exit-code/signal reporting that run_outside.run_one must implement when wrapping run_one.py as a measured child process.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
