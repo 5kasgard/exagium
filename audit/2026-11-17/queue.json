@@ -98868,7 +98868,7 @@
    "id": "K599",
    "title": "Paired outside-vs-self comparison of run_one runs in outside_compare.run(), experiment field kept",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-28T22:47:35Z",
@@ -99021,6 +99021,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-29T02:32:25Z",
+     "worker": "tier-claude-haiku-5-5-run52433619534",
+     "result": "tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The change only adds imports and does not implement the required run(n) logic, so the new behavior is not fulfilled and tests will fail.",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ]
   },
