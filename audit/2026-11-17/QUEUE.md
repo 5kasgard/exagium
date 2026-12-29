@@ -110,6 +110,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26a | B3 | Q98 | - | experiments/shift_route.py |
 | P26a | B3 | Q99 | - | experiments/loop_rounds.py |
 | P26a | B3 | Q105 | - | experiments/run_outside.py, experiments/test_run_outside.py |
+| P26a | B3 | K622 | B9 | experiments/distill_c_emit.py, experiments/test_experiments.py |
 | P26c | B3 | P33 | - | router/slots.py |
 | P26c | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26c | B3 | K127 | B1 | experiments/proof_arms.py |
@@ -117,18 +118,21 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26c | B3 | Q98 | - | experiments/shift_route.py |
 | P26c | B3 | Q99 | - | experiments/loop_rounds.py |
 | P26c | B3 | Q105 | - | experiments/run_outside.py, experiments/test_run_outside.py |
+| P26c | B3 | K622 | B9 | experiments/distill_c_emit.py, experiments/test_experiments.py |
 | P26e | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26e | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26e | B3 | K135 | B1 | experiments/proof_search.py |
 | P26e | B3 | Q98 | - | experiments/shift_route.py |
 | P26e | B3 | Q99 | - | experiments/loop_rounds.py |
 | P26e | B3 | Q105 | - | experiments/run_outside.py, experiments/test_run_outside.py |
+| P26e | B3 | K622 | B9 | experiments/distill_c_emit.py, experiments/test_experiments.py |
 | P26g | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26g | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26g | B3 | K135 | B1 | experiments/proof_search.py |
 | P26g | B3 | Q98 | - | experiments/shift_route.py |
 | P26g | B3 | Q99 | - | experiments/loop_rounds.py |
 | P26g | B3 | Q105 | - | experiments/run_outside.py, experiments/test_run_outside.py |
+| P26g | B3 | K622 | B9 | experiments/distill_c_emit.py, experiments/test_experiments.py |
 | Q63 | B3 | Q89 | None | ledger |
 | Q66 | B3 | P33 | - | .github/workflows/worker.yml |
 | Q66 | B3 | Q84 | - | .github/workflows/keys-probe.yml, .github/workflows/router.yml |
@@ -165,9 +169,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q101 | - | K618 | B3 | worker/test_worker.py |
 | Q101 | - | K620 | B3 | worker/test_worker.py |
 | Q101 | - | K621 | B3 | worker/test_worker.py |
+| P45 | B3 | K622 | B9 | experiments/test_experiments.py |
 | K591 | B9 | K618 | B3 | worker/test_worker.py |
 | K591 | B9 | K620 | B3 | worker/test_worker.py |
 | K591 | B9 | K621 | B3 | worker/test_worker.py |
+| K611 | B3 | K622 | B9 | experiments/test_experiments.py |
+| K616 | B3 | K622 | B9 | experiments/test_experiments.py |
 
 ## Batches (related items done together)
 
@@ -184,11 +191,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (3)
+## Can run now (4)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K616 | B3 | 1 | minor | medium | fix | Q93: workflow_verdict rule() returns invalid for malformed rows and fails only on known deploy and idle rows | In experiments/workflow_verdict.py, change rule(result) so that it re-derives each row's verdict by calling verdict(row) on the rows run() returns, using only the keys run() sets. Return {"verdict": "invalid", "why": ...} when the input is not a dict, a row lacks a key, or a verdict word is outside keep/merge/archive. Return "fails" only when a known *-deploy.yml row is not keep, or a known idle row (no run in 14 days, no reference, no open item) is not archive. Otherwise return "holds" with the counts. Do not change ROWS, verdict(), or PLAN. In experiments/test_experiments.py, add one test that passes a malformed dict to rule() and asserts verdict "invalid", and one that asserts rule(run()) is "holds" with the existing test file's import pattern. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today. | queue Q93; worker/split.py |
+| K622 | B9 |  | minor | high | fix | Pure per-item agreement function for the emitted C student | In experiments/distill_c_emit.py add a pure function agree(teacher_preds, student_preds) that returns {"agree": k, "n": n, "rate": k/n} over two equal-length lists of class labels, and raises ValueError on a length mismatch or empty input. It must not import distill_optdigits or call any _ensure_* helper, must not touch the network or subprocess, and must use only the standard library. In experiments/test_experiments.py add a test that agree([1,2,3],[1,2,0]) gives agree 2, n 3, and that a length mismatch raises ValueError. Do not add an experiment key here. | queue P19; worker/split.py |
 | K620 | B3 |  | minor | medium | fix | Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records | Before writing any code, read runner/run.py to find where a queue run record is written: the timestamp key, the outcome or event key and its values for a queue move and a lease expiry, and how records are read back. Then add a pure function moves_from_runs(runs, since) to worker/digest.py that takes the parsed run records and returns (moves, lease_expiries) for records at or after `since`, using only the keys and values that run.py writes. Add one test in worker/test_worker.py, in the existing Digest test class, that builds one move record and one lease-expiry record inside the window and one move record before `since`, and asserts exactly (1, 1). The test must fail until the function exists. | queue G7; worker/split.py |
 | K621 | B3 |  | minor | medium | fix | Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed | In worker/digest.py, make facts() call moves_from_runs (from the previous sub-item) with the run records and delete the git(main_wt, 'log', ..., '--format=%h %s') call and every regex that parses move or lease-expiry text from commit subjects. Keep the 'Commits on main' line and everything else in facts() unchanged. In worker/test_worker.py, update the existing Digest test that counted moves from commit subjects so it supplies run records instead, with the same expected counts, and add one test where a commit subject looks like a move but no run record exists, asserting zero moves. Run python3 -m unittest worker/test_worker.py and report that it passes. | queue G7; worker/split.py |
 
@@ -323,11 +331,10 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K563 | B3 |  | minor | medium | fix | Writer-clustered SE helper in judge.py (function and tests only) | In runner/proposals/judge.py, next to paired(a, b), add clustered_se(diffs, writers): the mean of the per-item differences and its standard error when items are grouped by writer id. Use the same mean-and-SE convention as paired() so the two are comparable. Each writer's sum of deviations is one cluster; use the G/(G-1) small-sample correction, and return None when there are fewer than 2 writers. In runner/proposals/test_proposals.py, which already imports judge, add three tests: (1) with one writer per item, clustered_se equals paired()'s SE; (2) with several items per writer and identical values inside each writer, the clustered SE is larger than paired()'s SE; (3) with fewer than 2 writers, it returns None. | queue Q81; worker/split.py |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Proposed by the generator (a gate with known-answer controls decides; P27) (2)
+## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
-| K622 | B9 |  | minor | high | fix | Pure per-item agreement function for the emitted C student | In experiments/distill_c_emit.py add a pure function agree(teacher_preds, student_preds) that returns {"agree": k, "n": n, "rate": k/n} over two equal-length lists of class labels, and raises ValueError on a length mismatch or empty input. It must not import distill_optdigits or call any _ensure_* helper, must not touch the network or subprocess, and must use only the standard library. In experiments/test_experiments.py add a test that agree([1,2,3],[1,2,0]) gives agree 2, n 3, and that a length mismatch raises ValueError. Do not add an experiment key here. | queue P19; worker/split.py |
 | K623 | B9 |  | minor | high | fix | Experiment: per-item agreement of the emitted C student with the optdigits teacher on dev | Create experiments/distill_c_agree.py (under 80 lines) with PLAN (per-item agreement of the emitted straight-line C student with the optdigits teacher on the dev split, pass rule: agreement of 1.0000 over all dev items, verdict invalid if the dev data or teacher predictions are missing), run() returning a JSON-able dict with the agreement counts from agree() in distill_c_emit.py, and rule(result) returning {"verdict": "holds"|"fails"|"invalid", "why": "..."}. run() must use only the standard library and files already in the repo; it must not call DO._ensure_numpy, DO._ensure_valgrind, or any other helper that installs packages or runs a subprocess, and it must not use the network. If the teacher predictions cannot be read from existing data, run() returns a dict with no predictions and rule() returns invalid. Give the sub-item "experiment": "distill_c_agree". The test in experiments/test_experiments.py must load the file and check that PLAN, run and rule exist and that rule returns one of the three verdicts for a toy result. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine. | queue P19; worker/split.py |
 
 ## Parked (80)
