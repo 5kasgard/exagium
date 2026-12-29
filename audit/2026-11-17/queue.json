@@ -100057,7 +100057,7 @@
    "id": "K608",
    "title": "Pure C emitter for the optdigits table student, as straight-line source with a toy-table test",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P19",
    "generated_at": "2026-12-29T02:42:44Z",
@@ -100135,11 +100135,26 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/954",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52443838745",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-52443838745",
+     "at": "2026-12-29T04:04:17Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-52443838745",
-   "claimed_at": "2026-12-29T03:51:42Z",
-   "lease_until": "2026-12-29T05:51:42Z"
+   ]
   },
   {
    "id": "K609",
