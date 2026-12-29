@@ -3333,6 +3333,18 @@ class OutsideCompare(unittest.TestCase):
         self.assertEqual(jm["agree_share"], 0.0)
         self.assertEqual(jm["missing"]["self"], {})
 
+    def test_paired_run(self):
+        import json, outside_compare as m
+        r = m.run(n=2)
+        json.dumps(r)
+        pairs = r["paired"]["pairs"]
+        self.assertEqual(len(pairs), 2)
+        for p in pairs:
+            self.assertIn("outside", p)
+            self.assertIn("self", p)
+            self.assertIsNone(p["agree"])
+            self.assertIsNotNone(p["why"])
+
     def test_observer_arms(self):
         import outside_compare as m
         bare = ["python3", "-I", "-c", "import subprocess,sys\nsubprocess.run([sys.executable,'-I','-c','pass'])"]

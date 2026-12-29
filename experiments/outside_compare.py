@@ -3,6 +3,7 @@ agree() is a pure function; no experiment is run from here (K559)."""
 from statistics import median
 import os
 import run_outside
+import outside_calibrate
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -80,6 +81,18 @@ def _arm(argv, n):
     return walls, (median(ok) if len(ok) == n else None)
 
 
+def _paired(n):
+    """n outside readings of the no-op child (outside_calibrate.py's argv), paired with the self-report side. That child runs
+    no run_one.Telemetry, so the self side is null with its reason, never 0."""
+    argv = ["python3", "-I", "-c", outside_calibrate.SCRIPTS["noop"]]
+    reason = "the no-op child of outside_calibrate.py writes no run_one.Telemetry reading"
+    outside_recs = [run_outside.measure(argv, 30) for _ in range(n)]
+    self_recs = [{**{k: None for k in SELF_KEYS}, "reasons": {k: reason for k in SELF_KEYS}} for _ in range(n)]
+    judged = pair_runs(outside_recs, self_recs)
+    pairs = [{"outside": o, "self": s, **j} for o, s, j in zip(outside_recs, self_recs, judged["pairs"])]
+    return {"pairs": pairs, "agree_share": judged["agree_share"], "missing": judged["missing"]}
+
+
 def run(n=20, bare_argv=BARE_ARGV):
     bare_argv = list(bare_argv)
     off, off_med = _arm(bare_argv, n)
@@ -90,7 +103,8 @@ def run(n=20, bare_argv=BARE_ARGV):
         effect = round(on_med - off_med, 6)
         cost = round(sum(b - a for a, b in zip(off, on)) / n, 6)
         reason = None
-    return {"experiment": "outside_compare", "pairs": [],
+    paired = _paired(n)
+    return {"experiment": "outside_compare", "paired": paired, "pairs": [],
             "calibration": None, "calibration_reason": "no calibration record attached to this result",
             "telemetry_off_median_s": off_med, "telemetry_on_median_s": on_med,
             "observer_effect": effect, "observer_effect_reason": reason,
