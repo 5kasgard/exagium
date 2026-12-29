@@ -99353,7 +99353,7 @@
    "id": "K604",
    "title": "Q93: rule() in workflow_verdict rechecks each run() row with verdict(row) and reports holds or fails",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-29T00:00:40Z",
@@ -99486,11 +99486,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52430303874",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52430303874",
+     "edits": 0,
+     "kind": "rejected",
+     "why": [
+      "reviewer: reject: The new rule() returns \"fails\" for malformed inputs instead of the required \"invalid\", breaking existing contract tests."
+     ],
+     "worker": "worker-52430303874",
+     "at": "2026-12-29T02:31:41Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
-   ],
-   "claimed_by": "worker-52430303874",
-   "claimed_at": "2026-12-29T02:06:30Z",
-   "lease_until": "2026-12-29T04:06:30Z"
+   ]
   },
   {
    "id": "K605",
