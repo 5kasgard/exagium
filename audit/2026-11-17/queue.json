@@ -103655,6 +103655,39 @@
      "to": "done"
     }
    ]
+  },
+  {
+   "id": "K637",
+   "title": "Canary 3: main finds E1-E5 lines by content tokens, not LINES",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G20",
+   "generated_at": "2026-12-29T18:03:40Z",
+   "code": {
+    "files": [
+     "worker/grade_canary3.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/grade_canary3.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/grade_canary3.py main(), stop reading target lines from the fixed LINES dict. For each of E1-E5, find its line with line_for(lines, TOKENS[id]). Set TOKENS[id] to words copied verbatim from that entry's text in tests/worker-canary-3.md, one distinctive token set per entry. Do not use placeholder tokens such as \"1.\" or tokens that could match another entry. If an entry has no distinctive words, leave it out and say so in the reply. Keep the existing ok() logic. Also keep LINES only if something else still needs it; otherwise delete it. Add a test in worker/test_worker.py that writes a copy of the canary file with blank lines inserted above the target lines (the original test-data format), runs main() on it, and expects the same grades as on the unshifted file. On the current code this test fails, because LINES points at the wrong lines. Before writing it, check the file's existing imports (tempfile, os, json) and add any the test uses, since an earlier attempt failed for missing imports.",
+   "refs": [
+    "queue G20",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
