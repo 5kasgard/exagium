@@ -1,0 +1,428 @@
+{
+  "contrasts": {
+    "Ir/item -> payload bytes": {
+      "adult": {
+        "disjoint_optima": true,
+        "stale_regret": {
+          "original": 110664
+        }
+      },
+      "anomaly": {
+        "disjoint_optima": true,
+        "stale_regret": {
+          "original": 89282
+        }
+      },
+      "optdigits": {
+        "disjoint_optima": true,
+        "stale_regret": {
+          "original": 354981
+        }
+      },
+      "text": {
+        "disjoint_optima": true,
+        "stale_regret": {
+          "original": 1481273
+        }
+      }
+    },
+    "Ir/item -> total Ir": {
+      "adult": {
+        "disjoint_optima": false,
+        "stale_regret": {
+          "original": 0
+        }
+      },
+      "anomaly": {
+        "disjoint_optima": false,
+        "stale_regret": {
+          "original": 0
+        }
+      },
+      "optdigits": {
+        "disjoint_optima": false,
+        "stale_regret": {
+          "original": 0
+        }
+      },
+      "text": {
+        "disjoint_optima": true,
+        "stale_regret": {
+          "original": 960952
+        }
+      }
+    },
+    "payload bytes -> Ir/item": {
+      "adult": {
+        "disjoint_optima": true,
+        "stale_regret": {
+          "materialized": 5.329648395516642,
+          "shared": 46.05604176262858
+        }
+      },
+      "anomaly": {
+        "disjoint_optima": true,
+        "stale_regret": {
+          "materialized": 3.8234999999999673,
+          "shared": 43.668499999999995
+        }
+      },
+      "optdigits": {
+        "disjoint_optima": true,
+        "stale_regret": {
+          "materialized": 6.141213389121333,
+          "shared": 62.300209205020906
+        }
+      },
+      "text": {
+        "disjoint_optima": true,
+        "stale_regret": {
+          "materialized": 7.269166666666706,
+          "shared": 183.90333333333342
+        }
+      }
+    },
+    "payload bytes -> total Ir": {
+      "adult": {
+        "disjoint_optima": true,
+        "stale_regret": {
+          "materialized": 699771,
+          "shared": 1385831
+        }
+      },
+      "anomaly": {
+        "disjoint_optima": true,
+        "stale_regret": {
+          "materialized": 329120,
+          "shared": 1311290
+        }
+      },
+      "optdigits": {
+        "disjoint_optima": true,
+        "stale_regret": {
+          "materialized": 697751,
+          "shared": 1484719
+        }
+      },
+      "text": {
+        "disjoint_optima": false,
+        "stale_regret": {
+          "materialized": 0,
+          "shared": 4255287
+        }
+      }
+    },
+    "total Ir -> Ir/item": {
+      "adult": {
+        "disjoint_optima": false,
+        "stale_regret": {
+          "original": 0.0
+        }
+      },
+      "anomaly": {
+        "disjoint_optima": false,
+        "stale_regret": {
+          "original": 0.0
+        }
+      },
+      "optdigits": {
+        "disjoint_optima": false,
+        "stale_regret": {
+          "original": 0.0
+        }
+      },
+      "text": {
+        "disjoint_optima": true,
+        "stale_regret": {
+          "materialized": 7.269166666666706
+        }
+      }
+    },
+    "total Ir -> payload bytes": {
+      "adult": {
+        "disjoint_optima": true,
+        "stale_regret": {
+          "original": 110664
+        }
+      },
+      "anomaly": {
+        "disjoint_optima": true,
+        "stale_regret": {
+          "original": 89282
+        }
+      },
+      "optdigits": {
+        "disjoint_optima": true,
+        "stale_regret": {
+          "original": 354981
+        }
+      },
+      "text": {
+        "disjoint_optima": false,
+        "stale_regret": {
+          "materialized": 0
+        }
+      }
+    }
+  },
+  "decisions": {
+    "Ir/item": {
+      "adult": {
+        "optima": [
+          "original"
+        ],
+        "scores": {
+          "materialized": 282.19422693075387,
+          "original": 276.86457853523723,
+          "shared": 322.9206202978658
+        },
+        "spec": {
+          "minimize": "Ir/item",
+          "scope": "uniform dev, nonempty minus empty run / N"
+        }
+      },
+      "anomaly": {
+        "optima": [
+          "original"
+        ],
+        "scores": {
+          "materialized": 366.606,
+          "original": 362.7825,
+          "shared": 406.451
+        },
+        "spec": {
+          "minimize": "Ir/item",
+          "scope": "uniform dev, nonempty minus empty run / N"
+        }
+      },
+      "optdigits": {
+        "optima": [
+          "original"
+        ],
+        "scores": {
+          "materialized": 337.4121338912134,
+          "original": 331.27092050209205,
+          "shared": 393.57112970711296
+        },
+        "spec": {
+          "minimize": "Ir/item",
+          "scope": "uniform dev, nonempty minus empty run / N"
+        }
+      },
+      "text": {
+        "optima": [
+          "original"
+        ],
+        "scores": {
+          "materialized": 649.2666666666667,
+          "original": 641.9975,
+          "shared": 825.9008333333334
+        },
+        "spec": {
+          "minimize": "Ir/item",
+          "scope": "uniform dev, nonempty minus empty run / N"
+        }
+      }
+    },
+    "payload bytes": {
+      "adult": {
+        "optima": [
+          "materialized",
+          "shared"
+        ],
+        "scores": {
+          "materialized": 21368,
+          "original": 132032,
+          "shared": 21368
+        },
+        "spec": {
+          "minimize": "payload bytes",
+          "scope": "uniform frozen weight artifact at rest"
+        }
+      },
+      "anomaly": {
+        "optima": [
+          "materialized",
+          "shared"
+        ],
+        "scores": {
+          "materialized": 9918,
+          "original": 99200,
+          "shared": 9918
+        },
+        "spec": {
+          "minimize": "payload bytes",
+          "scope": "uniform frozen weight artifact at rest"
+        }
+      },
+      "optdigits": {
+        "optima": [
+          "materialized",
+          "shared"
+        ],
+        "scores": {
+          "materialized": 27395,
+          "original": 382376,
+          "shared": 27395
+        },
+        "spec": {
+          "minimize": "payload bytes",
+          "scope": "uniform frozen weight artifact at rest"
+        }
+      },
+      "text": {
+        "optima": [
+          "materialized",
+          "shared"
+        ],
+        "scores": {
+          "materialized": 148719,
+          "original": 1629992,
+          "shared": 148719
+        },
+        "spec": {
+          "minimize": "payload bytes",
+          "scope": "uniform frozen weight artifact at rest"
+        }
+      }
+    },
+    "total Ir": {
+      "adult": {
+        "optima": [
+          "original"
+        ],
+        "scores": {
+          "materialized": 10150970,
+          "original": 9451199,
+          "shared": 10837030
+        },
+        "spec": {
+          "minimize": "total Ir",
+          "scope": "uniform cyclic 32768 records, full measured run"
+        }
+      },
+      "anomaly": {
+        "optima": [
+          "original"
+        ],
+        "scores": {
+          "materialized": 12492819,
+          "original": 12163699,
+          "shared": 13474989
+        },
+        "spec": {
+          "minimize": "total Ir",
+          "scope": "uniform cyclic 32768 records, full measured run"
+        }
+      },
+      "optdigits": {
+        "optima": [
+          "original"
+        ],
+        "scores": {
+          "materialized": 12244076,
+          "original": 11546325,
+          "shared": 13031044
+        },
+        "spec": {
+          "minimize": "total Ir",
+          "scope": "uniform cyclic 32768 records, full measured run"
+        }
+      },
+      "text": {
+        "optima": [
+          "materialized"
+        ],
+        "scores": {
+          "materialized": 23069259,
+          "original": 24030211,
+          "shared": 27324546
+        },
+        "spec": {
+          "minimize": "total Ir",
+          "scope": "uniform cyclic 32768 records, full measured run"
+        }
+      }
+    }
+  },
+  "lineage": [
+    {
+      "inputs": [],
+      "label": "measured",
+      "outputs": [
+        0
+      ]
+    },
+    {
+      "inputs": [],
+      "label": "materialized",
+      "outputs": [
+        1
+      ]
+    },
+    {
+      "inputs": [],
+      "label": "batch",
+      "outputs": [
+        2
+      ]
+    },
+    {
+      "inputs": [],
+      "label": "spec:Ir/item",
+      "outputs": [
+        3
+      ]
+    },
+    {
+      "inputs": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "label": "recurrent",
+      "outputs": [
+        4
+      ]
+    },
+    {
+      "inputs": [],
+      "label": "spec:payload bytes",
+      "outputs": [
+        5
+      ]
+    },
+    {
+      "inputs": [
+        0,
+        1,
+        2,
+        5
+      ],
+      "label": "artifact",
+      "outputs": [
+        6
+      ]
+    },
+    {
+      "inputs": [],
+      "label": "spec:total Ir",
+      "outputs": [
+        7
+      ]
+    },
+    {
+      "inputs": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "label": "batch_total",
+      "outputs": [
+        8
+      ]
+    }
+  ]
+}

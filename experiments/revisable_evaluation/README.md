@@ -1,0 +1,24 @@
+# Revising an evaluation boundary, not just its candidate
+
+Replay of previously measured exact representations, following owner direction that processes/specifications/features/variables themselves must be revisable from evidence. Plan pinned at 3ce1c2f82fc241919367145304d7d748cfcbf30e. Input blobs and exact measured scope in PLAN.md. This is new **decision replay** over old observations, not a new timing/accuracy experiment or a production selector. No provider calls, external execution, live queue updates, or changes to scoring/guards.
+
+Four uniform frozen computations, three representations shared across all measurements, three different caller-proposed evaluation boundaries. Prediction digest equality is recorded evidence, not a fresh execution attestation. Source dev digest, exact executable and weight identities, both counted instruction repetitions, recorded metrics and all inter-record link hashes verified by replay. The two shared-weight forms deliberately tie on at-rest artifact bytes; this is neither an estimate of memory residency nor an excuse to arbitrarily pick one.
+
+| Task | Recurring instructions/item minimum | Weight payload minimum (bytes) | Full cyclic batch minimum (instructions) |
+|---|---|---|---|
+| Adult | original | shared or materialized (21,368) | original (9,451,199) |
+| Optdigits | original | shared or materialized (27,395) | original (11,546,325) |
+| Text | original | shared or materialized (148,719) | materialized (23,069,259) |
+| Anomaly | original | shared or materialized (9,918) | original (12,163,699) |
+
+Source: result.json plus exact_representation/{measured,materialized,batch}.json. All four prior optima from the recurring metric are disjoint from the new artifact byte minima; one is disjoint from the full-batch minimum. Reusing the recurring winner on the text batch loses 960,952 recorded instructions against materialized; the at-rest objective additionally admits the direct shared alternative, which loses 4,255,287 instructions there. These are retrospective measured-counter differences, not new physical runtime or energy savings. No statement about new tasks, data, workload distributions or other hardware. Three cases remain original under the batch objective. All ties retained.
+
+The scratch session captures source observations plus each distinct spec and invokes a different trusted callable, retaining the prior outputs unchanged. The local source/spec/decision lineage has nine retained states and nine events. Labels are caller assertions, not authenticated implementation identity. The exact replay uses only the three measured alternatives and deliberately shares strict evidence validation across the evaluations. It is not a closed system architecture, general-purpose runtime, evaluator registry or sandbox. The spec revisions and callables were proposed by GPT in advance; no autonomous discovery or generation of revised specifications is demonstrated. Generalizing to arbitrary revised specs, changing the evaluator implementation from measured feedback, and checking comparability without self-certification remain open work. Future changes should retain counterfactual branches and compare them against external requirements, not erase old outcomes or let a candidate redefine its own acceptance rule.
+
+Reproduce from repository root:
+    python -m unittest discover -s experiments/revisable_evaluation -t . -q
+    python -m experiments.revisable_evaluation.replay | cmp - experiments/revisable_evaluation/result.json
+
+Local seven test methods passed: independent direct enumeration over all 12 task/metric decisions, lineage, repeatability, scope mismatch, artifact identity mismatch, missing measurement, repetition disagreement, incorrect link, and stale spec/callable. Each of the five evidence corruption tests exercised all three evaluation callables. Invalid records were unpersisted scratch edits. First implementation run stopped on the input's actual 'optdigits' task identifier (not the README's shorthand 'digits'); corrected to literal recorded ID with no rule or input change. Generic discovery initially lacked the package marker; added it, then the displayed discovery command passed. Replay result SHA-256 553a9781ede40bf3d35604efefc81d6611a1edd96858eca762beebc2d6e90a8e.
+
+Independent reviewer (separate agent, local files): raw enumeration with exact rational recurrent costs, three pinned Git blob hashes and nested hashes, 24/24 dev repeat pairs and 12/12 batch repeat pairs, identities and all decisions agreed. Re-ran seven tests including 15 evidence-defect combinations and verified result byte-for-byte. No remaining blocker for this limited retrospective scope. Reviewer had a plan lookup error due to an incorrectly transcribed commit SHA; exact plan commit now verified through GitHub.
