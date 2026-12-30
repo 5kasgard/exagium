@@ -109735,7 +109735,7 @@
    "id": "K660",
    "title": "Rewrite rcp_learner.train() to reproduce the reference's rules exactly",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K654",
    "generated_at": "2026-12-30T09:32:41Z",
@@ -109845,6 +109845,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-30T11:02:41Z",
+     "worker": "drain-script-run52735850559",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.370; controls 0.995/0.003",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -109852,7 +109860,7 @@
    "id": "K661",
    "title": "Bring the full-size rediscover_cp train() under 60 seconds",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K654",
    "generated_at": "2026-12-30T09:32:41Z",
@@ -109911,6 +109919,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-30T11:02:41Z",
+     "worker": "drain-script-run52735850559",
+     "result": "closed by rule: rejected at the generator gate; last: derived decision: declared successful-closure prerequisite failed",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
