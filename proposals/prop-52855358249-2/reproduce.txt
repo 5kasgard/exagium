@@ -1,0 +1,12 @@
+FAILED: prop-52855358249-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 205, in <module>
+    main()
+  File "/w/train.py", line 158, in main
+    params, opt_state, _ = train_step(X_train_n[idx], y_train[idx], params, opt_state, lr, 1e-4)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 83, in train_step
+    mask = (h[:, i, :] == h_pool[:, :, None])    # (n, cout) bool
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: operands could not be broadcast together with shapes (64,8) (64,8,1) 
+

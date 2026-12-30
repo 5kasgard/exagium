@@ -1,0 +1,12 @@
+FAILED: prop-52855358249-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 168, in <module>
+    main()
+  File "/w/train.py", line 113, in main
+    Z = extract_features(X_raw)               # (n, 32) float64
+        ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 99, in extract_features
+    feat[:, col] = level_shift; col += 1
+    ~~~~^^^^^^^^
+IndexError: index 31 is out of bounds for axis 1 with size 31
+
