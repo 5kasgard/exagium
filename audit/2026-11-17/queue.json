@@ -109734,7 +109734,7 @@
    "id": "K660",
    "title": "Rewrite rcp_learner.train() to reproduce the reference's rules exactly",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K654",
    "generated_at": "2026-12-30T09:32:41Z",
@@ -109835,7 +109835,17 @@
     "code_change": 0.988
    },
    "work_types_key": "ba3e68a1dd72758b",
-   "work_types_at": "2026-12-30T09:32:53Z"
+   "work_types_at": "2026-12-30T09:32:53Z",
+   "runs": [
+    {
+     "at": "2026-12-30T10:35:16Z",
+     "worker": "generator-run52731475341",
+     "result": "decision model p=0.370; controls 0.995/0.003",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K661",
