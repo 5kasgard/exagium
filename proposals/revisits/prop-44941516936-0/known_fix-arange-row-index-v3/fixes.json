@@ -1,0 +1,13 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 93,
+  "col": 39,
+  "insert": "[:, None]",
+  "sha256_before": "2f5c176cfc59d65caa0afe1610d1ab45daa8b30dfc045addd15475dffeb36e68",
+  "sha256_after": "1f0c1d01289627803adb3edda222e5fcf5aee688bfe50f8f137e7b549a3ec6cf",
+  "before": "scores = b + np.sum(T1[np.arange(d), X.T], axis=0)",
+  "after": "scores = b + np.sum(T1[np.arange(d)[:, None], X.T], axis=0)"
+ }
+]

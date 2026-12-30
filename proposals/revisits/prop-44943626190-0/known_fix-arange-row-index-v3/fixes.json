@@ -1,0 +1,24 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 48,
+  "col": 39,
+  "insert": "[:, None]",
+  "sha256_before": "67e8885d66f60357d5b1309544600a2e2411d8db31e97d5ac2b2ff0f08455bb6",
+  "sha256_after": "4b3bb21fedccf061e455f413678abf82ba62ac72cf82989eaca2ce5c7b7e3387",
+  "before": "logit = w0 + W[np.arange(d), xb.T].sum(axis=0)  # (B,)",
+  "after": "logit = w0 + W[np.arange(d)[:, None], xb.T].sum(axis=0)  # (B,)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 91,
+  "col": 31,
+  "insert": "[:, None]",
+  "sha256_before": "4b3bb21fedccf061e455f413678abf82ba62ac72cf82989eaca2ce5c7b7e3387",
+  "sha256_after": "f9646ed2f08644b23938e1af36d6ea3775178548d88cd47d5774aa8bd0d8b48c",
+  "before": "logit = w0 + W[np.arange(d), X.T].sum(axis=0)",
+  "after": "logit = w0 + W[np.arange(d)[:, None], X.T].sum(axis=0)"
+ }
+]
