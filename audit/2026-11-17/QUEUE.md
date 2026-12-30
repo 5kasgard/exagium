@@ -176,10 +176,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
+| K674 | B3 | 1 | minor | high | fix | Score all candidates in one numpy pass per greedy step, keeping the reference's order and tie rule | Rewrite train(B, y, C, h) in rcp_learner.py so that it builds the candidate list in the same order as rcp_reference.candidates(nb, C), precomputes each candidate's boolean coverage over the rows of B as one numpy matrix, and at each greedy step computes every candidate's accuracy gain with one vectorised pass. Pick the first candidate with the maximum gain, as the reference does, and stop under the same condition. Copy B and y before any use so neither is written. Done when SameRules.test_small_tables, SameRules.test_two_bits_together and SameRules.test_inputs_unchanged pass in test_rcp_learner.py, which is unchanged. | queue K654; worker/split.py |
 | K676 | B3 |  | minor | medium | fix | pick: paid OpenRouter is refused unless reserved (test that fails before the fix) | In router/test_pick.py, add a test that calls main with a ledger in which openrouter (a paid pool) has no reserved calls and asks for a pick. It must assert that main exits 2 and prints no 'openrouter' pick, and that the same call with openrouter reserved in the ledger does return an openrouter pick. Run it on the current code; if the unreserved case returns an openrouter pick, change router/pick.py so that main refuses a paid pool without a reservation (exit 2, no pick printed), keeping the free-pool path unchanged. The test must pass after the change and all other tests in router/test_pick.py must still pass. | queue G4; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (77)
@@ -294,11 +295,10 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | R236 | B3 |  | minor | medium | test | What are published patterns for validating deterministic experiment outputs against fixed archive/merge/keep rules while safely handling missing fields and empt | Worker job (research): literature card for K581. Why: Published validation patterns will show how to recompute per-row verdicts, enforce known row categories, and return holds/fails/invalid without raising exceptions. | queue K581; queue P27 (generator) |
 | R241 | B3 |  | minor | medium | test | How do Python subprocess wrappers reliably measure wall-clock time, CPU user/system time, peak resident memory, and distinguish normal exit codes from terminati | Worker job (research): literature card for K598. Why: The results will establish accepted patterns for resource measurement and exit-code/signal reporting that run_outside.run_one must implement when wrapping run_one.py as a measured child process. | queue K598; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (2)
+## Escalated (a check failed; the next tier takes it) (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
-| K674 | B3 | 1 | minor | high | fix | Score all candidates in one numpy pass per greedy step, keeping the reference's order and tie rule | Rewrite train(B, y, C, h) in rcp_learner.py so that it builds the candidate list in the same order as rcp_reference.candidates(nb, C), precomputes each candidate's boolean coverage over the rows of B as one numpy matrix, and at each greedy step computes every candidate's accuracy gain with one vectorised pass. Pick the first candidate with the maximum gain, as the reference does, and stop under the same condition. Copy B and y before any use so neither is written. Done when SameRules.test_small_tables, SameRules.test_two_bits_together and SameRules.test_inputs_unchanged pass in test_rcp_learner.py, which is unchanged. | queue K654; worker/split.py |
 | K411 | B3 |  | minor | high | test | Run experiment tier_recheck_rule (K408) | Runs experiments/tier_recheck_rule.py once K410 lands; its own rule decides. | queue K410; experiments/README.md |
 
 ## Needs the owner (4)

@@ -112068,7 +112068,7 @@
    "id": "K674",
    "title": "Score all candidates in one numpy pass per greedy step, keeping the reference's order and tie rule",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "K654",
    "generated_at": "2026-12-30T15:15:02Z",
@@ -112265,6 +112265,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-30T16:23:58Z",
+     "worker": "tier-claude-haiku-5-5-run52790605814",
+     "result": "tier: one retry, told why: reviewer: reject: The new train() does not pre‑compute candidate coverage as a single numpy matrix and deviates from the required vectorised scoring approach",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
