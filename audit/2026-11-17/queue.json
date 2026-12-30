@@ -112801,7 +112801,7 @@
    "id": "K677",
    "title": "Outside compare: read the child's own run() self-report from its out dir (pure, no subprocess)",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-30T16:26:07Z",
@@ -113116,6 +113116,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff uses telemetry key names and a verdict.json filename that I cannot verify against run_one.py's Telemetry and main(), and it calls a helper _num that is not defined in the shown diff, so I can't confirm the code runs or matches the item's required key names."
+     ],
+     "at": "2026-12-30T20:50:45Z",
+     "worker": "tier-claude-haiku-5-5-run52837184463",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #1021 not merged: model verdict: reject; model: The diff uses telemetry key names and a verdict.json filename that I cannot verify against run_one.py's Telemetry and main(), and it calls a helper `_num` that is not defined in the shown diff, so I can't confirm the code runs or matches the item's required key names.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
