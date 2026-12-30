@@ -112565,6 +112565,39 @@
    },
    "work_types_key": "5a91708993add8fd",
    "work_types_at": "2026-12-30T16:12:15Z"
+  },
+  {
+   "id": "R256",
+   "title": "What established admission-control patterns deny access to paid shared resources unless a reservation or prepayment exists, while leaving free resources unrestr",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K676",
+   "generated_at": "2026-12-30T16:25:12Z",
+   "research": {
+    "question": "What established admission-control patterns deny access to paid shared resources unless a reservation or prepayment exists, while leaving free resources unrestricted?",
+    "queries": [
+     "paid resource reservation admission control pattern",
+     "prepaid API access refused without reservation",
+     "free versus paid pool selection routing logic",
+     "budget-aware model router paid free pools",
+     "admission control exit code unreserved paid service"
+    ]
+   },
+   "touches": [
+    "research/cards/R256.md"
+   ],
+   "refs": [
+    "queue K676",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K676. Why: It identifies published admission-control and prepaid-gating patterns that directly inform refusing unreserved paid-pool picks while keeping the free-pool path unchanged.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
