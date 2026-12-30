@@ -1,0 +1,9 @@
+FAILED: prop-52776145181-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 158, in <module>
+    main()
+  File "/w/train.py", line 77, in main
+    idx = X_bytes[:, len(enc_tables) - len([e for e in enc_tables if e[1]==256]) + (col // 256)]  # hacky, redo cleaner
+          ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: index 125 is out of bounds for axis 1 with size 64
+
