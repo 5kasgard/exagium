@@ -1,0 +1,12 @@
+FAILED: prop-52860059617-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 147, in <module>
+    main()
+  File "/w/train.py", line 102, in main
+    F[i] = compute_features(X_bytes[i])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 85, in compute_features
+    feats[20] = np.mean(z**4) - 3.0  # excess kurtosis
+    ~~~~~^^^^
+IndexError: index 20 is out of bounds for axis 0 with size 20
+
