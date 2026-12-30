@@ -112289,6 +112289,181 @@
    },
    "work_types_key": "1b32ec05a29f103e",
    "work_types_at": "2026-12-30T15:15:16Z"
+  },
+  {
+   "id": "K676",
+   "title": "pick: paid OpenRouter is refused unless reserved (test that fails before the fix)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G4",
+   "generated_at": "2026-12-30T16:03:35Z",
+   "formulation_inputs": {
+    "kind": "split-input-v1",
+    "run": "52786673349",
+    "parent": "G4",
+    "objective_sha256": "c726e8f1b7ba08390abe1415b204107b17a67ccfd9e5231efa53d8136bf06b9e",
+    "prompt_sha256": "9fca5399be4d5e15bca0a1ac2282380f4c868ef3739a9f8e8a291575dc9b4b3c",
+    "history": [
+     {
+      "item": "K284",
+      "line_sha256": "f8a8def10c51445547ad52fd02049bcfda2f246852bf6415ac329447eef22bcd",
+      "event": {
+       "item": "K284",
+       "ordinal": 1,
+       "sha256": "9ed17d0cc7d44af8f50d36c462237898c9e2e4eedad2129b1ed8e52d6b0a7ea3"
+      }
+     },
+     {
+      "item": "K285",
+      "line_sha256": "c6c3dc552020499b53d27fffc033cc1f3e9a75cfd59bf475937b5d37edb60f1d",
+      "event": {
+       "item": "K285",
+       "ordinal": 1,
+       "sha256": "ee76690780ae7adf35148f7fedfc4a2e11f30cafebd19c97c29c1e4aea5736e3"
+      }
+     },
+     {
+      "item": "K286",
+      "line_sha256": "6eff6e19a46f0ccd3ebc1b48cd8ddfd38260c999188595d02ea48e285f661987",
+      "event": {
+       "item": "K286",
+       "ordinal": 1,
+       "sha256": "ed5849fc2363703cc35a2f3b1aef02cbc95c02d9743ed4648fbebbedf669e913"
+      }
+     },
+     {
+      "item": "K293",
+      "line_sha256": "4decaff08e7ce93ea280d9d81405804d297b87c2e211d15a50a07653af2576c6",
+      "event": {
+       "item": "K293",
+       "ordinal": 1,
+       "sha256": "073a8a402aa7bef06e8dab342a39fb8c9f066c9759006246f0d4e49734393820"
+      }
+     },
+     {
+      "item": "K294",
+      "line_sha256": "c32ff952e87c842ba46e695512ecf2fff2d5612827d2a6ce765e4a983ce15dda",
+      "event": {
+       "item": "K294",
+       "ordinal": 1,
+       "sha256": "b956b2515fe5d21a13ac5c234d6d1e01538143a7dab640fb91a7c3781eacd802"
+      }
+     },
+     {
+      "item": "K295",
+      "line_sha256": "ab539fd96ae6a9ecc11b424f3d84e2c4b5c19ea9e8fcf3924c191ba0b17d437f",
+      "event": {
+       "item": "K295",
+       "ordinal": 1,
+       "sha256": "24aaaedc640b8a681aed95359ce026e70eb8b7736b70612cecbe997ddf72e57c"
+      }
+     },
+     {
+      "item": "K302",
+      "line_sha256": "4dffc2020d853fe80445220b0fe9703a5794b390b9573f127c17321fb3810981",
+      "event": {
+       "item": "K302",
+       "ordinal": 1,
+       "sha256": "3c67c62ba0d55cf81bfaf085ad7c7209340df957b193f0c194a3a4813d7e030d"
+      }
+     },
+     {
+      "item": "K416",
+      "line_sha256": "6c23aae30dab10e1b416fd401b8c707342c873fd0e42e7fab357f993775bb7bc",
+      "event": {
+       "item": "K416",
+       "ordinal": 1,
+       "sha256": "d22ce5462fc35e08a182c3a06bd29c5565ef99bec895ab89398b590fabcd91c2"
+      }
+     }
+    ],
+    "artifacts": [
+     {
+      "path": "router/test_pick.py",
+      "commit": "06edd8b0b4740ff2b5750227d5c4f263a8f4ce46",
+      "blob": "e2537420636e186d2eed8eaaf1346c78cdcdf706",
+      "view": "python-ast"
+     },
+     {
+      "path": "router/pick.py",
+      "commit": "06edd8b0b4740ff2b5750227d5c4f263a8f4ce46",
+      "blob": "709e964fdfefd1f8bbc8813de8cc9616332f919f",
+      "view": "python-ast"
+     },
+     {
+      "path": "runner/results/2026-12-24-who-knows-first/pick.py",
+      "commit": "06edd8b0b4740ff2b5750227d5c4f263a8f4ce46",
+      "blob": "32c00fe8d1012b4607ced601b79e2cfb59c27520",
+      "view": "python-ast"
+     },
+     {
+      "path": "router/review.py",
+      "commit": "06edd8b0b4740ff2b5750227d5c4f263a8f4ce46",
+      "blob": "82eca247356d9141d00ee28bc51dcd86311b5e9a",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/test_worker.py",
+      "commit": "06edd8b0b4740ff2b5750227d5c4f263a8f4ce46",
+      "blob": "ae4a2356559b609fe3c47df23410d70922add1a6",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/tier.py",
+      "commit": "06edd8b0b4740ff2b5750227d5c4f263a8f4ce46",
+      "blob": "b82a9a03f5e41b2edd65f9ff0b8db305fdca38f6",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/change_facts.py",
+      "commit": "06edd8b0b4740ff2b5750227d5c4f263a8f4ce46",
+      "blob": "5c46c313b1f3cb96e62cb72422be6045be8db139",
+      "view": "python-ast"
+     },
+     {
+      "path": "router/test_router.py",
+      "commit": "06edd8b0b4740ff2b5750227d5c4f263a8f4ce46",
+      "blob": "406a3ff13199938d335ac4e9895baf9f2fa8c481",
+      "view": "python-ast"
+     }
+    ],
+    "at_enqueue": {
+     "exposed_objective_matches": true,
+     "history_without_event": [],
+     "unresolved_history": [],
+     "history_changed": [],
+     "new_history_items": [],
+     "history_order_matches": true
+    }
+   },
+   "code": {
+    "files": [
+     "router/pick.py"
+    ],
+    "test": "router/test_pick.py",
+    "context": [
+     "router/engines.py",
+     "router/review.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "router/pick.py",
+    "router/test_pick.py"
+   ],
+   "next": "In router/test_pick.py, add a test that calls main with a ledger in which openrouter (a paid pool) has no reserved calls and asks for a pick. It must assert that main exits 2 and prints no 'openrouter' pick, and that the same call with openrouter reserved in the ledger does return an openrouter pick. Run it on the current code; if the unreserved case returns an openrouter pick, change router/pick.py so that main refuses a paid pool without a reservation (exit 2, no pick printed), keeping the free-pool path unchanged. The test must pass after the change and all other tests in router/test_pick.py must still pass.",
+   "refs": [
+    "queue G4",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
