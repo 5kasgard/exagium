@@ -103987,7 +103987,7 @@
    "id": "K638",
    "title": "Experiment: list which of the P9 process metrics the digest does not yet compute",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-30T00:11:41Z",
@@ -104287,6 +104287,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52643561816",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52643561816",
+     "edits": 0,
+     "kind": "no_edits",
+     "why": [
+      "experiments/test_experiments.py: 'old' occurs 0 times (must be exactly once)",
+      "experiments/test_experiments.py: name 'metric_coverage' is used (line 14) but never imported or defined"
+     ],
+     "worker": "worker-52643561816",
+     "at": "2026-12-30T00:23:57Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -104295,10 +104312,7 @@
     "code_change": 0.459
    },
    "work_types_key": "92c37c5f9b554b2a",
-   "work_types_at": "2026-12-30T00:11:57Z",
-   "claimed_by": "worker-52643561816",
-   "claimed_at": "2026-12-30T00:13:18Z",
-   "lease_until": "2026-12-30T02:13:18Z"
+   "work_types_at": "2026-12-30T00:11:57Z"
   },
   {
    "id": "K639",
