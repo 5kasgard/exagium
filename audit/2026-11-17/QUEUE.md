@@ -178,9 +178,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (0)
+## Can run now (1)
 
-No open item has a job a worker can claim.
+| id | batch | unlocks | severity | value | kind | title | next | refs |
+|---|---|---|---|---|---|---|---|---|
+| K688 | B3 |  | minor | high | fix | Make train() in experiments/rediscover_cp/rcp_learner.py fast, with exactly the reference's rules (free models only) | Change train() in experiments/rediscover_cp/rcp_learner.py so that it returns exactly the rules that rcp_reference.train() returns for the same inputs (same rules, same order, same choice between equal candidates; rcp_reference.py, read only, says what a rule means and how that choice is made), and so that the full-size case in experiments/rediscover_cp/test_rcp_learner.py (3,800 rows, 256 input bits, 10 classes, 32 rules) finishes within 60 seconds. The current train() is the reference search itself and takes hours at that size. Never write into B or y. Done when experiments/rediscover_cp/test_rcp_learner.py passes as it is; rcp_reference.py, rcp_tables.py and test_rcp_learner.py stay unchanged. | experiments/rediscover_cp/rcp_reference.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (77)
 

@@ -114549,6 +114549,40 @@
      "to": "done"
     }
    ]
+  },
+  {
+   "id": "K688",
+   "title": "Make train() in experiments/rediscover_cp/rcp_learner.py fast, with exactly the reference's rules (free models only)",
+   "kind": "fix",
+   "status": "open",
+   "origin": "follow-up",
+   "code": {
+    "files": [
+     "experiments/rediscover_cp/rcp_learner.py"
+    ],
+    "test": "experiments/rediscover_cp/test_rcp_learner.py",
+    "context": [
+     "experiments/rediscover_cp/rcp_reference.py",
+     "experiments/rediscover_cp/rcp_tables.py"
+    ],
+    "lane": "owner",
+    "free_only": true
+   },
+   "touches": [
+    "experiments/rediscover_cp/rcp_learner.py",
+    "experiments/rediscover_cp/test_rcp_learner.py"
+   ],
+   "next": "Change train() in experiments/rediscover_cp/rcp_learner.py so that it returns exactly the rules that rcp_reference.train() returns for the same inputs (same rules, same order, same choice between equal candidates; rcp_reference.py, read only, says what a rule means and how that choice is made), and so that the full-size case in experiments/rediscover_cp/test_rcp_learner.py (3,800 rows, 256 input bits, 10 classes, 32 rules) finishes within 60 seconds. The current train() is the reference search itself and takes hours at that size. Never write into B or y. Done when experiments/rediscover_cp/test_rcp_learner.py passes as it is; rcp_reference.py, rcp_tables.py and test_rcp_learner.py stay unchanged.",
+   "refs": [
+    "experiments/rediscover_cp/rcp_reference.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "filed_at": "2026-12-30T23:09:22Z",
+   "batch": "B3"
   }
  ],
  "batches": [
