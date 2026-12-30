@@ -1,0 +1,9 @@
+FAILED: prop-44992142923-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 171, in <module>
+    main()
+  File "/w/train.py", line 99, in main
+    g_flat_3d = g_flat.reshape(B, d, E)               # (B, d, E)
+                               ^
+NameError: name 'B' is not defined
+

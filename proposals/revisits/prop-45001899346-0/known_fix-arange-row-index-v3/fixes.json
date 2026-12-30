@@ -1,0 +1,68 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 50,
+  "col": 53,
+  "insert": "[:, None]",
+  "sha256_before": "9afb912bba5346f4a0f336e89003fcf5d8c891e6024010ebb56c497c74431098",
+  "sha256_after": "4ed5c72cc09fcfc25ec2605ac7215af5169d3e5f4fea676dbf9dd9c74edea281",
+  "before": "linear = bias[0] + np.sum(W1[np.arange(d), xb.T], axis=0)  # (bs,)",
+  "after": "linear = bias[0] + np.sum(W1[np.arange(d)[:, None], xb.T], axis=0)  # (bs,)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 51,
+  "col": 45,
+  "insert": "[:, None]",
+  "sha256_before": "4ed5c72cc09fcfc25ec2605ac7215af5169d3e5f4fea676dbf9dd9c74edea281",
+  "sha256_after": "89870d8e667aabf98bfc92066d6e23f67f7adf8d619b03b2712b187658421263",
+  "before": "sum_emb = np.sum(Emb[np.arange(d), xb.T], axis=0)          # (bs, E)",
+  "after": "sum_emb = np.sum(Emb[np.arange(d)[:, None], xb.T], axis=0)          # (bs, E)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 52,
+  "col": 48,
+  "insert": "[:, None]",
+  "sha256_before": "89870d8e667aabf98bfc92066d6e23f67f7adf8d619b03b2712b187658421263",
+  "sha256_after": "27d52f83861d3b5e05a7b26517680c82377bc3b81b1d8f2c538027f9b7814120",
+  "before": "sum_emb_sq = np.sum(Emb[np.arange(d), xb.T] ** 2, axis=0)  # (bs, E)",
+  "after": "sum_emb_sq = np.sum(Emb[np.arange(d)[:, None], xb.T] ** 2, axis=0)  # (bs, E)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 100,
+  "col": 45,
+  "insert": "[:, None]",
+  "sha256_before": "27d52f83861d3b5e05a7b26517680c82377bc3b81b1d8f2c538027f9b7814120",
+  "sha256_after": "6caa2c42cd1e4f5051b564d6be06cfd480e04bbe8dc8ab6f844c48bf17c4bbb7",
+  "before": "linear = bias[0] + np.sum(W1[np.arange(d), X.T], axis=0)",
+  "after": "linear = bias[0] + np.sum(W1[np.arange(d)[:, None], X.T], axis=0)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 101,
+  "col": 37,
+  "insert": "[:, None]",
+  "sha256_before": "6caa2c42cd1e4f5051b564d6be06cfd480e04bbe8dc8ab6f844c48bf17c4bbb7",
+  "sha256_after": "3b8609d854e092184026301c88c50fa0181f85bb92c2ba6b0e645e8ef8cdb061",
+  "before": "sum_emb = np.sum(Emb[np.arange(d), X.T], axis=0)",
+  "after": "sum_emb = np.sum(Emb[np.arange(d)[:, None], X.T], axis=0)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 102,
+  "col": 40,
+  "insert": "[:, None]",
+  "sha256_before": "3b8609d854e092184026301c88c50fa0181f85bb92c2ba6b0e645e8ef8cdb061",
+  "sha256_after": "8abf15b4c80c16a7f45713dc53a0533e33a6cec162b23aa69a35cbc483e8a7fd",
+  "before": "sum_emb_sq = np.sum(Emb[np.arange(d), X.T] ** 2, axis=0)",
+  "after": "sum_emb_sq = np.sum(Emb[np.arange(d)[:, None], X.T] ** 2, axis=0)"
+ }
+]

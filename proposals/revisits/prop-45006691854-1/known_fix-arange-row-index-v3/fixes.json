@@ -1,0 +1,13 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 35,
+  "col": 33,
+  "insert": "[:, None]",
+  "sha256_before": "4d330e9e6a93b12d05699f605151aaa336da296a949aa31ef17b61c98c669e77",
+  "sha256_after": "a7da9b7509ad9f4b325a9ab1df3e7efaa2f99d6345d52864fea1f52672073c96",
+  "before": "Z = scaled_table[np.arange(d), X.T].T  # (n, d)",
+  "after": "Z = scaled_table[np.arange(d)[:, None], X.T].T  # (n, d)"
+ }
+]
