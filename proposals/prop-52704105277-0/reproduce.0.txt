@@ -1,0 +1,12 @@
+FAILED: prop-52704105277-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 130, in <module>
+    main()
+  File "/w/train.py", line 104, in main
+    logits, feat, conv_out, x_norm = forward(bx)
+                                     ^^^^^^^^^^^
+  File "/w/train.py", line 49, in forward
+    x_norm = norm_table[np.arange(d), batch_x.T].T  # (B, d)
+             ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (64,) (64,32) 
+
