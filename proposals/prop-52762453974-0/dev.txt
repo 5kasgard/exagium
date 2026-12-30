@@ -1,0 +1,11 @@
+FAILED: prop-52762453974-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 220, in <module>
+    main()
+  File "/w/train.py", line 182, in main
+    grad_pool = pool_backward(grad_max, grad_avg, relu_out)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 73, in pool_backward
+    grad_x[np.arange(N), max_idx[:, f], f] += grad_max[:, f]
+ValueError: operands could not be broadcast together with shapes (64,) (96,) (64,) 
+
