@@ -1807,6 +1807,43 @@ class Recover(unittest.TestCase):
         self.assertIn('"prop-6-0"', open(os.path.join(root, "proposals", "recovery-log.jsonl")).read())
 
 
+class PacketPilotRecord(unittest.TestCase):
+    """K667: a real (non-dry) run writes one record per scored proposal to <pilot_dir>/<run_id>.json, with exactly the
+    keys experiments/packet_pilot.run() parses, and the suite leaves runner/results/packet-pilot unchanged."""
+    def test_written_file_parses_with_packet_pilot(self):
+        root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        sys.path.insert(0, os.path.join(root, "experiments"))
+        import packet_pilot
+        import propose
+        pilot = tempfile.mkdtemp()
+        pf = os.path.join(pilot, "packet.json")
+        open(pf, "w").write("{}")
+        real = propose.engines.compat_call
+        propose.engines.compat_call = lambda *a, **k: {"ok": True, "status": 200, "text": GOOD, "finish": "stop"}
+        run_dir = tempfile.mkdtemp()
+        repo_pilot = os.path.join(root, "runner", "results", "packet-pilot")
+        before = sorted(os.listdir(repo_pilot)) if os.path.isdir(repo_pilot) else None
+        old = os.environ.get("RUN")
+        os.environ["RUN"] = "test-667"
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                propose.main([run_dir, "1", "0", "--arm", "packet", "--packet", pf, "--pilot-dir", pilot])
+        finally:
+            propose.engines.compat_call = real
+            if old is None:
+                del os.environ["RUN"]
+            else:
+                os.environ["RUN"] = old
+        recs = json.load(open(os.path.join(pilot, "test-667.json")))
+        self.assertIsInstance(recs, list)
+        self.assertEqual(set(recs[0]), {"arm", "valid", "calls", "correct"})
+        self.assertEqual(recs[0]["arm"], "packet")
+        self.assertTrue(recs[0]["valid"])
+        self.assertIsNone(packet_pilot.row_problem(recs[0]))
+        self.assertEqual(recs[0]["calls"], recs[0]["correct"])
+        self.assertEqual(sorted(os.listdir(repo_pilot)) if os.path.isdir(repo_pilot) else None, before)
+
+
 class NotScoredKeepsTheArm(unittest.TestCase):
     """GPT review of #699 (2026-12-23): when no score comes back, the record job's fallback wrote a result with no task and no
     arm, so a proposal the coin assigned dropped out of the trial without trace. It now reads them from replies/<k>."""

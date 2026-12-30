@@ -295,6 +295,11 @@ def main(argv=None):
         if bad or len(chosen) != n:
             sys.exit(f"--tasks must name {n} arms from runner/proposals/arms.py (bad: {bad})")
     began, order = time.monotonic(), list(MODELS)   # a model that gave no answer goes to the back
+    # K667: one packet-pilot JSON per run (experiments/packet_pilot.run reads a list of records from each *.json).
+    # pilot_dir defaults to runner/results/packet-pilot and can be passed with --pilot-dir; only a real (non-dry)
+    # run writes, so dry runs and --assign-only leave the directory alone.
+    pilot_dir = flag(rest, "--pilot-dir") or os.path.join(ROOT, "runner", "results", "packet-pilot")
+    run_id = os.environ.get("RUN") or "local"
     # every slot is assigned and written before the first call (GPT review #237, 2026-12-25): a batch that stops part way
     # still records the task and the arm of each slot it never reached, so the trial counts them as assigned and lost
     prompts = []
@@ -360,6 +365,21 @@ def main(argv=None):
             f.write(reply or f"(no reply: status {r.get('status')}: {r.get('error')})")
         with open(os.path.join(d, "finish"), "w") as f:
             f.write(str(r.get("finish") or ""))
+        if not dry:   # a dry run makes no calls, so it writes no pilot record
+            os.makedirs(pilot_dir, exist_ok=True)
+            pp = os.path.join(pilot_dir, run_id + ".json")
+            recs = []
+            if os.path.exists(pp):
+                try:
+                    recs = json.load(open(pp))
+                except (OSError, ValueError):
+                    recs = []
+            if not isinstance(recs, list):
+                recs = []
+            ok = bool(reply) and not reply.strip().startswith("(no reply:")
+            recs.append({"arm": arm, "valid": ok, "calls": int(res["calls"]), "correct": int(res["calls"]) if ok else 0})
+            with open(pp, "w") as f:
+                json.dump(recs, f)
         print(f"proposal {k}: task {task}, arm {shown}, call ok {r.get('ok')}, status {r.get('status')}, finish {r.get('finish')}")
 
 
