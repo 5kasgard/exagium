@@ -114449,6 +114449,32 @@
      "to": "done"
     }
    ]
+  },
+  {
+   "id": "K687",
+   "title": "Run experiment splitter_type_predicate_replay: would admitting type-refused goals with a landed child reach real splitter runs? (GPT #367)",
+   "kind": "test",
+   "status": "open",
+   "origin": "follow-up",
+   "filed_at": "2026-12-30T22:23:18Z",
+   "experiment": {
+    "name": "splitter_type_predicate_replay"
+   },
+   "touches": [
+    "router-runs:experiments/splitter_type_predicate_replay/"
+   ],
+   "next": "Runs experiments/splitter_type_predicate_replay.py (merged in #1033); its own rule decides. Holding only shows the predicate reaches real calls, not that it picks better goals; a live change to split.py is keyed code and paid calls: owner decision.",
+   "refs": [
+    "PR #1033",
+    "Forge Mail #367",
+    "K686",
+    "K682"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": []
   }
  ],
  "batches": [
