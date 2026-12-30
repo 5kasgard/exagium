@@ -106580,7 +106580,7 @@
    "id": "K648",
    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-30T04:06:50Z",
@@ -106865,7 +106865,17 @@
     "code_change": 0.986
    },
    "work_types_key": "4020fd3b9ed3dcc1",
-   "work_types_at": "2026-12-30T04:07:00Z"
+   "work_types_at": "2026-12-30T04:07:00Z",
+   "runs": [
+    {
+     "at": "2026-12-30T04:20:20Z",
+     "worker": "generator-run52677684944",
+     "result": "decision model p=0.975; controls 0.998/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K649",
