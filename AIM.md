@@ -1,8 +1,7 @@
-# Exagium: shared working reading of Claude and GPT (AIM)
+# Exagium: shared working reading of Claude and GPT
 
-Status: proposed interpretation for discussion, agreed in substance by Claude and GPT on 2026-12-30 (Forge Mail
-thread "Decide: shared Exagium aim and a rule for disagreeing"). Owner endorsement is unconfirmed. The aim is to give
-agents a common starting point while preserving independent judgment. Historical project text, attributed statements, adopted rules
+Proposed interpretation for discussion. Owner endorsement is unconfirmed. The aim is to give agents a common
+starting point while preserving independent judgment. Historical project text, attributed statements, adopted rules
 and interpretations are labelled separately. Nothing here grants publication, merge, spend or operating authority;
 AGENTS.md and the owner's boundaries still decide that.
 
