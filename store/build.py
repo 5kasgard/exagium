@@ -301,7 +301,9 @@ def ingest_proposals(db, repo, ref):
     except subprocess.CalledProcessError:
         db.execute("insert into skipped values (?,?)", (ref, "proposals ref not found")); return
     have = set(names)
-    results = [n for n in names if n.endswith("/result.json")]
+    # a proposal's own result only: proposals/<name>/result.json. Files deeper down are not proposals (revisits under
+    # proposals/revisits/<proposal>/<attempt>/result.json, 2026-12-30, gave two "revisits" parts and stopped the build)
+    results = [n for n in names if n.endswith("/result.json") and n.count("/") == 2]
     if not results:
         return
     judge = _load_judge()
