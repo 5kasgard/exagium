@@ -1,0 +1,6 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-52861663389-2/infer.c does not compile in the jail:
+/w/infer.c: In function 'main':
+/w/infer.c:105:24: error: variable-sized object may not be initialized except with an empty initializer
+  105 |         float raw[F] = {mean, std, xmin, xmax, mad1, mxd1, mad2, mxd2, (float)zc, acf1, acf2, acf4};
+      |                        ^
+
