@@ -33,7 +33,8 @@ records and the ledger are). Delete it and rebuild: nothing is lost.
   match its `n`), unlabelled, or names another task or split is debt with that reason, never stored under the record's
   task. Per-item scores recovered later by a replay (P44, `runner/proposals/recover.py`, `.github/workflows/recover.yml`)
   carry a `recovery.json`. Verified means: the replay's output stream hashes to the original run's own counter record on
-  every round, every other counter record and its weights and input digests come back equal, and every score follows
+  every round, the proposal's other own records and their weights and input digests come back equal (baselines' records
+  are reported, not required), and every score follows
   from its output and a dev key built in the record job whose sha256 is the one main's task card pins. The stored bytes
   are built there from verified values only (computed scores, re-packed outputs, the original summary and run), never
   taken from the replay. The original run and its commit come from the plan; software versions and timings are as the

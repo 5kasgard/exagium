@@ -1657,6 +1657,18 @@ class Recover(unittest.TestCase):
         rec2, pb2 = self.pair("ok2", peritem=json.dumps(own).encode())
         self.assertEqual((rec2["status"], pb2), ("verified", pb))
 
+    def test_a_baseline_that_comes_out_differently_does_not_decide(self):
+        """2026-12-30, text batch: 41 of 44 refusals were only the label-linear baseline's records differing; the
+        proposal's own outputs and weights were equal. Its scores are recovered, and the baselines are reported."""
+        other = dict(self.records(), **{"majority-n2-bbbb.json": self.rec(self.h(self.stream([b"1", b"1"])))})
+        rec, pb = self.pair("baseline", replay_recs=other)
+        self.assertEqual(rec["status"], "verified", rec["reason"])
+        self.assertEqual(rec["other_records"], {"equal": [], "differ": ["majority-n2"], "missing": []})
+        gone = {k: v for k, v in self.records().items() if k.startswith(self.NAME)}
+        rec2, pb2 = self.pair("nobaseline", replay_recs=gone)
+        self.assertEqual((rec2["status"], rec2["other_records"]["missing"]), ("verified", ["majority-n2"]))
+        self.assertEqual(pb, pb2)
+
     def test_anything_short_of_that_is_not_written(self):
         base = {k: v for k, v in self.records().items() if not k.startswith("prop-")}
         swapped = json.dumps({"task": "optdigits", "split": "dev", "n": 2, "score_bits": "Ag=="}).encode()
@@ -1665,7 +1677,7 @@ class Recover(unittest.TestCase):
                 f"{self.NAME}-n2-aaaa.json": dict(self.records()[f"{self.NAME}-n2-aaaa.json"],
                                                   reps=[{"stdout_sha256": self.h(x)} for x in "abc"])})),
             "weights differ": dict(replay_recs=self.records(weights="zz")),
-            "a record is missing": dict(replay_recs={k: v for k, v in self.records().items() if k.startswith("prop-")}),
+            "an own record is missing": dict(replay_recs={k: v for k, v in self.records().items() if "-n0-" not in k}),
             "summary differs": dict(replay_res=dict(self.res, se=0.2)),
             "another split": dict(dev=self.dev(split="test")),
             "another task": dict(dev=self.dev(task="text")),
