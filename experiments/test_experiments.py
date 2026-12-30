@@ -1457,6 +1457,7 @@ if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 from experiments.test_model_drift import TestDriftMonitor, TestRuleAndReplay  # noqa: E402
 from experiments.test_run_telemetry import RunTelemetry  # noqa: E402
+from experiments.rediscover_cp.test_rcp_learner import SameRules as RediscoverSameRules, Fast as RediscoverFast  # noqa: E402, F401  rediscovery test (PLAN.md there); Fast runs only as its own file
 from runner.test_framework_lane import (  # noqa: E402
     CandidateDetection,
     ExperimentRuleTests,
