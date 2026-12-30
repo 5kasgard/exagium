@@ -106477,7 +106477,7 @@
    "id": "K647",
    "title": "Canary 3: main grades E1-E5 by content lookup (line_for), not the LINES table",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-30T04:06:50Z",
@@ -106730,6 +106730,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff deletes LINES without showing that nothing else imports it, and it relies on line_for matching case-insensitively ('nim pool' against 'NIM pool', '1. introduction' against '1. Introduction'), which the diff does not show or verify, so the tests passing is unconfirmed."
+     ],
+     "at": "2026-12-30T05:50:31Z",
+     "worker": "tier-claude-haiku-5-5-run52689649317",
+     "result": "tier (claude-haiku-5-5): PR #997 not merged: files a person merges, or not the item's own: worker/grade_canary3.py, worker/test_worker.py; model verdict: reject; model: The diff deletes LINES without showing that nothing else imports it, and it relies on line_for matching case-insensitively ('nim pool' against 'NIM pool', '1. introduction' against '1. Introduction'), which the diff does not show or verify, so the tests passing is unconfirmed.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ]
   },
