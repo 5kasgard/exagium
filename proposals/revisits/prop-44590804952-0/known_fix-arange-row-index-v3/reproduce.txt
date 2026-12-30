@@ -1,0 +1,9 @@
+FAILED: prop-44590804952-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 172, in <module>
+    main()
+  File "/w/train.py", line 103, in main
+    d_lat = d_logit[:, None, None] * (s_f[:, None, :] - z) * feat_val_batch[:, :, None]  # (B, d, K)
+                                      ~~~~~~~~~~~~~~~~^~~
+ValueError: operands could not be broadcast together with shapes (64,1,4) (64,) 
+

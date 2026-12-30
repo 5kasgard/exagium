@@ -1,0 +1,46 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 59,
+  "col": 31,
+  "insert": "[:, None]",
+  "sha256_before": "5e8ade410f2e0a21584c5d3d6810ed036ce9f01fc1ca09e3606b16f684bddb95",
+  "sha256_after": "1dbcff0b170b5c574ca9b131484f0338c6f14d3007a6d01d042c3598078ee470",
+  "before": "x = embeddings[np.arange(d), tokens.T].transpose(1, 0, 2)  # (n, d, D)",
+  "after": "x = embeddings[np.arange(d)[:, None], tokens.T].transpose(1, 0, 2)  # (n, d, D)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 103,
+  "col": 35,
+  "insert": "[:, None]",
+  "sha256_before": "1dbcff0b170b5c574ca9b131484f0338c6f14d3007a6d01d042c3598078ee470",
+  "sha256_after": "8ca6d4a9c4a0f3fe48f7a9e073c81540cb863785abc3d9e15bbcb64afd33276c",
+  "before": "x = embeddings[np.arange(d), tokens.T].transpose(1, 0, 2).reshape(n, d * D)",
+  "after": "x = embeddings[np.arange(d)[:, None], tokens.T].transpose(1, 0, 2).reshape(n, d * D)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 86,
+  "col": 40,
+  "insert": "[:, None]",
+  "sha256_before": "8ca6d4a9c4a0f3fe48f7a9e073c81540cb863785abc3d9e15bbcb64afd33276c",
+  "sha256_after": "4d7fde8d8d3ab3bd8b64c8eb19d9c78b980cd63c34e0d96163c82b34f8258dd7",
+  "before": "h_pre = (embeddings[np.arange(d), tokens.T].transpose(1, 0, 2).reshape(n, d * D) @ W1 + b1)",
+  "after": "h_pre = (embeddings[np.arange(d)[:, None], tokens.T].transpose(1, 0, 2).reshape(n, d * D) @ W1 + b1)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 93,
+  "col": 35,
+  "insert": "[:, None]",
+  "sha256_before": "4d7fde8d8d3ab3bd8b64c8eb19d9c78b980cd63c34e0d96163c82b34f8258dd7",
+  "sha256_after": "281b8666cb56147e38880709bab35a09a413c57ae5e2c8113e178c2794bc6b52",
+  "before": "x = embeddings[np.arange(d), tokens.T].transpose(1, 0, 2).reshape(n, d * D)",
+  "after": "x = embeddings[np.arange(d)[:, None], tokens.T].transpose(1, 0, 2).reshape(n, d * D)"
+ }
+]

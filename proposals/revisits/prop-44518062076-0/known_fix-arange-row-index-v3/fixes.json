@@ -1,0 +1,24 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 49,
+  "col": 27,
+  "insert": "[:, None]",
+  "sha256_before": "c2ae94b171f8d521fff2b5cec304ea40fba2c20c3de182e0bf5ffc9afef43b52",
+  "sha256_after": "8f875bf0d5792cb2b9405f016fb84198ce2bc5babc275b5213e737f138500f65",
+  "before": "Z_tr = enc[np.arange(d), X_tr.T].T  # (n_tr, d)",
+  "after": "Z_tr = enc[np.arange(d)[:, None], X_tr.T].T  # (n_tr, d)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 50,
+  "col": 28,
+  "insert": "[:, None]",
+  "sha256_before": "8f875bf0d5792cb2b9405f016fb84198ce2bc5babc275b5213e737f138500f65",
+  "sha256_after": "aa0531e494ed256bf05adfd9c066c649e171e4c143296d52098dcc84c1297efc",
+  "before": "Z_val = enc[np.arange(d), X_val.T].T  # (n_val, d)",
+  "after": "Z_val = enc[np.arange(d)[:, None], X_val.T].T  # (n_val, d)"
+ }
+]

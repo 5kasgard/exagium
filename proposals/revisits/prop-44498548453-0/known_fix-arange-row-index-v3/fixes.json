@@ -1,0 +1,24 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 51,
+  "col": 48,
+  "insert": "[:, None]",
+  "sha256_before": "9ee3997ca9fdd93984954c8f7cb18a6c4136dc96f0aeb36863f5e4a0945626d1",
+  "sha256_after": "3b543618ff51b531c015c37325484b0e329d830249c1cc684689664abd94f7eb",
+  "before": "lin = w0 + np.sum(W_lin[np.arange(d), xb.T], axis=0)  # (B,)",
+  "after": "lin = w0 + np.sum(W_lin[np.arange(d)[:, None], xb.T], axis=0)  # (B,)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 54,
+  "col": 34,
+  "insert": "[:, None]",
+  "sha256_before": "3b543618ff51b531c015c37325484b0e329d830249c1cc684689664abd94f7eb",
+  "sha256_after": "7fe04c375002cd6b2784763e5f44bb41913b00b10ae19d8cbe405d7b7e9b8fb1",
+  "before": "V_sel = V[np.arange(d), xb.T]          # (d, B, K)",
+  "after": "V_sel = V[np.arange(d)[:, None], xb.T]          # (d, B, K)"
+ }
+]

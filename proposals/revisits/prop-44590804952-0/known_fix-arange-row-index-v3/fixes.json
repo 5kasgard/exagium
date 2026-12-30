@@ -1,0 +1,24 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 76,
+  "col": 50,
+  "insert": "[:, None]",
+  "sha256_before": "621d9defcdd06e76d77e18c925ca91026d28500af1d5641ff262d3e604ada4d7",
+  "sha256_after": "51e9ff53da78d32b7eccf47177563d756e579fb3f93444c3aeaf94a6382dbee9",
+  "before": "feat_idx_batch = feat_idx[np.arange(d), xb.T].T",
+  "after": "feat_idx_batch = feat_idx[np.arange(d)[:, None], xb.T].T"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 77,
+  "col": 50,
+  "insert": "[:, None]",
+  "sha256_before": "51e9ff53da78d32b7eccf47177563d756e579fb3f93444c3aeaf94a6382dbee9",
+  "sha256_after": "bcfb8a31b35310f4da761a46be552f6cda299f4653e3fb281adbf8aa9adaa700",
+  "before": "feat_val_batch = feat_val[np.arange(d), xb.T].T",
+  "after": "feat_val_batch = feat_val[np.arange(d)[:, None], xb.T].T"
+ }
+]

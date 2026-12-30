@@ -1,0 +1,9 @@
+FAILED: prop-44518062076-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 180, in <module>
+    main()
+  File "/w/train.py", line 114, in main
+    dU = I.T @ g + L2 * U
+         ~~~~~~~~^~~~~~~~
+ValueError: operands could not be broadcast together with shapes (8,10) (10,8) 
+

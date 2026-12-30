@@ -1,0 +1,35 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 78,
+  "col": 44,
+  "insert": "[:, None]",
+  "sha256_before": "6683cc1ba10dbb1ac59c257d369077f0b2749d99ff92af22baf3a38eef3e2e81",
+  "sha256_after": "8a8e699ad39d95ed55210e99ca71ca7b8bbdb3c20a1217682abd68be296a014c",
+  "before": "lin = w0 + np.sum(w[np.arange(d), xb.T], axis=0)  # (b,)",
+  "after": "lin = w0 + np.sum(w[np.arange(d)[:, None], xb.T], axis=0)  # (b,)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 37,
+  "col": 36,
+  "insert": "[:, None]",
+  "sha256_before": "8a8e699ad39d95ed55210e99ca71ca7b8bbdb3c20a1217682abd68be296a014c",
+  "sha256_after": "8a24e5af11fd37f93b2df90b3673fff75a8889a78326c1359e43310096af7419",
+  "before": "lin = w0 + np.sum(w[np.arange(d), X.T], axis=0)  # (n,)",
+  "after": "lin = w0 + np.sum(w[np.arange(d)[:, None], X.T], axis=0)  # (n,)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 40,
+  "col": 31,
+  "insert": "[:, None]",
+  "sha256_before": "8a24e5af11fd37f93b2df90b3673fff75a8889a78326c1359e43310096af7419",
+  "sha256_after": "11e42a81ddad90b88efe15d1f86d802c980cf9e881a76dd581a07a267e25ffcf",
+  "before": "v_gathered = v[np.arange(d), X.T]  # (d,n,k) after transpose? Let's do carefully",
+  "after": "v_gathered = v[np.arange(d)[:, None], X.T]  # (d,n,k) after transpose? Let's do carefully"
+ }
+]
