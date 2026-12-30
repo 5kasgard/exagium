@@ -109599,7 +109599,7 @@
    "id": "R255",
    "title": "How does content-addressed source-code lookup compare to line-number-based lookup in robustness to edits such as blank-line insertions?",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K655",
    "generated_at": "2026-12-30T09:32:18Z",
@@ -109625,7 +109625,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-30T09:32:21Z",
+     "worker": "generator-run52720726412",
+     "result": "decision model p=0.214; controls 0.980/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
