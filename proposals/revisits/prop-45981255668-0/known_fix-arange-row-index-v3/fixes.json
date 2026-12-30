@@ -1,0 +1,24 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 57,
+  "col": 42,
+  "insert": "[:, None]",
+  "sha256_before": "c36eedf7f13dfb418226a421eb7b8edeb1f1549871dc2b0f5584a7d1113eb7cb",
+  "sha256_after": "77a396cf840f351c930d22e7e1b788c9b202d657e56a622128bffb10777c0678",
+  "before": "lin_vals = linear[np.arange(d), xb.T]   # (d, B)",
+  "after": "lin_vals = linear[np.arange(d)[:, None], xb.T]   # (d, B)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 61,
+  "col": 39,
+  "insert": "[:, None]",
+  "sha256_before": "77a396cf840f351c930d22e7e1b788c9b202d657e56a622128bffb10777c0678",
+  "sha256_after": "3591c25fb5dbe16adc81a0508a22ba9640116ef24afbcbd361f8975e4f5362ee",
+  "before": "emb_vals = emb[np.arange(d), xb.T]      # (d, B, K)",
+  "after": "emb_vals = emb[np.arange(d)[:, None], xb.T]      # (d, B, K)"
+ }
+]
