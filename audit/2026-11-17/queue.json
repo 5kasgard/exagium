@@ -111388,7 +111388,7 @@
    "id": "K671",
    "title": "propose.py: write a packet-pilot record per proposal when given a pilot_dir",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "K86",
    "generated_at": "2026-12-30T14:33:13Z",
@@ -111552,16 +111552,31 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/1017",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52775558301",
+     "edits": 3,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-52775558301",
+     "at": "2026-12-30T15:11:28Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.991
    },
    "work_types_key": "ede40c95e3200def",
-   "work_types_at": "2026-12-30T14:33:30Z",
-   "claimed_by": "worker-52775558301",
-   "claimed_at": "2026-12-30T15:04:50Z",
-   "lease_until": "2026-12-30T17:04:50Z"
+   "work_types_at": "2026-12-30T14:33:30Z"
   },
   {
    "id": "K672",
