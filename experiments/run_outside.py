@@ -50,6 +50,12 @@ def measure(argv, timeout_s):
     return r
 
 
+TIMEOUT_S = 30
+
+def run_one(name, out_dir):
+    """K641: run_one.py as a measured child: measure() with a relative argv, record unchanged."""
+    return measure(["python3", "-I", "experiments/run_one.py", name, out_dir], TIMEOUT_S)
+
 def run():
     return {"status": "not_run", "note": "measure() is a pure function; no experiment is run from here"}
 

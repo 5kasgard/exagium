@@ -3282,6 +3282,18 @@ class OutsideCalibrate(unittest.TestCase):
         self.assertEqual(m.rule(r)["verdict"], "holds")
 
 
+class OutsideRunOne(unittest.TestCase):
+    def test_run_one_records_a_named_child(self):
+        import run_outside as m
+        with tempfile.TemporaryDirectory() as out:
+            r = m.run_one("no_such_experiment_name", out)
+            self.assertTrue(r["exit_code"] is not None or r["signal"] is not None)
+            self.assertIsInstance(r["wall_s"], (int, float))
+            self.assertGreater(r["wall_s"], 0)
+            for f in ("user_s", "sys_s", "peak_rss_kb"):
+                if r[f] == 0:
+                    self.fail(f"{f} read as 0 where it should be null or nonzero")
+
 class OutsideCompare(unittest.TestCase):
     def test_key_names_are_telemetry_s(self):
         import outside_compare as m
