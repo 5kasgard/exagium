@@ -106786,7 +106786,7 @@
    "id": "K648",
    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-30T04:06:50Z",
@@ -107154,6 +107154,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-30T08:02:12Z",
+     "worker": "drain-script-run52707190184",
+     "result": "closed by rule: failed sub-item of G7 (parent live); last: tier (claude-haiku-5-5): PR #998 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The test is placed in a new class MovesFromRuns instead of the required class Digest, and the diff does not show that the field names (at, outcome, lost_lease) were checked agains",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -107161,7 +107169,7 @@
    "id": "K649",
    "title": "Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-30T04:06:50Z",
@@ -107220,6 +107228,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-30T08:02:12Z",
+     "worker": "drain-script-run52707190184",
+     "result": "closed by rule: rejected at the generator gate; last: derived decision: declared successful-closure prerequisite failed",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -107282,7 +107298,7 @@
    "id": "K650",
    "title": "Canary 3: main locates E1-E5 by line_for content tokens, not the LINES table",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-30T05:58:22Z",
@@ -107526,6 +107542,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-30T08:02:12Z",
+     "worker": "drain-script-run52707190184",
+     "result": "closed by rule: failed sub-item of G20 (parent live); last: tier (claude-haiku-5-5): PR #1002 not merged: files a person merges, or not the item's own: worker/grade_canary3.py, worker/test_worker.py; model verdict: reject; model: E3 and E5 share the token 'never', which the item explicitly forbids, the existing test was added as a new test rather than updated, and it asserts an exit code instead o",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
