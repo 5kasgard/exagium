@@ -112470,7 +112470,7 @@
    "id": "K676",
    "title": "pick: paid OpenRouter is refused unless reserved (test that fails before the fix)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G4",
    "generated_at": "2026-12-30T16:03:35Z",
@@ -112746,6 +112746,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-30T21:08:06Z",
+     "worker": "drain-script-run52839838165",
+     "result": "closed by rule: failed sub-item of G4 (parent live); last: tier (claude-haiku-5-5): PR #1022 not merged: files a person merges, or not the item's own: router/pick.py, router/test_pick.py; model verdict: reject; model: The new test adds subprocess calls and temp files that the item did not ask for (it said to call main directly), and the diff alters the existing test_spreads_across_pools fixture, s",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
