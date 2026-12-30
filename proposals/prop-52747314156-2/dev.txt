@@ -1,0 +1,9 @@
+FAILED: prop-52747314156-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 140, in <module>
+    main()
+  File "/w/train.py", line 104, in main
+    grad_conv_w[f] = grad_conv[:, :, f].T @ z_win  # (5, b*60) @ (b*60, 5) -> (5,5)? Wait shape mismatch.
+                     ~~~~~~~~~~~~~~~~~~~~~^~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 60 is different from 64)
+
