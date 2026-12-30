@@ -112005,7 +112005,7 @@
    "id": "K674",
    "title": "Score all candidates in one numpy pass per greedy step, keeping the reference's order and tie rule",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "K654",
    "generated_at": "2026-12-30T15:15:02Z",
@@ -112165,7 +112165,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-30T15:15:06Z",
+     "worker": "generator-run52777852597",
+     "result": "decision model p=0.596; controls 0.996/0.003",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K675",
