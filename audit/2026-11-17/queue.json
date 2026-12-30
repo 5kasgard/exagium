@@ -110953,7 +110953,7 @@
    "id": "K668",
    "title": "Read the child's own run() self-report from its out dir (pure, no subprocess) in outside_compare.py",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-30T13:00:54Z",
@@ -111335,6 +111335,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff hard-codes verdict.json, the \"telemetry\" key, and the self_cpu_user_s/self_cpu_system_s/wall_s names, but nothing in the diff shows these match what run_one.py main() actually writes, and the test reuses the same guessed names, so it cannot catch a mismatch the item explicitly forbids."
+     ],
+     "at": "2026-12-30T16:23:22Z",
+     "worker": "tier-claude-haiku-5-5-run52790605814",
+     "result": "tier (claude-haiku-5-5): PR #1018 not merged: model verdict: reject; model: The diff hard-codes verdict.json, the \"telemetry\" key, and the self_cpu_user_s/self_cpu_system_s/wall_s names, but nothing in the diff shows these match what run_one.py main() actually writes, and the test reuses the same guessed names, so it cannot catch a mismatch the item explicitly forbids.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ]
   },
