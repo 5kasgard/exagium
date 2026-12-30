@@ -153,6 +153,20 @@ def owner_share(q, since):
     return owner, total
 
 
+def moves_from_runs(runs, since):
+    """K652: (moves, lease expiries) counted from the run records the runner writes (runner/records.py: 4-byte
+    length + JSON body with `at` as an ISO timestamp and `outcome`), keeping only records with at >= since."""
+    moves = expiry = 0
+    for r in runs:
+        if str(r.get("at") or "") < since:
+            continue
+        if r.get("outcome") == "move":
+            moves += 1
+        elif r.get("outcome") == "lease_expiry":
+            expiry += 1
+    return moves, expiry
+
+
 def metrics(queue_wt, since, q):
     """From the queue branch's own history: claims, double claims (an item claimed while another worker holds it),
     releases, expired leases; and from the items' run notes: results by kind and job type."""

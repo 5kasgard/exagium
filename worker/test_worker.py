@@ -4387,6 +4387,25 @@ class CardCheckedBy(unittest.TestCase):
             self.assertNotIn(R.DECIDER, line)
 
 
+class Digest(unittest.TestCase):
+    """K652: moves_from_runs counts moves and lease expiries from the runner's run records."""
+
+    def test_moves_from_runs_counts_one_move_and_one_expiry(self):
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "runner"))
+        import records as REC
+        since = "2026-01-01T00:00:00Z"
+        recs = [json.dumps(r).encode() for r in [
+            {"at": "2026-01-02T12:00:00Z", "outcome": "move"},
+            {"at": "2026-01-02T13:00:00Z", "outcome": "lease_expiry"},
+            {"at": "2025-12-31T23:59:59Z", "outcome": "move"},
+        ]]
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "runs.rec")
+            REC.write(p, recs)
+            runs = [json.loads(x) for x in REC.read(p)]
+        self.assertEqual(digest.moves_from_runs(runs, since), (1, 1))
+
+
 class NoHumanTrend(unittest.TestCase):
     """K505: pure weekly no-human share trend (digest.no_human_trend)."""
 
