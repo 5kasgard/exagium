@@ -1,0 +1,232 @@
+{
+ "cache": {
+  "label": "chosen",
+  "requested": {
+   "D1": [
+    49152,
+    12,
+    64
+   ],
+   "I1": [
+    32768,
+    8,
+    64
+   ],
+   "LL": [
+    8388608,
+    16,
+    64
+   ]
+  },
+  "simulated": {
+   "D1": [
+    49152,
+    12,
+    64
+   ],
+   "I1": [
+    32768,
+    8,
+    64
+   ],
+   "LL": [
+    8388608,
+    16,
+    64
+   ]
+  }
+ },
+ "caveats": [
+  "Counts are for the CPU valgrind presents, not the host's: on x86 it offers at most AVX2, so code that dispatches on CPU features runs its AVX2-or-lower path here even where the host has AVX-512.",
+  "The cache model is two levels (L1 and LL), LRU, no prefetching; miss counts are relative to that model, not predictions of this machine's latency.",
+  "The sandbox is a fresh directory, HOME and TMPDIR, not a container: a program can still reach absolute paths elsewhere, other processes and the network. Run untrusted candidates inside a fresh container.",
+  "client_request_code scans the program, interpreter, their linked libraries and inputs; code loaded later (dlopen, JIT) is not scanned."
+ ],
+ "command": [
+  "python3",
+  "mlp.py",
+  "20"
+ ],
+ "created_utc": "2026-12-30T09:56:34Z",
+ "digest_sha256": "a301c0b7c117e46aacbd8da9b78762c8d259d5f2c8954f3a9a2c4705cfbd7e0e",
+ "env": {
+  "HOME": "/tmp/exagium-count/home",
+  "LANG": "C",
+  "LC_ALL": "C",
+  "MKL_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "PATH": "/usr/local/bin:/usr/bin:/bin",
+  "PYTHONDONTWRITEBYTECODE": "1",
+  "PYTHONHASHSEED": "0",
+  "TMPDIR": "/tmp/exagium-count/tmp",
+  "TZ": "UTC"
+ },
+ "executes": {
+  "program": {
+   "path": "/usr/bin/python3",
+   "sha256": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f",
+   "shared_libs": {
+    "/lib/x86_64-linux-gnu/libc.so.6": "18840a43bdeaf17ca5ff5d8f05c1faf72eba59697d0f272594fd35aa6d3a8e8a",
+    "/lib/x86_64-linux-gnu/libexpat.so.1": "072ae554df205fdea5da6491ad04d431253b6c311610a039a9293e8c3c50f717",
+    "/lib/x86_64-linux-gnu/libm.so.6": "9741a2484ff6349e54c4ad74eae707c59f8e3e8b1cc690154b0100bb04dc0bf4",
+    "/lib/x86_64-linux-gnu/libz.so.1": "f61677c7bdb7c2aa2a243ea781bfd16afcb361cede7b4ef76127a9d8eb9a5242",
+    "/lib64/ld-linux-x86-64.so.2": "f71b2e91eeb83b69f3ab1b68cb85e1092fcf7c722782f26c4621e6b4d1e0c978"
+   }
+  }
+ },
+ "host": {
+  "cpu_model": "AMD EPYC 7763 64-Core Processor",
+  "cpus": 4,
+  "kernel": "7.0.0-1020-azure",
+  "label": "reported",
+  "ld_so_cache_sha256": "4874bac13e61181ec01d5914f58f272432f7e4462cd318033074a5cc8e771421",
+  "libc": "glibc 2.39",
+  "machine": "x86_64",
+  "system": "Linux"
+ },
+ "inputs": {
+  "mlp.py": {
+   "path": "/home/runner/work/exagium/exagium/counter/workloads/mlp.py",
+   "sha256": "7a6b1be1815daedcbf7ddbec52fe77c8651ba7e5bc4f5c1cfbf8b76f0ac112f6"
+  }
+ },
+ "labels": {
+  "counts": "simulated",
+  "wall_s": "measured (under valgrind; not the program's native time)"
+ },
+ "reps": [
+  {
+   "counts": {
+    "D1mr": 799184,
+    "D1mw": 78834,
+    "DLmr": 21503,
+    "DLmw": 41608,
+    "Dr": 29533591,
+    "Dw": 16222428,
+    "I1mr": 510264,
+    "ILmr": 13269,
+    "Ir": 104425953
+   },
+   "processes": 1,
+   "stdout_sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+   "wall_s": 2.402
+  },
+  {
+   "counts": {
+    "D1mr": 799184,
+    "D1mw": 78834,
+    "DLmr": 21503,
+    "DLmw": 41608,
+    "Dr": 29533591,
+    "Dw": 16222428,
+    "I1mr": 510264,
+    "ILmr": 13269,
+    "Ir": 104425953
+   },
+   "processes": 1,
+   "stdout_sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+   "wall_s": 2.419
+  },
+  {
+   "counts": {
+    "D1mr": 799184,
+    "D1mw": 78834,
+    "DLmr": 21503,
+    "DLmw": 41608,
+    "Dr": 29533591,
+    "Dw": 16222428,
+    "I1mr": 510264,
+    "ILmr": 13269,
+    "Ir": 104425953
+   },
+   "processes": 1,
+   "stdout_sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+   "wall_s": 2.402
+  }
+ ],
+ "schema": "exagium-count/3",
+ "summary": {
+  "D1mr": {
+   "max": 799184,
+   "median": 799184,
+   "min": 799184,
+   "rel_spread": 0.0
+  },
+  "D1mw": {
+   "max": 78834,
+   "median": 78834,
+   "min": 78834,
+   "rel_spread": 0.0
+  },
+  "DLmr": {
+   "max": 21503,
+   "median": 21503,
+   "min": 21503,
+   "rel_spread": 0.0
+  },
+  "DLmw": {
+   "max": 41608,
+   "median": 41608,
+   "min": 41608,
+   "rel_spread": 0.0
+  },
+  "Dr": {
+   "max": 29533591,
+   "median": 29533591,
+   "min": 29533591,
+   "rel_spread": 0.0
+  },
+  "Dw": {
+   "max": 16222428,
+   "median": 16222428,
+   "min": 16222428,
+   "rel_spread": 0.0
+  },
+  "I1mr": {
+   "max": 510264,
+   "median": 510264,
+   "min": 510264,
+   "rel_spread": 0.0
+  },
+  "ILmr": {
+   "max": 13269,
+   "median": 13269,
+   "min": 13269,
+   "rel_spread": 0.0
+  },
+  "Ir": {
+   "max": 104425953,
+   "median": 104425953,
+   "min": 104425953,
+   "rel_spread": 0.0
+  }
+ },
+ "tool": {
+  "files": {
+   "cachegrind": {
+    "path": "/usr/libexec/valgrind/cachegrind-amd64-linux",
+    "sha256": "38093b3bf8e9ffecb559a333c896a2fd2a2343bb79c3295f31c36475914deebf"
+   },
+   "count.py": "c23128d27cf94307964fb96ff9598b7ea0f5e529efaa15ed96a0d81d24feb488",
+   "launcher": {
+    "path": "/usr/bin/valgrind",
+    "sha256": "4652774bd116cb49951ef74115ad4237cad5021b2bd4d80002f09d986ec438b9"
+   }
+  },
+  "options": [
+   "--tool=cachegrind",
+   "--cache-sim=yes",
+   "--trace-children=yes",
+   "--command-line-only=yes"
+  ],
+  "sandbox": "/tmp/exagium-count",
+  "valgrind": "valgrind-3.22.0"
+ },
+ "verdict": {
+  "client_request_code": [],
+  "exact": true,
+  "reps": 3,
+  "stdout_identical": true
+ }
+}
