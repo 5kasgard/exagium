@@ -190,7 +190,8 @@
    "worker-52746931867": "a20a3f48da185faa94949e8c129382e8e769743572276fd6eceb8bd64df393b2",
    "worker-52747930016": "1878982909c78fdbe97a378b56e0209ff272420dd850b25260f73af0a41599db",
    "worker-52751647730": "d1ba9f91dba5a8fa41bebbe6fb43222ad5642c3f023029368f03bfe94e1825cc",
-   "worker-52751931646": "354196b5c43dada2f2d7968f0f4b79c68224953a2f2e6d5b3c8b2d9a1bee2a8a"
+   "worker-52751931646": "354196b5c43dada2f2d7968f0f4b79c68224953a2f2e6d5b3c8b2d9a1bee2a8a",
+   "worker-52752500228": "64d7b8f18b779967596b25b5b4660e86c31b51a271be0ffbaa0a6fce45d9f498"
   }
  },
  "anthropic": {
@@ -214,12 +215,8 @@
   "calls": 127,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-52752500228": 3
-  },
-  "pending_usd": {
-   "worker-52752500228": 0.03
-  },
+  "pending_calls": {},
+  "pending_usd": {},
   "reserved": 513,
   "runs": [
    "split-52643065033",
@@ -328,16 +325,14 @@
  "groq": {
   "by_dept": {
    "worker": {
-    "calls": 57,
+    "calls": 60,
     "neurons": 0.0
    }
   },
-  "calls": 57,
+  "calls": 60,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-52752500228": 1
-  },
+  "pending_calls": {},
   "reserved": 45,
   "runs": [
    "worker-52643561816",
@@ -386,7 +381,7 @@
    "worker-52751931646",
    "worker-52752500228"
   ],
-  "tokens": 137885
+  "tokens": 146016
  },
  "nvidia": {
   "by_dept": {
@@ -395,16 +390,15 @@
     "neurons": 0.0
    },
    "worker": {
-    "calls": 124,
+    "calls": 128,
     "neurons": 0.0
    }
   },
-  "calls": 300,
+  "calls": 304,
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "propose-52755355712": 3,
-   "worker-52752500228": 2
+   "propose-52755355712": 3
   },
   "reserved": 264,
   "runs": [
@@ -512,7 +506,7 @@
    "propose-52753723049",
    "propose-52755355712"
   ],
-  "tokens": 1121992
+  "tokens": 1156400
  },
  "openrouter": {
   "by_dept": {
@@ -683,12 +677,8 @@
   "calls": 19,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-52752500228": 3
-  },
-  "pending_usd": {
-   "worker-52752500228": 0.024
-  },
+  "pending_calls": {},
+  "pending_usd": {},
   "reserved": 135,
   "runs": [
    "worker-52643561816",
