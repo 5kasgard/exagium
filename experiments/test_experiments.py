@@ -3475,6 +3475,34 @@ class SplitterHoldReplay(unittest.TestCase):
         self.assertTrue(v["why"].startswith("clock"))
         self.assertTrue(m.rule({"changed": group(20, 2), "unchanged": group(40, 4)})["why"].startswith("neither"))
 
+    def test_supply_reasons_and_rule(self):
+        import splitter_supply_replay as m, datetime as dt
+        now = dt.datetime(2026, 12, 20, 12, tzinfo=dt.timezone.utc)
+        q = {"items": [
+            {"id": "G1", "status": "open", "kind": "build", "split_tried": "2026-12-18T00:00:00Z"},           # cooldown
+            {"id": "G2", "status": "open", "kind": "build"},                                                  # busy
+            {"id": "K1", "status": "open", "split_from": "G2"},
+            {"id": "G3", "status": "open", "kind": "build", "work_types": {"held": 0.9}},                   # type rule
+            {"id": "G4", "status": "open", "kind": "build", "blocked_by": ["X"]}, {"id": "X", "status": "open"},   # hard
+            {"id": "G5", "status": "open", "kind": "build", "needs": "the owner"},                          # hard: owner
+            {"id": "G6", "status": "open", "kind": "build"}]}                                               # askable
+        rs = {g: m.reasons(q, g, now) for g in ("G1", "G2", "G3", "G4", "G5", "G6", "G9")}
+        self.assertEqual(rs["G1"], {"cooldown"})
+        self.assertEqual(rs["G2"], {"busy"})
+        self.assertEqual(rs["G3"], {"type"})
+        self.assertIn("blocked", rs["G4"])
+        self.assertIn("owner", rs["G5"])
+        self.assertEqual((rs["G6"], rs["G9"]), (set(), {"missing"}))
+        self.assertEqual(m.reasons(q, "G1", now, cooldown_days=1), set())
+        self.assertTrue(m.askable(rs["G2"], {"lift": {"busy"}}))
+        self.assertFalse(m.askable(rs["G4"], {"lift": {"busy", "type"}}))   # a hard reason is never lifted
+        summ = lambda gaining: {k: {"goals_gaining": gaining if k == "combined" else [], "goal_days": 0}
+                                for k in ["askable"] + list(m.RELAXATIONS)}
+        r = {"snapshots": 18, "non_owner": ["a"] * 15, "summary": summ(["a", "b", "c"])}
+        self.assertEqual(m.rule(r)["verdict"], "holds")
+        self.assertEqual(m.rule(dict(r, summary=summ(["a", "b"])))["verdict"], "fails")
+        self.assertEqual(m.rule(dict(r, snapshots=9))["verdict"], "invalid")
+
     def test_fisher(self):
         import splitter_hold_replay as m
         self.assertAlmostEqual(m.fisher_greater(3, 0, 0, 3), 0.05, places=4)   # 1 / C(6,3)
