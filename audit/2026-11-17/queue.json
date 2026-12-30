@@ -108617,7 +108617,7 @@
    "id": "K655",
    "title": "Canary 3: main grades E1-E5 by content lookup (line_for), not the LINES table",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-30T08:02:34Z",
@@ -108825,6 +108825,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-30T09:24:40Z",
+     "worker": "tier-claude-haiku-5-5-run52720475041",
+     "result": "tier: one retry, told why: reviewer: reject: The patch calls undefined line_for and uses invented token lists, so it won’t correctly locate entries and will break the grader.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
