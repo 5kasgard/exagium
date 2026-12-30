@@ -105072,7 +105072,7 @@
    "id": "K642",
    "title": "Paired runs in outside_compare.run(n): each run gives the outside record and the child's own run()-only self-report, with the experiment key",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-30T00:57:42Z",
@@ -105156,6 +105156,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-30T05:00:39Z",
+     "worker": "tier-claude-haiku-5-5-run52683109285",
+     "result": "tier: one retry, told why: reviewer: reject: The change adds file deletions (shutil.rmtree) which were not requested by the item.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ]
   },
