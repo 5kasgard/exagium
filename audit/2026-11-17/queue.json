@@ -114387,6 +114387,32 @@
    },
    "work_types_key": "67b63cca6f299d14",
    "work_types_at": "2026-12-30T21:08:58Z"
+  },
+  {
+   "id": "K686",
+   "title": "Run experiment splitter_selection_replay: would lifting the splitter's type or busy rule change what it picks at its real run times? (GPT #363, #365)",
+   "kind": "test",
+   "status": "open",
+   "origin": "follow-up",
+   "filed_at": "2026-12-30T22:02:39Z",
+   "experiment": {
+    "name": "splitter_selection_replay"
+   },
+   "touches": [
+    "router-runs:experiments/splitter_selection_replay/"
+   ],
+   "next": "Runs experiments/splitter_selection_replay.py (merged in #1032); its own rule decides. If it holds, the goal it names (P28 in the draft) is the candidate for a frozen paid trial of real splitter asks: owner decision. Part 2 (daily ceilings) is reported only.",
+   "refs": [
+    "PR #1032",
+    "Forge Mail #363 #365",
+    "K682",
+    "K646"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": []
   }
  ],
  "batches": [
