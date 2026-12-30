@@ -110638,7 +110638,7 @@
    "id": "K667",
    "title": "propose.py: write packet-pilot record per proposal to a tmp-safe path",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K86",
    "generated_at": "2026-12-30T11:03:32Z",
@@ -110840,6 +110840,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The item asked for every existing TestProposeArm call that reaches the record step to pass a temp pilot_dir, but the diff leaves those tests untouched, so running the suite will write packet-pilot files into runner/results/packet-pilot through the default path."
+     ],
+     "at": "2026-12-30T14:24:00Z",
+     "worker": "tier-claude-haiku-5-5-run52769112651",
+     "result": "tier (claude-haiku-5-5): PR #1013 not merged: files a person merges, or not the item's own: runner/proposals/propose.py, runner/proposals/test_proposals.py; model verdict: reject; model: The item asked for every existing TestProposeArm call that reaches the record step to pass a temp pilot_dir, but the diff leaves those tests untouched, so running the suite will write packet-pilot files into runner/results/packet-pilot through the default path.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
