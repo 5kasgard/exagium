@@ -109286,7 +109286,7 @@
    "id": "K657",
    "title": "Collect paired outside and self-report records for n runs via run_outside.run_one",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-30T08:56:56Z",
@@ -109330,7 +109330,24 @@
     "code_change": 0.991
    },
    "work_types_key": "732012ecf6606068",
-   "work_types_at": "2026-12-30T09:32:53Z"
+   "work_types_at": "2026-12-30T09:32:53Z",
+   "runs": [
+    {
+     "derived_from": [
+      {
+       "item": "K656",
+       "ordinal": 6,
+       "sha256": "4f004f5c737cf7ccd08643a87b62b3ac1bdc20ad0d417bac4f9a479f699fedd3"
+      }
+     ],
+     "at": "2026-12-30T13:00:00Z",
+     "worker": "generator-run52754663421",
+     "result": "derived decision: declared successful-closure prerequisite failed",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K658",
