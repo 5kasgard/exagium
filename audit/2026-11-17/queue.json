@@ -108895,7 +108895,7 @@
    "id": "K656",
    "title": "Read the child's own run() self-report from its out dir (pure, no subprocess)",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-30T08:56:56Z",
@@ -109247,6 +109247,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff hardcodes verdict.json, the 'telemetry' key, and the self_cpu_user_s/self_cpu_system_s/wall_s fields, but run_one.py is not in the diff, so I cannot confirm these match what main() writes; the test fixture mirrors the same unverified assumptions, and the _num helper's definition is not shown."
+     ],
+     "at": "2026-12-30T12:39:52Z",
+     "worker": "tier-claude-haiku-5-5-run52751638262",
+     "result": "tier (claude-haiku-5-5): PR #1007 not merged: model verdict: reject; model: The diff hardcodes verdict.json, the 'telemetry' key, and the self_cpu_user_s/self_cpu_system_s/wall_s fields, but run_one.py is not in the diff, so I cannot confirm these match what main() writes; the test fixture mirrors the same unverified assumptions, and the _num helper's definition is not shown.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
