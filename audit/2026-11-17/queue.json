@@ -106305,6 +106305,39 @@
    "value": "medium",
    "blocked_by": [],
    "batch": "B3"
+  },
+  {
+   "id": "R253",
+   "title": "In automated splitting machinery, is a mandated post-split hold period governed by elapsed wall-clock time or by detection of a downstream state change before r",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K646",
+   "generated_at": "2026-12-30T04:06:21Z",
+   "research": {
+    "question": "In automated splitting machinery, is a mandated post-split hold period governed by elapsed wall-clock time or by detection of a downstream state change before resumption?",
+    "queries": [
+     "splitter hold clock versus state change machinery",
+     "retry hold elapsed time versus event trigger",
+     "hold and replay pattern timer or state change",
+     "7 day hold wait clock change workflow engine",
+     "industrial control hold period timer process variable"
+    ]
+   },
+   "touches": [
+    "research/cards/R253.md"
+   ],
+   "refs": [
+    "queue K646",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K646. Why: Published hold semantics will clarify whether RETRY_DAYS is a calendar timeout or a change-triggered gate, directing the worker/split.py fix.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
