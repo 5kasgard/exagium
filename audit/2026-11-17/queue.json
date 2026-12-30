@@ -104049,7 +104049,7 @@
    "id": "K638",
    "title": "Experiment: list which of the P9 process metrics the digest does not yet compute",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-30T00:11:41Z",
@@ -104440,6 +104440,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-30T01:30:53Z",
+     "worker": "drain-script-run52653437132",
+     "result": "closed by rule: failed sub-item of P9 (parent live); last: tier (claude-haiku-5-5): PR #986 not merged: model verdict: reject; model: run() adds an unrequested 'functions' key beyond the specified {'present', 'missing'} shape, and a non-UTF-8 digest.py would raise UnicodeDecodeError instead of returning 'invalid' as the item requires.; parked for a smaller split",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -104454,7 +104462,7 @@
    "id": "K639",
    "title": "Run experiment metric_coverage (P9)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-30T00:11:41Z",
@@ -104492,6 +104500,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-30T01:30:53Z",
+     "worker": "drain-script-run52653437132",
+     "result": "closed by rule: waited on K638 (directly or through a sibling), a failed sub-item of P9 closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "work_types": {
