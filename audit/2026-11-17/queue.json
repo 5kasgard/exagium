@@ -109918,7 +109918,7 @@
    "id": "K662",
    "title": "Score all candidate rules with numpy in one pass per greedy step",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K654",
    "generated_at": "2026-12-30T10:49:12Z",
@@ -110033,7 +110033,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-30T10:49:15Z",
+     "worker": "generator-run52733723887",
+     "result": "decision model p=0.499; controls 0.995/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K663",
