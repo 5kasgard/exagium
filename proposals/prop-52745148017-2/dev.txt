@@ -1,0 +1,12 @@
+FAILED: prop-52745148017-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 171, in <module>
+    main()
+  File "/w/train.py", line 77, in main
+    F = np.stack([compute_features(b) for b in X_bytes])  # (n, 20)
+                  ^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 22, in compute_features
+    f = np.array(bytes_arr, dtype=np.float32)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: could not convert string to float: b'[Vm\x9a\xa9\x93\x8crlfk\xa2\x95\xa1\x89qWYg\x96\xa8\xab\x92\x81eck\x8b\x9d\x94\x95x`Su\x8b\x8e\xb6\x95zJRl\x82\xa5\x8a\xa0z\\bk\x85\x9d\xa5\xb1\x81[Zba\x97\x9b\x9cx'
+
