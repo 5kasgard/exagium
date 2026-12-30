@@ -110562,7 +110562,7 @@
    "id": "K665",
    "title": "Use the vectorised scorer in train() so the greedy loop returns the reference's rules",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K654",
    "generated_at": "2026-12-30T11:03:32Z",
@@ -110606,7 +110606,24 @@
     "code_change": 0.996
    },
    "work_types_key": "a4eea66d7459f1c3",
-   "work_types_at": "2026-12-30T11:30:10Z"
+   "work_types_at": "2026-12-30T11:30:10Z",
+   "runs": [
+    {
+     "derived_from": [
+      {
+       "item": "K664",
+       "ordinal": 10,
+       "sha256": "29c086ee203cafe2bd0c58b46e4234030a6778138db5c6cd3ffc65774b214e32"
+      }
+     ],
+     "at": "2026-12-30T14:32:24Z",
+     "worker": "generator-run52770186238",
+     "result": "derived decision: declared successful-closure prerequisite failed",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K666",
