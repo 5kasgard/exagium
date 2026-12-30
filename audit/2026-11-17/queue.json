@@ -104049,7 +104049,7 @@
    "id": "K638",
    "title": "Experiment: list which of the P9 process metrics the digest does not yet compute",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-30T00:11:41Z",
@@ -104429,6 +104429,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: run() adds an unrequested 'functions' key beyond the specified {'present', 'missing'} shape, and a non-UTF-8 digest.py would raise UnicodeDecodeError instead of returning 'invalid' as the item requires."
+     ],
+     "at": "2026-12-30T01:28:47Z",
+     "worker": "tier-claude-haiku-5-5-run52654656764",
+     "result": "tier (claude-haiku-5-5): PR #986 not merged: model verdict: reject; model: run() adds an unrequested 'functions' key beyond the specified {'present', 'missing'} shape, and a non-UTF-8 digest.py would raise UnicodeDecodeError instead of returning 'invalid' as the item requires.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
