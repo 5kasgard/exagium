@@ -113781,7 +113781,7 @@
    "id": "K683",
    "title": "transfer/decide.py: exit 3 on unexpected failure, with a test that drives main()",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2026-12-30T20:34:42Z",
@@ -113932,13 +113932,24 @@
      "outcome": "redo",
      "from": "review",
      "to": "open"
+    },
+    {
+     "at": "2026-12-30T21:02:20Z",
+     "worker": "worker-52838236504",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.989
    },
    "work_types_key": "d7304910136dfd55",
-   "work_types_at": "2026-12-30T20:34:54Z"
+   "work_types_at": "2026-12-30T20:34:54Z",
+   "claimed_by": "worker-52838236504",
+   "claimed_at": "2026-12-30T21:02:20Z",
+   "lease_until": "2026-12-30T23:02:20Z"
   }
  ],
  "batches": [
