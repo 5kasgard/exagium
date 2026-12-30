@@ -105962,7 +105962,7 @@
    "id": "K645",
    "title": "Add a pure owner-minutes-per-finding helper to digest.py, taking plain rows and key names as arguments",
    "kind": "fix",
-   "status": "review",
+   "status": "waiting on the owner",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-30T01:31:52Z",
@@ -106311,6 +106311,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-30T05:00:26Z",
+     "worker": "tier-claude-haiku-5-5-run52683109285",
+     "result": "owner-only: keyed-merge: tier (claude-haiku-5-5): PR #995 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model: The helper matches the spec (missing or None minutes count as 0, truthy finding rows are counted, float result, None when the count is 0), the tests cover the specified 7.5 and None cases, and the diff adds no network, file, subprocess, or eval access; however, the test run output the item asked to be shown is not included in the submission, so the passing result is verified only by inspe",
+     "outcome": "escalate",
+     "from": "review",
+     "to": "waiting on the owner"
     }
    ],
    "work_types": {
