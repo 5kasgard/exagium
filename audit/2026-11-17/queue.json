@@ -110170,7 +110170,7 @@
    "id": "K664",
    "title": "Score all candidate rules with one numpy pass per greedy step, with the reference's tie rule",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "K654",
    "generated_at": "2026-12-30T11:03:32Z",
@@ -110370,6 +110370,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-30T12:40:15Z",
+     "worker": "tier-claude-haiku-5-5-run52751638262",
+     "result": "tier: one retry, told why: experiments/rediscover_cp/test_rcp_learner.py rc 1: test_small_tables, test_two_bits_together: AssertionError: Lists differ: [] != [[[1, 3], 7]]; experiments/test_experiments.py rc 1: test_small_tables, test_two_bits_together: AssertionError: Lists differ: [] != [[[1, 3], 7]]",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
