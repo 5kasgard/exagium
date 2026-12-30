@@ -1,0 +1,8 @@
+FAILED: prop-52858430741-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 117, in <module>
+    main()
+  File "/w/train.py", line 89, in main
+    gWf[k] += x[:, t:t+L].T @ gconv[:, k, t:t+1]
+ValueError: non-broadcastable output operand with shape (7,) doesn't match the broadcast shape (7,7)
+
