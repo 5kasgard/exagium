@@ -2019,5 +2019,41 @@ class Revisit(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(root, "revisits", "result.json")))
 
 
+class PilotRecord(unittest.TestCase):
+    def test_write_pilot_record_via_main(self):
+        import propose
+        from experiments import packet_pilot
+        with tempfile.TemporaryDirectory() as out_dir, tempfile.TemporaryDirectory() as pilot_dir:
+            os.environ["RUN"] = "test-run-123"
+            try:
+                propose.main(argv=[out_dir, "1", "0", "--dry", "--arm", "baseline"], pilot_dir=pilot_dir)
+            finally:
+                os.environ.pop("RUN", None)
+            path = os.path.join(pilot_dir, "test-run-123.json")
+            self.assertTrue(os.path.exists(path), f"Pilot record not found at {path}")
+            with open(path) as f:
+                data = json.load(f)
+            self.assertIsInstance(data, list)
+            self.assertEqual(len(data), 1)
+            record = data[0]
+            self.assertEqual(record["arm"], "baseline")
+            self.assertIsInstance(record["valid"], bool)
+            self.assertIsInstance(record["calls"], int)
+            self.assertIsInstance(record["correct"], int)
+            self.assertEqual(record["calls"], 1)
+            self.assertEqual(record["correct"], 1)
+            self.assertTrue(record["valid"])
+            self.assertIsNone(packet_pilot.row_problem(record))
+            # pilot_dir=None writes nothing
+            with tempfile.TemporaryDirectory() as pilot_dir2:
+                os.environ["RUN"] = "test-run-456"
+                try:
+                    propose.main(argv=[out_dir, "1", "0", "--dry", "--arm", "baseline"], pilot_dir=None)
+                finally:
+                    os.environ.pop("RUN", None)
+                path2 = os.path.join(pilot_dir2, "test-run-456.json")
+                self.assertFalse(os.path.exists(path2))
+
+
 if __name__ == "__main__":
     unittest.main()

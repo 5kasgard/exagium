@@ -273,7 +273,32 @@ def history(folder, task, run, k):
     return ("history", text) if heads else ("control", "")
 
 
-def main(argv=None):
+def write_pilot_record(pilot_dir=None, run_id=None, arm=None, valid=None, calls=None, correct=None):
+    """Write a packet-pilot record for one proposal to <pilot_dir>/<run_id>.json.
+    If pilot_dir is None, does nothing. The record is appended to a JSON list in the file.
+    """
+    if pilot_dir is None:
+        return
+    if run_id is None:
+        run_id = os.environ.get("RUN", "unknown")
+    os.makedirs(pilot_dir, exist_ok=True)
+    path = os.path.join(pilot_dir, f"{run_id}.json")
+    record = {"arm": arm, "valid": valid, "calls": calls, "correct": correct}
+    records = []
+    if os.path.exists(path):
+        try:
+            with open(path) as f:
+                records = json.load(f)
+                if not isinstance(records, list):
+                    records = []
+        except (OSError, ValueError):
+            records = []
+    records.append(record)
+    with open(path, "w") as f:
+        json.dump(records, f)
+
+
+def main(argv=None, pilot_dir=None):
     a = sys.argv[1:] if argv is None else argv
     out, n, start, rest = a[0], int(a[1]), int(a[2]), a[3:]
     dry = "--dry" in rest
@@ -360,6 +385,10 @@ def main(argv=None):
             f.write(reply or f"(no reply: status {r.get('status')}: {r.get('error')})")
         with open(os.path.join(d, "finish"), "w") as f:
             f.write(str(r.get("finish") or ""))
+        run_id = os.environ.get("RUN", "unknown")
+        valid = not res["reply"].startswith("(no reply:")
+        correct = 1 if valid else 0
+        write_pilot_record(pilot_dir=pilot_dir, run_id=run_id, arm=shown, valid=valid, calls=res["calls"], correct=correct)
         print(f"proposal {k}: task {task}, arm {shown}, call ok {r.get('ok')}, status {r.get('status')}, finish {r.get('finish')}")
 
 
