@@ -164,6 +164,12 @@ class ViewTests(unittest.TestCase):
             V.write_pinned(repo, queue, later, ledger, good)
             S.mark_stale(good, "builder did not run")
             self.assertEqual(json.loads(good.read_text())["source"]["status"], "last good, not current")
+            unlabelled = json.loads(good.read_text())
+            del unlabelled["source"]["status"]
+            good.write_text(json.dumps(unlabelled))
+            S.mark_stale(good, "builder did not run")   # no status reads as current on the page: marked too
+            self.assertEqual(json.loads(good.read_text())["source"]["status"], "last good, not current")
+            self.assertEqual(list(Path(temp).glob("*.tmp")), [])
             fresh.write_text('{"error": "x"}')
             S.mark_stale(fresh, "builder did not run")
             self.assertFalse(fresh.exists())
@@ -177,14 +183,15 @@ class ViewTests(unittest.TestCase):
         pin = {"commit": "a" * 40, "commit_at": "2026-12-30T00:00:00Z"}
         base = {"mode": "hourly snapshot, pinned commits", "commit": "a" * 40, "read_at": "2026-12-30T00:00:00Z",
                 "pins": {"queue": pin, "ledger": {**pin, "malformed_lines": 2}, "findings": {"missing": "x"}}}
-        cases = [({**base, "status": "current"}, 1), ({**base, "status": "current"}, 3),
+        cases = [({**base, "status": "current"}, 1), ({**base, "status": "current"}, 3), ({**base, "read_at": "?"}, 1),
                  ({**base, "status": "last good, not current", "failed_at": "t", "error": "e"}, 1)]
         script = fn + ";const T=Date.parse('2026-12-30T00:00:00Z');console.log(JSON.stringify(" + json.dumps(cases) + \
             ".map(([s,h])=>sourceNote(s,T+h*36e5))))"
         out = json.loads(subprocess.check_output([node, "-e", script], text=True))
         self.assertEqual(out[0]["error"], "")                                  # fresh and current
         self.assertIn("Not current: not refreshed since", out[1]["error"])    # the hourly job stopped
-        self.assertIn("last good, not current", out[2]["error"])              # the build failed
+        self.assertIn("Not current", out[2]["error"])                         # an unreadable read time is not current
+        self.assertIn("last good, not current", out[3]["error"])              # the build failed
         self.assertIn("2 unreadable lines left out", out[0]["source"])
         self.assertIn("findings missing: x", out[0]["source"])
 

@@ -20,7 +20,7 @@ def mark_stale(out, why):
     except (OSError, ValueError):
         out.unlink(missing_ok=True)
         return "system view did not run; no good view to keep"
-    if data["source"].get("status") == "current":
+    if data["source"].get("status") != "last good, not current":   # a view with no status reads as current: mark it too
         data["source"].update(status="last good, not current", error=why[:300],
                               failed_at=dt.datetime.now(dt.timezone.utc).isoformat())
         out.write_text(json.dumps(data, separators=(",", ":")))

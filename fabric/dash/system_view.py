@@ -170,8 +170,11 @@ def write_pinned(repo, commit, code, ledger, out):
         except (OSError, ValueError):
             data = {"error": f"system view could not be built: {str(e)[:300]}", "failed_at": now}
             msg = f"system view FAILED ({e}); no previous view to keep"
-    tmp.write_text(json.dumps(data, separators=(",", ":")))
-    os.replace(tmp, out)   # a reader never sees half a file
+    try:
+        tmp.write_text(json.dumps(data, separators=(",", ":")))
+        os.replace(tmp, out)   # a reader never sees half a file
+    finally:
+        tmp.unlink(missing_ok=True)
     return msg
 
 
