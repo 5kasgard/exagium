@@ -36,6 +36,19 @@ def queue_at(wt, since):
     return None, "none found"
 
 
+def run_counts(records, since):
+    """K644: (moves, lease expiries) counted the way runner/run.py writes a worker run record: a move is a record
+    with outcome "merged", a lease expiry is a record with lost_lease true; `at` is Q.iso form, compared as a
+    string against `since`, like every other reader of these records. No commit subject is consulted."""
+    moves = expiries = 0
+    for r in records:
+        if str(r.get("at") or "") < since:
+            continue
+        moves += r.get("outcome") == "merged"
+        expiries += bool(r.get("lost_lease"))
+    return moves, expiries
+
+
 def facts(main_wt, queue_wt, runs_wt, out, hours=24):
     t = Q.now()
     since = Q.iso(t - dt.timedelta(hours=hours))
@@ -46,6 +59,7 @@ def facts(main_wt, queue_wt, runs_wt, out, hours=24):
                if old_status.get(i["id"], "new") != i.get("status")]
     runs = [(i["id"], r) for i in q["items"] for r in i.get("runs", []) if r.get("at", "") >= since]
     commits = git(main_wt, "log", f"--since={since}", "--format=%h %s").strip().splitlines()
+    moves, lease_expiries = run_counts([r for _, r in runs], since)
     ledgers = {}
     day = (t - dt.timedelta(hours=hours)).date()
     while day <= t.date():
@@ -63,10 +77,10 @@ def facts(main_wt, queue_wt, runs_wt, out, hours=24):
     share = owner_share(q, since)
     lines = lines[:2] + [f"## Waiting on your merge ({len(merges)}: tested and approved code on paths only a person merges; [card] = a research card from text anyone can write)"] + (
         merges or ["- none"]) + [f"- Owner-merge share of new code items: {share[0]}/{share[1]}"] + [""] + lines[2:]
-    lines += ["", f"## Worker runs ({len(runs)})"]
+    lines += ["", f"## Worker runs ({len(runs)}; {moves} moves, {lease_expiries} lease expiries)"]
     lines += [f"- {a}: {r.get('result')} by {r.get('worker') or 'a chat'} at {r.get('at')}; {r.get('where', '')} {('(lease lost)' if r.get('lost_lease') else '')}".rstrip()
               for a, r in runs] or ["- none"]
-    lines += ["", f"## Commits on main ({len(commits)})"] + ([f"- {c}" for c in commits] or ["- none"])
+    lines += ["", f"## Commits on main ({moves})"] + ([f"- {c}" for c in commits] or ["- none"])
     lines += ["", "## Budget used (ledger on worker-runs)"]
     lines += [f"- {d} {k}: {v}" for d, l in ledgers.items() for k, v in l.items()] or ["- no worker spend recorded"]
     lines += ["", f"## Models asked at least {SILENT_MIN} times that never answered"] + (silent_models(os.path.join(runs_wt, "ledger", "calls.jsonl"), since) or ["- none"])

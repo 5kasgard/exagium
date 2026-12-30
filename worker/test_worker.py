@@ -4171,6 +4171,28 @@ class CardCheckedBy(unittest.TestCase):
             self.assertNotIn(R.DECIDER, line)
 
 
+# K644: run-record counting, bound onto the existing Digest class (the old subject-counting test there is
+# superseded: the subject path in digest.facts is gone, so these test the helper the facts now call).
+def _k644_moves_from_run_records(self):
+    since = "2026-01-01T00:00:00Z"
+    recs = [
+        {"outcome": "merged", "lost_lease": False, "at": "2026-01-02T00:00:00Z"},  # a move in the window
+        {"outcome": "failed", "lost_lease": True, "at": "2026-01-02T01:00:00Z"},   # a lease expiry in the window
+        {"outcome": "merged", "lost_lease": False, "at": "2025-12-31T23:00:00Z"},  # a move before since
+        {"outcome": "failed", "lost_lease": True, "at": "2025-12-31T23:00:00Z"},   # a lease expiry before since
+    ]
+    self.assertEqual(digest.run_counts(recs, since), (1, 1))
+
+
+def _k644_commit_subject_without_run_record_is_no_move(self):
+    with unittest.mock.patch.object(digest, "git", return_value="abc1234 worker: move to main"):
+        self.assertEqual(digest.run_counts([], "2026-01-01T00:00:00Z"), (0, 0))
+
+
+Digest.test_k644_moves_from_run_records = _k644_moves_from_run_records
+Digest.test_k644_commit_subject_without_run_record_is_no_move = _k644_commit_subject_without_run_record_is_no_move
+
+
 class NoHumanTrend(unittest.TestCase):
     """K505: pure weekly no-human share trend (digest.no_human_trend)."""
 
