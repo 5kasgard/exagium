@@ -112570,7 +112570,7 @@
    "id": "R256",
    "title": "What established admission-control patterns deny access to paid shared resources unless a reservation or prepayment exists, while leaving free resources unrestr",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K676",
    "generated_at": "2026-12-30T16:25:12Z",
@@ -112597,7 +112597,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-30T16:25:15Z",
+     "worker": "generator-run52790617024",
+     "result": "decision model p=0.149; controls 0.978/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
