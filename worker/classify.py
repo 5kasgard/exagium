@@ -8,7 +8,7 @@ TYPES is an open list: a type is added when items fit none of them (an item with
 listed in the output so the list can grow). Each item gets `work_types` {type: p} and `work_types_at`; nothing else
 about the item changes. Items are re-judged only when their title or next step changed (`work_types_key`).
 A call is used only if both controls come out right; else nothing is written."""
-import hashlib, json, os, sys
+import hashlib, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -39,22 +39,61 @@ ASK = ("Pair {k}: does the ITEM need, as its next piece of work, the kind of wor
 PER_CALL = 3   # items per call: 3 x 13 types + 2 controls = 41 pairs (the decision model judged up to 40 claims per call)
 
 
-def key(i):
-    """Changes when the item's text or the type list changes, so a new type re-judges every item once."""
-    return hashlib.sha256((i["title"] + "\n" + i.get("next", "") + "\n" + ",".join(TYPES)).encode()).hexdigest()[:16]
+# Types that keep an item away from the splitter (worker/split.py NOT_NOW). A label of one of these is re-judged when the
+# item's state changes, not only its text: the audit of 2026-12-30 (Forge Mail #369, #370) found P3 still labelled
+# sandbox_or_workflow after the owner PR it waited on (#709) merged on 12-24, because its next step was never rewritten.
+HOLD_TYPES = ("held", "owner_action", "already_done", "sandbox_or_workflow")
+LANDED = re.compile(r"(?<![A-Za-z])(?<!not )(?<!un)merged\b")
+
+
+def held(i):
+    wt = i.get("work_types") or {}
+    return bool(wt) and max(wt.items(), key=lambda kv: kv[1])[0] in HOLD_TYPES
+
+
+def state(i, q):
+    """What has happened to the item since its text was written: each blocker's status, children done or open and
+    which landed, and its latest run. Shown to the classifier with the next step, and part of the key, for items held
+    away from the splitter."""
+    if not q:
+        return ""
+    by = {x.get("id"): x for x in q.get("items", [])}
+    out = [f"blocker {b}: {by.get(b, {}).get('status', 'missing')}" for b in i.get("blocked_by") or []]
+    kids = [x for x in q.get("items", []) if x.get("split_from") == i.get("id")]
+    if kids:
+        landed = [x["id"] for x in kids if any(r.get("outcome") in ("merged", "verdict", "solved")
+                                                or (r.get("outcome") in ("confirm", "decide_done")
+                                                    and LANDED.search(str(r.get("result") or "")))
+                                                for r in x.get("runs") or [])]
+        out.append(f"children: {sum(x.get('status') == 'done' for x in kids)} done, "
+                   f"{sum(x.get('status') not in ('done', 'parked') for x in kids)} open; landed: {' '.join(landed) or 'none'}")
+    runs = [r for r in i.get("runs") or [] if isinstance(r, dict)]
+    if runs:
+        r = runs[-1]
+        out.append(f"latest run {str(r.get('at'))[:10]} {r.get('outcome')}: {' '.join(str(r.get('result') or '').split())[:300]}")
+    return "; ".join(out)
+
+
+def key(i, q=None):
+    """Changes when the item's text or the type list changes, so a new type re-judges every item once; for an item held
+    away from the splitter, also when its state() changes."""
+    extra = "\n" + state(i, q) if q and held(i) else ""
+    return hashlib.sha256((i["title"] + "\n" + i.get("next", "") + "\n" + ",".join(TYPES) + extra).encode()).hexdigest()[:16]
 
 
 def todo(q, n):
     live = [i for i in q["items"] if i.get("status") not in ("done", "parked")]
-    return [i for i in live if i.get("work_types_key") != key(i)][:n]
+    return [i for i in live if i.get("work_types_key") != key(i, q)][:n]
 
 
-def judge(items, decide_fn):
+def judge(items, decide_fn, q=None):
     """{item id: {type: p}} for the items, or None if the controls failed or the call did."""
     names = list(TYPES)
     pairs = [(TYPES[CONTROL_YES], CONTROL[1], CONTROL[2]), (TYPES[CONTROL_NO], CONTROL[1], CONTROL[2])]
     for i in items:
-        pairs += [(TYPES[t], i["title"], i.get("next", "")) for t in names]
+        st = state(i, q) if q and held(i) else ""
+        text = i.get("next", "") + (f"\nSTATE NOW (newer than the text above where they differ): {st}" if st else "")
+        pairs += [(TYPES[t], i["title"], text) for t in names]
     ps, err = decide_fn(pairs)
     if ps is None or len(ps) != len(pairs) or not (ps[0] >= 0.5 and ps[1] < 0.5):
         print(f"classify: controls failed or no answer (p={ps and ps[:2]}, err={err})")
@@ -72,10 +111,11 @@ def run(wt, out, max_items=12, decide_fn=None):
     decide_fn = decide_fn or (lambda pairs: G.decide(pairs, calls, ask=ASK, label="QUESTION"))
     try:
         Q.sync(wt)
-        items = todo(Q.load(wt), max_items)
+        q0 = Q.load(wt)
+        items = todo(q0, max_items)
         got = {}
         for s in range(0, len(items), PER_CALL):
-            r = judge(items[s:s + PER_CALL], decide_fn)
+            r = judge(items[s:s + PER_CALL], decide_fn, q0)
             if r:
                 got.update(r)
             log.append({"items": [i["id"] for i in items[s:s + PER_CALL]], "ok": r is not None})
@@ -87,7 +127,7 @@ def run(wt, out, max_items=12, decide_fn=None):
             for i in q["items"]:
                 if i["id"] in got:
                     i["work_types"] = {t: p for t, p in sorted(got[i["id"]].items(), key=lambda kv: -kv[1]) if p >= 0.2}
-                    i["work_types_key"], i["work_types_at"] = key(i), Q.iso(Q.now())
+                    i["work_types_key"], i["work_types_at"] = key(i, q), Q.iso(Q.now())
             Q.save(wt, q)
             if Q.commit_push(wt, f"classify: work types for {', '.join(sorted(got))}"):
                 break

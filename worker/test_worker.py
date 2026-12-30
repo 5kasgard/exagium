@@ -2424,6 +2424,29 @@ class Classify(unittest.TestCase):
         self.assertIsNone(CL.judge(items, lambda pairs: ([0.2, 0.1] + [0.9] * n, None)))   # control failed: nothing used
         self.assertEqual(CL.todo({"items": [dict(items[0], status="open", work_types_key=CL.key(items[0]))]}, 5), [])
 
+    def test_held_label_rejudged_on_state(self):
+        """P3 (2026-12-30 audit): held away from the splitter by a label whose reason (an owner PR) had merged, and never
+        re-judged because its text did not change. A held item's key follows its blockers, children and latest run."""
+        import classify as CL
+        p = {"id": "P3", "title": "t", "next": "waits on owner PR #709", "status": "open", "blocked_by": ["P2"],
+             "work_types": {"sandbox_or_workflow": 0.89, "code_change": 0.38}}
+        q = {"items": [p, {"id": "P2", "status": "done"}]}
+        p["work_types_key"] = CL.key(p, q)
+        self.assertEqual(CL.todo(q, 5), [])
+        p["runs"] = [{"at": "2026-12-25T00:00:00Z", "outcome": "decide_open", "result": "#709 merged; no longer waits on the owner"}]
+        self.assertEqual([i["id"] for i in CL.todo(q, 5)], ["P3"])        # state changed: judged again
+        st = CL.state(p, q)
+        self.assertIn("blocker P2: done", st)
+        self.assertIn("no longer waits on the owner", st)
+        n = len(CL.TYPES)
+        seen = []
+        CL.judge([p], lambda pairs: (seen.extend(pairs) or [0.9, 0.1] + [0.1] * n, None), q)
+        self.assertIn("STATE NOW", seen[2][2])
+        free = {"id": "A1", "title": "t", "next": "n", "status": "open", "work_types": {"build": 0.9}, "runs": [{"outcome": "x"}]}
+        self.assertEqual(CL.key(free, {"items": [free]}), CL.key(free))  # an item not held keeps its text-only key
+        self.assertEqual(CL.state({"id": "K1", "runs": []}, {"items": [{"id": "C", "split_from": "K1", "status": "done",
+                         "runs": [{"outcome": "confirm", "result": "PR #3 not merged"}]}]}), "children: 1 done, 0 open; landed: none")
+
 
 
 class Experiments(unittest.TestCase):
