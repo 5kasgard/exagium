@@ -318,6 +318,24 @@ def cost_per_accepted(rows):
     return out
 
 
+def owner_minutes_per_finding(rows, minutes_key, finding_key):
+    """K645: sum of minutes over all rows divided by the count of rows where finding_key is truthy.
+    Takes plain rows and key names; reads no file and makes no call. Missing or None minutes are treated as 0.
+    Returns a float, or None when no row has a truthy finding_key."""
+    total_minutes = 0
+    finding_count = 0
+    for r in rows:
+        minutes = r.get(minutes_key)
+        if minutes is None:
+            minutes = 0
+        total_minutes += minutes
+        if r.get(finding_key):
+            finding_count += 1
+    if finding_count == 0:
+        return None
+    return total_minutes / finding_count
+
+
 def claude_tokens_per_landed(rows, pool_key, pool, token_keys, landed_key):
     """K618: per pool, tokens summed over the pool's landed rows divided by the count of those rows
     (None when the pool has no landed row). Takes plain rows; the caller passes every key name and the
