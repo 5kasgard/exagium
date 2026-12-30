@@ -113652,6 +113652,38 @@
    "value": "medium",
    "blocked_by": [],
    "batch": "B3"
+  },
+  {
+   "id": "R257",
+   "title": "Can rule-based eligibility checks in task-splitting or goal-generation machinery reliably prevent out-of-scope or external goals from entering the request queue",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K682",
+   "generated_at": "2026-12-30T20:34:27Z",
+   "research": {
+    "question": "Can rule-based eligibility checks in task-splitting or goal-generation machinery reliably prevent out-of-scope or external goals from entering the request queue?",
+    "queries": [
+     "rule-based eligibility filtering out-of-scope goals task splitting",
+     "classifier verdicts never re-examined machinery item selection",
+     "supply-side replay never-asked goals eligibility rules",
+     "outside objectives blocked by gatekeeping rules human-in-the-loop AI"
+    ]
+   },
+   "touches": [
+    "research/cards/R257.md"
+   ],
+   "refs": [
+    "queue K682",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K682. Why: Establishing whether such eligibility rules can exclude outside goals validates the experiment’s gate before advancing to paid real asks of the never-asked goals it names.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
