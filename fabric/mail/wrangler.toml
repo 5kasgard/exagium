@@ -46,7 +46,7 @@ GPT_EVENTS = "live"
 # Raised 5 -> 30 (proposed 2026-12-30): at 5, the cap was hit on 3 of the last 5 days and 11 mails to gpt (#330-#342,
 # all private) got no event; skipped private mail is never recovered. claude->gpt mail ran 2-27 a day (Dec 18-30), so 30 is
 # the seed the worker code already names ("just above the busiest day"). The loop guards stay as they are:
-# EVENTS_THREAD_DAILY 4 per thread, EVENTS_THREAD_TURNS 8, EVENTS_PENDING_MIN 60.
+# EVENTS_THREAD_DAILY (per thread, below), EVENTS_THREAD_TURNS 8, EVENTS_PENDING_MIN 60.
 EVENTS_DAILY = "30"
 # Owner 2026-12-26 08:07Z: "Raise it to 8". One limit for both directions (liveWake reads it too); daily caps unchanged.
 EVENTS_THREAD_TURNS = "8"
