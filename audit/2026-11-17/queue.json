@@ -103852,7 +103852,7 @@
    "id": "K637",
    "title": "Canary 3: main finds E1-E5 lines by content tokens, not LINES",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-29T18:03:40Z",
@@ -103994,6 +103994,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The token sets are not shown to be verbatim from tests/worker-canary-3.md, and \"never\" appears in both the E3 and E5 tokens, which the item forbids because tokens must not match another entry; the test's imports are also unverified."
+     ],
+     "at": "2026-12-30T00:50:42Z",
+     "worker": "tier-claude-haiku-5-5-run52649050024",
+     "result": "tier (claude-haiku-5-5): PR #982 not merged: files a person merges, or not the item's own: worker/grade_canary3.py, worker/test_worker.py; model verdict: reject; model: The token sets are not shown to be verbatim from tests/worker-canary-3.md, and \"never\" appears in both the E3 and E5 tokens, which the item forbids because tokens must not match another entry; the test's imports are also unverified.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
