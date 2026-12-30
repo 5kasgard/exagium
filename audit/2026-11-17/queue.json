@@ -112035,7 +112035,7 @@
    "id": "K674",
    "title": "Score all candidates in one numpy pass per greedy step, keeping the reference's order and tie rule",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "K654",
    "generated_at": "2026-12-30T15:15:02Z",
@@ -112212,16 +112212,33 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52779366981",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52779366981",
+     "edits": 0,
+     "kind": "rejected",
+     "why": [
+      "reviewer: reject: The new train() does not pre‑compute candidate coverage as a single numpy matrix and deviates from the required vectorised scoring approach"
+     ],
+     "looked": [
+      1,
+      0
+     ],
+     "worker": "worker-52779366981",
+     "at": "2026-12-30T16:00:16Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.992
    },
    "work_types_key": "85aa9894f490ddf8",
-   "work_types_at": "2026-12-30T15:15:16Z",
-   "claimed_by": "worker-52779366981",
-   "claimed_at": "2026-12-30T15:21:27Z",
-   "lease_until": "2026-12-30T17:21:27Z"
+   "work_types_at": "2026-12-30T15:15:16Z"
   },
   {
    "id": "K675",
