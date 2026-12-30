@@ -37,6 +37,11 @@ CONTROL_YES, CONTROL_NO = "doc_change", "experiment"
 ASK = ("Pair {k}: does the ITEM need, as its next piece of work, the kind of work its QUESTION describes? Answer for this "
        "item only; most items fit one or two kinds.")
 PER_CALL = 3   # items per call: 3 x 13 types + 2 controls = 41 pairs (the decision model judged up to 40 claims per call)
+# The model sees NEXT_LEN characters of an item's next step (generate.decide cut it at 600 for every item). The 2026-12-30
+# audit's misread hold labels all had the deciding words past 600: P5e "Remaining: wire staged_select" at 735, P24's
+# test at 855, P7b "No longer waits on the owner" at 648. A held item is judged alone, with HELD_LEN, so one call
+# carries about the same text as three items at NEXT_LEN.
+NEXT_LEN, HELD_LEN = 600, 1800
 
 
 # Types that keep an item away from the splitter (worker/split.py NOT_NOW). A label of one of these is re-judged when the
@@ -95,7 +100,8 @@ def judge(items, decide_fn, q=None):
     pairs = [(TYPES[CONTROL_YES], CONTROL[1], CONTROL[2]), (TYPES[CONTROL_NO], CONTROL[1], CONTROL[2])]
     for i in items:
         st = state(i, q) if q and held(i) else ""
-        text = (f"STATE NOW (newer than the next step below where they differ): {st}\n" if st else "") + i.get("next", "")
+        nx = i.get("next", "")[:HELD_LEN if q and held(i) else NEXT_LEN]
+        text = (f"STATE NOW (newer than the next step below where they differ): {st}\n" if st else "") + nx
         pairs += [(TYPES[t], i["title"], text) for t in names]
     ps, err = decide_fn(pairs)
     if ps is None or len(ps) != len(pairs) or not (ps[0] >= 0.5 and ps[1] < 0.5):
@@ -111,17 +117,20 @@ def judge(items, decide_fn, q=None):
 def run(wt, out, max_items=12, decide_fn=None):
     os.makedirs(out, exist_ok=True)
     calls, log = [], []
-    decide_fn = decide_fn or (lambda pairs: G.decide(pairs, calls, ask=ASK, label="QUESTION"))
+    decide_fn = decide_fn or (lambda pairs: G.decide(pairs, calls, ask=ASK, label="QUESTION", next_len=STATE_LEN + 80 + HELD_LEN))
     try:
         Q.sync(wt)
         q0 = Q.load(wt)
         items = todo(q0, max_items)
         got = {}
-        for s in range(0, len(items), PER_CALL):
-            r = judge(items[s:s + PER_CALL], decide_fn, q0)
+        groups = [[i] for i in items if held(i)]
+        rest = [i for i in items if not held(i)]
+        groups += [rest[s:s + PER_CALL] for s in range(0, len(rest), PER_CALL)]
+        for g in groups[:-(-max_items // PER_CALL)]:   # no more calls than the run reserved (worker.yml 4, make-work.yml 8)
+            r = judge(g, decide_fn, q0)
             if r:
                 got.update(r)
-            log.append({"items": [i["id"] for i in items[s:s + PER_CALL]], "ok": r is not None})
+            log.append({"items": [i["id"] for i in g], "ok": r is not None})
         if not got:
             print("classify: nothing judged"); return 0
         for _ in range(Q.TRIES):

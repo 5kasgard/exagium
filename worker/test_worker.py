@@ -2453,6 +2453,14 @@ class Classify(unittest.TestCase):
         self.assertEqual(CL.key(bare, {"items": [bare]}), CL.key(bare))     # held but nothing to show: no re-judge
         free = {"id": "A1", "title": "t", "next": "n", "status": "open", "work_types": {"build": 0.9}, "runs": [{"outcome": "x"}]}
         self.assertEqual(CL.key(free, {"items": [free]}), CL.key(free))  # an item not held keeps its text-only key
+        late = dict(p, next="x" * 1000 + " Remaining: wire it in.")
+        seen.clear()
+        CL.judge([late], lambda pairs: (seen.extend(pairs) or [0.9, 0.1] + [0.1] * n, None), {"items": [late]})
+        self.assertIn("Remaining", seen[2][2])                               # a held item is read to HELD_LEN
+        free2 = dict(free, next="y" * 1000)
+        seen.clear()
+        CL.judge([free2], lambda pairs: (seen.extend(pairs) or [0.9, 0.1] + [0.1] * n, None), {"items": [free2]})
+        self.assertEqual(len(seen[2][2]), CL.NEXT_LEN)                       # others unchanged
         self.assertEqual(CL.state({"id": "K1", "runs": []}, {"items": [{"id": "C", "split_from": "K1", "status": "done",
                          "runs": [{"outcome": "confirm", "result": "PR #3 not merged"}]}]}), "children: 1 done, 0 open; landed: none")
 
