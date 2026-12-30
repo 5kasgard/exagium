@@ -178,11 +178,9 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (0)
 
-| id | batch | unlocks | severity | value | kind | title | next | refs |
-|---|---|---|---|---|---|---|---|---|
-| K680 | B3 | 1 | minor | medium | fix | Digest: add moves_from_runs(runs, since) that reads moves and lease expiries from run records | Before writing any code, read runner/records.py and runner/run.py and copy the exact record keys, the outcome values that mean a move or a lease expiry, and the timestamp format from what the writer actually stores. Do not infer them from digest.py. In worker/digest.py add moves_from_runs(runs, since) that returns (moves, lease_expiries) counted from those run records with timestamps at or after `since`. Add one test in class Digest in worker/test_worker.py. It builds one move run and one lease-expiry run in the record format from runner/run.py and runs one more run before `since`. It asserts exactly (1, 1). The test must fail before this change, because moves_from_runs does not exist yet. Leave facts() unchanged in this step. | queue G7; worker/split.py |
+No open item has a job a worker can claim.
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (77)
 
@@ -298,11 +296,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | R236 | B3 |  | minor | medium | test | What are published patterns for validating deterministic experiment outputs against fixed archive/merge/keep rules while safely handling missing fields and empt | Worker job (research): literature card for K581. Why: Published validation patterns will show how to recompute per-row verdicts, enforce known row categories, and return holds/fails/invalid without raising exceptions. | queue K581; queue P27 (generator) |
 | R241 | B3 |  | minor | medium | test | How do Python subprocess wrappers reliably measure wall-clock time, CPU user/system time, peak resident memory, and distinguish normal exit codes from terminati | Worker job (research): literature card for K598. Why: The results will establish accepted patterns for resource measurement and exit-code/signal reporting that run_outside.run_one must implement when wrapping run_one.py as a measured child process. | queue K598; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (2)
+## Escalated (a check failed; the next tier takes it) (3)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K674 | B3 | 1 | minor | high | fix | Score all candidates in one numpy pass per greedy step, keeping the reference's order and tie rule | Rewrite train(B, y, C, h) in rcp_learner.py so that it builds the candidate list in the same order as rcp_reference.candidates(nb, C), precomputes each candidate's boolean coverage over the rows of B as one numpy matrix, and at each greedy step computes every candidate's accuracy gain with one vectorised pass. Pick the first candidate with the maximum gain, as the reference does, and stop under the same condition. Copy B and y before any use so neither is written. Done when SameRules.test_small_tables, SameRules.test_two_bits_together and SameRules.test_inputs_unchanged pass in test_rcp_learner.py, which is unchanged. | queue K654; worker/split.py |
+| K680 | B3 | 1 | minor | medium | fix | Digest: add moves_from_runs(runs, since) that reads moves and lease expiries from run records | Before writing any code, read runner/records.py and runner/run.py and copy the exact record keys, the outcome values that mean a move or a lease expiry, and the timestamp format from what the writer actually stores. Do not infer them from digest.py. In worker/digest.py add moves_from_runs(runs, since) that returns (moves, lease_expiries) counted from those run records with timestamps at or after `since`. Add one test in class Digest in worker/test_worker.py. It builds one move run and one lease-expiry run in the record format from runner/run.py and runs one more run before `since`. It asserts exactly (1, 1). The test must fail before this change, because moves_from_runs does not exist yet. Leave facts() unchanged in this step. | queue G7; worker/split.py |
 | K411 | B3 |  | minor | high | test | Run experiment tier_recheck_rule (K408) | Runs experiments/tier_recheck_rule.py once K410 lands; its own rule decides. | queue K410; experiments/README.md |
 
 ## Needs the owner (4)
