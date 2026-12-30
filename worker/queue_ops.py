@@ -15,7 +15,7 @@ Rules (P8, owner 2026-11-18; a hypothesis to measure, not a final design):
 - order is the queue's own order (it is ordered by how the work actually happens).
 Exit codes: 0 done (claim: an item was claimed, or none was ready, see OUT_JSON); 1 lost the race too often; 3 failure.
 """
-import datetime as dt, json, os, re, subprocess, sys
+import datetime as dt, hashlib, json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import transitions as T  # noqa: E402  the only place an item's next status is decided (Q60)
@@ -134,10 +134,24 @@ def ready(q, t):
             continue
         if any(by.get(b, {}).get("status") != "done" for b in i.get("blocked_by", [])):
             continue
+        if "requires_success" in i:
+            import plan_links as PL
+            relation, sources = PL.state(q, i)
+            if relation != "ready":
+                continue
+            refs = [event_ref(source, n) for source, n in sources]
+            accepted = [e for e in i.get("runs", []) if isinstance(e, dict)
+                        and e.get("from") == "proposed" and e.get("outcome") == "accept" and e.get("to") == "open"
+                        and str(e.get("result", "")).startswith("decision model p=")]
+            if (len(accepted) != 1 or any(ref is None for ref in refs)
+                    or accepted[0].get("prerequisite_evidence") != refs):
+                continue
+        if not owner_feedback_current(q, i):
+            continue
         if any(_overlap(x, h) for x in i.get("touches", []) for h in held):
             continue
         out.append(i)
-    return out
+    return sorted(out, key=outages)   # stable: after an outage the next item gets its turn first
 
 
 def _overlap(a, b):
@@ -160,6 +174,137 @@ def covered(i):
     return f"research/cards/{i.get('id')}.md" in t
 
 
+def feedback_touch_scope(paths):
+    """Canonical conservative repo-relative write scope for a feedback branch."""
+    if not isinstance(paths, list) or not paths:
+        return None
+    result = []
+    for path in paths:
+        if (not isinstance(path, str) or path.startswith("/") or path != path.strip()
+                or any(ord(c) < 32 or c in ":*?[]\\" for c in path)):
+            return None
+        clean = path.rstrip("/")
+        if not clean or any(x in ("", ".", "..") for x in clean.split("/")):
+            return None
+        result.append(clean)
+    return sorted(set(result))
+
+
+def held_feedback_scope(item):
+    """Unknown or understated owner-held scope is not provably independent."""
+    scope = feedback_touch_scope(item.get("touches"))
+    if scope is None or sum(bool(item.get(k)) for k in ("code", "targets", "research", "experiment")) != 1:
+        return None
+    kind = job_type(item)
+    if not kind:
+        return None
+    if kind == "code":
+        c = item.get("code")
+        if (not isinstance(c, dict) or not isinstance(c.get("files"), list)
+                or not c["files"] or not isinstance(c.get("test"), str) or not c["test"]
+                or feedback_touch_scope(c["files"] + [c["test"]]) is None):
+            return None
+    try:
+        if not covered(item):
+            return None
+    except (TypeError, AttributeError, KeyError, ValueError):
+        return None
+    return scope
+
+
+def feedback_route(parent):
+    # Copy the routing assumptions, not a new classifier or authority.
+    route = {k: parent.get(k) for k in ("needs", "kind", "blocked_by", "work_types", "work_types_key")}
+    return hashlib.sha256(json.dumps(route, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+                          .encode("utf-8", errors="surrogatepass")).hexdigest()
+
+
+def owner_feedback_current(q, item):
+    """Recheck the narrow owner-feedback branch at gate and claim snapshots.
+
+    No status or write permission is granted here. A changed source/overlap
+    withholds eligibility rather than altering an owner's pending decision.
+    """
+    if "owner_feedback_required" not in item and "owner_feedback" not in item:
+        direct = item.get("formulation_inputs")
+        if isinstance(direct, dict) and "owner_feedback" in direct:
+            return False
+        pointer = item.get("formulation_inputs_ref")
+        if isinstance(pointer, dict):
+            for first in q["items"]:
+                if first.get("id") == pointer.get("item"):
+                    m = first.get("formulation_inputs")
+                    if isinstance(m, dict) and "owner_feedback" in m:
+                        return False
+        return True
+    proof = item.get("owner_feedback")
+    if (item.get("owner_feedback_required") is not True or not isinstance(proof, dict)
+            or item.get("needs") == "the owner"):
+        return False
+    try:
+        pid = item["split_from"]
+        by = {}
+        for row in q["items"]:
+            if row["id"] in by:
+                return False
+            by[row["id"]] = row
+        parent = by[pid]
+        objective = json.dumps([pid, parent["title"], parent.get("next", "")[:3000]], ensure_ascii=True)
+        if (proof["parent"] != pid or parent["status"] != "open" or parent.get("needs") == "the owner"
+                or job_type(parent) or parent.get("experiment") or feedback_route(parent) != proof["parent_route"]
+                or any(by[b]["status"] != "done" for b in parent.get("blocked_by", []))
+                or hashlib.sha256(objective.encode("utf-8", errors="surrogatepass")).hexdigest() != proof["objective_sha256"]):
+            return False
+        manifest = item.get("formulation_inputs")
+        pointer = item.get("formulation_inputs_ref")
+        if manifest is None and isinstance(pointer, dict) and set(pointer) == {"item", "sha256"}:
+            first = by[pointer["item"]]
+            if first.get("formulation_inputs_ref") is not None:
+                return False
+            manifest = first.get("formulation_inputs")
+            digest = hashlib.sha256(json.dumps(manifest, sort_keys=True, separators=(",", ":"),
+                                               ensure_ascii=True).encode("utf-8", errors="surrogatepass")).hexdigest()
+            if digest != pointer["sha256"]:
+                return False
+        elif pointer is not None:
+            return False
+        if not isinstance(manifest, dict) or manifest.get("owner_feedback") != proof:
+            return False
+        if not proof["events"] or not proof["holds"]:
+            return False
+        for ref in proof["events"]:
+            source = by[ref["item"]]
+            event = resolve_event(q, ref)
+            if (event is None or source.get("split_from") != pid or source["status"] != "done"
+                    or source.get("experiment", {}).get("name") != proof["names"][ref["item"]]
+                    or event.get("outcome") != "verdict" or event.get("to") != "done"
+                    or not re.fullmatch(r"experiment-run[0-9]+", str(event.get("worker", "")))):
+                return False
+            if any(re.fullmatch(r"experiment-run[0-9]+", str(r.get("worker", "")))
+                   for r in source["runs"][ref["ordinal"] + 1:]):
+                return False
+            if sum(r.get("worker") == event["worker"] and r.get("outcome") in ("verdict", "invalid")
+                   for row in q["items"] for r in row.get("runs", []) if isinstance(r, dict)) != 1:
+                return False
+        scope = held_feedback_scope(item)
+        if scope is None:
+            return False
+        if any(resolve_event(q, h["event"]) is None or h["id"] != h["event"]["item"]
+               for h in proof["holds"]):
+            return False
+        original = {h["id"]: h["scope"] for h in proof["holds"]}
+        for h in q["items"]:
+            if h.get("split_from") != pid or h.get("status") != "waiting on the owner":
+                continue
+            current = held_feedback_scope(h)
+            if (current is None or (h["id"] in original and current != original[h["id"]])
+                    or any(_overlap(a, b) for a in scope for b in current)):
+                return False
+        return True
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return False
+
+
 def failures(i):
     """Consecutive failed runs at the end of the item's history (review N1: a budget refusal is not a failure, and a
     success resets the count)."""
@@ -168,7 +313,7 @@ def failures(i):
         res = str(r.get("result", ""))
         # a dispatch only starts the experiment run: it is neither a success nor a failure, so it must not end the count
         # (audit 2026-11-21, A F4 / R2 F5: dispatch reset it, and a run that never gave a verdict looped forever)
-        if res.startswith("not started") or r.get("outcome") in ("budget", "retry", "dispatch", "late_result", "defer", "claim"):
+        if res.startswith("not started") or r.get("outcome") in ("budget", "retry", "dispatch", "late_result", "defer", "claim", "outage"):
             continue
         if r.get("result") == "lease expired":   # the run was killed before it released: a failure (review of Q60, 10)
             n += 1; continue
@@ -178,10 +323,73 @@ def failures(i):
     return n
 
 
+MAX_OUTAGES = 8     # runs in a row without an answer before the item itself is looked at, and
+OTHERS_ANSWERED = 3   # how many answered runs of other items there must be for each of theirs without one: both starting hypotheses
+
+
+def outages(i):
+    """Runs in a row, at the end of the item's history, in which no provider answered."""
+    n = 0
+    for r in reversed(i.get("runs", [])):
+        if r.get("outcome") == "outage":
+            n += 1
+        elif r.get("outcome") not in ("claim", "budget", "retry"):
+            break
+    return n
+
+
+def own_fault(q, i):
+    """True when this item's outages, the one now ending included, say something about the item: it met MAX_OUTAGES in a row while the
+    providers mostly answered other items, so its own prompt may be what none of them finishes. In a real outage the others
+    get no answer either, and nothing is held against anybody, however long it lasts (2026-12-22 to 26: four days)."""
+    if outages(i) + 1 < MAX_OUTAGES:
+        return False
+    since = ""
+    for r in reversed(i.get("runs", [])):
+        if r.get("outcome") == "outage":
+            since = str(r.get("at") or "")
+        elif r.get("outcome") not in ("claim", "budget", "retry"):
+            break
+    away = answered = 0
+    for x in q["items"]:
+        for r in x.get("runs", []) if x is not i and job_type(x) == job_type(i) else []:   # code, doc and research ask different providers
+            if str(r.get("worker") or "").startswith("worker-") and str(r.get("at") or "") >= since:
+                away += r.get("outcome") == "outage"
+                answered += r.get("outcome") in ("merged", "unchanged", "pr", "pr_not_created", "guard_blocked", "no_claims", "failed")
+    return answered >= OTHERS_ANSWERED * max(1, away)
+
+
 def commit_push(wt, msg):
     git(wt, "add", QUEUE, QUEUE_MD)
     git(wt, "-c", "user.name=exagium-worker", "-c", "user.email=worker@exagium.invalid", "commit", "-qm", msg)
     return git(wt, "push", "-q", "origin", f"HEAD:{BRANCH}", check=False).returncode == 0
+
+
+def event_ref(item, ordinal):
+    """Content-address one queue event, without claiming that the logger was correct."""
+    if type(ordinal) is not int or ordinal < 0:
+        return None
+    iid, runs = item.get("id"), item.get("runs")
+    if not isinstance(iid, str) or not iid or not isinstance(runs, list) or ordinal >= len(runs):
+        return None
+    if not isinstance(runs[ordinal], dict):
+        return None
+    try:
+        encoded = json.dumps(runs[ordinal], sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+                             allow_nan=False).encode("utf-8")
+    except (ValueError, TypeError, UnicodeError):
+        return None
+    return {"item": iid, "ordinal": ordinal, "sha256": hashlib.sha256(encoded).hexdigest()}
+
+
+def resolve_event(q, ref):
+    """Resolve only an exact, unambiguous observation in this snapshot."""
+    if not isinstance(ref, dict) or set(ref) != {"item", "ordinal", "sha256"}:
+        return None
+    matches = [i for i in q["items"] if i.get("id") == ref["item"]]
+    if len(matches) != 1 or event_ref(matches[0], ref["ordinal"]) != ref:
+        return None
+    return matches[0]["runs"][ref["ordinal"]]
 
 
 def event(i, actor, outcome, frm, to, result, t=None, **extra):
@@ -267,6 +475,8 @@ def release(wt, worker, item_id, outcome, note_path):
         if i is None:
             raise RuntimeError(f"no item {item_id}")
         lost = i.get("claimed_by") != worker
+        if outcome == "outage" and own_fault(q, i):
+            outcome = "failed"
         i.setdefault("runs", []).append(dict(note, worker=worker, at=iso(now()), lost_lease=lost))
         i["runs"][-1]["outcome"] = outcome
         status = i["status"]

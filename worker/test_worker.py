@@ -409,6 +409,187 @@ class Research(unittest.TestCase):
             self.assertNotIn(bad, t)
 
 
+class ResearchFaultsBacktest(unittest.TestCase):
+    """Faults the blind fault-injection and known-answer tests of the 2026-12-29 backtest found still on main 9cab27b."""
+
+    class _Resp:
+        status = 200
+        def __init__(self, body):
+            self._b = body
+        def read(self):
+            return self._b
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+
+    def _post(self, fault):
+        def urlopen(*a, **k):
+            if isinstance(fault, BaseException):
+                raise fault
+            return self._Resp(fault)
+        with unittest.mock.patch.object(R.urllib.request, "urlopen", urlopen):
+            return R.post_json(R.urllib.request.Request("https://example.invalid", data=b"{}"))
+
+    def test_transport_faults_are_recorded_not_raised(self):
+        # g004/g009/g058/g059: only URLError, TimeoutError and ValueError were caught, so a reset or a cut body ended the job
+        import http.client
+        for fault in (ConnectionResetError("reset"), http.client.RemoteDisconnected("closed"),
+                      http.client.IncompleteRead(b"{"), TimeoutError("slow"), b"[]", b"null"):
+            resp, st = self._post(fault)
+            self.assertIsInstance(resp, dict, fault)
+            self.assertIn("error", resp, fault)
+
+    def test_decide_claims_and_relevance_survive_a_reset(self):
+        import http.client
+        def urlopen(*a, **k):
+            raise http.client.RemoteDisconnected("closed")
+        claims = [{"claim": "c", "quote": "q"}]
+        with unittest.mock.patch.object(R.urllib.request, "urlopen", urlopen), \
+                unittest.mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "k"}):
+            calls = []
+            self.assertIsNone(R.decide_claims("q", claims, calls)["keep"])
+            self.assertIsNone(R.relevance("q", [{"title": "t", "abstract": "a"}], calls))
+        self.assertTrue(calls and not any(c["ok"] for c in calls))
+
+    def test_call_records_say_ok_only_for_a_usable_reply(self):
+        # GPT's review of #983: a 200 with a list or null body was logged ok=True; {"answers": [1]} raised AttributeError
+        claims, pool = [{"claim": "c", "quote": "q"}], [{"title": "t", "abstract": "a"}]
+        bad = [b"[]", b"null", b'{"answers": [1]}', b'{"answers": {"c0": 5, "s0": 5}}',
+               b'{"answers": {"c0": {"noul": "0.9"}, "s0": {"noul": true}}}', b'{"error": "rate limited"}',
+               b'{"answers": {"c0": {"noul": NaN}, "s0": {"noul": NaN}, "s1": {"noul": NaN}, "s2": {"noul": NaN}}}',
+               b'{"error": "partial", "answers": {"c0": {"noul": 0.9}, "s0": {"noul": 0.9}, "s1": {"noul": 0.0}, "s2": {"noul": 0.5}}}',
+               b'{"answers": {"c0": {"noul": 1.7}, "s0": {"noul": 0.9}, "s1": {"noul": -0.2}, "s2": {"noul": 0.5}}, "results": []}',
+               # GPT's second pass: controls failing, an empty or partial results list, and an error next to complete
+               # results were logged ok=True although the caller rejected the reply
+               b'{"answers": {"c0": {"noul": 0.9e9}, "s0": {"noul": 0.1}, "s1": {"noul": 0.0}, "s2": {"noul": 0.5}},'
+               b' "results": [{"index": 5, "relevance_score": 0.5}]}',
+               b'{"error": "partial", "results": [{"index": 0, "relevance_score": 0.5}]}']
+
+        def run(body):
+            calls = []
+            with unittest.mock.patch.object(R.urllib.request, "urlopen", lambda *a, **k: self._Resp(body)), \
+                    unittest.mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "k"}):
+                out = (R.decide_claims("q", claims, calls)["keep"], R.relevance("q", pool, calls),
+                       R._rerank("q", pool, calls)[0])
+            return out, [c["ok"] for c in calls], calls
+        for body in bad:
+            out, oks, calls = run(body)
+            self.assertEqual(out, (None, None, None), body)
+            self.assertEqual(oks, [False, False, False], body)
+            self.assertEqual([c["status"] for c in calls], [200] * 3, body)   # the real status stays, for spend
+        good = json.dumps({"answers": {"c0": {"noul": 0.9}, "s0": {"noul": 0.9}, "s1": {"noul": 0.0}, "s2": {"noul": 0.5}},
+                           "results": [{"index": 0, "relevance_score": 0.5}], "usage": {"cost": 0}}).encode()
+        out, oks, _ = run(good)
+        self.assertEqual(out, ([0], [0.5], [0.5]))
+        self.assertEqual(oks, [True, True, True])
+
+    def test_all_sources_down_is_an_outage_not_no_claims(self):
+        # g004: every source API failed and the card read "no claims", as if the literature held none
+        with tempfile.TemporaryDirectory() as d:
+            repo, out = os.path.join(d, "repo"), os.path.join(d, "out")
+            os.makedirs(repo); os.makedirs(out)
+            item = {"id": "R900", "touches": ["research/cards/R900.md"], "research": {"question": "q?", "queries": ["q"]}}
+            log = [{"api": "openalex", "query": "q", "error": "URLError: down"},
+                   {"api": "arxiv", "query": "q", "error": "TimeoutError: slow"}]
+            json.dump({"item": item, "sources": [], "log": log, "pool": []}, open(os.path.join(out, "search.json"), "w"))
+            asked = []
+
+            def reader(slot, prompt, ask, parse, **kw):   # a working reader: on main it was asked about nothing, found nothing
+                asked.append(slot)
+                return {"claims": [], "open_questions": []}, {"ok": True}, 1
+            with unittest.mock.patch.object(R.slots, "run", reader):
+                R._read(out, json.load(open(os.path.join(out, "search.json"))), "q?", [], lambda *a, **k: None)
+            R.card(repo, out)
+            res = json.load(open(os.path.join(out, "result.json")))
+        self.assertEqual(asked, [])   # no reader call on no sources
+        self.assertEqual(res["result"], "outage")
+        self.assertIsNone(R.search_outage(log + [{"api": "crossref", "query": "q", "n": 0}]))   # one source answered: a real "none"
+        self.assertIsNone(R.search_outage([{"api": "x", "query": "q", "skipped": "no key"}]))
+
+    def test_card_keeps_the_checker_indexes_in_place(self):
+        # g061: card() re-verified the list as a whole and indexed the survivors, so when the re-check dropped claim 0,
+        # keep=[1] published claim 2 (rejected) and lost claim 1 (kept)
+        src = [{"sid": "S1", "kind": "paper", "via": "openalex", "title": "T", "year": 2025, "url": "https://example.org/a",
+                "abstract": "Model A reaches 91 points on the benchmark. Model B reaches 87 points on the same benchmark."}]
+        c = lambda claim, quote: {"source": "S1", "claim": claim, "quote": quote, "evidence": "measured", "kind": "result"}
+        kept = [c("Model A reaches 93 points", "Model A reaches 91 points on the benchmark"),   # fails the re-check (93)
+                c("Model A reaches 91 points", "Model A reaches 91 points on the benchmark"),   # the checker kept this one
+                c("Model B reaches 87 points", "Model B reaches 87 points on the same benchmark")]   # the checker rejected it
+        with tempfile.TemporaryDirectory() as d:
+            repo, out = os.path.join(d, "repo"), os.path.join(d, "out")
+            os.makedirs(repo); os.makedirs(out)
+            item = {"id": "R901", "touches": ["research/cards/R901.md"], "research": {"question": "q?"}}
+            json.dump({"item": item, "sources": src, "log": []}, open(os.path.join(out, "search.json"), "w"))
+            json.dump({"reading": {"claims": kept}, "script_kept": kept, "script_dropped": [], "model_fail": [],
+                       "check": {"keep": [1], "grades": {}}}, open(os.path.join(out, "read.json"), "w"))
+            R.card(repo, out)
+            text = open(os.path.join(repo, "research/cards/R901.md")).read()
+        self.assertIn("Model A reaches 91 points", text)
+        self.assertNotIn("Model B reaches 87 points", text)
+
+
+class LedgerPushFailure(unittest.TestCase):
+    """Backtest 2026-12-29 (blind test g041): with GitHub unreachable, record() returned 0 and the usage never reached the
+    ledger, because the failed push left a local commit that the retry read back as "already recorded"."""
+
+    def _git(self, *a, cwd=None):
+        import subprocess
+        return subprocess.run(["git", *a], cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
+
+    def _ledger(self, d):
+        """A ledger worktree pushed to a bare remote, then the remote moved away (GitHub unreachable). Returns (wt, base)."""
+        import shutil
+        remote, wt = os.path.join(d, "remote.git"), os.path.join(d, "wt")
+        self._git("init", "-q", "--bare", remote)
+        self._git("init", "-q", wt)
+        self._git("checkout", "-q", "-b", L.BRANCH, cwd=wt)
+        os.makedirs(os.path.join(wt, "ledger"))
+        open(os.path.join(wt, "ledger", "calls.jsonl"), "w").write("")
+        open(os.path.join(wt, "notes.txt"), "w").write("base\n")
+        self._git("add", "-A", cwd=wt)
+        self._git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "init", cwd=wt)
+        self._git("remote", "add", "origin", remote, cwd=wt)
+        self._git("push", "-q", "origin", f"HEAD:{L.BRANCH}", cwd=wt)
+        base = self._git("rev-parse", "HEAD", cwd=wt)
+        shutil.move(remote, remote + ".gone")   # every fetch and push fails from here
+        # edits that are not the ledger's (GPT's review of #983): the rollback must leave them alone
+        open(os.path.join(wt, "notes.txt"), "a").write("someone else's edit\n")
+        open(os.path.join(wt, "scratch.txt"), "w").write("untracked\n")
+        return wt, base
+
+    def _others_intact(self, wt):
+        self.assertEqual(open(os.path.join(wt, "notes.txt")).read(), "base\nsomeone else's edit\n")
+        self.assertTrue(os.path.exists(os.path.join(wt, "scratch.txt")))
+
+    def test_record_does_not_report_success_when_nothing_was_pushed(self):
+        import unittest.mock as M
+        with tempfile.TemporaryDirectory() as d:
+            wt, base = self._ledger(d)
+            calls = os.path.join(d, "calls.jsonl")
+            open(calls, "w").write(json.dumps({"engine": "groq", "status": 200, "usage": {"requests": 1}}) + "\n")
+            with M.patch.object(L, "TRIES", 3):
+                rc = L.record(wt, "run-77", calls)
+                self.assertNotEqual(rc, 0)
+                self.assertEqual(self._git("rev-parse", "HEAD", cwd=wt), base)   # no stray local commit for the next try to trust
+                self.assertNotEqual(L.record(wt, "run-77", calls), 0)   # the retry still knows nothing reached the ledger
+            self.assertEqual(open(os.path.join(wt, "ledger", "calls.jsonl")).read(), "")
+            self._others_intact(wt)
+
+    def test_reserve_retry_does_not_book_twice_locally(self):
+        # g041's other half: reserve() after a failed push saw its own unpushed booking and added another on top
+        import unittest.mock as M
+        with tempfile.TemporaryDirectory() as d:
+            wt, base = self._ledger(d)
+            with M.patch.object(L, "TRIES", 2):
+                self.assertNotEqual(L.reserve(wt, "run-78", "groq:3"), 0)
+                self.assertNotEqual(L.reserve(wt, "run-78", "groq:3"), 0)
+            self.assertEqual(self._git("rev-parse", "HEAD", cwd=wt), base)
+            p = L.day_path(wt)
+            self.assertFalse(os.path.exists(p) and (L.load(p).get("groq") or {}).get("reserved"))   # nothing booked locally
+            self._others_intact(wt)
+
+
 class TierRetryCode(unittest.TestCase):
     def retried(self, last):
         import tier
@@ -580,6 +761,46 @@ class RefusalReasons(unittest.TestCase):
                 it = q["items"][0]
                 self.assertEqual((it["status"], it["next"], it["runs"][-1]["why"]), (want, "Do it.", [long[:500]]))
                 self.assertTrue(C.refusal(it["runs"][-1]).startswith("the PR was refused: It guesses the schema. xxx"))
+
+    def test_a_refused_change_is_asked_about_once_more_and_nothing_follows_from_it(self):
+        import tier as TI
+        from unittest import mock
+        items = [{"id": f"X{n}", "title": "t", "next": "Do it.", "status": "review", "code": {"files": ["experiments/x1.py"], "test": "experiments/test_experiments.py"},
+                  "runs": [{"outcome": "pr", "where": f"https://github.com/o/r/pull/{n}"}]} for n in range(1, 6)]
+        files = [{"filename": "experiments/x1.py", "additions": 2, "deletions": 0, "patch": "+a", "status": "modified"}]
+
+        def go(replies):
+            asked, closed, moved, replies = [], [], [], iter(replies)
+
+            def ask(p):
+                asked.append(p)
+                r = next(replies)
+                if isinstance(r, Exception):
+                    raise r
+                return json.dumps({"verdict": r, "reason": f"because {r}"}) if r else ""
+            gh = mock.Mock(return_value=mock.Mock(returncode=0, stdout="", stderr=""))
+            with mock.patch("builtins.print") as out, mock.patch.object(TI, "CODE_CONTROLS", []), mock.patch.object(TI.Q, "sync"), mock.patch.object(TI.Q, "load", return_value={"items": items}), \
+                    mock.patch.object(TI, "pr_files", return_value=files), mock.patch.object(TI, "queue_still_authorises_pr", return_value=True), \
+                    mock.patch.object(TI, "pr_snapshot", return_value={"state": "open", "draft": False, "head_sha": "abc"}), mock.patch.object(TI.subprocess, "run", gh), \
+                    mock.patch.object(TI.Q, "move", side_effect=lambda wt, who, i, o, note, **k: moved.append((i, o)) or 0), \
+                    mock.patch.object(TI, "_close_and_retry", side_effect=lambda wt, item, n, why, note: closed.append((item["id"], why, note)) or 0):
+                TI.drain_code("wt", ask, {"code_controls": [], "code_prs": []})
+            said[:] = [json.loads(str(c.args[0])[12:]) for c in out.call_args_list if str(c.args[0]).startswith("SECOND-LOOK ")]
+            return asked, closed, moved, [c for c in gh.call_args_list if "/merge" in str(c)]
+        said = []
+        asked, closed, moved, merges = go(["reject", "approve", "reject", None, "reject", OSError("down"), "reject", "reject"])
+        self.assertEqual(len(asked), 5 + TI.SECOND_LOOKS)          # five refusals, three of them asked twice, with the very same text
+        self.assertEqual((asked[0], asked[2], asked[4]), (asked[1], asked[3], asked[5]))
+        self.assertEqual(([c[0] for c in closed], moved, merges), ([f"X{n}" for n in range(1, 6)], [], []))   # a second "approve" merges nothing
+        self.assertTrue(all(why == ["model verdict: reject: because reject"] for _, why, _ in closed))         # and the coder does not read it
+        self.assertEqual([(x["item"], x["pr"], x["verdict"], x["reason"]) for x in said],
+                         [("X1", 1, "approve", "because approve"), ("X2", 2, None, ""), ("X3", 3, None, "OSError")])
+        for n, (_, _, note) in enumerate(closed, 1):   # the note, which the coder, the splitter and the digest read, is the one of today
+            self.assertEqual(note, f"tier ({TI.MODEL}): PR #{n} not merged: model verdict: reject; model: because reject")
+        with mock.patch.object(TI, "MAX_PRS", 5 + TI.SECOND_LOOKS - 1):   # a full run: every reserved call is for a real verdict
+            self.assertEqual(len(go(["reject"] * 5)[0]), 5)
+        asked, closed, moved, merges = go(["approve"] * 5)
+        self.assertEqual((len(asked), closed, len(moved), len(merges)), (5, [], 5, 5))                       # an approval is not asked about again
 
     def test_the_splitter_sees_why_a_sub_item_failed(self):
         import split as S
@@ -981,6 +1202,41 @@ class Generate(unittest.TestCase):
         self.assertFalse(G.near_dup("How reliable are LLM judges?", ["What limits CPU inference of TabPFN?"]))
         self.assertEqual(G.next_rid({"items": [{"id": "R9"}, {"id": "R19"}, {"id": "P5"}]}), 20)
 
+    def test_decide_survives_a_reply_body_that_is_not_an_object(self):
+        # agent review of #983: the same fault as research_job's (g000): a 200 with a JSON list or null raised AttributeError
+        import generate as G
+
+        class Resp:
+            status = 200
+            def __init__(self, b): self.b = b
+            def read(self): return self.b
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+        for body in (b"[]", b"null", b"[1, 2]"):
+            calls = []
+            with unittest.mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "k"}), \
+                    unittest.mock.patch("urllib.request.urlopen", lambda *a, **k: Resp(body)):
+                ps, why = G.decide([("q", "t", "n")], calls)
+            self.assertIsNone(ps, body)
+            self.assertIn("not an object", why, body)
+            self.assertEqual(calls[0]["usage"], {})
+            self.assertFalse(calls[0]["ok"], body)
+        with unittest.mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "k"}), \
+                unittest.mock.patch("urllib.request.urlopen", lambda *a, **k: Resp(b'{"answers": [1]}')):
+            calls = []
+            self.assertIsNone(G.decide([("q", "t", "n")], calls)[0])
+            self.assertFalse(calls[0]["ok"])
+        # GPT's second pass: one rule for the row and the result (an error next to complete answers; p outside [0, 1])
+        for body, ok in ((b'{"error": "partial", "answers": {"p0": {"noul": 0.5}}}', False),
+                         (b'{"error": null, "answers": {"p0": {"noul": 0.5}}}', False),   # an error field at all
+                         (b'{"answers": {"p0": {"noul": 2}}}', False), (b'{"answers": {"p0": {"noul": 0.5}}}', True)):
+            calls = []
+            with unittest.mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "k"}), \
+                    unittest.mock.patch("urllib.request.urlopen", lambda *a, **k: Resp(body)):
+                ps, why = G.decide([("q", "t", "n")], calls)
+            self.assertEqual((ps is not None, calls[0]["ok"]), (ok, ok), body)
+            self.assertEqual(calls[0]["status"], 200)
+
     def test_gate_controls(self):
         import generate as G
         self.assertEqual(G.gate_outcomes([0.9, 0.1, 0.7, 0.2], 2), ["accept", "reject"])
@@ -1176,6 +1432,9 @@ class LoopMetrics(unittest.TestCase):
             os.environ.pop("GH_TOKEN", None)
             out = digest.loop_metrics(q, "2026-11-20T00:00:00Z", {})
         self.assertEqual(out[5], "- landed with no person present (P9): 1 of 2 (0.50)")
+        self.assertEqual(out[6], "- worker runs in which no provider answered: 0")
+        q["items"][0]["runs"] = [{"at": "2026-11-20T01:00:00Z", "worker": "worker-1", "outcome": "outage"}] * 3   # 2026-12-23: three days of them, seen on the third
+        self.assertIn("no provider answered: 3 (", digest.loop_metrics(q, "2026-11-20T00:00:00Z", {})[6])
 
 
 class GenerateThroughput(unittest.TestCase):
@@ -1953,6 +2212,19 @@ class NewFiles(unittest.TestCase):
             for bad in (".github/x.py", "worker/nu.sh", "nofolder/x.py"):
                 self.assertFalse(C.new_ok(repo, bad), bad)
 
+    def test_split_verdicts_name_each_parents_reason(self):
+        import split as SP
+        log = [{"parent": "P1", "ok": False, "why": "model: nothing worker-sized", "raw": "{}"},
+               {"parent": "P2", "ok": False, "why": "file x.py does not exist", "sub": {}},
+               {"parent": "P2", "ok": True, "why": "", "sub": {}},
+               {"parent": "P3", "achieved_claim": True, "evidence": [], "why": "done"},
+               {"goals_closed": []}]
+        v = {d["parent"]: d for d in SP.verdicts(log)}
+        self.assertEqual(sorted(v), ["P1", "P2"])
+        self.assertEqual(v["P1"], {"parent": "P1", "passed": 0, "why": ["model: nothing worker-sized"]})
+        self.assertEqual(v["P2"]["passed"], 1)
+        self.assertEqual(v["P2"]["why"], ["file x.py does not exist"])
+
     def test_split_allows_one_new_file_in_an_existing_folder(self):
         import split as SP
         lines, tests = {"worker/a.py": 10, "worker/test_worker.py": 50}, ["worker/test_worker.py"]
@@ -2078,6 +2350,18 @@ class DigestBudgetWindow(unittest.TestCase):
                 D.facts(d, d, runs, out, 48)
             text = open(os.path.join(out, "facts.md")).read()
             self.assertIn("2026-11-20 pool", text)
+            self.assertIn("never answered\n- not measured: no call ledger", text)
+
+    def test_a_model_that_never_answers_is_named_on_the_first_day(self):
+        """2026-12-23: NVIDIA dropped a model that was coder, reader and checker; it was asked 400 times before anyone saw it."""
+        import digest as D
+        call = lambda m, s, t="2026-12-24T01:00:00Z", **k: json.dumps({"t": t, "engine": "nvidia", "model": m, "status": s, **k})
+        rows = [call("gone", 404, slot="coder")] * 4 + [call("gone", None, run="propose-7")] + [call("slow", 504)] * 9 + [call("slow", 200)] \
+            + [call("rare", 404)] * (D.SILENT_MIN - 1) + [call("old", 404, "2026-12-22T01:00:00Z")] * 9 + ["", "not json", "[]"]
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "calls.jsonl"); open(p, "wb").write("\n".join(rows).encode() + b'\n{"t": "\xff')
+            self.assertEqual(D.silent_models(p, "2026-12-23T12:00:00Z"), ["- nvidia gone: 5 calls, no reply (404: 4, None: 1); asked by coder, propose"])
+            self.assertEqual(D.silent_models(p + "x", "2026-12-23"), ["- not measured: no call ledger"])
 
 
 
@@ -2592,14 +2876,28 @@ class CallSites(unittest.TestCase):
             with open(os.path.join(d, "mod.py"), "w") as f:
                 f.write("a = engines.call('x')\n"
                         "b = slots.call('x')\n"
-                        "c = anthropic_call('x')\n")
+                        "c = anthropic_call('x')\n"
+                        "e = engines.compat_call('h', 'm', 'x')\n"
+                        "f = slots.run('coder', 'x', ask, parse)\n")
             with open(os.path.join(d, "test_mod.py"), "w") as f:
                 f.write("d = engines.call('x')\n")
             got = callsites.sites(d)
         self.assertEqual([(r["file"], r["line"], r["call"]) for r in got],
                          [("mod.py", 1, "engines.call"),
                           ("mod.py", 2, "slots.call"),
-                          ("mod.py", 3, "anthropic_call")])
+                          ("mod.py", 3, "anthropic_call"),
+                          ("mod.py", 4, "engines.compat_call"),
+                          ("mod.py", 5, "slots.run")])
+
+    def test_propose_and_worker_keyed_jobs_have_call_sites(self):
+        import sys
+        here = os.path.dirname(os.path.abspath(__file__))
+        if here not in sys.path:
+            sys.path.insert(0, here)
+        import callsites
+        files = {r["file"] for r in callsites.sites(os.path.dirname(here))}
+        for f in ("runner/proposals/propose.py", "worker/code_job.py", "worker/doc_job.py", "worker/research_job.py"):
+            self.assertIn(f, files)
 
 
 class PrSync(unittest.TestCase):
@@ -2813,8 +3111,9 @@ class GraphQuery(unittest.TestCase):
             {"id": "C", "status": "open", "title": "", "touches": ["worker/"]},
             {"id": "D", "status": "open", "title": "", "touches": ["worker/x.py"]}]}
         r = G.Record(q, [], {})
-        self.assertIn("A[open]", r.file("anchor-test")[0])
-        self.assertIn("A[open]", r.file("experiments/k")[0])
+        # GPT #299: a branch note is not a path and another branch's path is not main's; both stay findable, labelled
+        self.assertIn("note naming it (a branch, not a path): A[open]", "\n".join(r.file("anchor-test")))
+        self.assertIn("write it on another branch: A[open]", "\n".join(r.file("experiments/k")))
         x = r.file("worker/x.py")
         self.assertEqual(x[0], "open items that write worker/x.py: D[open]")      # parked B is not a writer, C only by folder
         self.assertEqual(x[1], "open items that write a folder holding it: C[open]")
@@ -4056,11 +4355,64 @@ class CostPerAccepted(unittest.TestCase):
         })
 
 
+class ClaudeTokensPerLanded(unittest.TestCase):
+    """K618: pure tokens per landed item per pool (digest.claude_tokens_per_landed)."""
+
+    def test_claude_pool_landed_rows_only(self):
+        rows = [
+            {"pool": "claude", "landed": True, "p": 100, "c": 50},
+            {"pool": "claude", "landed": True, "p": 200, "c": 0},
+            {"pool": "claude", "landed": False, "p": 999, "c": 999},
+            {"pool": "other", "landed": True, "p": 7, "c": 7},
+        ]
+        self.assertEqual(digest.claude_tokens_per_landed(rows, "pool", "claude", ("p", "c"), "landed"), 175.0)
+
+    def test_pool_with_no_landed_row_is_none(self):
+        rows = [{"pool": "x", "landed": False, "p": 10, "c": 10}]
+        self.assertIsNone(digest.claude_tokens_per_landed(rows, "pool", "x", ("p", "c"), "landed"))
+
+
+class CardCheckedBy(unittest.TestCase):
+    """The card names the model that decided which claims stay: the decision model when it answered, else the majority."""
+
+    def test_decider_named_when_it_decided(self):
+        line = R.checked_by({"keep": [0], "decider": {"keep": [0]}, "notes": "decided by " + R.DECIDER})
+        self.assertIn(R.DECIDER, line)
+        self.assertNotIn(R.CHECKER[1], line)
+
+    def test_majority_named_when_decider_failed_or_absent(self):
+        for check in ({"keep": [0], "grades": {}, "decider_error": "429"}, {"keep": []}, None):
+            line = R.checked_by(check)
+            self.assertIn(R.CHECKER[1], line)
+            self.assertNotIn(R.DECIDER, line)
+
+
+class NoHumanTrend(unittest.TestCase):
+    """K505: pure weekly no-human share trend (digest.no_human_trend)."""
+
+    def test_three_weeks_rise_then_empty(self):
+        weeks = [
+            ["owner or chat", "free worker"],                # week 0: 1 of 2 ran with no person present
+            ["free worker", "drain script", "free worker"],  # week 1: 3 of 3
+            [],                                              # week 2: nothing recorded
+        ]
+        self.assertEqual(digest.no_human_trend(weeks), [
+            {"week": 0, "no_human": 1, "total": 2, "share": 0.5},
+            {"week": 1, "no_human": 3, "total": 3, "share": 1.0},
+            {"week": 2, "no_human": 0, "total": 0, "share": None},
+        ])
+
+
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)
 from worker.test_change_facts import FactNames, FactCalls, FactLook, FactsAgainstARun, FactsInTheCoderJob, MainFails, ReviewerProbe  # noqa: E402, F401
 from worker.test_flowmap import TestFlowmap  # noqa: E402, F401
+from worker.test_graph_q_view import TestGraphView  # noqa: E402, F401   # GPT #291: graph_q projection, conformance, outward
 from worker.test_provenance import TestProvenance  # noqa: E402, F401
 from worker.test_spine import TestSpine  # noqa: E402, F401
 
+
+from worker.test_relation_gate import EvidenceRelation  # noqa: E402, F401
+
+from worker.test_plan_links import NativePlanLinks  # noqa: E402, F401

@@ -284,6 +284,65 @@ def progress(queue, days=7, now=None):
             "attempts_per_closure": round(attempts / n, 2) if n else None}
 
 
+# The Forge's own decision machinery: what makes, routes, judges, merges and counts work (2026-12-30, machinery as a subject).
+# A closure that changes a code file here changes a mechanism; any other closure runs one. Hand-kept, like GROUPS in
+# worker/indicators.py. Code only: router/ also holds result rows and reports (review of 2026-12-30: K407 counted by a .jsonl).
+MECHANISM = ("worker/", "router/", "fabric/", "agent/", "runner/proposals/", "runner/jail", "counter/", ".github/", "audit/periodic/",
+             "experiments/run_one.py", "facts/", "record/")
+MECHANISM_CODE = CODE + (".yml", ".yaml", ".js", ".mjs", ".ts")
+# Who closed it: a session of an outside agent (Claude chat or shift, GPT, Codex, the owner) rather than one of the Forge's own lanes
+# (tier, worker, experiment run, pr-sync). The run log's worker field names it.
+OUTSIDE_AGENT = ("chat-", "claude-", "gpt", "codex", "antigravity", "owner", "forge-act")
+
+
+def mechanisms(queue, days=7, now=None):
+    """How often the Forge changes its own mechanisms, and how often it does so by itself and with a measurement (GPT and the
+    owner, 2026-12-30: none of its agents, queues, evaluators or workflows is exempt from replacement, and the outside agents
+    becoming unnecessary is the evidence of progress). Over the substantive closures that progress() counts (admin-drained,
+    superseded and achieved left out): changed = a code file among the item's touches or code files falls under
+    MECHANISM; measured = the item itself is an experiment or its run log holds a 'verdict' ('solved' also closes merged
+    code, so it is not a measurement); own = the queue generated it (origin 'generated'), its closing run was not an
+    outside agent's session, and it never stopped on the owner (an escalation, a guard block or an owner-only reason: a
+    PR that pr-sync later finds merged was then merged outside). own_measured, the changes the Forge both made and measured itself, is the
+    number this exists for. sibling_measured, looser and reported only: another item split from the same goal has a verdict.
+    A proxy from the run log, to track week on week: a change of a mechanism filed under other paths is not seen."""
+    if queue is None:
+        return None
+    now = now or dt.datetime.now(dt.timezone.utc).timestamp()
+    since = now - days * 86400
+    items = queue["items"]
+    has_verdict = lambda i: bool(i.get("experiment")) or any(r.get("outcome") == "verdict" for r in i.get("runs", []))
+    escalated = lambda i: any(r.get("outcome") in WALL_OUTCOME or "owner-only" in f"{r.get('result') or ''} {r.get('reason') or ''}"
+                              for r in i.get("runs", []))
+    goals_measured = {i.get("split_from") for i in items if i.get("split_from") and has_verdict(i)}
+    c = collections.Counter()
+    for i in items:
+        if i.get("status") != "done":
+            continue
+        runs = [r for r in i.get("runs", []) if _ts(r.get("at")) is not None]
+        ends = [r for r in runs if r.get("to") == "done"] or [r for r in runs if r.get("outcome") in DONE_OUT]
+        if not ends or _ts(ends[-1]["at"]) < since or _closure_kind(i, ends) in ("admin_drained", "superseded", "achieved"):
+            continue
+        t = i.get("touches") or []
+        t = [t] if isinstance(t, str) else t
+        files = [str(x).split(":", 1)[-1] for x in list(t) + list((i.get("code") or {}).get("files") or [])]
+        c["closed"] += 1
+        if not any(f.startswith(MECHANISM) and f.endswith(MECHANISM_CODE) for f in files):
+            continue
+        measured = has_verdict(i)
+        own = (i.get("origin") == "generated" and not str(ends[-1].get("worker") or "").startswith(OUTSIDE_AGENT)
+               and not escalated(i))
+        c["changed"] += 1
+        c["measured"] += measured
+        c["own"] += own
+        c["own_measured"] += own and measured
+        c["sibling_measured"] += i.get("split_from") in goals_measured
+    n, k = c["closed"], c["changed"]
+    return {"window_days": days, "closed": n, "changed": k, "measured": c["measured"], "own": c["own"],
+            "own_measured": c["own_measured"], "sibling_measured": c["sibling_measured"],
+            "changed_share": round(k / n, 3) if n else None, "own_share_of_changed": round(c["own"] / k, 3) if k else None}
+
+
 WALL_OUTCOME = {"guard_blocked": "guard", "escalate": "owner"}   # run outcomes that stop on the owner
 WALL_REASON = [("secret not set", "credential"), ("credential", "credential"), ("key rejected", "credential"),
                ("payg", "spend"), ("pay as you go", "spend"), ("needs paid", "spend"), ("out of credit", "spend")]
@@ -437,7 +496,9 @@ def delta(new, old):
                       "gravity_fires": (r.get("gravity_7d") or {}).get("fires"),
                       "gravity_drift_fires": (r.get("gravity_7d") or {}).get("drift_fires"),
                       "human_blocks_7d": (r.get("autonomy_7d") or {}).get("human_blocks"),
-                      "owner_waiting": (r.get("autonomy_7d") or {}).get("owner_waiting")}
+                      "owner_waiting": (r.get("autonomy_7d") or {}).get("owner_waiting"),
+                      "mechanism_changes_7d": (r.get("mechanisms_7d") or {}).get("changed"),
+                      "mechanism_changes_own_measured_7d": (r.get("mechanisms_7d") or {}).get("own_measured")}
     a, b = pick(old), pick(new)
     return {k: {"was": a.get(k), "now": b[k]} for k in b if a.get(k) != b[k]}
 
@@ -460,7 +521,7 @@ def main(argv=None):
          "cannot_fail": cannot_fail(repo, files), "ci_7d": ci(load(a.runs)), "queue": queue_state(load(a.queue), a.queue_git),
          "stale_branches": stale_branches(repo), "claims_without_evidence": claims_without_evidence(repo),
          "churn_7d": churn(repo), "flow_7d": flow(load(a.queue), a.queue_git), "progress_7d": progress(load(a.queue)), "autonomy_7d": autonomy(load(a.queue)),
-         "connectors": connectors(repo)}
+         "mechanisms_7d": mechanisms(load(a.queue)), "connectors": connectors(repo)}
     r["gravity_7d"] = gravity(repo, r["progress_7d"])
     r["change"] = delta(r, load(a.previous))
     if a.out:

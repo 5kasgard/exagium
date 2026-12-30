@@ -50,9 +50,11 @@ SLOTS = {
     "coder": [("anthropic", "claude-haiku-5-5"), ("openrouter_paid", "deepseek/deepseek-v4.1-flash-1017"),
               ("nvidia", "z-ai/glm-5.3-flash"), ("nvidia", "nvidia/nemotron-3-ultra-550b-a55b"),
               ("openrouter_paid", "z-ai/glm-5.3-flash")],
-    # code reviewer of another family than the first coder: gpt-oss-120b (Groq, Cloudflare), then paid GLM-5.3 Flash
-    "code_reviewer": [("nvidia", "stepfun-ai/step-5-preview"), ("nvidia", "moonshotai/kimi-k3.1-pro"),
-                      ("groq", "openai/gpt-oss-120b"), ("cloudflare", "@cf/openai/gpt-oss-120b"),
+    # code reviewer of another family than the first coder: gpt-oss-120b (Groq, Cloudflare), then NIM step-5/kimi, then
+    # paid GLM-5.3 Flash. Step-5 and kimi led until 2026-12-27: 0 ok of 7 each (12-26) and 0 of 6 each (12-27 ledger,
+    # worker-runs ledger/calls.jsonl), every call a 504 at a median 302 s; rule from shift 12-26: 0 of >=5 -> behind gpt-oss.
+    "code_reviewer": [("groq", "openai/gpt-oss-120b"), ("cloudflare", "@cf/openai/gpt-oss-120b"),
+                      ("nvidia", "stepfun-ai/step-5-preview"), ("nvidia", "moonshotai/kimi-k3.1-pro"),
                       ("openrouter_paid", "z-ai/glm-5.3-flash")],
     "reader": [("cloudflare", "@cf/openai/gpt-oss-120b"), ("nvidia", "nvidia/nemotron-3-ultra-550b-a55b"),
                ("openrouter_paid", "z-ai/glm-5.3-flash"), ("openrouter_paid", "deepseek/deepseek-v4.1-flash-1017")],
@@ -190,6 +192,19 @@ def chain(slot, override=None, calibration=None, outcomes=None, rng=None, weight
         return fillers
     # Stable sort by calibration score descending; "pool:model" is the actor, slot is the family
     return sorted(fillers, key=lambda fm: calibration.get((f"{fm[0]}:{fm[1]}", slot), 0.0), reverse=True)
+
+
+REQUEST_AT_FAULT = (400, 413, 422)   # the provider answered and refused this very request (too long, malformed)
+
+
+def no_answer(tries):
+    """What a run() without a usable reply says about the providers, as the prefix of the reason: "quota: " when every filler's
+    allowance is spent, "outage: " when no filler answered at all, "" when one did (its reply was not usable, or it refused
+    this request). 2026-12-22 to 26: 117 of 228 code attempts met only 404, 403 and 504, and each counted as a failed job."""
+    s = [t.get("status") for t in tries]
+    if all(x == 429 for x in s):
+        return "quota: "
+    return "" if any(x == 200 or x in REQUEST_AT_FAULT for x in s) else "outage: "
 
 
 def run(slot, prompt, ask, parse, override=None, registry=None, outcomes=None, rng=None, weights=None, decay=None):

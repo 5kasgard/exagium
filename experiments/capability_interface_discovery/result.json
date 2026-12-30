@@ -1,0 +1,406 @@
+{
+  "modules": 28,
+  "build_ms_single_run": {
+    "old": 301.899,
+    "new": 316.424
+  },
+  "queries": [
+    {
+      "id": "K577",
+      "known": [
+        "experiments/outside_calibrate.py",
+        "experiments/outside_compare.py",
+        "experiments/run_outside.py",
+        "experiments/test_experiments.py"
+      ],
+      "indexed_known": [
+        "experiments/outside_calibrate.py",
+        "experiments/outside_compare.py",
+        "experiments/run_outside.py",
+        "experiments/test_experiments.py"
+      ],
+      "rank": {
+        "default_unchanged": true,
+        "default_paths": [
+          "experiments/outside_compare.py",
+          "experiments/outside_calibrate.py",
+          "worker/code_job.py",
+          "experiments/run_outside.py",
+          "worker/test_worker.py",
+          "worker/split.py",
+          "worker/provenance.py",
+          "worker/queue_ops.py"
+        ],
+        "member_paths": [
+          "experiments/outside_compare.py",
+          "experiments/outside_calibrate.py",
+          "worker/test_worker.py",
+          "experiments/test_experiments.py",
+          "worker/code_job.py",
+          "experiments/run_outside.py",
+          "experiments/run_one.py",
+          "worker/provenance.py"
+        ],
+        "known_hits_default": 3,
+        "known_hits_member": 4,
+        "primary_hits_default": 1,
+        "primary_hits_member": 1,
+        "prompt_bytes_old": 11645,
+        "prompt_bytes_new_default": 12140,
+        "prompt_bytes_new_members": 10212
+      },
+      "rank_bm25": {
+        "default_unchanged": true,
+        "default_paths": [
+          "experiments/outside_compare.py",
+          "experiments/outside_calibrate.py",
+          "experiments/run_outside.py",
+          "worker/provenance.py",
+          "experiments/workflow_code_refs.py",
+          "experiments/run_one.py",
+          "worker/split.py",
+          "worker/code_job.py"
+        ],
+        "member_paths": [
+          "experiments/outside_compare.py",
+          "experiments/outside_calibrate.py",
+          "experiments/run_outside.py",
+          "experiments/test_experiments.py",
+          "worker/provenance.py",
+          "worker/code_job.py",
+          "experiments/run_one.py",
+          "experiments/workflow_code_refs.py"
+        ],
+        "known_hits_default": 3,
+        "known_hits_member": 4,
+        "primary_hits_default": 1,
+        "primary_hits_member": 1,
+        "prompt_bytes_old": 8270,
+        "prompt_bytes_new_default": 8933,
+        "prompt_bytes_new_members": 8874
+      }
+    },
+    {
+      "id": "K578",
+      "known": [
+        "experiments/outside_calibrate.py",
+        "experiments/outside_compare.py",
+        "experiments/run_one.py",
+        "experiments/test_experiments.py"
+      ],
+      "indexed_known": [
+        "experiments/outside_calibrate.py",
+        "experiments/outside_compare.py",
+        "experiments/run_one.py",
+        "experiments/test_experiments.py"
+      ],
+      "rank": {
+        "default_unchanged": true,
+        "default_paths": [
+          "worker/test_worker.py",
+          "worker/code_job.py",
+          "experiments/run_outside.py",
+          "experiments/test_experiments.py",
+          "experiments/outside_compare.py",
+          "experiments/run_one.py",
+          "router/engines.py",
+          "worker/queue_ops.py"
+        ],
+        "member_paths": [
+          "worker/test_worker.py",
+          "experiments/test_experiments.py",
+          "worker/code_job.py",
+          "experiments/run_outside.py",
+          "experiments/run_one.py",
+          "experiments/outside_compare.py",
+          "router/engines.py",
+          "worker/queue_ops.py"
+        ],
+        "known_hits_default": 3,
+        "known_hits_member": 3,
+        "primary_hits_default": 1,
+        "primary_hits_member": 1,
+        "prompt_bytes_old": 12664,
+        "prompt_bytes_new_default": 13215,
+        "prompt_bytes_new_members": 13215
+      },
+      "rank_bm25": {
+        "default_unchanged": true,
+        "default_paths": [
+          "experiments/run_one.py",
+          "experiments/outside_compare.py",
+          "experiments/run_outside.py",
+          "experiments/test_experiments.py",
+          "worker/code_job.py",
+          "worker/test_worker.py",
+          "experiments/outside_calibrate.py",
+          "router/engines.py"
+        ],
+        "member_paths": [
+          "experiments/run_one.py",
+          "experiments/test_experiments.py",
+          "experiments/outside_compare.py",
+          "experiments/run_outside.py",
+          "worker/test_worker.py",
+          "worker/code_job.py",
+          "router/engines.py",
+          "experiments/outside_calibrate.py"
+        ],
+        "known_hits_default": 4,
+        "known_hits_member": 4,
+        "primary_hits_default": 1,
+        "primary_hits_member": 1,
+        "prompt_bytes_old": 10510,
+        "prompt_bytes_new_default": 11061,
+        "prompt_bytes_new_members": 11061
+      }
+    },
+    {
+      "id": "K581",
+      "known": [
+        "experiments/test_experiments.py",
+        "experiments/workflow_code_refs.py",
+        "experiments/workflow_verdict.py"
+      ],
+      "indexed_known": [
+        "experiments/test_experiments.py",
+        "experiments/workflow_code_refs.py",
+        "experiments/workflow_verdict.py"
+      ],
+      "rank": {
+        "default_unchanged": true,
+        "default_paths": [
+          "experiments/workflow_verdict.py",
+          "experiments/test_experiments.py",
+          "worker/test_worker.py",
+          "worker/code_job.py",
+          "router/engines.py",
+          "worker/queue_ops.py",
+          "worker/digest.py",
+          "experiments/outside_compare.py"
+        ],
+        "member_paths": [
+          "experiments/test_experiments.py",
+          "experiments/workflow_verdict.py",
+          "worker/test_worker.py",
+          "worker/code_job.py",
+          "router/engines.py",
+          "worker/queue_ops.py",
+          "worker/digest.py",
+          "experiments/outside_compare.py"
+        ],
+        "known_hits_default": 2,
+        "known_hits_member": 2,
+        "primary_hits_default": 1,
+        "primary_hits_member": 1,
+        "prompt_bytes_old": 14310,
+        "prompt_bytes_new_default": 14725,
+        "prompt_bytes_new_members": 14725
+      },
+      "rank_bm25": {
+        "default_unchanged": true,
+        "default_paths": [
+          "experiments/workflow_verdict.py",
+          "experiments/test_experiments.py",
+          "worker/code_job.py",
+          "worker/test_worker.py",
+          "worker/queue_ops.py",
+          "experiments/outside_compare.py",
+          "experiments/workflow_code_refs.py",
+          "experiments/run_one.py"
+        ],
+        "member_paths": [
+          "experiments/test_experiments.py",
+          "experiments/workflow_verdict.py",
+          "worker/test_worker.py",
+          "worker/code_job.py",
+          "worker/queue_ops.py",
+          "experiments/outside_compare.py",
+          "worker/digest.py",
+          "experiments/run_one.py"
+        ],
+        "known_hits_default": 3,
+        "known_hits_member": 2,
+        "primary_hits_default": 1,
+        "primary_hits_member": 1,
+        "prompt_bytes_old": 10761,
+        "prompt_bytes_new_default": 11345,
+        "prompt_bytes_new_members": 12985
+      }
+    },
+    {
+      "id": "K583",
+      "known": [
+        "router/engines.py",
+        "worker/digest.py",
+        "worker/source_ledger.py",
+        "worker/test_worker.py"
+      ],
+      "indexed_known": [
+        "router/engines.py",
+        "worker/digest.py",
+        "worker/source_ledger.py",
+        "worker/test_worker.py"
+      ],
+      "rank": {
+        "default_unchanged": true,
+        "default_paths": [
+          "worker/test_worker.py",
+          "router/engines.py",
+          "worker/digest.py",
+          "worker/ledger.py",
+          "worker/source_ledger.py",
+          "worker/code_job.py",
+          "router/slots.py",
+          "router/selector.py"
+        ],
+        "member_paths": [
+          "worker/test_worker.py",
+          "router/engines.py",
+          "worker/digest.py",
+          "worker/ledger.py",
+          "worker/source_ledger.py",
+          "experiments/test_experiments.py",
+          "worker/code_job.py",
+          "worker/graph_q.py"
+        ],
+        "known_hits_default": 4,
+        "known_hits_member": 4,
+        "primary_hits_default": 1,
+        "primary_hits_member": 1,
+        "prompt_bytes_old": 13023,
+        "prompt_bytes_new_default": 13466,
+        "prompt_bytes_new_members": 14537
+      },
+      "rank_bm25": {
+        "default_unchanged": true,
+        "default_paths": [
+          "worker/digest.py",
+          "router/engines.py",
+          "worker/test_worker.py",
+          "worker/ledger.py",
+          "worker/source_ledger.py",
+          "worker/code_job.py",
+          "worker/transitions.py",
+          "worker/flowmap.py"
+        ],
+        "member_paths": [
+          "router/engines.py",
+          "worker/digest.py",
+          "worker/test_worker.py",
+          "worker/ledger.py",
+          "worker/source_ledger.py",
+          "worker/code_job.py",
+          "experiments/test_experiments.py",
+          "worker/transitions.py"
+        ],
+        "known_hits_default": 4,
+        "known_hits_member": 4,
+        "primary_hits_default": 1,
+        "primary_hits_member": 1,
+        "prompt_bytes_old": 12051,
+        "prompt_bytes_new_default": 12479,
+        "prompt_bytes_new_members": 13578
+      }
+    },
+    {
+      "id": "K579",
+      "known": [
+        "runner/records.py",
+        "worker/digest.py",
+        "worker/test_worker.py"
+      ],
+      "indexed_known": [
+        "runner/records.py",
+        "worker/digest.py",
+        "worker/test_worker.py"
+      ],
+      "rank": {
+        "default_unchanged": true,
+        "default_paths": [
+          "worker/test_worker.py",
+          "worker/digest.py",
+          "runner/records.py",
+          "worker/code_job.py",
+          "worker/queue_ops.py",
+          "router/engines.py",
+          "worker/split.py",
+          "worker/provenance.py"
+        ],
+        "member_paths": [
+          "worker/test_worker.py",
+          "worker/digest.py",
+          "runner/records.py",
+          "experiments/test_experiments.py",
+          "worker/code_job.py",
+          "router/engines.py",
+          "worker/queue_ops.py",
+          "worker/split.py"
+        ],
+        "known_hits_default": 3,
+        "known_hits_member": 3,
+        "primary_hits_default": 1,
+        "primary_hits_member": 1,
+        "prompt_bytes_old": 14968,
+        "prompt_bytes_new_default": 15445,
+        "prompt_bytes_new_members": 15700
+      },
+      "rank_bm25": {
+        "default_unchanged": true,
+        "default_paths": [
+          "worker/digest.py",
+          "runner/records.py",
+          "worker/test_worker.py",
+          "worker/queue_ops.py",
+          "router/engines.py",
+          "worker/code_job.py",
+          "worker/ledger.py",
+          "worker/split.py"
+        ],
+        "member_paths": [
+          "worker/test_worker.py",
+          "worker/digest.py",
+          "runner/records.py",
+          "worker/queue_ops.py",
+          "experiments/test_experiments.py",
+          "router/engines.py",
+          "worker/code_job.py",
+          "worker/graph_q.py"
+        ],
+        "known_hits_default": 3,
+        "known_hits_member": 3,
+        "primary_hits_default": 1,
+        "primary_hits_member": 1,
+        "prompt_bytes_old": 14775,
+        "prompt_bytes_new_default": 15237,
+        "prompt_bytes_new_members": 15732
+      }
+    }
+  ],
+  "interfaces": {
+    "worker/state_session.py": {
+      "old_test_refs": [],
+      "new_test_refs": [
+        {
+          "path": "worker/test_provenance.py",
+          "reference": "worker.state_session",
+          "kind": "qualified"
+        }
+      ],
+      "old_summary": "worker/state_session.py (107 lines) - Small scratch session for trusted computations over materialisable states.\n  tested by: (none found)\n  class StateRef\n  class Event\n  class Session  # Capture, copy, read and apply caller-chosen transformations to state snapshots with ordered lineage.",
+      "new_summary": "worker/state_session.py (107 lines; approximate signatures) - Small scratch session for trusted computations over materialisable states.\n  test import refs (syntactic, not coverage): worker/test_provenance.py (qualified)\n  class StateRef\n  class Event\n  class Session  # Capture, copy, read and apply caller-chosen transformations to state snapshots with ordered lineage.\n  def Session.__init__(self, *, max_bytes, max_states, max_events)\n  def Session.events(self)\n  def Session.retained_bytes(self)\n  def Session.state_count(self)\n  def Session.read(self, ref)\n  def Session.capture(self, payload, label)\n  def Session.copy(self, ref, label)\n  def Session.apply(self, inputs, label, operation)  # Apply one trusted callable to ordered immutable bytes; retain finite tuple/list outputs."
+    },
+    "worker/admission_probe.py": {
+      "old_test_refs": [],
+      "new_test_refs": [
+        {
+          "path": "worker/test_provenance.py",
+          "reference": "worker.admission_probe",
+          "kind": "member"
+        }
+      ],
+      "old_summary": "worker/admission_probe.py (77 lines) - Read-only counterfactual query of existing queue admission, not a scheduler.\n  tested by: (none found)\n  def index(queue)\n  def observe(queue, item, as_of)  # Ready is ordinary worker admission only, not a verified success or allocation decision.\n  def compare(before, after, item, as_of)  # Compare complete hypothetical snapshots without editing either one.\n  def main()",
+      "new_summary": "worker/admission_probe.py (77 lines; approximate signatures) - Read-only counterfactual query of existing queue admission, not a scheduler.\n  test import refs (syntactic, not coverage): worker/test_provenance.py (member)\n  def index(queue)\n  def observe(queue, item, as_of)  # Ready is ordinary worker admission only, not a verified success or allocation decision.\n  def compare(before, after, item, as_of)  # Compare complete hypothetical snapshots without editing either one.\n  def main()"
+    }
+  }
+}

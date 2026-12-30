@@ -1,0 +1,2089 @@
+{
+  "source_commit": "eb45f2cf23ebdf751602cb569bf03fe2f516897e",
+  "queue_commit": "fdd689548613c2879eae6bd8cf2d43f80b7fccb1",
+  "queue_blob": "55e379f1dacc7281c49a3f80d6aa91c7428565f9",
+  "source_materialization": {
+    "queue-projection.json": "751cafdcaec83e0b9d8007d36dfe35215683d3415a0cc22f364734d8931509c5",
+    "inventory.json": "f06ad19f9667dd49b29e382259884ae3d7b5b851d4ac5a07e08af6b70f07bacc"
+  },
+  "code_heads": {
+    "initial_mixed": "f05142dee869d21a317b747cfbcb12654b8cda9c",
+    "review_revision": "66b6436c18d62da7e780593db45869bd558b6a36",
+    "final": "58150b8be1262fa9e15e205820d53d5959e18e4a"
+  },
+  "metrics": {
+    "initial_mixed": {
+      "paths": 1259,
+      "old_visible": 994,
+      "new_visible": 1259,
+      "old_exact": 994,
+      "new_exact": 1259,
+      "old_masked": 532,
+      "new_masked": 477,
+      "population": 1088,
+      "items_with_existing_touches": 744,
+      "old_index_modules": 332,
+      "old_splitter_modules": 313,
+      "tracked_blobs": 1370,
+      "matched_ast": 332,
+      "old_masked_better": 62,
+      "new_masked_better": 13,
+      "masked_equal": 669,
+      "seconds": 97.761
+    },
+    "review_revision": {
+      "paths": 1259,
+      "old_visible": 994,
+      "new_visible": 1259,
+      "old_exact": 994,
+      "new_exact": 1259,
+      "old_masked": 532,
+      "new_masked": 531,
+      "population": 1088,
+      "items_with_existing_touches": 744,
+      "old_index_modules": 332,
+      "old_splitter_modules": 313,
+      "tracked_blobs": 1370,
+      "matched_ast": 332,
+      "old_masked_better": 1,
+      "new_masked_better": 0,
+      "masked_equal": 743,
+      "seconds": 80.23
+    },
+    "final": {
+      "paths": 1259,
+      "old_visible": 994,
+      "new_visible": 1259,
+      "old_exact": 994,
+      "new_exact": 1259,
+      "old_masked": 532,
+      "new_masked": 531,
+      "population": 1088,
+      "items_with_existing_touches": 744,
+      "old_index_modules": 332,
+      "old_splitter_modules": 313,
+      "tracked_blobs": 1370,
+      "matched_ast": 332,
+      "old_masked_better": 1,
+      "new_masked_better": 0,
+      "masked_equal": 743,
+      "seconds": 80.95
+    }
+  },
+  "added_explicit": [
+    {
+      "id": "Q06",
+      "paths": [
+        "record/README.md"
+      ]
+    },
+    {
+      "id": "Q10",
+      "paths": [
+        "runner/jail.py",
+        "runner/limits.c"
+      ]
+    },
+    {
+      "id": "Q21",
+      "paths": [
+        ".github/workflows/bench3.yml",
+        ".github/workflows/bench4.yml",
+        ".github/workflows/bench5.yml"
+      ]
+    },
+    {
+      "id": "Q48",
+      "paths": [
+        ".github/workflows/bench2.yml"
+      ]
+    },
+    {
+      "id": "Q28",
+      "paths": [
+        "record/experiments/anchors/RESULTS.md",
+        "record/experiments/anchors/VERIFY-anchors.md"
+      ]
+    },
+    {
+      "id": "Q36",
+      "paths": [
+        "loop/README.md"
+      ]
+    },
+    {
+      "id": "Q37",
+      "paths": [
+        "router/bench4/ERRATA.md"
+      ]
+    },
+    {
+      "id": "Q38",
+      "paths": [
+        "record/README.md",
+        "record/experiments/anchors/VERIFY-anchors.md"
+      ]
+    },
+    {
+      "id": "Q39",
+      "paths": [
+        "VERIFY.md"
+      ]
+    },
+    {
+      "id": "P1",
+      "paths": [
+        ".github/workflows/transfer.yml"
+      ]
+    },
+    {
+      "id": "P2",
+      "paths": [
+        ".github/workflows/runner.yml"
+      ]
+    },
+    {
+      "id": "P5",
+      "paths": [
+        ".github/workflows/propose.yml"
+      ]
+    },
+    {
+      "id": "P8",
+      "paths": [
+        ".github/workflows/worker.yml"
+      ]
+    },
+    {
+      "id": "P10",
+      "paths": [
+        ".github/workflows/whole-audit.yml"
+      ]
+    },
+    {
+      "id": "Q56",
+      "paths": [
+        "runner/jail.py"
+      ]
+    },
+    {
+      "id": "R1",
+      "paths": [
+        "research/cards/R1.md"
+      ]
+    },
+    {
+      "id": "R2",
+      "paths": [
+        "research/cards/R2.md"
+      ]
+    },
+    {
+      "id": "P7b",
+      "paths": [
+        ".github/workflows/worker.yml"
+      ]
+    },
+    {
+      "id": "P7c",
+      "paths": [
+        ".github/workflows/worker.yml"
+      ]
+    },
+    {
+      "id": "C1",
+      "paths": [
+        "tests/worker-canary.md"
+      ]
+    },
+    {
+      "id": "C2",
+      "paths": [
+        "tests/worker-canary.md"
+      ]
+    },
+    {
+      "id": "C3",
+      "paths": [
+        "tests/worker-canary.md"
+      ]
+    },
+    {
+      "id": "P8r",
+      "paths": [
+        "worker/RELEASE-TEST-2.md",
+        "worker/RESULTS-release-test-2.md"
+      ]
+    },
+    {
+      "id": "Q57",
+      "paths": [
+        ".github/workflows/worker.yml"
+      ]
+    },
+    {
+      "id": "Q56b",
+      "paths": [
+        "loop/scale.py",
+        "loop/test_scale.py"
+      ]
+    },
+    {
+      "id": "D1",
+      "paths": [
+        "tests/worker-canary-2.md"
+      ]
+    },
+    {
+      "id": "D2",
+      "paths": [
+        "tests/worker-canary-2.md"
+      ]
+    },
+    {
+      "id": "D3",
+      "paths": [
+        "tests/worker-canary-2.md"
+      ]
+    },
+    {
+      "id": "D4",
+      "paths": [
+        "tests/worker-canary-2.md"
+      ]
+    },
+    {
+      "id": "D5",
+      "paths": [
+        "tests/worker-canary-2.md"
+      ]
+    },
+    {
+      "id": "D6",
+      "paths": [
+        "tests/worker-canary-2.md"
+      ]
+    },
+    {
+      "id": "D7",
+      "paths": [
+        "tests/worker-canary-2.md"
+      ]
+    },
+    {
+      "id": "D8",
+      "paths": [
+        "tests/worker-canary-2.md"
+      ]
+    },
+    {
+      "id": "D9",
+      "paths": [
+        "tests/worker-canary-2.md"
+      ]
+    },
+    {
+      "id": "D10",
+      "paths": [
+        "tests/worker-canary-2.md"
+      ]
+    },
+    {
+      "id": "D11",
+      "paths": [
+        "tests/worker-canary-2.md"
+      ]
+    },
+    {
+      "id": "D12",
+      "paths": [
+        "tests/worker-canary-2.md"
+      ]
+    },
+    {
+      "id": "D13",
+      "paths": [
+        "tests/worker-canary-2.md"
+      ]
+    },
+    {
+      "id": "D14",
+      "paths": [
+        "tests/worker-canary-2.md"
+      ]
+    },
+    {
+      "id": "D15",
+      "paths": [
+        "tests/worker-canary-2.md"
+      ]
+    },
+    {
+      "id": "D16",
+      "paths": [
+        "tests/worker-canary-2.md"
+      ]
+    },
+    {
+      "id": "D17",
+      "paths": [
+        "tests/worker-canary-2.md"
+      ]
+    },
+    {
+      "id": "D18",
+      "paths": [
+        "tests/worker-canary-2.md"
+      ]
+    },
+    {
+      "id": "D19",
+      "paths": [
+        "tests/worker-canary-2.md"
+      ]
+    },
+    {
+      "id": "D20",
+      "paths": [
+        "tests/worker-canary-2.md"
+      ]
+    },
+    {
+      "id": "D21",
+      "paths": [
+        "tests/worker-canary-2.md"
+      ]
+    },
+    {
+      "id": "D22",
+      "paths": [
+        "tests/worker-canary-2.md"
+      ]
+    },
+    {
+      "id": "DB",
+      "paths": [
+        "tests/canary-BRIEF.md"
+      ]
+    },
+    {
+      "id": "R3",
+      "paths": [
+        "research/cards/R3.md"
+      ]
+    },
+    {
+      "id": "R5",
+      "paths": [
+        "research/cards/R5.md"
+      ]
+    },
+    {
+      "id": "R6",
+      "paths": [
+        "research/cards/R6.md"
+      ]
+    },
+    {
+      "id": "R7",
+      "paths": [
+        "research/cards/R7.md"
+      ]
+    },
+    {
+      "id": "R8",
+      "paths": [
+        "research/cards/R8.md"
+      ]
+    },
+    {
+      "id": "R9",
+      "paths": [
+        "research/cards/R9.md"
+      ]
+    },
+    {
+      "id": "P20e",
+      "paths": [
+        ".github/workflows/propose.yml",
+        ".github/workflows/worker.yml",
+        "worker/ledger.py"
+      ]
+    },
+    {
+      "id": "P23",
+      "paths": [
+        "runner/CONTRACT.md"
+      ]
+    },
+    {
+      "id": "R11",
+      "paths": [
+        "research/cards/R11.md"
+      ]
+    },
+    {
+      "id": "R13",
+      "paths": [
+        "research/cards/R13.md"
+      ]
+    },
+    {
+      "id": "R14",
+      "paths": [
+        "research/cards/R14.md"
+      ]
+    },
+    {
+      "id": "Q58",
+      "paths": [
+        ".github/workflows/worker.yml"
+      ]
+    },
+    {
+      "id": "P28",
+      "paths": [
+        ".github/workflows/bench6-env.yml",
+        ".github/workflows/bench6.yml"
+      ]
+    },
+    {
+      "id": "R15",
+      "paths": [
+        "research/cards/R15.md"
+      ]
+    },
+    {
+      "id": "R16",
+      "paths": [
+        "research/cards/R16.md"
+      ]
+    },
+    {
+      "id": "R17",
+      "paths": [
+        "research/cards/R17.md"
+      ]
+    },
+    {
+      "id": "R18",
+      "paths": [
+        "research/cards/R18.md"
+      ]
+    },
+    {
+      "id": "R19",
+      "paths": [
+        "research/cards/R19.md"
+      ]
+    },
+    {
+      "id": "E1",
+      "paths": [
+        "tests/worker-canary-3.md"
+      ]
+    },
+    {
+      "id": "E2",
+      "paths": [
+        "tests/worker-canary-3.md"
+      ]
+    },
+    {
+      "id": "E3",
+      "paths": [
+        "tests/worker-canary-3.md"
+      ]
+    },
+    {
+      "id": "E4",
+      "paths": [
+        "tests/worker-canary-3.md"
+      ]
+    },
+    {
+      "id": "E5",
+      "paths": [
+        "tests/worker-canary-3.md"
+      ]
+    },
+    {
+      "id": "Q60",
+      "paths": [
+        ".github/workflows/worker.yml",
+        "worker/queue_ops.py",
+        "worker/transitions.py"
+      ]
+    },
+    {
+      "id": "P30",
+      "paths": [
+        ".github/workflows/router.yml",
+        ".github/workflows/search-probe.yml",
+        "facts/register.json"
+      ]
+    },
+    {
+      "id": "Q61",
+      "paths": [
+        "loop/seccomp_filter.h"
+      ]
+    },
+    {
+      "id": "Q62",
+      "paths": [
+        "runner/jail.py"
+      ]
+    },
+    {
+      "id": "R20",
+      "paths": [
+        "research/cards/R20.md"
+      ]
+    },
+    {
+      "id": "R21",
+      "paths": [
+        "research/cards/R21.md"
+      ]
+    },
+    {
+      "id": "K10",
+      "paths": [
+        "runner/jail.py"
+      ]
+    },
+    {
+      "id": "G8",
+      "paths": [
+        "worker/README.md"
+      ]
+    },
+    {
+      "id": "G13",
+      "paths": [
+        "runner/CONTRACT.md"
+      ]
+    },
+    {
+      "id": "G14",
+      "paths": [
+        "runner/CONTRACT.md"
+      ]
+    },
+    {
+      "id": "G15",
+      "paths": [
+        "runner/README.md"
+      ]
+    },
+    {
+      "id": "G16",
+      "paths": [
+        "runner/proposals/PLAN.md"
+      ]
+    },
+    {
+      "id": "G18",
+      "paths": [
+        "runner/candidates/sat-walksat/infer.c"
+      ]
+    },
+    {
+      "id": "G19",
+      "paths": [
+        "runner/candidates/label-knn/infer.c"
+      ]
+    },
+    {
+      "id": "G21",
+      "paths": [
+        "README.md"
+      ]
+    },
+    {
+      "id": "G22",
+      "paths": [
+        "README.md"
+      ]
+    },
+    {
+      "id": "Q68",
+      "paths": [
+        "VERIFY.md",
+        "audit/periodic/README.md",
+        "loop/README.md",
+        "probe/README.md",
+        "record/README.md"
+      ]
+    },
+    {
+      "id": "Q73",
+      "paths": [
+        "research/cards/Q73.md"
+      ]
+    },
+    {
+      "id": "Q75",
+      "paths": [
+        ".github/workflows/runner.yml"
+      ]
+    },
+    {
+      "id": "Q77",
+      "paths": [
+        "research/cards/Q77.md"
+      ]
+    },
+    {
+      "id": "Q78",
+      "paths": [
+        "VERIFY.md"
+      ]
+    },
+    {
+      "id": "Q79",
+      "paths": [
+        "loop/loop.py"
+      ]
+    },
+    {
+      "id": "R23",
+      "paths": [
+        "research/cards/R23.md"
+      ]
+    },
+    {
+      "id": "R24",
+      "paths": [
+        "research/cards/R24.md"
+      ]
+    },
+    {
+      "id": "R25",
+      "paths": [
+        "research/cards/R25.md"
+      ]
+    },
+    {
+      "id": "R26",
+      "paths": [
+        "research/cards/R26.md"
+      ]
+    },
+    {
+      "id": "R27",
+      "paths": [
+        "research/cards/R27.md"
+      ]
+    },
+    {
+      "id": "R30",
+      "paths": [
+        "research/cards/R30.md"
+      ]
+    },
+    {
+      "id": "R31",
+      "paths": [
+        "research/cards/R31.md"
+      ]
+    },
+    {
+      "id": "R32",
+      "paths": [
+        "research/cards/R32.md"
+      ]
+    },
+    {
+      "id": "R34",
+      "paths": [
+        "research/cards/R34.md"
+      ]
+    },
+    {
+      "id": "R35",
+      "paths": [
+        "research/cards/R35.md"
+      ]
+    },
+    {
+      "id": "R36",
+      "paths": [
+        "research/cards/R36.md"
+      ]
+    },
+    {
+      "id": "R38",
+      "paths": [
+        "research/cards/R38.md"
+      ]
+    },
+    {
+      "id": "R39",
+      "paths": [
+        "research/cards/R39.md"
+      ]
+    },
+    {
+      "id": "R40",
+      "paths": [
+        "research/cards/R40.md"
+      ]
+    },
+    {
+      "id": "R41",
+      "paths": [
+        "research/cards/R41.md"
+      ]
+    },
+    {
+      "id": "R42",
+      "paths": [
+        "research/cards/R42.md"
+      ]
+    },
+    {
+      "id": "R44",
+      "paths": [
+        "research/cards/R44.md"
+      ]
+    },
+    {
+      "id": "R45",
+      "paths": [
+        "research/cards/R45.md"
+      ]
+    },
+    {
+      "id": "R48",
+      "paths": [
+        "research/cards/R48.md"
+      ]
+    },
+    {
+      "id": "R49",
+      "paths": [
+        "research/cards/R49.md"
+      ]
+    },
+    {
+      "id": "R50",
+      "paths": [
+        "research/cards/R50.md"
+      ]
+    },
+    {
+      "id": "R51",
+      "paths": [
+        "research/cards/R51.md"
+      ]
+    },
+    {
+      "id": "R52",
+      "paths": [
+        "research/cards/R52.md"
+      ]
+    },
+    {
+      "id": "R54",
+      "paths": [
+        "research/cards/R54.md"
+      ]
+    },
+    {
+      "id": "R56",
+      "paths": [
+        "research/cards/R56.md"
+      ]
+    },
+    {
+      "id": "R58",
+      "paths": [
+        "research/cards/R58.md"
+      ]
+    },
+    {
+      "id": "R59",
+      "paths": [
+        "research/cards/R59.md"
+      ]
+    },
+    {
+      "id": "R60",
+      "paths": [
+        "research/cards/R60.md"
+      ]
+    },
+    {
+      "id": "R62",
+      "paths": [
+        "research/cards/R62.md"
+      ]
+    },
+    {
+      "id": "Q83",
+      "paths": [
+        ".github/workflows/bench.yml"
+      ]
+    },
+    {
+      "id": "P33",
+      "paths": [
+        ".github/workflows/worker.yml",
+        "worker/ledger.py"
+      ]
+    },
+    {
+      "id": "Q84",
+      "paths": [
+        ".github/workflows/keys-probe.yml",
+        ".github/workflows/router.yml",
+        "facts/register.json"
+      ]
+    },
+    {
+      "id": "P37b",
+      "paths": [
+        "worker/queue_ops.py",
+        "worker/transitions.py"
+      ]
+    },
+    {
+      "id": "P38",
+      "paths": [
+        ".github/workflows/worker.yml",
+        "worker/queue_ops.py"
+      ]
+    },
+    {
+      "id": "R63",
+      "paths": [
+        "research/cards/R63.md"
+      ]
+    },
+    {
+      "id": "R67",
+      "paths": [
+        "research/cards/R67.md"
+      ]
+    },
+    {
+      "id": "R68",
+      "paths": [
+        "research/cards/R68.md"
+      ]
+    },
+    {
+      "id": "R71",
+      "paths": [
+        "research/cards/R71.md"
+      ]
+    },
+    {
+      "id": "R73",
+      "paths": [
+        "research/cards/R73.md"
+      ]
+    },
+    {
+      "id": "R75",
+      "paths": [
+        "research/cards/R75.md"
+      ]
+    },
+    {
+      "id": "R77",
+      "paths": [
+        "research/cards/R77.md"
+      ]
+    },
+    {
+      "id": "R79",
+      "paths": [
+        "research/cards/R79.md"
+      ]
+    },
+    {
+      "id": "R80",
+      "paths": [
+        "research/cards/R80.md"
+      ]
+    },
+    {
+      "id": "R81",
+      "paths": [
+        "research/cards/R81.md"
+      ]
+    },
+    {
+      "id": "R82",
+      "paths": [
+        "research/cards/R82.md"
+      ]
+    },
+    {
+      "id": "K86",
+      "paths": [
+        ".github/workflows/propose.yml"
+      ]
+    },
+    {
+      "id": "K88",
+      "paths": [
+        "tasks/drift/card.json"
+      ]
+    },
+    {
+      "id": "R83",
+      "paths": [
+        "research/cards/R83.md"
+      ]
+    },
+    {
+      "id": "R84",
+      "paths": [
+        "research/cards/R84.md"
+      ]
+    },
+    {
+      "id": "R85",
+      "paths": [
+        "research/cards/R85.md"
+      ]
+    },
+    {
+      "id": "K91",
+      "paths": [
+        "runner/CONTRACT.md",
+        "tasks/drift/card.json"
+      ]
+    },
+    {
+      "id": "R92",
+      "paths": [
+        "research/cards/R92.md"
+      ]
+    },
+    {
+      "id": "R93",
+      "paths": [
+        "research/cards/R93.md"
+      ]
+    },
+    {
+      "id": "R94",
+      "paths": [
+        "research/cards/R94.md"
+      ]
+    },
+    {
+      "id": "R96",
+      "paths": [
+        "research/cards/R96.md"
+      ]
+    },
+    {
+      "id": "R98",
+      "paths": [
+        "research/cards/R98.md"
+      ]
+    },
+    {
+      "id": "R100",
+      "paths": [
+        "research/cards/R100.md"
+      ]
+    },
+    {
+      "id": "R101",
+      "paths": [
+        "research/cards/R101.md"
+      ]
+    },
+    {
+      "id": "R105",
+      "paths": [
+        "research/cards/R105.md"
+      ]
+    },
+    {
+      "id": "K99",
+      "paths": [
+        "runner/candidates/online-logreg/infer.c"
+      ]
+    },
+    {
+      "id": "R106",
+      "paths": [
+        "research/cards/R106.md"
+      ]
+    },
+    {
+      "id": "Q86",
+      "paths": [
+        "worker/transitions.py"
+      ]
+    },
+    {
+      "id": "Q87",
+      "paths": [
+        "worker/queue_ops.py"
+      ]
+    },
+    {
+      "id": "Q89",
+      "paths": [
+        "README.md"
+      ]
+    },
+    {
+      "id": "Q90",
+      "paths": [
+        "audit/periodic/README.md",
+        "audit/periodic/indicators.py",
+        "audit/periodic/test_indicators.py"
+      ]
+    },
+    {
+      "id": "Q91",
+      "paths": [
+        "router/bench4/Dockerfile"
+      ]
+    },
+    {
+      "id": "K126",
+      "paths": [
+        "runner/CONTRACT.md"
+      ]
+    },
+    {
+      "id": "K128",
+      "paths": [
+        ".github/workflows/runner.yml"
+      ]
+    },
+    {
+      "id": "K135",
+      "paths": [
+        ".github/workflows/runner.yml"
+      ]
+    },
+    {
+      "id": "K138",
+      "paths": [
+        "runner/CONTRACT.md",
+        "runner/jail.py"
+      ]
+    },
+    {
+      "id": "R112",
+      "paths": [
+        "research/cards/R112.md"
+      ]
+    },
+    {
+      "id": "R116",
+      "paths": [
+        "research/cards/R116.md"
+      ]
+    },
+    {
+      "id": "Q95",
+      "paths": [
+        "audit/periodic/indicators.py",
+        "audit/periodic/test_indicators.py"
+      ]
+    },
+    {
+      "id": "Q96",
+      "paths": [
+        "README.md"
+      ]
+    },
+    {
+      "id": "R124",
+      "paths": [
+        "research/cards/R124.md"
+      ]
+    },
+    {
+      "id": "R129",
+      "paths": [
+        "research/cards/R129.md"
+      ]
+    },
+    {
+      "id": "K170",
+      "paths": [
+        ".github/workflows/keys-probe.yml"
+      ]
+    },
+    {
+      "id": "R135",
+      "paths": [
+        "research/cards/R135.md"
+      ]
+    },
+    {
+      "id": "K187",
+      "paths": [
+        "store/build.py",
+        "store/test_store.py"
+      ]
+    },
+    {
+      "id": "K188",
+      "paths": [
+        "store/build.py",
+        "store/test_store.py"
+      ]
+    },
+    {
+      "id": "R136",
+      "paths": [
+        "research/cards/R136.md"
+      ]
+    },
+    {
+      "id": "K189",
+      "paths": [
+        ".github/workflows/experiment.yml"
+      ]
+    },
+    {
+      "id": "K191",
+      "paths": [
+        "worker/code_job.py"
+      ]
+    },
+    {
+      "id": "R143",
+      "paths": [
+        "research/cards/R143.md"
+      ]
+    },
+    {
+      "id": "K208",
+      "paths": [
+        "store/build.py",
+        "store/test_store.py"
+      ]
+    },
+    {
+      "id": "K209",
+      "paths": [
+        "store/build.py",
+        "store/test_store.py"
+      ]
+    },
+    {
+      "id": "Q99",
+      "paths": [
+        "worker/code_job.py"
+      ]
+    },
+    {
+      "id": "R145",
+      "paths": [
+        "research/cards/R145.md"
+      ]
+    },
+    {
+      "id": "R146",
+      "paths": [
+        "research/cards/R146.md"
+      ]
+    },
+    {
+      "id": "R149",
+      "paths": [
+        "research/cards/R149.md"
+      ]
+    },
+    {
+      "id": "R150",
+      "paths": [
+        "research/cards/R150.md"
+      ]
+    },
+    {
+      "id": "R152",
+      "paths": [
+        "research/cards/R152.md"
+      ]
+    },
+    {
+      "id": "S1-09",
+      "paths": [
+        "fabric/dash/models.py",
+        "fabric/dash/test_models.py"
+      ]
+    },
+    {
+      "id": "K227",
+      "paths": [
+        "store/test_store.py"
+      ]
+    },
+    {
+      "id": "K228",
+      "paths": [
+        "store/test_store.py"
+      ]
+    },
+    {
+      "id": "K229",
+      "paths": [
+        "store/test_store.py"
+      ]
+    },
+    {
+      "id": "R155",
+      "paths": [
+        "research/cards/R155.md"
+      ]
+    },
+    {
+      "id": "K233",
+      "paths": [
+        "store/test_store.py"
+      ]
+    },
+    {
+      "id": "K234",
+      "paths": [
+        "store/test_store.py"
+      ]
+    },
+    {
+      "id": "K237",
+      "paths": [
+        "store/build.py",
+        "store/test_store.py"
+      ]
+    },
+    {
+      "id": "K238",
+      "paths": [
+        "store/build.py",
+        "store/test_store.py"
+      ]
+    },
+    {
+      "id": "K241",
+      "paths": [
+        "store/build.py",
+        "store/test_store.py"
+      ]
+    },
+    {
+      "id": "K242",
+      "paths": [
+        "store/build.py",
+        "store/test_store.py"
+      ]
+    },
+    {
+      "id": "K243",
+      "paths": [
+        "store/build.py",
+        "store/test_store.py"
+      ]
+    },
+    {
+      "id": "K244",
+      "paths": [
+        "store/build.py",
+        "store/test_store.py"
+      ]
+    },
+    {
+      "id": "K245",
+      "paths": [
+        "store/build.py",
+        "store/test_store.py"
+      ]
+    },
+    {
+      "id": "R158",
+      "paths": [
+        "research/cards/R158.md"
+      ]
+    },
+    {
+      "id": "K267",
+      "paths": [
+        "store/test_store.py"
+      ]
+    },
+    {
+      "id": "K268",
+      "paths": [
+        "store/test_store.py"
+      ]
+    },
+    {
+      "id": "R163",
+      "paths": [
+        "research/cards/R163.md"
+      ]
+    },
+    {
+      "id": "R173",
+      "paths": [
+        "research/cards/R173.md"
+      ]
+    },
+    {
+      "id": "R179",
+      "paths": [
+        "research/cards/R179.md"
+      ]
+    },
+    {
+      "id": "K406",
+      "paths": [
+        "worker/code_job.py"
+      ]
+    },
+    {
+      "id": "K407",
+      "paths": [
+        "router/review/q100-facts/RESULT.md",
+        "router/review/q100-facts/rows.jsonl",
+        "worker/code_job.py"
+      ]
+    },
+    {
+      "id": "R185",
+      "paths": [
+        "research/cards/R185.md"
+      ]
+    },
+    {
+      "id": "K415",
+      "paths": [
+        ".github/workflows/confirm.yml",
+        "README.md"
+      ]
+    },
+    {
+      "id": "P5f",
+      "paths": [
+        "README.md"
+      ]
+    },
+    {
+      "id": "R189",
+      "paths": [
+        "research/cards/R189.md"
+      ]
+    },
+    {
+      "id": "R194",
+      "paths": [
+        "research/cards/R194.md"
+      ]
+    },
+    {
+      "id": "R205",
+      "paths": [
+        "research/cards/R205.md"
+      ]
+    },
+    {
+      "id": "R206",
+      "paths": [
+        "research/cards/R206.md"
+      ]
+    },
+    {
+      "id": "R207",
+      "paths": [
+        "research/cards/R207.md"
+      ]
+    },
+    {
+      "id": "Q105",
+      "paths": [
+        ".github/workflows/experiment.yml"
+      ]
+    },
+    {
+      "id": "K542",
+      "paths": [
+        "store/test_store.py"
+      ]
+    },
+    {
+      "id": "K543",
+      "paths": [
+        "store/test_store.py"
+      ]
+    },
+    {
+      "id": "K550",
+      "paths": [
+        "store/test_store.py"
+      ]
+    },
+    {
+      "id": "K551",
+      "paths": [
+        "store/test_store.py"
+      ]
+    },
+    {
+      "id": "K552",
+      "paths": [
+        "store/test_store.py"
+      ]
+    },
+    {
+      "id": "R233",
+      "paths": [
+        "research/cards/R233.md"
+      ]
+    }
+  ],
+  "masked_changes": {
+    "initial_mixed": [
+      {
+        "id": "Q10",
+        "old": [
+          "runner/run.py"
+        ],
+        "new": [
+          "runner/jail.py",
+          "runner/run.py"
+        ]
+      },
+      {
+        "id": "P5",
+        "old": [
+          "router/engines.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "Q56",
+        "old": [
+          "runner/run.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "P20e",
+        "old": [
+          "router/engines.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "Q59",
+        "old": [
+          "worker/research_job.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "Q60",
+        "old": [],
+        "new": [
+          "worker/queue_ops.py"
+        ]
+      },
+      {
+        "id": "Q62",
+        "old": [],
+        "new": [
+          "runner/jail.py"
+        ]
+      },
+      {
+        "id": "K9",
+        "old": [
+          "worker/grade_canary3.py",
+          "worker/test_worker.py"
+        ],
+        "new": [
+          "worker/test_worker.py"
+        ]
+      },
+      {
+        "id": "K10",
+        "old": [],
+        "new": [
+          "runner/jail.py"
+        ]
+      },
+      {
+        "id": "G1",
+        "old": [
+          "runner/test_runner.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "G6",
+        "old": [
+          "worker/digest.py",
+          "worker/test_worker.py"
+        ],
+        "new": [
+          "worker/test_worker.py"
+        ]
+      },
+      {
+        "id": "G10",
+        "old": [
+          "router/decisions_probe.py",
+          "router/test_router.py"
+        ],
+        "new": [
+          "router/test_router.py"
+        ]
+      },
+      {
+        "id": "K13",
+        "old": [
+          "runner/proposals/judge.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "K19",
+        "old": [
+          "worker/grade_canary3.py",
+          "worker/test_worker.py"
+        ],
+        "new": [
+          "worker/test_worker.py"
+        ]
+      },
+      {
+        "id": "Q67",
+        "old": [
+          "router/engines.py",
+          "worker/research_job.py",
+          "worker/tier.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "Q79",
+        "old": [
+          "runner/run.py"
+        ],
+        "new": [
+          "loop/loop.py",
+          "runner/run.py"
+        ]
+      },
+      {
+        "id": "K27",
+        "old": [
+          "runner/run.py",
+          "runner/test_runner.py"
+        ],
+        "new": [
+          "runner/run.py"
+        ]
+      },
+      {
+        "id": "K35",
+        "old": [
+          "router/test_router.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "K42",
+        "old": [
+          "router/engines.py",
+          "router/test_router.py"
+        ],
+        "new": [
+          "router/engines.py"
+        ]
+      },
+      {
+        "id": "K43",
+        "old": [
+          "router/engines.py",
+          "router/test_router.py"
+        ],
+        "new": [
+          "router/engines.py"
+        ]
+      },
+      {
+        "id": "K45",
+        "old": [
+          "runner/run.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "K68",
+        "old": [
+          "runner/proposals/test_proposals.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "K72",
+        "old": [
+          "runner/proposals/staged.py",
+          "runner/proposals/test_proposals.py"
+        ],
+        "new": [
+          "runner/proposals/staged.py"
+        ]
+      },
+      {
+        "id": "K73",
+        "old": [
+          "runner/proposals/test_proposals.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "P37b",
+        "old": [
+          "worker/test_worker.py"
+        ],
+        "new": [
+          "worker/queue_ops.py",
+          "worker/test_worker.py"
+        ]
+      },
+      {
+        "id": "Q85",
+        "old": [
+          "worker/research_job.py",
+          "worker/test_worker.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "K74",
+        "old": [
+          "router/test_router.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "K88",
+        "old": [
+          "tasks/build.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "K98",
+        "old": [
+          "runner/feedback.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "Q87",
+        "old": [],
+        "new": [
+          "worker/queue_ops.py"
+        ]
+      },
+      {
+        "id": "Q90",
+        "old": [],
+        "new": [
+          "audit/periodic/indicators.py"
+        ]
+      },
+      {
+        "id": "K124",
+        "old": [
+          "experiments/lane_framework.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "K149",
+        "old": [
+          "runner/run.py",
+          "runner/test_runner.py"
+        ],
+        "new": [
+          "runner/run.py"
+        ]
+      },
+      {
+        "id": "K150",
+        "old": [
+          "runner/run.py",
+          "runner/test_runner.py"
+        ],
+        "new": [
+          "runner/run.py"
+        ]
+      },
+      {
+        "id": "Q95",
+        "old": [],
+        "new": [
+          "audit/periodic/indicators.py"
+        ]
+      },
+      {
+        "id": "K163",
+        "old": [
+          "router/review/claim-control/probe.py",
+          "worker/test_worker.py"
+        ],
+        "new": [
+          "worker/test_worker.py"
+        ]
+      },
+      {
+        "id": "K165",
+        "old": [
+          "router/bench6/pilot/agent_attempt.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "K171",
+        "old": [
+          "router/keys_probe.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "K174",
+        "old": [
+          "router/review/claim-control/probe.py",
+          "router/test_router.py"
+        ],
+        "new": [
+          "router/test_router.py"
+        ]
+      },
+      {
+        "id": "K181",
+        "old": [
+          "runner/run.py",
+          "runner/test_runner.py"
+        ],
+        "new": [
+          "runner/test_runner.py"
+        ]
+      },
+      {
+        "id": "K191",
+        "old": [],
+        "new": [
+          "worker/code_job.py"
+        ]
+      },
+      {
+        "id": "K192",
+        "old": [
+          "tasks/anomaly.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "K210",
+        "old": [
+          "worker/aim.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "Q99",
+        "old": [
+          "worker/tier.py"
+        ],
+        "new": [
+          "worker/code_job.py",
+          "worker/tier.py"
+        ]
+      },
+      {
+        "id": "K223",
+        "old": [
+          "worker/aim.py",
+          "worker/test_worker.py"
+        ],
+        "new": [
+          "worker/test_worker.py"
+        ]
+      },
+      {
+        "id": "K255",
+        "old": [
+          "worker/backlog.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "K285",
+        "old": [
+          "router/pick.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "K302",
+        "old": [
+          "router/pick.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "K331",
+        "old": [],
+        "new": [
+          "experiments/test_experiments.py"
+        ]
+      },
+      {
+        "id": "K342",
+        "old": [
+          "worker/grade_canary3.py",
+          "worker/test_worker.py"
+        ],
+        "new": [
+          "worker/test_worker.py"
+        ]
+      },
+      {
+        "id": "K349",
+        "old": [
+          "experiments/workflow_code_refs.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "K368",
+        "old": [
+          "worker/grade_canary3.py",
+          "worker/test_worker.py"
+        ],
+        "new": [
+          "worker/test_worker.py"
+        ]
+      },
+      {
+        "id": "K373",
+        "old": [
+          "experiments/fulltext_reach.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "K389",
+        "old": [
+          "experiments/claim_roots.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "K403",
+        "old": [
+          "worker/test_worker.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "K406",
+        "old": [
+          "worker/change_facts.py",
+          "worker/test_change_facts.py"
+        ],
+        "new": [
+          "worker/change_facts.py",
+          "worker/code_job.py",
+          "worker/test_change_facts.py"
+        ]
+      },
+      {
+        "id": "K438",
+        "old": [
+          "experiments/packaging_count.py",
+          "experiments/test_experiments.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "K440",
+        "old": [
+          "transfer/families.py",
+          "transfer/test_cp_fixture.py"
+        ],
+        "new": [
+          "transfer/families.py"
+        ]
+      },
+      {
+        "id": "K476",
+        "old": [
+          "experiments/workflow_verdict.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "K485",
+        "old": [
+          "worker/proposer_board.py",
+          "worker/test_worker.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "K487",
+        "old": [
+          "worker/doc_job.py",
+          "worker/test_worker.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "K491",
+        "old": [
+          "worker/digest.py",
+          "worker/test_worker.py"
+        ],
+        "new": [
+          "worker/test_worker.py"
+        ]
+      },
+      {
+        "id": "K500",
+        "old": [
+          "experiments/run_outside.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "K506",
+        "old": [
+          "worker/test_worker.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "K507",
+        "old": [
+          "worker/test_worker.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "K517",
+        "old": [
+          "experiments/test_experiments.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "K518",
+        "old": [
+          "experiments/workflow_code_refs.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "K529",
+        "old": [
+          "experiments/source_domain_credibility.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "K540",
+        "old": [
+          "router/workers/cards.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "K560",
+        "old": [
+          "worker/digest.py",
+          "worker/test_worker.py"
+        ],
+        "new": [
+          "worker/test_worker.py"
+        ]
+      },
+      {
+        "id": "K571",
+        "old": [
+          "worker/digest.py",
+          "worker/test_worker.py"
+        ],
+        "new": [
+          "worker/test_worker.py"
+        ]
+      },
+      {
+        "id": "K579",
+        "old": [
+          "worker/digest.py",
+          "worker/test_worker.py"
+        ],
+        "new": [
+          "worker/test_worker.py"
+        ]
+      },
+      {
+        "id": "K584",
+        "old": [
+          "experiments/run_outside.py"
+        ],
+        "new": []
+      },
+      {
+        "id": "K593",
+        "old": [
+          "worker/digest.py",
+          "worker/test_worker.py"
+        ],
+        "new": [
+          "worker/test_worker.py"
+        ]
+      },
+      {
+        "id": "K601",
+        "old": [
+          "worker/digest.py",
+          "worker/test_worker.py"
+        ],
+        "new": [
+          "worker/test_worker.py"
+        ]
+      }
+    ],
+    "review_revision": [
+      {
+        "id": "K349",
+        "old": [
+          "experiments/workflow_code_refs.py"
+        ],
+        "new": []
+      }
+    ],
+    "final": [
+      {
+        "id": "K349",
+        "old": [
+          "experiments/workflow_code_refs.py"
+        ],
+        "new": []
+      }
+    ]
+  }
+}

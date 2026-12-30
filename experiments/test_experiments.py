@@ -8,6 +8,57 @@ import aim_kinds  # noqa: E402
 import proposer_stall  # noqa: E402
 
 
+class ToolGapScan(unittest.TestCase):
+    def test_run_and_rule_speak_the_runner_s_words(self):
+        import tool_gap_scan as m
+        self.assertTrue(m.PLAN)
+        r = m.run()
+        self.assertIsInstance(r, dict)
+        self.assertGreater(r["files"], 0)
+        self.assertIn("untested", r)
+        self.assertEqual(m.rule(r)["verdict"], "holds")
+        self.assertEqual(m.rule({"files": r["files"], "untested": []})["verdict"], "fails")
+        self.assertEqual(m.rule({"files": 0, "untested": []})["verdict"], "invalid")
+
+
+class DistillCEmit(unittest.TestCase):
+    def test_toy_table_has_literals_and_argmax(self):
+        import distill_c_emit as m
+        c = m.emit_c([[[0.5, -0.5], [1.0, 0.0]], [[2.0, 0.0], [0.25, 1.5]]], [0.0, 0.0], 2)
+        self.assertIn("T[2][256][2]", c)
+        self.assertIn("b1[2]", c)
+        self.assertIn("0.5f", c)
+        self.assertIn("argmax", c)
+        r = m.run()
+        json.dumps(r)
+        self.assertEqual(m.rule(r)["verdict"], "holds")
+        self.assertEqual(m.rule({"emit_ok": False})["verdict"], "invalid")
+
+
+class DistillCAgree(unittest.TestCase):
+    def test_plan_run_rule(self):
+        import distill_c_agree as m
+        self.assertTrue(m.PLAN)
+        r = m.run()
+        json.dumps(r)
+        self.assertEqual(r["experiment"], "distill_c_agree")
+        toy = {"dev_data_present": True, "teacher_preds_present": True, "n": 3, "n_items": 3, "agree": 2, "rate": 2 / 3}
+        self.assertIn(m.rule(toy)["verdict"], ("holds", "fails", "invalid"))
+        self.assertEqual(m.rule(toy)["verdict"], "fails")
+        self.assertEqual(m.rule({"dev_data_present": False})["verdict"], "invalid")
+
+
+class DistillCEmitAgree(unittest.TestCase):
+    def test_agree_counts_and_mismatch_raises(self):
+        import distill_c_emit as m
+        r = m.agree([1, 2, 3], [1, 2, 0])
+        self.assertEqual(r, {"agree": 2, "n": 3, "rate": 2 / 3})
+        with self.assertRaises(ValueError):
+            m.agree([1, 2], [1])
+        with self.assertRaises(ValueError):
+            m.agree([], [])
+
+
 class Contract(unittest.TestCase):
     def test_every_experiment_has_plan_run_rule(self):
         for p in glob.glob(os.path.join(HERE, "*.py")):
@@ -38,6 +89,40 @@ class Contract(unittest.TestCase):
                     for k, v in zip(x.keys, x.values):
                         if isinstance(k, ast.Constant) and k.value == "verdict" and isinstance(v, ast.Constant):
                             self.assertIn(v.value, run_one.VERDICTS, f"{n}:{v.lineno}")
+
+    def test_source_domain_credibility_stub(self):
+        import source_domain_credibility
+        self.assertIsInstance(source_domain_credibility.PLAN, str)
+        self.assertTrue(source_domain_credibility.PLAN)
+        r = source_domain_credibility.run()
+        self.assertIsInstance(r, dict)
+        v = source_domain_credibility.rule(r)
+        self.assertIsInstance(v, dict)
+        self.assertEqual(v["verdict"], "invalid")
+        self.assertTrue(v["why"])
+
+    def _rec(self, d, dom, kind, kept):
+        return {"date": d, "domain": dom, "kind": kind, "kept": kept, "offered": 1}
+
+    def test_source_domain_credibility_rule(self):
+        import source_domain_credibility as m
+        self.assertEqual(m.rule({})["verdict"], "invalid")
+        self.assertEqual(m.rule({"records": []})["verdict"], "invalid")
+        r = self._rec
+        before = [r("2026-11-01", "good.example", k, 8) for k in ("paper", "forum")] + \
+                 [r("2026-11-01", "bad.example", k, 2) for k in ("paper", "forum")]
+        after = [r("2026-12-02", d, k, kept) for d, kept in (("good.example", 1), ("bad.example", 0))
+                 for k in ("paper", "forum")]
+        # domain separates kept claims, kind does not
+        self.assertEqual(m.rule({"records": before + after})["verdict"], "holds")
+        # domain carries no signal: kept claims on both domains, not-kept on both
+        after2 = [r("2026-12-02", d, "paper", 1) for d in ("good.example", "bad.example")] + \
+                 [r("2026-12-02", d, "forum", 0) for d in ("good.example", "bad.example")]
+        self.assertEqual(m.rule({"records": before + after2})["verdict"], "fails")
+        self.assertEqual(m.rule({"records": before + after[:2]})["verdict"], "invalid")   # only kept after cut
+        run = m.run()
+        json.dumps(run)
+        self.assertEqual(m.rule(run)["verdict"], "invalid")
 
     def test_proposer_stall_blocks(self):
         # 1200 records: two full blocks of 500, one partial of 200
@@ -1372,6 +1457,7 @@ if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 from experiments.test_model_drift import TestDriftMonitor, TestRuleAndReplay  # noqa: E402
 from experiments.test_run_telemetry import RunTelemetry  # noqa: E402
+from experiments.rediscover_cp.test_rcp_learner import SameRules as RediscoverSameRules, Fast as RediscoverFast  # noqa: E402, F401  rediscovery test (PLAN.md there); Fast runs only as its own file
 from runner.test_framework_lane import (  # noqa: E402
     CandidateDetection,
     ExperimentRuleTests,
@@ -3205,6 +3291,157 @@ class TestSkippedBySource(unittest.TestCase):
                 self.assertEqual(m.rule(m.run(p))["verdict"], "invalid")   # a builder that refuses: invalid, not a crash
             git("branch", "-D", "worker-runs")
             self.assertIn("missing branch worker-runs", m.run(p)["error"])
+
+
+class OutsideCalibrate(unittest.TestCase):
+    def test_rule_all_nulls_is_invalid(self):
+        import outside_calibrate as m
+        self.assertTrue(m.PLAN)
+        self.assertEqual(m.rule({})["verdict"], "invalid")
+        self.assertEqual(m.rule({"kinds": {}, "records": []})["verdict"], "invalid")
+        self.assertEqual(m.rule({"kinds": {"noop": {"n": 0}}, "records": []})["verdict"], "invalid")
+
+    def test_run_completes_and_holds(self):
+        import json, outside_calibrate as m
+        r = m.run()
+        text = json.dumps(r)   # JSON-able; no secrets in it
+        self.assertNotIn("api_key", text)
+        self.assertEqual(len(r["records"]), 60)   # 3 kinds x 20 runs, no paid or GPU calls
+        self.assertEqual(m.rule(r)["verdict"], "holds")
+
+
+class OutsideRunOne(unittest.TestCase):
+    def test_run_one_records_a_named_child(self):
+        import run_outside as m
+        with tempfile.TemporaryDirectory() as out:
+            r = m.run_one("no_such_experiment_name", out)
+            self.assertTrue(r["exit_code"] is not None or r["signal"] is not None)
+            self.assertIsInstance(r["wall_s"], (int, float))
+            self.assertGreater(r["wall_s"], 0)
+            for f in ("user_s", "sys_s", "peak_rss_kb"):
+                if r[f] == 0:
+                    self.fail(f"{f} read as 0 where it should be null or nonzero")
+
+class OutsideCompare(unittest.TestCase):
+    def test_key_names_are_telemetry_s(self):
+        import outside_compare as m
+        for k in m.SELF_KEYS:
+            self.assertIn(k, run_one.Telemetry.FIELDS)
+
+    def test_stub_rule_is_invalid(self):
+        import json, outside_compare as m
+        self.assertTrue(m.PLAN)
+        json.dumps(m.run())
+        self.assertEqual(m.rule(m.run())["verdict"], "invalid")
+
+    def test_agree(self):
+        import outside_compare as m
+        self_rec = {"wall_s": 1.0, "self_cpu_user_s": 0.5, "self_cpu_system_s": 0.1}
+        outside = {"wall_s": 1.2, "user_s": 0.6, "sys_s": 0.2}
+        ok, why = m.agree(self_rec, outside, 0.05)
+        self.assertIs(ok, True)
+        self.assertIsInstance(why, str)
+        heavy = dict(self_rec, self_cpu_user_s=2.0)
+        ok, why = m.agree(heavy, outside, 0.05)
+        self.assertIs(ok, False)
+        self.assertIn("CPU", why)
+        gone = dict(outside, user_s=None)
+        ok, why = m.agree(self_rec, gone, 0.05)
+        self.assertIsNone(ok)
+        self.assertIsInstance(why, str)
+        self.assertIn("user_s", why)
+
+    def test_rule(self):
+        import outside_compare as m
+        good = {"wall_s": 1.0, "self_cpu_user_s": 0.5, "self_cpu_system_s": 0.1}
+        out = {"wall_s": 1.2, "user_s": 0.6, "sys_s": 0.2}
+
+        def pairs(n):
+            return [{"self": dict(good), "outside": dict(out)} for _ in range(n)]
+        cal = {"overhead_wall_s_p50": 1.0}
+        self.assertEqual(m.rule({"pairs": pairs(19), "calibration": cal})["verdict"], "invalid")
+        bad = pairs(20)
+        bad[3]["outside"]["user_s"] = None
+        self.assertEqual(m.rule({"pairs": bad, "calibration": cal})["verdict"], "fails")
+        explained = pairs(20)
+        explained[3]["outside"]["user_s"] = None
+        explained[3]["outside"]["reasons"] = {"user_s": "no wait4"}
+        self.assertEqual(m.rule({"pairs": explained, "calibration": cal})["verdict"], "holds")
+        self.assertEqual(m.rule({"pairs": pairs(20), "calibration": cal})["verdict"], "holds")
+
+    def test_pair_runs_and_rule(self):
+        import outside_compare as m
+        good = {"wall_s": 1.0, "self_cpu_user_s": 0.5, "self_cpu_system_s": 0.1}
+        out = {"wall_s": 1.2, "user_s": 0.6, "sys_s": 0.2}
+
+        def pairs(n):
+            return [{"self": dict(good), "outside": dict(out)} for _ in range(n)]
+        cal = {"overhead_wall_s_p50": 1.0}
+        j = m.pair_runs([dict(out)] * 19, [dict(good)] * 19)
+        self.assertEqual(j["agree_share"], 1.0)
+        self.assertEqual(j["missing"], {"self": {}, "outside": {}})
+        self.assertEqual(m.rule({"pairs": pairs(19), "calibration": cal})["verdict"], "invalid")
+        mixed = pairs(20)
+        mixed[0]["self"] = dict(good, self_cpu_user_s=2.0)   # one disagreement, every reading readable
+        v = m.rule({"pairs": mixed, "calibration": cal})
+        self.assertEqual(v["verdict"], "holds")
+        self.assertIn("0.95", v["why"])
+        nulled = pairs(20)
+        nulled[3]["outside"]["user_s"] = None   # null with no reason: fails, never read as 0
+        self.assertEqual(m.rule({"pairs": nulled, "calibration": cal})["verdict"], "fails")
+        explained = pairs(20)
+        explained[3]["outside"]["user_s"] = None
+        explained[3]["outside"]["reasons"] = {"user_s": "no wait4"}
+        self.assertEqual(m.rule({"pairs": explained, "calibration": cal})["verdict"], "holds")
+        jm = m.pair_runs([dict(out) for _ in range(20)], [dict(good, self_cpu_user_s=2.0) for _ in range(20)])
+        self.assertEqual(jm["agree_share"], 0.0)
+        self.assertEqual(jm["missing"]["self"], {})
+
+    def test_observer_arms(self):
+        import outside_compare as m
+        bare = ["python3", "-I", "-c", "import subprocess,sys\nsubprocess.run([sys.executable,'-I','-c','pass'])"]
+        r = m.run(n=2, bare_argv=bare)
+        for k in ("telemetry_off_median_s", "telemetry_on_median_s"):
+            self.assertIsInstance(r[k], (int, float))
+        self.assertAlmostEqual(r["observer_effect"], r["telemetry_on_median_s"] - r["telemetry_off_median_s"], places=5)
+
+
+class SplitterHoldReplay(unittest.TestCase):
+    """experiments/splitter_hold_replay.py: re-asks after a 'nothing worker-sized' mark, grouped by whether the goal changed."""
+
+    def test_pairs_groups_and_rule(self):
+        import splitter_hold_replay as m
+        goal = lambda nxt, kids=(): {"items": [{"id": "G", "title": "t", "next": nxt, "kind": "build", "status": "open"}]
+                                     + [{"id": k, "split_from": "G", "status": s} for k, s in kids]}
+        qs = {"a": goal("n1"), "b^": goal("n1"), "c^": goal("n2"), "b": goal("n1"), "d^": goal("n2", [("K1", "done")])}
+        ev = [("a", 0, "G", False, []), ("b", 7 * 86400, "G", False, []), ("c", 14 * 86400, "G", True, ["K1"]),
+              ("d", 21 * 86400, "G", False, [])]
+        final = {"items": [{"id": "K1", "split_from": "G", "runs": [{"outcome": "accept"}, {"outcome": "confirm"}]},
+                           {"id": "K9", "split_from": "H", "runs": [{"outcome": "confirm"}]}]}
+        r = m.run(ev=ev, queue_at=lambda rev: qs.get(rev), blobs=[(10 * 86400, "x")], final=final)
+        rows = [(p["reask"], p["changed"], p["code_changed"], p["yielded"], p["passed_gate"], p["landed"]) for p in r["pairs"]]
+        # b: nothing changed; c: next changed, the splitter changed, it yielded K1, which passed the gate and landed;
+        # d follows a yield, so it is no re-ask after a mark
+        self.assertEqual(rows, [("b", False, False, False, False, False), ("c", True, True, True, True, True)])
+        self.assertEqual((r["reasks"], r["changed"]["n"], r["unchanged"]["n"], r["last_ask_was_nothing"]), (2, 1, 1, 1))
+        self.assertEqual((r["strata"]["full_hold"]["changed"]["n"], r["strata"]["early"]["unchanged"]["n"],
+                          r["strata"]["first_per_goal"]["unchanged"]["n"]), (1, 0, 1))
+        # an item another goal made in the same commit is not credited to this one
+        self.assertFalse(m.reached(final, ["K9"], "G", ("confirm",)))
+        self.assertTrue(m.reached({"items": [{"id": "K1", "split_from": "G"}, {"id": "K2", "split_from": "G", "blocked_by": ["K1"],
+                                                                              "runs": [{"outcome": "verdict"}]}]}, ["K1"], "G", ("verdict",)))
+        group = lambda n, y: {"n": n, "yielded": y, "share": round(y / n, 3)}
+        self.assertEqual(m.rule({"changed": group(14, 10), "unchanged": group(40, 2)})["verdict"], "invalid")
+        self.assertEqual(m.rule({"changed": group(20, 12), "unchanged": group(40, 4)})["verdict"], "holds")
+        v = m.rule({"changed": group(20, 8), "unchanged": group(40, 14)})
+        self.assertEqual(v["verdict"], "fails")
+        self.assertTrue(v["why"].startswith("clock"))
+        self.assertTrue(m.rule({"changed": group(20, 2), "unchanged": group(40, 4)})["why"].startswith("neither"))
+
+    def test_fisher(self):
+        import splitter_hold_replay as m
+        self.assertAlmostEqual(m.fisher_greater(3, 0, 0, 3), 0.05, places=4)   # 1 / C(6,3)
+        self.assertEqual(m.fisher_greater(0, 3, 3, 0), 1.0)
 
 
 if __name__ == "__main__":

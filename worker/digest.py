@@ -69,6 +69,7 @@ def facts(main_wt, queue_wt, runs_wt, out, hours=24):
     lines += ["", f"## Commits on main ({len(commits)})"] + ([f"- {c}" for c in commits] or ["- none"])
     lines += ["", "## Budget used (ledger on worker-runs)"]
     lines += [f"- {d} {k}: {v}" for d, l in ledgers.items() for k, v in l.items()] or ["- no worker spend recorded"]
+    lines += ["", f"## Models asked at least {SILENT_MIN} times that never answered"] + (silent_models(os.path.join(runs_wt, "ledger", "calls.jsonl"), since) or ["- none"])
     lines += ["", "## Open list, in the queue's order (first 12)"]
     for i in open_list[:12]:
         waits = [b for b in i.get("blocked_by", []) if by.get(b, {}).get("status") != "done"]
@@ -84,6 +85,32 @@ def facts(main_wt, queue_wt, runs_wt, out, hours=24):
     open(os.path.join(out, "facts.md"), "w").write("\n".join(lines) + "\n")
     print("\n".join(lines[:40]))
     return 0
+
+
+SILENT_MIN = 5
+
+
+def silent_models(path, since):
+    """Models that were called and gave no reply at all in the window, most calls first. By script, from the call ledger. 2026-12-23: NVIDIA
+    dropped Nemotron 3 Ultra; 400 calls met a 404 in three days while it stood as a coder, a reader and a checker."""
+    rows = {}
+    try:
+        lines = open(path, encoding="utf-8", errors="replace").readlines()   # one broken byte must not cost the whole digest
+    except OSError:
+        return ["- not measured: no call ledger"]
+    for l in lines:
+        try:
+            r = json.loads(l)
+        except ValueError:
+            continue
+        if isinstance(r, dict) and str(r.get("t") or "") >= since:
+            n = rows.setdefault((str(r.get("engine")), str(r.get("model"))), {"n": 0, "ok": 0, "why": {}, "slots": set()})
+            n["n"] += 1
+            n["ok"] += r.get("status") == 200
+            n["why"][str(r.get("status"))] = n["why"].get(str(r.get("status")), 0) + 1
+            n["slots"].add(str(r.get("slot") or r.get("run") or "?").split("-")[0])
+    return [f"- {e} {m}: {v['n']} calls, no reply ({', '.join(f'{k}: {x}' for k, x in sorted(v['why'].items()))}); asked by {', '.join(sorted(v['slots']))}"
+            for (e, m), v in sorted(rows.items(), key=lambda kv: -kv[1]["n"]) if v["n"] >= SILENT_MIN and not v["ok"]]
 
 
 def owner_merges(q):
@@ -187,6 +214,15 @@ def no_human_count(actors):
     return sum(a in NO_HUMAN for a in actors), len(actors)
 
 
+def no_human_trend(weeks):
+    """K505: per-week no-human share, oldest week first; each week is a list of actor labels as no_human_count takes."""
+    out = []
+    for ix, labels in enumerate(weeks):
+        n, t = no_human_count(labels)
+        out.append({"week": ix, "no_human": n, "total": t, "share": n / t if t else None})
+    return out
+
+
 def idle_runs(since):
     """Worker runs in the window that claimed nothing although not stopped for budget (needs GH_TOKEN; else None)."""
     if not os.environ.get("GH_TOKEN"):
@@ -259,6 +295,7 @@ def loop_metrics(q, since, ledgers):
             + f"; calls by pool: {', '.join(f'{k} {v}' for k, v in sorted(calls.items())) or 'none'}",
             f"- worker runs that found no ready item with budget left: " + (f"{idle[0]} of {idle[1]}" if idle else "not measured (no GH_TOKEN)"),
             "- landed with no person present (P9): " + (lambda n, t: f"{n} of {t} ({n / t:.2f})" if t else "none landed")(*no_human_count(landed_by)),
+            f"- worker runs in which no provider answered: {outcomes.get('outage', 0)}" + (" (the items wait, nothing is held against them; see router/slots.py for who is asked)" if outcomes.get("outage") else ""),
             f"- code retries after a refused attempt, 14 days: {n}" + (f", reached a PR {pr} ({pr / n:.2f}), refused for the same reason "
             f"again {same} ({same / n:.2f}); before retries were told the reason, 14 days to 2026-12-22: 205, 0.28, 0.19" if n else ""),
             f"  - of these, after a refusal that judged the change: {share(retry_yield(q, fortnight, True))} (before: 196, 0.29, 0.19); "
@@ -279,6 +316,16 @@ def cost_per_accepted(rows):
         a["per_accepted"] = a["usd"] / a["accepted"] if a["accepted"] else None
         out[pool] = a
     return out
+
+
+def claude_tokens_per_landed(rows, pool_key, pool, token_keys, landed_key):
+    """K618: per pool, tokens summed over the pool's landed rows divided by the count of those rows
+    (None when the pool has no landed row). Takes plain rows; the caller passes every key name and the
+    pool label, so no field name or label is guessed. Reads no file and makes no call."""
+    landed = [r for r in rows if r.get(pool_key) == pool and r.get(landed_key)]
+    if not landed:
+        return None
+    return float(sum(sum(r[k] for k in token_keys) for r in landed) / len(landed))
 
 
 def flag(summary):
