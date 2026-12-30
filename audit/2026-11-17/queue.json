@@ -110953,7 +110953,7 @@
    "id": "K668",
    "title": "Read the child's own run() self-report from its out dir (pure, no subprocess) in outside_compare.py",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-30T13:00:54Z",
@@ -111346,6 +111346,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-30T17:01:28Z",
+     "worker": "drain-script-run52796250041",
+     "result": "closed by rule: failed sub-item of Q105 (parent live); last: tier (claude-haiku-5-5): PR #1018 not merged: model verdict: reject; model: The diff hard-codes verdict.json, the \"telemetry\" key, and the self_cpu_user_s/self_cpu_system_s/wall_s names, but nothing in the diff shows these match what run_one.py main() actually writes, and the test reuses the same guessed names, so it cannot catch a misma",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -111353,7 +111361,7 @@
    "id": "K669",
    "title": "run(n) collects n paired runs of the calibration no-op: outside record and the child's own self-report",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-30T13:00:54Z",
@@ -111414,6 +111422,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-30T17:01:28Z",
+     "worker": "drain-script-run52796250041",
+     "result": "closed by rule: rejected at the generator gate; last: derived decision: declared successful-closure prerequisite failed",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -111421,7 +111437,7 @@
    "id": "K670",
    "title": "Run experiment outside_compare (Q105)",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-30T13:00:54Z",
@@ -111465,6 +111481,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-30T17:01:28Z",
+     "worker": "drain-script-run52796250041",
+     "result": "closed by rule: rejected at the generator gate; last: derived decision: source code gate rejected",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -111685,7 +111709,7 @@
    "id": "K672",
    "title": "Digest: count moves and lease expiries from run records (helper and test)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-30T14:33:13Z",
@@ -112048,6 +112072,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-30T17:01:28Z",
+     "worker": "drain-script-run52796250041",
+     "result": "closed by rule: failed sub-item of G7 (parent live); last: tier (claude-haiku-5-5): PR #1019 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The item required copying the key names, outcome values and timestamp format from runner/run.py and runner/records.py, but the diff's own docstring admits those files write no su",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -112060,7 +112092,7 @@
    "id": "K673",
    "title": "Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-30T14:33:13Z",
@@ -112120,6 +112152,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-30T17:01:28Z",
+     "worker": "drain-script-run52796250041",
+     "result": "closed by rule: rejected at the generator gate; last: derived decision: declared successful-closure prerequisite failed",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -112699,7 +112739,7 @@
    "id": "R256",
    "title": "What established admission-control patterns deny access to paid shared resources unless a reservation or prepayment exists, while leaving free resources unrestr",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K676",
    "generated_at": "2026-12-30T16:25:12Z",
@@ -112735,6 +112775,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-30T17:01:28Z",
+     "worker": "drain-script-run52796250041",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.149; controls 0.978/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
