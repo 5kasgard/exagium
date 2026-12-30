@@ -451,12 +451,32 @@ SPLITTABLE = ("build", "code_change", "experiment")   # worker/classify.py types
 NOT_NOW = ("held", "owner_action", "already_done", "sandbox_or_workflow")
 
 
+OWNER_HOLD = re.compile(r"Owner,? \d{4}-\d\d-\d\d: add to the queue only")
+
+
+def top_type(i):
+    """The classifier's top type, with a NOT_NOW label set aside when nothing backs it (2026-12-30 audit, Forge Mail
+    #369/#370): a NOT_NOW type below 0.5 (P24 held at 0.26, Q25 already_done at 0.48 were kept out on it), and 'held'
+    with neither the owner's 'add to the queue only' line nor an owner field (P20d, P24). The next type then decides.
+    None when nothing is left."""
+    wt = dict(i.get("work_types") or {})
+    while wt:
+        top, p = max(wt.items(), key=lambda kv: kv[1])
+        if top not in NOT_NOW or (p >= 0.5 and (top != "held" or OWNER_HOLD.search(str(i.get("next") or ""))
+                                                 or i.get("needs") == "the owner")):
+            return top
+        del wt[top]
+    return None
+
+
 def splittable(i):
     """By the classifier's types when it has judged the item (owner 2026-11-21: work types, not three job kinds); by the
     item's kind otherwise."""
     wt = i.get("work_types")
     if wt:
-        top = max(wt.items(), key=lambda kv: kv[1])[0]
+        top = top_type(i)
+        if top is None:
+            return False
         # shift 2026-12-23: an item whose most likely type is splittable is a candidate below 0.5 too. Measured: the
         # splitter had no candidate in 250 of 269 idle runs (2026-12-21 10:09Z..12-23 17:05Z) while the claude lane held
         # 71; 6 of them (P21 P34 P38 K127 Q54 P10) had a splittable top type at p 0.21-0.48 and were never asked.

@@ -2455,6 +2455,25 @@ class Experiments(unittest.TestCase):
 
 
 
+class SplitHoldCrossCheck(unittest.TestCase):
+    def test_top_type_sets_aside_unbacked_holds(self):
+        """2026-12-30 audit (Forge Mail #369/#370): P24 was kept out on 'held' at 0.26 and P20d on 'held' with no owner
+        line; P14's hold carries the owner's line and stays."""
+        import split as SP
+        mk = lambda wt, nxt="": {"id": "X", "status": "open", "kind": "build", "work_types": wt, "next": nxt}
+        self.assertEqual(SP.top_type(mk({"held": 0.26, "build": 0.24})), "build")             # P24: hold below 0.5
+        self.assertTrue(SP.splittable(mk({"held": 0.26, "build": 0.24})))
+        self.assertEqual(SP.top_type(mk({"held": 0.70, "build": 0.42})), "build")             # P20d: no owner line
+        owner = "Owner, 2026-11-19: add to the queue only, no work yet."
+        self.assertEqual(SP.top_type(mk({"held": 0.94, "build": 0.3}, owner)), "held")         # P14: the owner's hold
+        self.assertFalse(SP.splittable(mk({"held": 0.94, "build": 0.3}, owner)))
+        self.assertFalse(SP.splittable(mk({"owner_action": 0.87, "build": 0.6})))              # a backed hold still wins
+        self.assertFalse(SP.splittable(mk({"already_done": 0.94, "experiment": 0.25})))        # P5e stays out (0.94)
+        self.assertIsNone(SP.top_type(mk({"already_done": 0.48, "held": 0.30})))               # Q25: nothing left
+        self.assertFalse(SP.splittable(mk({"already_done": 0.48, "held": 0.30})))
+        self.assertTrue(SP.splittable(mk({"build": 0.9, "owner_action": 0.6})))               # unchanged: top build
+
+
 class SplitParse(unittest.TestCase):
     def test_first_json(self):
         import split as SP
@@ -2512,7 +2531,8 @@ class SplitTypes(unittest.TestCase):
     def test_candidates_by_type_and_finished_children(self):
         import split as SP
         q = {"items": [
-            {"id": "P1", "status": "open", "kind": "build", "work_types": {"held": 0.97, "build": 0.6}},
+            {"id": "P1", "status": "open", "kind": "build", "work_types": {"held": 0.97, "build": 0.6},
+             "next": "Owner, 2026-11-19: add to the queue only, no work yet."},   # a held label now needs the owner's line
             {"id": "P2", "status": "open", "kind": "test", "work_types": {"experiment": 0.7}},
             {"id": "P3", "status": "open", "kind": "build"},
             {"id": "K1", "status": "open", "split_from": "P3", "code": {"files": ["a.py"]}},
