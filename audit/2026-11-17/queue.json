@@ -104707,7 +104707,7 @@
    "id": "K641",
    "title": "Outside wrapper for a named experiment: run_outside.run_one(name, out_dir) starts run_one.py as a measured child",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-30T00:57:42Z",
@@ -105052,6 +105052,14 @@
      "outcome": "defer",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-30T02:54:37Z",
+     "worker": "tier-claude-haiku-5-5-run52666428744",
+     "result": "tier (claude-haiku-5-5): PR #989 merged; model: The diff adds only run_one(), which calls the existing measure() with the exact relative argv and a fixed TIMEOUT_S and returns the record unchanged, plus the one requested test, and it leaves measure(), rule(), run(), and the existing test untouched.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
