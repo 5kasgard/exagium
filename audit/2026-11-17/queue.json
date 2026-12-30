@@ -108829,7 +108829,7 @@
    "id": "K656",
    "title": "Read the child's own run() self-report from its out dir (pure, no subprocess)",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-30T08:56:56Z",
@@ -109144,6 +109144,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The item says to read the record written beside verdict.json, but the code reads verdict.json itself, and the file and key names can't be checked against run_one.py from this diff. The diff also reorders the existing imports, which the item did not ask for."
+     ],
+     "at": "2026-12-30T09:24:34Z",
+     "worker": "tier-claude-haiku-5-5-run52720475041",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #1006 not merged: model verdict: reject; model: The item says to read the record written beside verdict.json, but the code reads verdict.json itself, and the file and key names can't be checked against run_one.py from this diff. The diff also reorders the existing imports, which the item did not ask for.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ]
   },
