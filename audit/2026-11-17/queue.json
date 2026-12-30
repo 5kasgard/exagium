@@ -113630,7 +113630,7 @@
    "id": "K682",
    "title": "Run experiment splitter_supply_replay: do the splitter's eligibility rules keep outside goals from being asked? (GPT #345, machinery as a subject)",
    "kind": "test",
-   "status": "scheduled",
+   "status": "done",
    "origin": "follow-up",
    "filed_at": "2026-12-30T20:22:36Z",
    "experiment": {
@@ -113666,6 +113666,14 @@
      "outcome": "dispatch",
      "from": "open",
      "to": "scheduled"
+    },
+    {
+     "at": "2026-12-30T20:36:45Z",
+     "worker": "experiment-run52834855892",
+     "result": "experiment splitter_supply_replay: holds: supply limited by splitter eligibility: goals newly askable: cooldown_1d 6, cooldown_off 7, busy_off 4, type_off 2, combined 6; never asked in the window but askable under busy+type: P28 P5d Q70; askable goal-days 7 -> 75 (https://github.com/5kasgard/exagium/actions/runs/52834855892; router-runs experiments/splitter_supply_replay/52834855892)",
+     "outcome": "verdict",
+     "from": "scheduled",
+     "to": "done"
     }
    ]
   },
