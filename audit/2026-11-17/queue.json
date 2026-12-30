@@ -105397,7 +105397,7 @@
    "id": "K644",
    "title": "Digest: count moves and lease expiries from run records, not commit subjects (facts, regex removed, one new test)",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-30T00:57:42Z",
@@ -105736,6 +105736,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff does not show that runner/run.py was read to confirm the record keys and outcome strings (the 'claim' and 'merged' values are unverified guesses), the new tests are in a new class DigestRunCounts instead of the existing class Digest, the old subject-counting test is not visibly updated, and the regex removal is not shown."
+     ],
+     "at": "2026-12-30T02:54:51Z",
+     "worker": "tier-claude-haiku-5-5-run52666428744",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #990 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff does not show that runner/run.py was read to confirm the record keys and outcome strings (the 'claim' and 'merged' values are unverified guesses), the new tests are in a new class DigestRunCounts instea",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
