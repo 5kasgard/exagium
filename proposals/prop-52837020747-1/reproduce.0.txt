@@ -1,0 +1,9 @@
+FAILED: prop-52837020747-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 217, in <module>
+    main()
+  File "/w/train.py", line 83, in main
+    conv1_w = rng.normal(0, math.sqrt(2.0 / (1 * C1_K)), (C1_OUT, 1, C1_K)).astype(np.float32)
+                                                 ^^^^
+UnboundLocalError: cannot access local variable 'C1_K' where it is not associated with a value
+
