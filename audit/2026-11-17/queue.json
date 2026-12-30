@@ -107282,7 +107282,7 @@
    "id": "K650",
    "title": "Canary 3: main locates E1-E5 by line_for content tokens, not the LINES table",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-30T05:58:22Z",
@@ -107489,13 +107489,24 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-30T06:55:35Z",
+     "worker": "worker-52697750951",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "f6283f4812b67745",
-   "work_types_at": "2026-12-30T05:58:33Z"
+   "work_types_at": "2026-12-30T05:58:33Z",
+   "claimed_by": "worker-52697750951",
+   "claimed_at": "2026-12-30T06:55:35Z",
+   "lease_until": "2026-12-30T08:55:35Z"
   },
   {
    "id": "K651",
