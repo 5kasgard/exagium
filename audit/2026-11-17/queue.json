@@ -105721,6 +105721,289 @@
      "to": "parked"
     }
    ]
+  },
+  {
+   "id": "K645",
+   "title": "Add a pure owner-minutes-per-finding helper to digest.py, taking plain rows and key names as arguments",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P9",
+   "generated_at": "2026-12-30T01:31:52Z",
+   "formulation_inputs": {
+    "kind": "split-input-v1",
+    "run": "52653437132",
+    "parent": "P9",
+    "objective_sha256": "80d43ddc48a0b333210f3c9d6995c0e5cb5ec3706c04859fb148443e54d13eaf",
+    "prompt_sha256": "03e67cf1f1b4a2b40d608f882b2ce37076bd34e5e70062ba0e6dcd172a4fb56d",
+    "history": [
+     {
+      "item": "K465",
+      "line_sha256": "e26ec7b755f30bc2e31a5c82151a265c555ed783b79cfff87b2ccf8c46c9e75e",
+      "event": {
+       "item": "K465",
+       "ordinal": 10,
+       "sha256": "2af98c2ed66216b64d2e2fa841834b2f21d6dd6f25b7b69a2d173a58cdd4a0f5"
+      }
+     },
+     {
+      "item": "K473",
+      "line_sha256": "4a65f57bb80f48644ecb5bc572957707a1b159464e3fffc99006ab34e7371f20",
+      "event": {
+       "item": "K473",
+       "ordinal": 11,
+       "sha256": "92fd06681992ec84a487e995e5c623b4ae61292b4fe47aa934fd2cd5d06897ab"
+      }
+     },
+     {
+      "item": "K474",
+      "line_sha256": "795904b2e2555d4464e940c866c4c87e7f689ba70c31f7a8bede45bede8b1ba5",
+      "event": {
+       "item": "K474",
+       "ordinal": 1,
+       "sha256": "94a51e6ff139d070ee09446014e648646268b8c9b711c70c62e3ce20d8eaa732"
+      }
+     },
+     {
+      "item": "K490",
+      "line_sha256": "588c9fd7f879a932b46982c4e9ec971369e4ad4cbdb0c9e56f4939d1cc57d2ae",
+      "event": {
+       "item": "K490",
+       "ordinal": 4,
+       "sha256": "a6c91120f2a8a547e50fccabaab2a1f21d5f0308469090846ec40bf2d139c68f"
+      }
+     },
+     {
+      "item": "K491",
+      "line_sha256": "e2e64112756c58d63237f7fe718499f9318310c9a127bcd6c60a212185357dac",
+      "event": {
+       "item": "K491",
+       "ordinal": 1,
+       "sha256": "eecdfe9aba552d5042cd0407b45605e52bf09d56673e7d1e99f4ac9f062e2eb0"
+      }
+     },
+     {
+      "item": "K504",
+      "line_sha256": "ba5d51c426fa145a033699bb8126fc94a59a218744a404a0fb61f0d1e932c99c",
+      "event": {
+       "item": "K504",
+       "ordinal": 13,
+       "sha256": "4bbfc3b1a28bfd76ca6c1eb5685e3c0cee5e565472665cb24f6b5a3985371ff4"
+      }
+     },
+     {
+      "item": "K505",
+      "line_sha256": "9d0267a16c23d6b56be9395ab119008d02330584ec6ffceb4ea933eb2f12dee8",
+      "event": {
+       "item": "K505",
+       "ordinal": 9,
+       "sha256": "a1e20d60e03a4ff0203cc6b7bb0ae884a217b8747eeecb08c4914d009f4180c5"
+      }
+     },
+     {
+      "item": "K539",
+      "line_sha256": "704bb657f3bb1e3e5b786ef6aa19a3f5986f1bff158b66e4990ca89a022b021c",
+      "event": {
+       "item": "K539",
+       "ordinal": 8,
+       "sha256": "f9b2d704182acf7b5e6ed5ba1003dd5185ec87d9b72e85085f8e00206123036c"
+      }
+     },
+     {
+      "item": "K553",
+      "line_sha256": "987512a307c53120fa560efa6fddfebb4de65e1ecee00a2dee91a5cd94c22fce",
+      "event": {
+       "item": "K553",
+       "ordinal": 6,
+       "sha256": "cdb5b7f0c89e2d6324b9383d980e14c4d7656121f168b12a25699089b4e0c4b7"
+      }
+     },
+     {
+      "item": "K554",
+      "line_sha256": "c55e3140dce8c5aff4d37d1a3facfd83e4b92f0e9962270ea67e048636d3e500",
+      "event": {
+       "item": "K554",
+       "ordinal": 1,
+       "sha256": "7b7c67aadd4c20f5d52dfb43a1d8d4ed3e339ffc36e0d8094ace80065518eb26"
+      }
+     },
+     {
+      "item": "K555",
+      "line_sha256": "0a2e153d2083ba1feb1b8608202a918d6234ef5bc3eb1ec85b44f072eb2a7d3d",
+      "event": {
+       "item": "K555",
+       "ordinal": 10,
+       "sha256": "76ba7a20d86979f4b6dc5607aa6bc551efaea5249e30356fbf7b26d7b6796c81"
+      }
+     },
+     {
+      "item": "K567",
+      "line_sha256": "c621419abcfdb1684254f7f6319d280f2b785696254489456912a6df0667a0dd",
+      "event": {
+       "item": "K567",
+       "ordinal": 8,
+       "sha256": "fe538791b5fbed25ca90951873408f803a5c386b53bc1f01eb5a789740829a47"
+      }
+     },
+     {
+      "item": "K568",
+      "line_sha256": "58e5c4424ca3c66a1f1a3446e315abb91ea5784b4ac75cbdbae891cbba0b50e1",
+      "event": {
+       "item": "K568",
+       "ordinal": 1,
+       "sha256": "64124bdbd726908f0449d7589b593a636aefc047abb92b25e18ff6c94b27c463"
+      }
+     },
+     {
+      "item": "K575",
+      "line_sha256": "ea1896661a4a6e879301e4888f91107531ca16895175d92d9d8baac8b8e97375",
+      "event": {
+       "item": "K575",
+       "ordinal": 8,
+       "sha256": "ec548b6576198dda8b9586d468ff30dcdfa9e884bfd327a966d5541421d6c2ab"
+      }
+     },
+     {
+      "item": "K583",
+      "line_sha256": "2b80f39112bf668e791a59356744a1d4909ebce28792ee698f55dbd8ce162b4b",
+      "event": {
+       "item": "K583",
+       "ordinal": 8,
+       "sha256": "8b4c2113d35d0633b45c84d2c141bbee3c5be5e1749340150e1a8338e1d0888b"
+      }
+     },
+     {
+      "item": "K597",
+      "line_sha256": "5b19fc3b24ebdddc734a30b234ae249ce4c3c509a687e29fe79994d827036bec",
+      "event": {
+       "item": "K597",
+       "ordinal": 8,
+       "sha256": "6d1b540599bf7aad0fccaf00c56486feb735a392243da106475906a665aa7e98"
+      }
+     },
+     {
+      "item": "K606",
+      "line_sha256": "5dcfa39a085b4054a48ff9b2765c4eb0743d9a499dd9a6490d888bc5517a92a4",
+      "event": {
+       "item": "K606",
+       "ordinal": 8,
+       "sha256": "3d8e294ccd53e5aa64ea22fa8c6e49e5d0b50ce86318146e0081f3e906ada6b9"
+      }
+     },
+     {
+      "item": "K618",
+      "line_sha256": "ce540b6612ada438fb90e5680ef12c3fc874cb40dee34e2468a87e3189c2ae43",
+      "event": {
+       "item": "K618",
+       "ordinal": 4,
+       "sha256": "8edf1776e478d8333bffd3732a49a2a651dacfd80337985a0ad5b70331fd280c"
+      }
+     },
+     {
+      "item": "K638",
+      "line_sha256": "8db0eefe101a76a8f52491ad25eb230fedfc3818a453046aa03b341d8eaac344",
+      "event": {
+       "item": "K638",
+       "ordinal": 8,
+       "sha256": "cd7a47a356d46af66d5a207158a0caeee886c6bcbf8d7193ba6416aaa9f92174"
+      }
+     },
+     {
+      "item": "K639",
+      "line_sha256": "08b7d84527ea46506e5b9268752f63a7e26df7a56fdf65aee7052580ce5c0ef4",
+      "event": {
+       "item": "K639",
+       "ordinal": 1,
+       "sha256": "82601c70eb4d4947d9dfef850e414f4aea1ca0eda26f398f713c5d874a7e91f2"
+      }
+     }
+    ],
+    "omitted_history_count": 12,
+    "omitted_history_sha256": "f4022f2893d930fbad0ed61d6a82fb31e0cf0842d7111c49c8fba4f67baa9034",
+    "artifacts": [
+     {
+      "path": "worker/test_worker.py",
+      "commit": "157e55b36fcb39c00bcf17453b3ccfdf86b20081",
+      "blob": "f3ec7a0045d7f84a365fc0974a0ac27f3c10553a",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/tier.py",
+      "commit": "157e55b36fcb39c00bcf17453b3ccfdf86b20081",
+      "blob": "b82a9a03f5e41b2edd65f9ff0b8db305fdca38f6",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/digest.py",
+      "commit": "157e55b36fcb39c00bcf17453b3ccfdf86b20081",
+      "blob": "615b39c301ef674f37e60d759c6361b55a99b4c5",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/change_facts.py",
+      "commit": "157e55b36fcb39c00bcf17453b3ccfdf86b20081",
+      "blob": "5c46c313b1f3cb96e62cb72422be6045be8db139",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/split.py",
+      "commit": "157e55b36fcb39c00bcf17453b3ccfdf86b20081",
+      "blob": "91df911983b5fd9a405622d533d310e63a778bed",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/research_job.py",
+      "commit": "157e55b36fcb39c00bcf17453b3ccfdf86b20081",
+      "blob": "9bd8511fd535b247ce6c13760f02665221b3605b",
+      "view": "python-ast"
+     },
+     {
+      "path": "router/engines.py",
+      "commit": "157e55b36fcb39c00bcf17453b3ccfdf86b20081",
+      "blob": "65f9cf05b6b73a670ed8f63e664e8ae1cce982bb",
+      "view": "python-ast"
+     },
+     {
+      "path": "runner/proposals/judge.py",
+      "commit": "157e55b36fcb39c00bcf17453b3ccfdf86b20081",
+      "blob": "2b9b82208c0483acbe48f5047a988a8478947cec",
+      "view": "python-ast"
+     }
+    ],
+    "at_enqueue": {
+     "exposed_objective_matches": true,
+     "history_without_event": [],
+     "unresolved_history": [],
+     "history_changed": [],
+     "new_history_items": [],
+     "omitted_history_unchecked": 12,
+     "history_order_matches": false
+    }
+   },
+   "code": {
+    "files": [
+     "worker/digest.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/digest.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Add a module-level function owner_minutes_per_finding(rows, minutes_key, finding_key) to worker/digest.py, placed beside cost_per_accepted and claude_tokens_per_landed. It takes plain dict rows and reads no files. It sums row[minutes_key] (treating a missing or None value as 0) over all rows, and counts the rows where row.get(finding_key) is truthy. It returns the sum divided by that count as a float, or None when the count is 0. Add a test class in worker/test_worker.py, next to the existing Digest tests, that uses an example of 3 rows with minutes 10, 5 and 0 where the first and third rows have a truthy finding key. It asserts the result is 7.5 (15 / 2), and that an input with no finding rows returns None. Run python3 -m unittest worker/test_worker.py and show that it passes.",
+   "refs": [
+    "queue P9",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
