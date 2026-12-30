@@ -254,7 +254,8 @@ jobs:
             P="$RUNNER_TEMP/p$t"
             for k in $(seq 0 $((N - 1))); do
               [ -f "replies/$k/task" ] || continue
-              d="$P/proposals/prop-$SRC-$k"; mkdir -p "$d"; rm -f "$d/fixes.json" "$d/reproduce.0.txt"   # a rescore without edits must not leave the old ones beside its result
+              # a rescore must not leave old edits, nor old per-item scores, its own or recovered (recover.py, GPT #298), beside its result
+              d="$P/proposals/prop-$SRC-$k"; mkdir -p "$d"; rm -f "$d/fixes.json" "$d/reproduce.0.txt" "$d/peritem.json" "$d/recovery.json"
               for f in task prompt.md reply.md fixes.json reproduce.0.txt reproduce.txt dev.txt result.json peritem.json; do   # at most 2 MB each (review 44486820706, 6)
                 [ -f "$src/$k/$f" ] && [ "$(stat -c %s "$src/$k/$f")" -le 2000000 ] && cp "$src/$k/$f" "$d/" || true
               done

@@ -315,6 +315,108 @@ class Store(unittest.TestCase):
         self.assertEqual(counts[0], counts[1])
 
 
+class Recovered(unittest.TestCase):
+    """P44: per-item scores recovered by a replay (runner/proposals/recover.py) reach item only with a verified
+    recovery.json that names these very bytes and agrees with the recorded mean; anything else is debt with a reason."""
+
+    @classmethod
+    def setUpClass(cls):
+        import hashlib
+        cls.tmp = tempfile.TemporaryDirectory()
+        r = cls.root = cls.tmp.name
+        git(r, "init", "-q", "-b", "main")
+        git(r, "config", "user.email", "t@t"); git(r, "config", "user.name", "t")
+        write(r, "store/seeds.json", {"problems": []})
+        git(r, "add", "-A"); git(r, "commit", "-qm", "main")
+        git(r, "checkout", "-q", "--orphan", "proposals"); git(r, "rm", "-rqf", ".")
+        res = {"task": "optdigits", "extracted": True, "extract": "extracted", "reproduced": True, "valid": True,
+               "mean": 0.5, "se": 0.1}
+        pi = json.dumps({"task": "optdigits", "split": "dev", "n": 2, "score_bits": "AQ=="})   # 1,0
+        good = hashlib.sha256(pi.encode()).hexdigest()
+        rec = {"name": None, "status": "verified", "original_run": "46531420485", "replay_commit": "87af666", "replay_reported": {"software": {"gcc": "13"}},
+               "peritem": {"sha256": good}}
+        counter = {"reps": [{"stdout_sha256": "a" * 64}], "inputs": {}}
+
+        def bound(d):   # what recover.py's check binds: result.json and every file under records/, as they are now
+            rs = os.path.join(d, "records")
+            return {"result.json": hashlib.sha256(open(os.path.join(d, "result.json"), "rb").read()).hexdigest(),
+                    "records": {f: hashlib.sha256(open(os.path.join(rs, f), "rb").read()).hexdigest()
+                                for f in sorted(os.listdir(rs))} if os.path.isdir(rs) else {}}
+        for k, (result, recovery) in enumerate([
+                (res, rec),                                                   # 0: verified, admitted
+                (res, dict(rec, status="unverified")),                        # 1: no original records to compare
+                (res, dict(rec, peritem={"sha256": "0" * 64})),               # 2: names other bytes
+                (dict(res, mean=0.9), rec),                                   # 3: averages to another mean
+                (res, "{not json"),                                           # 4: damaged recovery record
+                (res, None),                                                  # 5: scored with K125, no recovery
+                (res, dict(rec, peritem="x")),                                # 6: malformed: not a crash
+                (res, dict(rec, name="prop-7-0")),                            # 7: another proposal's record
+                (res, rec),                                                   # 8: rescored after the check, same mean
+                (res, rec),                                                   # 9: a counter record changed after it
+                (res, rec),                                                   # 10: with records, unchanged: admitted
+                (res, rec),                                                   # 11: odd record names: read whole, admitted
+                (res, None),                                                  # 12: a spaced name, no recovery: no crash
+                (res, rec),                                                   # 13: no bound, a newline in a name: refused
+                (res, rec),                                                   # 14: bound null, a newline in a name: refused
+                (res, rec),                                                   # 15: a name ending in CR: read whole, admitted
+                (res, rec)]):                                                 # 16: a submodule under records/: refused
+            d = os.path.join(r, "proposals", f"prop-7-{k}")
+            write(r, f"proposals/prop-7-{k}/result.json", result)
+            write(r, f"proposals/prop-7-{k}/peritem.json", pi)
+            if k in (9, 10):
+                write(r, f"proposals/prop-7-{k}/records/prop-7-{k}-n2-aaaa.json", counter)
+            if k in (11, 12):   # agent check of 04cf140: a space, a quote or a non-ASCII letter crashed the build
+                for odd in ("a b.json", 'q"uote.json', "\u00e9.json"):
+                    write(r, f"proposals/prop-7-{k}/records/{odd}", counter)
+            if isinstance(recovery, dict) and recovery.get("name", 0) is None:
+                recovery = dict(recovery, name=f"prop-7-{k}")
+            if k in (13, 14):
+                write(r, f"proposals/prop-7-{k}/records/a\nb.json", counter)
+            if k == 15:
+                write(r, f"proposals/prop-7-{k}/records/x.json\r", counter)
+            if isinstance(recovery, dict):
+                recovery = dict(recovery, bound=bound(d))
+                if k == 13:
+                    del recovery["bound"]
+                if k == 14:
+                    recovery["bound"] = None
+            if recovery is not None:
+                write(r, f"proposals/prop-7-{k}/recovery.json", recovery)
+            if k == 8:   # GPT #298: the original changes between the check and the store, keeping its mean
+                write(r, f"proposals/prop-7-{k}/result.json", dict(res, ir_per_item=111))
+            if k == 9:
+                write(r, f"proposals/prop-7-{k}/records/prop-7-{k}-n2-aaaa.json", dict(counter, reps=[{"stdout_sha256": "b" * 64}]))
+        git(r, "add", "-A")
+        # 16: a submodule (gitlink) beside the records the check bound: cat-file has no body for it
+        main_oid = subprocess.run(["git", "-C", r, "rev-parse", "main"], capture_output=True, text=True).stdout.strip()
+        git(r, "update-index", "--add", "--cacheinfo", f"160000,{main_oid},proposals/prop-7-16/records/sub")
+        git(r, "commit", "-qm", "proposals")
+        git(r, "checkout", "-q", "main")
+        cls.db = build.build(r, os.path.join(r, "forge.db"))
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.db.close()
+        cls.tmp.cleanup()
+
+    def test_software_only_when_it_reads_as_a_dict(self):
+        self.assertEqual([build._software(r) for r in ({"replay_reported": 7}, {"replay_reported": {"software": "x"}},
+                                                         {}, {"replay_reported": {"software": {"gcc": "13"}}})],
+                         [None, None, None, {"gcc": "13"}])
+
+    def test_only_a_verified_recovery_of_these_bytes_is_admitted(self):
+        items = dict(self.db.execute("select part, count(*) from item group by part").fetchall())
+        self.assertEqual(items, {"part:prop-7-0": 2, "part:prop-7-5": 2, "part:prop-7-10": 2, "part:prop-7-11": 2,
+                                 "part:prop-7-12": 2, "part:prop-7-15": 2})
+        skipped = dict(self.db.execute("select path, reason from skipped").fetchall())
+        self.assertEqual({k.split(":", 1)[1]: v for k, v in skipped.items()}, {
+            f"proposals/prop-7-{k}/peritem.json": "recovered per-item scores not verified" for k in (1, 2, 3, 4, 6, 7, 8, 9, 13, 14, 16)})
+        self.assertEqual(self.db.execute("select part, original_run, replay_commit, status, software from recovery order by part").fetchall(),
+                         [(f"part:prop-7-{k}", "46531420485", "87af666", "verified", '{"gcc": "13"}') for k in (0, 10, 11, 15)])
+        # the measure itself is the original record's, recovered or not
+        self.assertEqual(self.db.execute("select count(*) from measure where part like 'part:prop-7-%'").fetchone(), (17,))
+
+
 def plan(seq, text="", **kw):
     return {"seq": seq, "kind": "plan", "written_at": f"2026-12-0{seq}T00:00:00Z", "prev": None,
             "body": {"by": "p", "claim": "c", "verdict_due": "2026-12-20", "notes": text, **kw}}
@@ -341,6 +443,7 @@ Made by the queue worker (P7 in P8). **Not yet judged by Claude.**
 
 Sources read: 9 (paper 9). Claims dropped by the script check: 3; by the second model: 1.
 """
+
 
 
 class Ingest(unittest.TestCase):

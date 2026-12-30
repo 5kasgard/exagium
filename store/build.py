@@ -42,6 +42,7 @@ import base64
 from collections import defaultdict
 import datetime as dt
 import glob
+import hashlib
 import importlib.util
 import json
 import math
@@ -87,6 +88,7 @@ create table contributions(id text primary key, started_at text, finished_at tex
 create table experiments(name text, run_id text, verdict text, why text, started text, finished text,
                          file_commit text, content_sha256 text, file text, primary key (name, run_id));
 create table edges(src text, rel text, dst text, source text, recorded_at text);
+create table recovery(part text primary key, original_run text, replay_commit text, status text, software text, file text);
 create table actor_measure(actor text not null, slot text not null, pool text not null, model text not null,
   window text not null, calls int not null, ok_calls int not null, verified_passes int not null,
   pass_rate real, usd_total real not null, usd_per_pass real, tokens_total int not null,
@@ -101,7 +103,7 @@ create index actor_measure_slot on actor_measure(slot, window);
 
 def git(repo, *a, data=None):
     """Run git in REPO; DATA, if given, goes to stdin (cat-file --batch reads paths there)."""
-    return subprocess.run(["git", "-C", repo, *a], input=data and data.encode(), check=True,
+    return subprocess.run(["git", "-C", repo, *a], input=data and data.encode("utf-8", "surrogateescape"), check=True,
                           capture_output=True).stdout
 
 
@@ -244,6 +246,21 @@ def _number(x):
     return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
 
 
+def _plain(name):
+    try:
+        name.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return "\n" not in name and "\r" not in name
+
+
+def _software(rj):
+    """The software versions a replay reported of itself, if they read as a dict; anything else is left out."""
+    r = rj.get("replay_reported")
+    sw = r.get("software") if isinstance(r, dict) else None
+    return sw if isinstance(sw, dict) else None
+
+
 def read_peritem(p, task):
     """(scores, None) from a proposal's peritem.json for its dev split of task, or (None, why not). A damaged or
     inconsistent file, or one that names another task or split, is not read as scores (2026-12-23 review of ace311c: it
@@ -276,7 +293,11 @@ def read_peritem(p, task):
 
 def ingest_proposals(db, repo, ref):
     try:
-        names = git(repo, "ls-tree", "-r", "--name-only", ref, "proposals/").decode().split()
+        # -z: a name with a space or an unusual letter is read whole, never split or quoted (agent check of 04cf140)
+        names = [n for n in git(repo, "ls-tree", "-r", "-z", "--name-only", ref, "proposals/").decode("utf-8", "surrogateescape").split("\0") if n]
+        # a proposal folder the workflow never makes (a newline or bytes that are not UTF-8 in its name) is left out, as
+        # before -z; its files could not be asked for by name or stored
+        names = [n for n in names if len(n.split("/")) < 2 or _plain(n.split("/")[1])]
     except subprocess.CalledProcessError:
         db.execute("insert into skipped values (?,?)", (ref, "proposals ref not found")); return
     have = set(names)
@@ -287,15 +308,52 @@ def ingest_proposals(db, repo, ref):
     blobs = git(repo, "cat-file", "--batch", data=input_lines(ref, results))
     per = [n for n in names if n.endswith("/peritem.json")]   # K125: kept by propose.yml from 2026-12-02 on
     per_blobs = git(repo, "cat-file", "--batch", data=input_lines(ref, per)) if per else b""
-    peritem = {}
+    peritem, peritem_sha = {}, {}
     for path, body in zip(per, split_raw(per_blobs)):
         try:
             pj = json.loads(body)
         except ValueError:
             pj = {}
         peritem[path.split("/")[1]] = pj if pj is not None else {}   # damaged: read_peritem says so, not "no per-item scores"
+        peritem_sha[path.split("/")[1]] = hashlib.sha256(body).hexdigest()
+    # P44: per-item scores recovered by a replay (runner/proposals/recover.py) carry a recovery.json; they count only
+    # when it says verified, names these very bytes and the original files it was checked against, and their mean is
+    # the recorded one
+    rv = [n for n in names if n.endswith("/recovery.json")]
+    recovery = {}
+    for path, body in zip(rv, split_raw(git(repo, "cat-file", "--batch", data=input_lines(ref, rv)) if rv else b"")):
+        try:
+            rj = json.loads(body)
+        except ValueError:
+            rj = None
+        recovery[path.split("/")[1]] = rj if isinstance(rj, dict) else {}
+    # the exact original files a recovery was checked against (GPT #298): result.json and every file under records/,
+    # read by object id from a full listing, so no name is ever passed to git; anything under records/ that is not a
+    # plain file (a link, a submodule) leaves the binding unmatched, closed
+    bound_now = {n: {"result.json": None, "records": {}} for n in recovery}
+    if recovery:
+        listing = git(repo, "ls-tree", "-r", "-z", ref, "proposals/").decode("utf-8", "surrogateescape").split("\0")
+        oids, paths_of = [], []
+        for entry in listing:
+            if "\t" not in entry:
+                continue
+            meta, path = entry.split("\t", 1)
+            parts = path.split("/")
+            if len(parts) < 4 or parts[2] != "records" or bound_now.get(parts[1]) is None:
+                continue
+            mode, kind, oid = meta.split()
+            if kind != "blob" or mode not in ("100644", "100755"):
+                bound_now[parts[1]] = None; continue
+            oids.append(oid); paths_of.append(path)
+        raw = git(repo, "cat-file", "--batch", data="".join(o + "\n" for o in oids)) if oids else b""
+        for path, body in zip(paths_of, split_raw(raw)):
+            parts = path.split("/")
+            if bound_now.get(parts[1]) is not None:
+                bound_now[parts[1]]["records"]["/".join(parts[3:])] = hashlib.sha256(body).hexdigest()
     recs, unreadable = {}, {}
     for path, body in zip(results, split_raw(blobs)):
+        if bound_now.get(path.split("/")[1]) is not None:
+            bound_now[path.split("/")[1]]["result.json"] = hashlib.sha256(body).hexdigest()
         r, why = read_record(body)
         if r is None:
             unreadable[path.split("/")[1]] = why
@@ -339,6 +397,18 @@ def ingest_proposals(db, repo, ref):
             db.execute("insert into skipped values (?,?)", (path, "proposal not scored")); continue
         scored_rs.append({**r, "name": r.get("name") or name})
         items, bad = read_peritem(peritem.get(name), r.get("task"))
+        if name in recovery and not bad:
+            rj = recovery[name]
+            rp = rj.get("peritem") if isinstance(rj.get("peritem"), dict) else {}
+            if not (rj.get("status") == "verified" and rj.get("name") == name and rp.get("sha256") == peritem_sha.get(name)
+                    and isinstance(rj.get("bound"), dict) and bound_now.get(name) is not None
+                    and rj["bound"] == bound_now[name]   # checked against these very original files
+                    and items and isinstance(r.get("mean"), (int, float)) and abs(sum(items) / len(items) - r["mean"]) < 1e-12):
+                items, bad = None, "recovered per-item scores not verified"
+            else:
+                db.execute("insert into recovery values (?,?,?,?,?,?)",
+                           ("part:" + name, rj.get("original_run"), rj.get("replay_commit"), rj.get("status"),
+                            json.dumps(_software(rj), sort_keys=True), f"{ref}:proposals/{name}/recovery.json"))
         if bad:   # present but not usable as this proposal's dev scores: debt with its reason, never guessed at
             db.execute("insert into skipped values (?,?)", (f"{ref}:proposals/{name}/peritem.json", bad))
         if result != "valid":
@@ -1041,7 +1111,7 @@ if __name__ == "__main__":
     db = build(a.repo, a.out, a.proposals_ref, a.router_runs_ref, a.worker_runs_ref, a.pilot_ref)
     for t in ("node", "edge", "measure", "item", "outcome", "ineligible_item", "skipped", "ledger_entries", "forecasts",
               "research_cards", "author_cards", "contributions", "experiments",
-              "actor_measure", "loop_health", "edges"):
+              "actor_measure", "loop_health", "edges", "recovery"):
         print(t, db.execute(f"select count(*) from {t}").fetchone()[0])
     for line in skipped_report(db):
         print(line)
