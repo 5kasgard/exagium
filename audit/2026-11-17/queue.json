@@ -107922,7 +107922,7 @@
    "id": "K652",
    "title": "Digest: moves_from_runs(runs, since) counts moves and lease expiries from run records, with one test in class Digest",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-30T06:31:13Z",
@@ -108237,6 +108237,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff hard-codes the outcome strings \"move\" and \"lease_expiry\" and the at key without any evidence it read runner/records.py or runner/run.py, which the item requires as the source of truth. The test also builds its records by hand with json.dumps rather than the writer's own format, and it assumes REC.write/REC.read exist, so the change cannot be confirmed to match what the runner actually wri"
+     ],
+     "at": "2026-12-30T07:47:13Z",
+     "worker": "tier-claude-haiku-5-5-run52705672215",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #1001 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff hard-codes the outcome strings \"move\" and \"lease_expiry\" and the `at` key without any evidence it read runner/records.py or runner/run.py, which the item requires as the source of truth. The test also ",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
