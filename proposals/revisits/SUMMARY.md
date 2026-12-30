@@ -4,7 +4,7 @@ Each row is a class of failure and the change that may undo it. The original rec
 
 | class | key | revisited | now valid | beats linear | on the front |
 |---|---|---|---|---|---|
-| repair | known_fix-arange-row-index-v3 | 154 | 108 | 26 | 0 |
+| repair | known_fix-arange-row-index-v3 | 166 | 115 | 26 | 0 |
 | retry-segfault | retry-1 | 2 | 0 | 0 | 0 |
 
-Waiting to be revisited: 304. Picks whose score job left no result: 0 (each tried again once).
+Waiting to be revisited: 292. Picks whose score job left no result: 0 (each tried again once).
