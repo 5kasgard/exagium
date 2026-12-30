@@ -3566,6 +3566,31 @@ class SplitterHoldReplay(unittest.TestCase):
         quiet = m.run(revs=[(t, "a")], queue_at=lambda rev: q, ev=[("h", (t + dt.timedelta(hours=2)).timestamp(), "A1", False, [])])
         self.assertEqual(m.rule(dict(quiet, slots=1666))["verdict"], "fails")   # no slot made an ask: nothing reaches a real call
 
+    def test_type_predicate_replay(self):
+        import splitter_type_predicate_replay as m, datetime as dt
+        t = dt.datetime(2026, 12, 25, 12, tzinfo=dt.timezone.utc)
+        q = {"items": [
+            {"id": "A1", "status": "open", "kind": "build", "value": "low"},
+            {"id": "T1", "status": "open", "kind": "build", "value": "high", "work_types": {"data": 0.8}},     # type, landed child
+            {"id": "T2", "status": "open", "kind": "build", "value": "high", "work_types": {"analysis": 0.8}}, # type, no landed child
+            {"id": "C1", "status": "done", "split_from": "T1", "code": {"files": ["a.py"]},
+             "runs": [{"at": "2026-12-20T00:00:00Z", "outcome": "confirm", "result": "PR #9 merged"}]},
+            {"id": "C2", "status": "done", "split_from": "T2", "code": {"files": ["b.py"]},
+             "runs": [{"at": "2026-12-20T00:00:00Z", "outcome": "decide_done", "result": "closed by rule"},
+                      {"at": "2026-12-26T00:00:00Z", "outcome": "merged", "result": "too late"}]}]}
+        self.assertEqual(set(m.landed_children(q, t)), {"T1"})       # C2 lands only after the slot
+        out = m.run(revs=[(t, "a")], queue_at=lambda rev: q, ev=[("h", t.timestamp(), "A1", False, [])])
+        row = out["slot_rows"][0]
+        self.assertEqual((row["admitted"], row["comparison"]), (["T1"], ["T2"]))
+        self.assertEqual((row["baseline"], row["predicate"], row["type_off"]), (["A1"], ["T1", "A1"], ["T1", "T2", "A1"]))
+        self.assertEqual(out["predicate"]["first_asked_slot_from_dec24"], {"T1": t.isoformat()})
+        self.assertEqual(out["comparison"]["first_asked_slot_from_dec24"], {"T2": t.isoformat()})
+        self.assertEqual(out["evidence"]["T1"]["child"], "C1")
+        self.assertEqual(m.rule(dict(out, slots=1666))["verdict"], "holds")
+        self.assertEqual(m.rule(out)["verdict"], "invalid")
+        quiet = m.run(revs=[(t, "a")], queue_at=lambda rev: q, ev=[])
+        self.assertEqual(m.rule(dict(quiet, slots=1666))["verdict"], "fails")
+
     def test_fisher(self):
         import splitter_hold_replay as m
         self.assertAlmostEqual(m.fisher_greater(3, 0, 0, 3), 0.05, places=4)   # 1 / C(6,3)
