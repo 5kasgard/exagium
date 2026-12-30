@@ -19,8 +19,9 @@ PLAN = ("worker/split.py asks a model to cut an open goal into worker-sized sub-
         "after a 'nothing worker-sized' mark in the queue branch's history (commits 'splitter: nothing worker-sized in ...' "
         "and 'splitter: ... proposed from ...'). A re-ask is 'changed' if, between the mark and the re-ask, what the splitter's "
         "prompt reads about the goal changed: its title, next step, status, blockers and their statuses, its sub-items with "
-        "their status and last outcome, its retained investigation records, or its owner-feedback rounds. Not seen: the "
-        "repository listing the prompt also shows, which changes almost every week. Changes to worker/split.py are reported "
+        "their title, status, last outcome and last result text, its retained investigation records, or its owner-feedback "
+        "rounds. Not seen, because they are not in the queue: the repository listing, the ranked module context and the "
+        "experiment results read from main that the prompt also shows; the listing changes almost every week. Changes to worker/split.py are reported "
         "beside it, not counted. Yield: the re-ask's commit "
         "proposed at least one sub-item for the goal. Rule: invalid if either group has fewer than 15 re-asks. holds if "
         "the changed group yields at least 0.15 more often and a one-sided Fisher exact test gives p < 0.05: retry on a "
@@ -99,7 +100,8 @@ def inputs(q, pid):
     if p is None:
         return None
     blockers = sorted((b, by.get(b, {}).get("status")) for b in p.get("blocked_by") or [])
-    kids = sorted((i["id"], i.get("status"), ((i.get("runs") or [{}])[-1] or {}).get("outcome"))
+    last = lambda i: (i.get("runs") or [{}])[-1] or {}
+    kids = sorted((i["id"], i.get("title"), i.get("status"), last(i).get("outcome"), str(last(i).get("result") or "")[:200])
                   for i in q["items"] if i.get("split_from") == pid)
     return json.dumps([p.get(k) for k in ("title", "next", "status", "investigation_records", "owner_feedback_attempts",
                                           "owner_feedback_retry")] + [blockers, kids], sort_keys=True, default=str)
