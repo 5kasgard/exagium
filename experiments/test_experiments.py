@@ -3475,6 +3475,50 @@ class SplitterHoldReplay(unittest.TestCase):
         self.assertTrue(v["why"].startswith("clock"))
         self.assertTrue(m.rule({"changed": group(20, 2), "unchanged": group(40, 4)})["why"].startswith("neither"))
 
+    def test_supply_reasons_and_rule(self):
+        import splitter_supply_replay as m, datetime as dt
+        now = dt.datetime(2026, 12, 20, 12, tzinfo=dt.timezone.utc)
+        q = {"items": [
+            {"id": "G1", "status": "open", "kind": "build", "split_tried": "2026-12-18T00:00:00Z"},           # cooldown
+            {"id": "G2", "status": "open", "kind": "build"},                                                  # busy
+            {"id": "K1", "status": "open", "split_from": "G2"},
+            {"id": "G3", "status": "open", "kind": "build", "work_types": {"analysis": 0.9}},               # type rule
+            {"id": "G7", "status": "open", "kind": "build", "work_types": {"held": 0.9}},                   # hard: not now
+            {"id": "G4", "status": "open", "kind": "build", "blocked_by": ["X"]}, {"id": "X", "status": "open"},   # hard
+            {"id": "G5", "status": "open", "kind": "build", "needs": "the owner"},                          # hard: owner
+            {"id": "G6", "status": "open", "kind": "build"}]}                                               # askable
+        rs = {g: m.reasons(q, g, now) for g in ("G1", "G2", "G3", "G4", "G5", "G6", "G7", "G9")}
+        self.assertEqual(rs["G7"], {"not_now"})
+        self.assertEqual(rs["G1"], {"cooldown"})
+        self.assertEqual(rs["G2"], {"busy"})
+        self.assertEqual(rs["G3"], {"type"})
+        self.assertIn("blocked", rs["G4"])
+        self.assertIn("owner", rs["G5"])
+        self.assertEqual((rs["G6"], rs["G9"]), (set(), {"missing"}))
+        self.assertEqual(m.reasons(q, "G1", now, cooldown_days=1), set())
+        self.assertTrue(m.askable(rs["G2"], {"lift": {"busy"}}))
+        self.assertFalse(m.askable(rs["G4"], {"lift": {"busy", "type"}}))   # a hard reason is never lifted
+        summ = lambda never: {k: {"goals_gaining": never + ["z"], "never_asked_gaining": never if k == "combined" else [],
+                                  "goal_days": 0} for k in ["askable"] + list(m.RELAXATIONS)}
+        r = {"snapshots": 18, "non_owner": ["a"] * 15, "summary": summ(["a"])}
+        self.assertEqual(m.rule(r)["verdict"], "holds")
+        self.assertEqual(m.rule(dict(r, summary=summ([])))["verdict"], "fails")   # gains only among goals already asked
+        self.assertEqual(m.rule(dict(r, snapshots=9))["verdict"], "invalid")
+        # run(): injected snapshots; G1 asked in the window, so its cooldown gain is not a never-asked gain
+        t1 = dt.datetime(2026, 12, 20, 12, tzinfo=dt.timezone.utc)
+        cohort = {"items": [dict(i, id={"G1": "P5c", "G2": "P5d", "K1": "K1", "G3": "Q70"}.get(i["id"], i["id"])) | (
+            {"split_from": "P5d"} if i["id"] == "K1" else {}) for i in q["items"]]}
+        orig = (m.PIN, m.COHORT)
+        try:
+            m.PIN, m.COHORT = "pin", ("P5c", "P5d", "Q70")
+            out = m.run(snapshots=[(t1, "a")], queue_at=lambda rev: cohort,
+                        ev=[("h", t1.timestamp(), "P5c", False, [])], final=cohort)
+        finally:
+            m.PIN, m.COHORT = orig
+        self.assertEqual(out["asked"], ["P5c"])
+        self.assertEqual(out["summary"]["cooldown_off"]["goals_gaining"], ["P5c"])
+        self.assertEqual(out["summary"]["combined"]["never_asked_gaining"], ["P5d", "Q70"])
+
     def test_fisher(self):
         import splitter_hold_replay as m
         self.assertAlmostEqual(m.fisher_greater(3, 0, 0, 3), 0.05, places=4)   # 1 / C(6,3)
