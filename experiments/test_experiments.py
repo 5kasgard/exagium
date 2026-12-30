@@ -3434,6 +3434,28 @@ class OutsideCompare(unittest.TestCase):
         self.assertEqual(jm["agree_share"], 0.0)
         self.assertEqual(jm["missing"]["self"], {})
 
+    def test_self_report(self):
+        import outside_compare as m
+        tel = {"wall_s": 180.0, "self_cpu_user_s": 1.5, "self_cpu_system_s": 0.2,
+               "waited_children_cpu_user_s": 0.3, "waited_children_cpu_system_s": 0.1, "unavailable": {}}
+        with tempfile.TemporaryDirectory() as out:
+            json.dump({"telemetry": tel}, open(os.path.join(out, "verdict.json"), "w"))
+            r = m.self_report(out)
+            self.assertEqual(r["wall_s"], 180.0)
+            self.assertEqual(r["cpu_s"], 2.1)
+            # missing file: null with a reason, never 0
+            with tempfile.TemporaryDirectory() as empty:
+                r = m.self_report(empty)
+                self.assertIsNone(r["wall_s"])
+                self.assertIsNone(r["cpu_s"])
+                self.assertIsInstance(r.get("reason"), str)
+            # a field that telemetry could not take: null with its reason
+            bad = dict(tel, waited_children_cpu_user_s=None, unavailable={"waited_children_cpu_user_s": "SIGCHLD is ignored"})
+            json.dump({"telemetry": bad}, open(os.path.join(out, "verdict.json"), "w"))
+            r = m.self_report(out)
+            self.assertIsNone(r["cpu_s"])
+            self.assertIn("SIGCHLD", r["reason"])
+
     def test_observer_arms(self):
         import outside_compare as m
         bare = ["python3", "-I", "-c", "import subprocess,sys\nsubprocess.run([sys.executable,'-I','-c','pass'])"]

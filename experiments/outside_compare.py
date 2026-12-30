@@ -1,6 +1,7 @@
 """Agreement between a run's own telemetry (run_one.Telemetry) and the outside measurement of the same run (run_outside.measure).
 agree() is a pure function; no experiment is run from here (K559)."""
 from statistics import median
+import json
 import os
 import run_outside
 
@@ -33,6 +34,31 @@ def agree(self_rec, outside_rec, overhead_s):
     if self_rec["wall_s"] > outside_rec["wall_s"]:
         return False, f"self-report wall {self_rec['wall_s']} s is above outside wall {outside_rec['wall_s']} s"
     return True, "self-report agrees with the outside measurement"
+
+
+def self_report(out_dir):
+    """K677: the child's own run() self-report, read from the verdict.json that run_one.py main() writes
+    in out_dir (pure, no subprocess). Returns {wall_s, cpu_s}; a field is null with a reason when it is
+    missing or not a number. Keys are run_one.Telemetry's: wall_s and the four *_cpu_{user,system}_s fields."""
+    path = os.path.join(out_dir, "verdict.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            rec = json.load(f)
+    except (OSError, ValueError) as e:
+        return {"wall_s": None, "cpu_s": None, "reason": f"verdict.json unreadable: {type(e).__name__}"}
+    tel = rec.get("telemetry") or {}
+    why = tel.get("unavailable") or {}
+    wall = tel.get("wall_s")
+    if not _num(wall):
+        return {"wall_s": None, "cpu_s": None, "reason": why.get("wall_s") or f"wall_s unreadable: {wall!r}"}
+    fields = ("self_cpu_user_s", "self_cpu_system_s", "waited_children_cpu_user_s", "waited_children_cpu_system_s")
+    parts = []
+    for k in fields:
+        v = tel.get(k)
+        if not _num(v):
+            return {"wall_s": None, "cpu_s": None, "reason": why.get(k) or f"{k} unreadable: {v!r}"}
+        parts.append(v)
+    return {"wall_s": wall, "cpu_s": round(sum(parts), 6)}
 
 
 def _missing(rec, keys):
