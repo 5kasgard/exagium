@@ -1,0 +1,24 @@
+{
+ "name": "splitter_selection_replay",
+ "plan": "At each real splitter run time 2026-12-13..30 (experiments/data/splitter_slots_20261213_20261230.json: worker.yml runs whose split step ran, 1,666 slots, collected from the Actions API on 2026-12-30), read the queue branch as it stood, list the goals today's worker/split.py candidates() would consider (experiments/splitter_supply_replay.reasons with the real 7-day cooldown; goals with an owner-feedback round are skipped, as a live run does), rank them as candidates() does (value, then core area, then id) and take the first 6. Observed histories stay fixed. Part 1 (#363): baseline, type rule off, busy rule off, both off; per policy the slots with no candidate, the goals newly picked against the baseline in the same slot, and the baseline goals they displace. Part 2 (#365, reported only): daily ceilings of 0, 1, 2 and 4 calls and the observed daily asks, with each goal picked at most once a day, under the current ranking and with the outside core first; distinct goals reached, picks of outside goals, and repeats (a goal picked on more than one day, inflated because no pick sets a new mark). Rule: invalid with fewer than 1,000 readable slots. holds if under type off, busy off or both at least one of Q70, P28, P5d (never asked in K682's window) enters the first 6 of a slot that made a real ask (a splitter commit within 30 minutes), in a slot where it has no open unfinished children (GPT #363: check overlap with unfinished children first): the relaxation reaches a real call. fails otherwise: drop these relaxations as the immediate lever for this window (GPT #363). Rule revised after the first draft and an independent review (2026-12-30): the first rule counted any slot, including the ~1,100 Dec 13-23 slots where the live splitter made no ask, and counted P5d, whose children K71 and K86 are open in every slot. The queue read at a slot moves on to the run's own regate commit when one follows within 2 minutes. A fidelity row reports how many observed asks the replay's baseline reproduces, overall and from Dec 24. displaced_goal_slots counts every slot, including those where the live splitter made no ask; displaced_in_asked_slots counts only slots that made one. Neither verdict says a viable child or a completion would follow; that needs real calls under a frozen design.",
+ "file": "experiments/splitter_selection_replay.py",
+ "file_commit": "86f73855703aa21e738a6635772faab81c6ff866 2026-12-30T22:02:18Z",
+ "content_sha256": "31d592bb6ab1c1003de36bc8bd09d3feab052066442bea96ef39e220efaa3ab1",
+ "started": "2026-12-30T22:13:04Z",
+ "telemetry": {
+  "version": 1,
+  "scope": "run() only",
+  "run": "returned",
+  "wall_s": 26.099288,
+  "self_cpu_user_s": 22.428695,
+  "self_cpu_system_s": 2.355263,
+  "waited_children_cpu_user_s": 0.991002,
+  "waited_children_cpu_system_s": 0.559395,
+  "unavailable": {}
+ },
+ "verdict": {
+  "verdict": "holds",
+  "why": "a never-asked goal not held by open children reaches a slot that made a real ask: type_off: P28 in 126 asked slots; busy_off: none; both: P28 in 72 asked slots; replay matches 292 of 356 observed asks in 200 asked slots (172 of 173 from Dec 24, after the 2026-12-23 rule change)"
+ },
+ "finished": "2026-12-30T22:13:30Z"
+}
