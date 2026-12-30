@@ -109934,7 +109934,7 @@
    "id": "K662",
    "title": "Score all candidate rules with numpy in one pass per greedy step",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K654",
    "generated_at": "2026-12-30T10:49:12Z",
@@ -110058,6 +110058,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-30T11:16:30Z",
+     "worker": "drain-script-run52738204556",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.499; controls 0.995/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -110065,7 +110073,7 @@
    "id": "K663",
    "title": "Keep per-row covered state between greedy steps instead of re-predicting from all rules",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K654",
    "generated_at": "2026-12-30T10:49:12Z",
@@ -110120,6 +110128,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-30T11:16:30Z",
+     "worker": "drain-script-run52738204556",
+     "result": "closed by rule: rejected at the generator gate; last: derived decision: declared successful-closure prerequisite failed",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
