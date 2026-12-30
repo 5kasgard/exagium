@@ -1,0 +1,9 @@
+FAILED: prop-45350976275-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 125, in <module>
+    main()
+  File "/w/train.py", line 92, in main
+    gh_reshaped = gh.reshape(len(yb), d, EMB_DIM)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: cannot reshape array of size 1024 into shape (64,16,4)
+
