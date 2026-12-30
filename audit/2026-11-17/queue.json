@@ -114403,7 +114403,7 @@
    "id": "K686",
    "title": "Run experiment splitter_selection_replay: would lifting the splitter's type or busy rule change what it picks at its real run times? (GPT #363, #365)",
    "kind": "test",
-   "status": "open",
+   "status": "scheduled",
    "origin": "follow-up",
    "filed_at": "2026-12-30T22:02:39Z",
    "experiment": {
@@ -114430,7 +114430,17 @@
     "owner_action": 0.262
    },
    "work_types_key": "e5bbd7f51aeceb96",
-   "work_types_at": "2026-12-30T22:11:49Z"
+   "work_types_at": "2026-12-30T22:11:49Z",
+   "runs": [
+    {
+     "at": "2026-12-30T22:11:55Z",
+     "worker": "experiment-dispatch-run52849951732",
+     "result": "experiment splitter_selection_replay started",
+     "outcome": "dispatch",
+     "from": "open",
+     "to": "scheduled"
+    }
+   ]
   }
  ],
  "batches": [
