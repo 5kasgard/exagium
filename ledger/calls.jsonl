@@ -23225,3 +23225,7 @@
 {"t": "2026-12-30T21:53:00Z", "engine": "nvidia", "model": "nvidia/nemotron-3-ultra-550b-a55b", "ok": true, "status": 200, "latency_s": 27.47, "usage": null, "run": "propose-52847350705"}
 {"t": "2026-12-30T21:53:27Z", "engine": "nvidia", "model": "nvidia/nemotron-3-ultra-550b-a55b", "ok": true, "status": 200, "latency_s": 29.95, "usage": null, "run": "propose-52847350705"}
 {"t": "2026-12-30T21:53:57Z", "engine": "nvidia", "model": "nvidia/nemotron-3-ultra-550b-a55b", "ok": true, "status": 200, "latency_s": 34.28, "usage": null, "run": "propose-52847350705"}
+{"t": "2026-12-30T21:52:18Z", "engine": "nvidia", "model": "nvidia/nemotron-3-ultra-550b-a55b", "ok": false, "status": 200, "latency_s": 104.84, "usage": {"prompt_tokens": 5027, "completion_tokens": 16000, "total_tokens": 21027, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 16000}}, "run": "worker-52846274402", "slot": "coder", "parse_ok": false}
+{"t": "2026-12-30T21:54:03Z", "engine": "nvidia", "model": "z-ai/glm-5.3-flash", "ok": true, "status": 200, "latency_s": 107.25, "usage": null, "run": "worker-52846274402", "slot": "coder", "parse_ok": true}
+{"t": "2026-12-30T21:55:51Z", "engine": "nvidia", "model": "z-ai/glm-5.3-flash", "ok": true, "status": 200, "latency_s": 123.01, "usage": null, "run": "worker-52846274402", "slot": "coder", "parse_ok": true}
+{"t": "2026-12-30T21:57:54Z", "engine": "nvidia", "model": "z-ai/glm-5.3-flash", "ok": true, "status": 200, "latency_s": 206.22, "usage": null, "run": "worker-52846274402"}
