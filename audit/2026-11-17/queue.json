@@ -107282,7 +107282,7 @@
    "id": "K650",
    "title": "Canary 3: main locates E1-E5 by line_for content tokens, not the LINES table",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-30T05:58:22Z",
@@ -107497,16 +107497,31 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/1002",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52697750951",
+     "edits": 3,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-52697750951",
+     "at": "2026-12-30T07:04:08Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "f6283f4812b67745",
-   "work_types_at": "2026-12-30T05:58:33Z",
-   "claimed_by": "worker-52697750951",
-   "claimed_at": "2026-12-30T06:55:35Z",
-   "lease_until": "2026-12-30T08:55:35Z"
+   "work_types_at": "2026-12-30T05:58:33Z"
   },
   {
    "id": "K651",
