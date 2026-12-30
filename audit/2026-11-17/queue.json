@@ -106282,7 +106282,7 @@
    "id": "K646",
    "title": "Run experiment splitter_hold_replay: does the splitter's 7-day hold wait on the clock or on a change? (machinery as a subject)",
    "kind": "test",
-   "status": "scheduled",
+   "status": "done",
    "origin": "follow-up",
    "filed_at": "2026-12-30T03:47:01Z",
    "experiment": {
@@ -106319,6 +106319,14 @@
      "outcome": "dispatch",
      "from": "open",
      "to": "scheduled"
+    },
+    {
+     "at": "2026-12-30T04:09:23Z",
+     "worker": "experiment-run52676343777",
+     "result": "experiment splitter_hold_replay: fails: clock: changed 17/39 (0.436) vs unchanged 53/151 (0.351), one-sided p=0.2127 (https://github.com/5kasgard/exagium/actions/runs/52676343777; router-runs experiments/splitter_hold_replay/52676343777)",
+     "outcome": "verdict",
+     "from": "scheduled",
+     "to": "done"
     }
    ]
   },
