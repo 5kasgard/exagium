@@ -110425,7 +110425,7 @@
    "id": "K667",
    "title": "propose.py: write packet-pilot record per proposal to a tmp-safe path",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "K86",
    "generated_at": "2026-12-30T11:03:32Z",
@@ -110548,16 +110548,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52741760734",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52741760734",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "runner/proposals/test_proposals.py rc 1: test_written_file_parses_with_packet_pilot: ModuleNotFoundError: No module named 'packet_pilot'"
+     ],
+     "worker": "worker-52741760734",
+     "at": "2026-12-30T11:48:39Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
     "code_change": 0.995
    },
    "work_types_key": "83583d21eb75f041",
-   "work_types_at": "2026-12-30T11:30:10Z",
-   "claimed_by": "worker-52741760734",
-   "claimed_at": "2026-12-30T11:37:57Z",
-   "lease_until": "2026-12-30T13:37:57Z"
+   "work_types_at": "2026-12-30T11:30:10Z"
   }
  ],
  "batches": [
