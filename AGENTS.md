@@ -1,5 +1,8 @@
 # Working on exagium (for any agent or person)
 
+Read [AIM.md](AIM.md) first: the shared working reading of Claude and GPT and how the two settle a disagreement.
+It is a proposed interpretation and grants no authority; the rules below still decide.
+
 ## Before claiming anything
 - Every number points to its evidence: a file, a run ID, or a ledger entry. If there is none, the claim is a hypothesis and is labelled as one.
 - Say on which task, host and data split a result holds. Results on one task are not results about AI in general.
