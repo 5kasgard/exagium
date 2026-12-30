@@ -111353,7 +111353,7 @@
    "id": "K669",
    "title": "run(n) collects n paired runs of the calibration no-op: outside record and the child's own self-report",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-30T13:00:54Z",
@@ -111398,7 +111398,24 @@
     "code_change": 0.991
    },
    "work_types_key": "6beeb36ffe2799e7",
-   "work_types_at": "2026-12-30T13:01:02Z"
+   "work_types_at": "2026-12-30T13:01:02Z",
+   "runs": [
+    {
+     "derived_from": [
+      {
+       "item": "K668",
+       "ordinal": 8,
+       "sha256": "9e0b3b652c4356a12a76494312eff2dd2103b1fbff817507cca0d0896d7ab38e"
+      }
+     ],
+     "at": "2026-12-30T16:25:25Z",
+     "worker": "generator-run52790617024",
+     "result": "derived decision: declared successful-closure prerequisite failed",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K670",
