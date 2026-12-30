@@ -107282,7 +107282,7 @@
    "id": "K650",
    "title": "Canary 3: main locates E1-E5 by line_for content tokens, not the LINES table",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-30T05:58:22Z",
@@ -107515,6 +107515,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: E3 and E5 share the token 'never', which the item explicitly forbids, the existing test was added as a new test rather than updated, and it asserts an exit code instead of the required per-entry grades."
+     ],
+     "at": "2026-12-30T07:47:02Z",
+     "worker": "tier-claude-haiku-5-5-run52705672215",
+     "result": "tier (claude-haiku-5-5): PR #1002 not merged: files a person merges, or not the item's own: worker/grade_canary3.py, worker/test_worker.py; model verdict: reject; model: E3 and E5 share the token 'never', which the item explicitly forbids, the existing test was added as a new test rather than updated, and it asserts an exit code instead of the required per-entry grades.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
