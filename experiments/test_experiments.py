@@ -3434,6 +3434,29 @@ class OutsideCompare(unittest.TestCase):
         self.assertEqual(jm["agree_share"], 0.0)
         self.assertEqual(jm["missing"]["self"], {})
 
+    def test_self_report_reads_run_one_telemetry(self):
+        import outside_compare as m
+        with tempfile.TemporaryDirectory() as out:
+            tel = {"version": 1, "scope": "run() only", "run": "returned",
+                   "wall_s": 1.5, "self_cpu_user_s": 0.4, "self_cpu_system_s": 0.2,
+                   "waited_children_cpu_user_s": 0.0, "waited_children_cpu_system_s": 0.0,
+                   "unavailable": {}}
+            with open(os.path.join(out, "verdict.json"), "w") as f:
+                json.dump({"telemetry": tel}, f)
+            r = m.self_report(out)
+            self.assertEqual(r, {"cpu_s": 0.6, "wall_s": 1.5})
+            with tempfile.TemporaryDirectory() as empty:
+                r = m.self_report(empty)
+                self.assertIsNone(r["cpu_s"])
+                self.assertIsNone(r["wall_s"])
+                self.assertTrue(r["why"])
+            with open(os.path.join(out, "verdict.json"), "w") as f:
+                json.dump({"telemetry": dict(tel, wall_s=None)}, f)
+            r = m.self_report(out)
+            self.assertIsNone(r["wall_s"])
+            self.assertIsNone(r["cpu_s"])
+            self.assertIn("wall_s", r["why"])
+
     def test_observer_arms(self):
         import outside_compare as m
         bare = ["python3", "-I", "-c", "import subprocess,sys\nsubprocess.run([sys.executable,'-I','-c','pass'])"]

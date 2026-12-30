@@ -1,6 +1,7 @@
 """Agreement between a run's own telemetry (run_one.Telemetry) and the outside measurement of the same run (run_outside.measure).
 agree() is a pure function; no experiment is run from here (K559)."""
 from statistics import median
+import json
 import os
 import run_outside
 
@@ -16,6 +17,32 @@ OUT_KEYS = ("wall_s", "user_s", "sys_s")                        # run_outside.me
 
 def _num(x):
     return isinstance(x, (int, float)) and not isinstance(x, bool) and x == x and x >= 0
+
+
+def self_report(out_dir):
+    """The run()'s own telemetry that run_one.py main() writes into out_dir/verdict.json under the
+    key "telemetry" (Telemetry.stop's record): {"cpu_s": ..., "wall_s": ...} for run() alone, or
+    both None with "why" where the file, the record or any field is missing or unreadable. Never 0."""
+    why = lambda s: {"cpu_s": None, "wall_s": None, "why": s}
+    path = os.path.join(out_dir, "verdict.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            tel = json.load(f).get("telemetry")
+    except (OSError, ValueError) as e:
+        return why(f"could not read {path}: {type(e).__name__}")
+    if not isinstance(tel, dict):
+        return why("no telemetry record in verdict.json")
+    got, why_parts = {}, []
+    for k in ("wall_s", "self_cpu_user_s", "self_cpu_system_s"):
+        v = tel.get(k)
+        if _num(v):
+            got[k] = float(v)
+        else:
+            why_parts.append(f"{k} unreadable: {(tel.get('unavailable') or {}).get(k) or v!r}")
+    if why_parts:
+        return why("; ".join(why_parts))
+    return {"cpu_s": round(got["self_cpu_user_s"] + got["self_cpu_system_s"], 6),
+            "wall_s": round(got["wall_s"], 6)}
 
 
 def agree(self_rec, outside_rec, overhead_s):
