@@ -1,0 +1,6 @@
+FAILED: prop-52723358571-2 on anomaly: train.py exited 1:
+  File "/w/train.py", line 109
+    grad_W_conv[f, 0] += grad_conv_out[:, f, i][:, None] * xb[:, i:i+KERNEL]).sum(axis=0)
+                                                                            ^
+SyntaxError: unmatched ')'
+
