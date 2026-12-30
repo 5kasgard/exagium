@@ -109445,7 +109445,7 @@
    "id": "K659",
    "title": "Digest: take moves and lease expiries from run records, drop the commit-subject regex, test in class Digest",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-30T08:56:56Z",
@@ -109798,6 +109798,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-30T14:32:11Z",
+     "worker": "drain-script-run52770186238",
+     "result": "closed by rule: failed sub-item of G7 (parent live); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The change adds a new move_counts helper but does not remove the old commit‑subject regex parsing or update the existing Digest test; it also introduces a duplicate Digest class instead of updating the existing one, violating the item requirements.",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -110654,7 +110662,7 @@
    "id": "K667",
    "title": "propose.py: write packet-pilot record per proposal to a tmp-safe path",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K86",
    "generated_at": "2026-12-30T11:03:32Z",
@@ -110867,6 +110875,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-30T14:32:11Z",
+     "worker": "drain-script-run52770186238",
+     "result": "closed by rule: failed sub-item of K86 (parent live); last: tier (claude-haiku-5-5): PR #1013 not merged: files a person merges, or not the item's own: runner/proposals/propose.py, runner/proposals/test_proposals.py; model verdict: reject; model: The item asked for every existing TestProposeArm call that reaches the record step to pass a temp pilot_dir, but the diff leaves those tests untouched, s",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
