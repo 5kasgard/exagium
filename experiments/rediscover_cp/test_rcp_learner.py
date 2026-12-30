@@ -4,6 +4,7 @@ SameRules runs wherever numpy is installed: experiments/test_experiments.py impo
 only when this file is run on its own (python3 -m unittest experiments/rediscover_cp/test_rcp_learner.py), which is how the
 worker runs an item's test: with the slow learner on main it takes over 60 s, and it must not slow every other job."""
 import os, signal, sys, time, unittest
+import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -15,7 +16,7 @@ except ImportError:   # the unit venv has no numpy
     learner = reference = table = None
 
 OWN = any(str(a).replace("\\", "/").endswith("rediscover_cp/test_rcp_learner.py") for a in sys.argv)
-FULL = dict(n=3800, nb=256, C=10, planted=60, p=0.1)   # the size at which the reference search takes hours
+FULL = dict(n=3800, nb=256, C=10, planted=60, p=0.1)
 LIMIT_S = 60
 
 
@@ -39,6 +40,21 @@ class SameRules(unittest.TestCase):
         B0, y0 = B.copy(), y.copy()
         learner.train(B, y, 3)
         self.assertTrue((B == B0).all() and (y == y0).all())
+
+    def test_train_uses_score_all(self):
+        calls = []
+        orig = learner._score_all
+
+        def spy(*a, **k):
+            calls.append(1)
+            return orig(*a, **k)
+        learner._score_all = spy
+        try:
+            B, y = table(1, 60, 4, 2)
+            self.assertEqual(learner.train(B.copy(), y.copy(), 2), reference.train(B, y, 2))
+        finally:
+            learner._score_all = orig
+        self.assertTrue(calls)
 
 
 @unittest.skipIf(learner is None, "numpy")
