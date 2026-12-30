@@ -3519,6 +3519,53 @@ class SplitterHoldReplay(unittest.TestCase):
         self.assertEqual(out["summary"]["cooldown_off"]["goals_gaining"], ["P5c"])
         self.assertEqual(out["summary"]["combined"]["never_asked_gaining"], ["P5d", "Q70"])
 
+    def test_selection_replay(self):
+        import splitter_selection_replay as m, splitter_supply_replay as sup, datetime as dt
+        t = dt.datetime(2026, 12, 20, 12, tzinfo=dt.timezone.utc)
+        q = {"items": [
+            {"id": "P5d", "status": "open", "kind": "build", "value": "high"},
+            {"id": "K71", "status": "open", "split_from": "P5d", "code": {"files": ["a.py"]}},     # busy, and a job itself
+            {"id": "Q70", "status": "open", "kind": "build", "value": "high", "work_types": {"analysis": 0.9}},   # type
+            {"id": "A1", "status": "open", "kind": "build", "value": "medium"},
+            {"id": "A2", "status": "open", "kind": "build", "value": "low", "split_tried": "2026-12-19T00:00:00Z"},   # cooldown
+            {"id": "P3", "status": "open", "kind": "build", "value": "low"},
+            {"id": "D1", "status": "done", "kind": "build"}]}
+        cons, skip = m.considered(q, t)
+        self.assertEqual(set(cons), {"P5d", "Q70", "A1", "A2", "P3"})     # K71 is a job, D1 closed
+        for g, rs in cons.items():
+            self.assertEqual(rs, sup.reasons(q, g, t), g)
+        self.assertEqual(m.ranked(q, ["P3", "A1"]), ["A1", "P3"])
+        self.assertEqual(m.ranked(q, ["P3", "A1"], outside_first=True), ["P3", "A1"])
+        out = m.run(revs=[(t, "a"), (t + dt.timedelta(hours=1), "b")], queue_at=lambda rev: q,
+                    ev=[("h", t.timestamp(), "A1", False, [])])
+        p1 = out["part1"]
+        self.assertEqual(out["slot_rows"][0]["baseline"], ["A1", "P3"])
+        self.assertEqual((p1["busy_off"]["targets_picked"], p1["type_off"]["targets_picked"]), (["P5d"], ["Q70"]))
+        self.assertEqual(p1["both"]["newly_picked_goal_slots"], {"P5d": 2, "Q70": 2})
+        self.assertEqual(out["slot_rows"][0]["asked"], ["A1"])               # the commit at t is slot 0's ask
+        self.assertEqual(out["slot_rows"][1]["asked"], [])
+        self.assertEqual(out["slot_rows"][0]["held_by_children"], ["P5d"])   # K71 open under P5d
+        self.assertEqual(p1["busy_off"]["targets_in_asked_slots_not_held_by_children"], {})
+        self.assertEqual(p1["both"]["targets_in_asked_slots_not_held_by_children"], {"Q70": 1})
+        self.assertEqual(p1["both"]["target_rank"]["Q70"], {"slots": 2, "best": 2, "median": 2})
+        self.assertEqual({k: v for k, v in out["fidelity"].items() if k != "from_dec24"},
+                         {"slots_with_ask": 1, "asks": 1, "asks_in_baseline_top6": 1, "slots_exact": 0, "baseline_slots_without_ask": 1})
+        self.assertEqual(out["fidelity"]["from_dec24"]["asks"], 0)
+        from unittest import mock
+        log = ("h3 1100 generator gate: x\nh4 1130 splitter: y\nh5 1140 generator gate: z\n"
+               "h2 1050 generator gate: w\nh1 1000 queue: a\n")
+        with mock.patch("subprocess.run", return_value=mock.Mock(stdout=log)):
+            at = lambda s: dt.datetime.fromtimestamp(s, dt.timezone.utc)
+            got = [h for _, h in m.revs_for([at(900), at(1000), at(1120), at(1300)])]
+        self.assertEqual(got, [None, "h3", "h3", "h5"])   # moves through gate commits within 120 s, never past splitter:
+        self.assertEqual(out["part2"]["current_1"], {"picks": 1, "distinct": 1, "outside_picks": 0, "repeat_days": 0, "top": [("A1", 1)]})
+        self.assertEqual(out["part2"]["outside_first_1"]["outside_picks"], 1)
+        self.assertEqual(out["part2"]["observed"]["picks"], 1)
+        self.assertEqual(m.rule(dict(out, slots=1666))["verdict"], "holds")
+        self.assertEqual(m.rule(out)["verdict"], "invalid")
+        quiet = m.run(revs=[(t, "a")], queue_at=lambda rev: q, ev=[("h", (t + dt.timedelta(hours=2)).timestamp(), "A1", False, [])])
+        self.assertEqual(m.rule(dict(quiet, slots=1666))["verdict"], "fails")   # no slot made an ask: nothing reaches a real call
+
     def test_fisher(self):
         import splitter_hold_replay as m
         self.assertAlmostEqual(m.fisher_greater(3, 0, 0, 3), 0.05, places=4)   # 1 / C(6,3)
