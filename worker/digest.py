@@ -302,6 +302,23 @@ def loop_metrics(q, since, ledgers):
             f"after nothing but calls without an answer or runs that died: {share(retry_yield(q, fortnight, False))} (before: 9, 0.11, 0.00)"]
 
 
+def moves_from_runs(items, since):
+    """Count status moves and lease expiries from item run records since a timestamp.
+    A move is a record where 'from' != 'to' and 'to' is not None.
+    A lease expiry is a record where outcome == 'lease_expired'.
+    Only records with 'at' >= since are considered."""
+    moves = 0
+    lease_expiries = 0
+    for item in items:
+        for r in item.get("runs", []):
+            if r.get("at", "") >= since:
+                if r.get("from") != r.get("to") and r.get("to") is not None:
+                    moves += 1
+                if r.get("outcome") == "lease_expired":
+                    lease_expiries += 1
+    return moves, lease_expiries
+
+
 def cost_per_accepted(rows):
     """K490: per pool, the total usd, the count of accepted rows, and usd per accepted item (None when none was accepted).
     Takes plain rows {'pool', 'usd', 'accepted'}; reads no file and makes no call. Sorted by pool name."""
