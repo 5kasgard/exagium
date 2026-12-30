@@ -109379,7 +109379,7 @@
    "id": "K659",
    "title": "Digest: take moves and lease expiries from run records, drop the commit-subject regex, test in class Digest",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-30T08:56:56Z",
@@ -109692,6 +109692,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-30T12:40:13Z",
+     "worker": "tier-claude-haiku-5-5-run52751638262",
+     "result": "tier: one retry, told why: reviewer: reject: The diff adds a helper but does not remove the existing regex and commit‑subject parsing, nor update the existing test that counted moves from commit subjects as required.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
