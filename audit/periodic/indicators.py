@@ -299,10 +299,11 @@ def mechanisms(queue, days=7, now=None):
     """How often the Forge changes its own mechanisms, and how often it does so by itself and with a measurement (GPT and the
     owner, 2026-12-30: none of its agents, queues, evaluators or workflows is exempt from replacement, and the outside agents
     becoming unnecessary is the evidence of progress). Over the substantive closures that progress() counts (admin-drained,
-    superseded and achieved left out): changed = a code file among the item's touches or code files falls under MECHANISM;
-    measured = the item itself is an experiment or its run log holds a 'verdict' ('solved' also closes merged code, so it
-    is not a measurement); own = the queue generated it (origin 'generated'), its closing run was not an outside agent's
-    session, and it was never escalated to the owner (an escalated PR that pr-sync later finds merged was merged outside). own_measured, the changes the Forge both made and measured itself, is the
+    superseded and achieved left out): changed = a code file among the item's touches or code files falls under
+    MECHANISM; measured = the item itself is an experiment or its run log holds a 'verdict' ('solved' also closes merged
+    code, so it is not a measurement); own = the queue generated it (origin 'generated'), its closing run was not an
+    outside agent's session, and it never stopped on the owner (an escalation, a guard block or an owner-only reason: a
+    PR that pr-sync later finds merged was then merged outside). own_measured, the changes the Forge both made and measured itself, is the
     number this exists for. sibling_measured, looser and reported only: another item split from the same goal has a verdict.
     A proxy from the run log, to track week on week: a change of a mechanism filed under other paths is not seen."""
     if queue is None:
@@ -311,7 +312,7 @@ def mechanisms(queue, days=7, now=None):
     since = now - days * 86400
     items = queue["items"]
     has_verdict = lambda i: bool(i.get("experiment")) or any(r.get("outcome") == "verdict" for r in i.get("runs", []))
-    escalated = lambda i: any(r.get("outcome") == "escalate" or "owner-only" in str(r.get("result") or r.get("reason") or "")
+    escalated = lambda i: any(r.get("outcome") in WALL_OUTCOME or "owner-only" in f"{r.get('result') or ''} {r.get('reason') or ''}"
                               for r in i.get("runs", []))
     goals_measured = {i.get("split_from") for i in items if i.get("split_from") and has_verdict(i)}
     c = collections.Counter()
