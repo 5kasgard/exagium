@@ -110382,7 +110382,7 @@
    "id": "K667",
    "title": "propose.py: write packet-pilot record per proposal to a tmp-safe path",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "K86",
    "generated_at": "2026-12-30T11:03:32Z",
@@ -110488,7 +110488,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-30T11:29:57Z",
+     "worker": "generator-run52740291553",
+     "result": "decision model p=0.720; controls 0.996/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
