@@ -109913,6 +109913,172 @@
      "to": "parked"
     }
    ]
+  },
+  {
+   "id": "K662",
+   "title": "Score all candidate rules with numpy in one pass per greedy step",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K654",
+   "generated_at": "2026-12-30T10:49:12Z",
+   "formulation_inputs": {
+    "kind": "split-input-v1",
+    "run": "52733723887",
+    "parent": "K654",
+    "objective_sha256": "e16b9e7afbcb791b08185ad9b567d08fc871c73e0c8ced58b21ffaac69e866df",
+    "prompt_sha256": "54c62224fec900bf479fbfb176e26ecf404264ea5af81d503662a8ba31c0529f",
+    "history": [
+     {
+      "item": "K660",
+      "line_sha256": "576891e1a5ffbbbbeee28fe1db0d1d780530669afe1de06b1b6177a60b0bb7d0",
+      "event": {
+       "item": "K660",
+       "ordinal": 0,
+       "sha256": "06df9a56f67e70a03fba773c73dae50910a00c2831443c6159d57ed042d568b7"
+      }
+     },
+     {
+      "item": "K661",
+      "line_sha256": "365ce579a54fad48f8078d5b4362c75a9a5dc70084d8f9f9cb0eefc9761d1b57",
+      "event": {
+       "item": "K661",
+       "ordinal": 0,
+       "sha256": "bdb77f940b238d54f276577ccf257869b2a665fd006379abe096c354abcdd1ed"
+      }
+     }
+    ],
+    "artifacts": [
+     {
+      "path": "experiments/rediscover_cp/rcp_learner.py",
+      "commit": "205b2cb429b42f3d29eb0500e6c47d8045de81f7",
+      "blob": "7fd9c2bf7ae9d836b0cfeb3d00b06fa96c31324b",
+      "view": "python-ast"
+     },
+     {
+      "path": "experiments/rediscover_cp/test_rcp_learner.py",
+      "commit": "205b2cb429b42f3d29eb0500e6c47d8045de81f7",
+      "blob": "e2dd36db32f278ecf2a6b1b334969526075e2fc2",
+      "view": "python-ast"
+     },
+     {
+      "path": "experiments/rediscover_cp/rcp_reference.py",
+      "commit": "205b2cb429b42f3d29eb0500e6c47d8045de81f7",
+      "blob": "ad6bc76287772e868c81301172c06d9635c4d08f",
+      "view": "python-ast"
+     },
+     {
+      "path": "experiments/rediscover_cp/rcp_tables.py",
+      "commit": "205b2cb429b42f3d29eb0500e6c47d8045de81f7",
+      "blob": "cd307a08cc68b197d0cd0dff43d06e4f44d638d4",
+      "view": "python-ast"
+     },
+     {
+      "path": "transfer/families.py",
+      "commit": "205b2cb429b42f3d29eb0500e6c47d8045de81f7",
+      "blob": "9fcaf8976fb0d1c0ea902ee648585fdb5ce778e5",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/test_worker.py",
+      "commit": "205b2cb429b42f3d29eb0500e6c47d8045de81f7",
+      "blob": "ae4a2356559b609fe3c47df23410d70922add1a6",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/tier.py",
+      "commit": "205b2cb429b42f3d29eb0500e6c47d8045de81f7",
+      "blob": "b82a9a03f5e41b2edd65f9ff0b8db305fdca38f6",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/change_facts.py",
+      "commit": "205b2cb429b42f3d29eb0500e6c47d8045de81f7",
+      "blob": "5c46c313b1f3cb96e62cb72422be6045be8db139",
+      "view": "python-ast"
+     }
+    ],
+    "at_enqueue": {
+     "exposed_objective_matches": true,
+     "history_without_event": [],
+     "unresolved_history": [],
+     "history_changed": [],
+     "new_history_items": [],
+     "history_order_matches": true
+    }
+   },
+   "code": {
+    "files": [
+     "experiments/rediscover_cp/rcp_learner.py"
+    ],
+    "test": "experiments/rediscover_cp/test_rcp_learner.py",
+    "context": [
+     "experiments/rediscover_cp/rcp_reference.py",
+     "experiments/rediscover_cp/rcp_tables.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "experiments/rediscover_cp/rcp_learner.py",
+    "experiments/rediscover_cp/test_rcp_learner.py"
+   ],
+   "next": "In train() in rcp_learner.py, replace the per-candidate loop with numpy: build the boolean matrix of input bits once (take a copy of B, never write into B or y), compute for every candidate (one bit or two bits, class) its coverage and correct-count in one array operation per greedy step, then take the argmax with the reference's tie rule (the first candidate in candidates(nb, C) order that reaches the maximum, per rcp_reference.py). Keep rule order and the returned rule format unchanged. Passing test: SameRules.test_small_tables and SameRules.test_two_bits_together in experiments/rediscover_cp/test_rcp_learner.py must still pass unchanged.",
+   "refs": [
+    "queue K654",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K663",
+   "title": "Keep per-row covered state between greedy steps instead of re-predicting from all rules",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K654",
+   "generated_at": "2026-12-30T10:49:12Z",
+   "formulation_inputs_ref": {
+    "item": "K662",
+    "sha256": "8026aa5dc25e549cf17aed680a1f8d61bba3dc8463e3f9a04474f0dc4d76b8fd"
+   },
+   "code": {
+    "files": [
+     "experiments/rediscover_cp/rcp_learner.py"
+    ],
+    "test": "experiments/rediscover_cp/test_rcp_learner.py",
+    "context": [
+     "experiments/rediscover_cp/rcp_reference.py",
+     "experiments/rediscover_cp/rcp_tables.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "experiments/rediscover_cp/rcp_learner.py",
+    "experiments/rediscover_cp/test_rcp_learner.py"
+   ],
+   "next": "In train() in rcp_learner.py, keep a boolean vector of which rows each added rule already fires on, and update it only with the newly added rule's firing rows (a rule's firing depends only on its own atoms, so earlier rows need no recomputation). Use it to compute the accuracy that the candidate scores compare against, with the same predict semantics as rcp_reference.predict. Do not change the rule order or tie choice, and never write into B or y. Passing test: SameRules.test_inputs_unchanged and SameRules.test_two_bits_together, then Fast.test_full_size_within_limit in experiments/rediscover_cp/test_rcp_learner.py, all unchanged, must pass.",
+   "refs": [
+    "queue K654",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K662"
+   ],
+   "requires_success": [
+    "K662"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
