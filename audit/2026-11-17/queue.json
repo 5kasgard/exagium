@@ -109852,7 +109852,7 @@
    "id": "K661",
    "title": "Bring the full-size rediscover_cp train() under 60 seconds",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K654",
    "generated_at": "2026-12-30T09:32:41Z",
@@ -109895,7 +109895,24 @@
     "code_change": 0.978
    },
    "work_types_key": "8808a542c73fc68b",
-   "work_types_at": "2026-12-30T09:32:53Z"
+   "work_types_at": "2026-12-30T09:32:53Z",
+   "runs": [
+    {
+     "derived_from": [
+      {
+       "item": "K660",
+       "ordinal": 0,
+       "sha256": "06df9a56f67e70a03fba773c73dae50910a00c2831443c6159d57ed042d568b7"
+      }
+     ],
+     "at": "2026-12-30T10:49:00Z",
+     "worker": "generator-run52733723887",
+     "result": "derived decision: declared successful-closure prerequisite failed",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
