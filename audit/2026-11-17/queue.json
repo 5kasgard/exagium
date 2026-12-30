@@ -109594,6 +109594,38 @@
      "to": "escalated"
     }
    ]
+  },
+  {
+   "id": "R255",
+   "title": "How does content-addressed source-code lookup compare to line-number-based lookup in robustness to edits such as blank-line insertions?",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K655",
+   "generated_at": "2026-12-30T09:32:18Z",
+   "research": {
+    "question": "How does content-addressed source-code lookup compare to line-number-based lookup in robustness to edits such as blank-line insertions?",
+    "queries": [
+     "content-based vs line-number source code lookup robustness",
+     "automated code grading line number shifts blank line insertion",
+     "content addressable code retrieval token matching uniqueness",
+     "missing data versus guessing in automated source code evaluation"
+    ]
+   },
+   "touches": [
+    "research/cards/R255.md"
+   ],
+   "refs": [
+    "queue K655",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K655. Why: Published work on content- versus position-based code lookup will indicate whether replacing a fixed LINES table with line_for makes grades stable when inserted blank lines shift every target line, as",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
