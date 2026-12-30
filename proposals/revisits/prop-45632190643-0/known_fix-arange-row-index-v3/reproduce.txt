@@ -1,0 +1,9 @@
+FAILED: prop-45632190643-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 175, in <module>
+    main()
+  File "/w/train.py", line 102, in main
+    gv[j, vals, k] += g_v_sum[:, k] + 2 * v[j, vals, k] * g_v_sq_sum[:, k]
+                                                          ~~~~~~~~~~^^^^^^
+IndexError: index 1 is out of bounds for axis 1 with size 1
+

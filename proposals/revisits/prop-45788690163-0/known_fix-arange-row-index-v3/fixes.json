@@ -1,0 +1,35 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 117,
+  "col": 30,
+  "insert": "[:, None]",
+  "sha256_before": "efa574820e22cd18b27d5ce447da2359c45fbd89af2b45306ab65476027866a1",
+  "sha256_after": "b74ccdbf138ebc54465456fe58d7d8067d9423776219505dfbd22a6785b9e2ec",
+  "before": "Z_train = enc[np.arange(d), X_train.T].T  # (n_train, d)",
+  "after": "Z_train = enc[np.arange(d)[:, None], X_train.T].T  # (n_train, d)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 118,
+  "col": 29,
+  "insert": "[:, None]",
+  "sha256_before": "b74ccdbf138ebc54465456fe58d7d8067d9423776219505dfbd22a6785b9e2ec",
+  "sha256_after": "f764f267e062f28b6598f3f837f7193f847640d32f49bbc02021c1fe61f86ef5",
+  "before": "Z_tune = enc[np.arange(d), X_tune.T].T",
+  "after": "Z_tune = enc[np.arange(d)[:, None], X_tune.T].T"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 186,
+  "col": 28,
+  "insert": "[:, None]",
+  "sha256_before": "f764f267e062f28b6598f3f837f7193f847640d32f49bbc02021c1fe61f86ef5",
+  "sha256_after": "7662768f64e4d16f66e55363ed650d9885be1f784ac30883398d8faa9d94dc48",
+  "before": "Z_all = enc[np.arange(d), X_all.T].T",
+  "after": "Z_all = enc[np.arange(d)[:, None], X_all.T].T"
+ }
+]

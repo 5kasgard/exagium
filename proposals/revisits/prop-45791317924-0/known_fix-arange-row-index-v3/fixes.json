@@ -1,0 +1,46 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 81,
+  "col": 42,
+  "insert": "[:, None]",
+  "sha256_before": "ff6763944e208bfdb280758626b61080fc2965b2eb62a526517609a554f0eb20",
+  "sha256_after": "f5f7c944c4222c8bdff6bd9a9602ecb3e178964d8c87265078e860e800192ac2",
+  "before": "lin_emb = lin[np.arange(d), xi.T].T",
+  "after": "lin_emb = lin[np.arange(d)[:, None], xi.T].T"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 82,
+  "col": 42,
+  "insert": "[:, None]",
+  "sha256_before": "f5f7c944c4222c8bdff6bd9a9602ecb3e178964d8c87265078e860e800192ac2",
+  "sha256_after": "f08394f331c2af8d92d1bacf0e907e2c02a7afed93448fd595df60a81e782e79",
+  "before": "lat_emb = lat[np.arange(d), xi.T].transpose(1,0,2)",
+  "after": "lat_emb = lat[np.arange(d)[:, None], xi.T].transpose(1,0,2)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 40,
+  "col": 38,
+  "insert": "[:, None]",
+  "sha256_before": "f08394f331c2af8d92d1bacf0e907e2c02a7afed93448fd595df60a81e782e79",
+  "sha256_after": "3f2a87bbd2a9ca3ddd7ff530469bed371648821c2a99e537f56d1c47f54aa901",
+  "before": "lin_emb = lin[np.arange(d), idx.T].T          # (B, d)",
+  "after": "lin_emb = lin[np.arange(d)[:, None], idx.T].T          # (B, d)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 41,
+  "col": 38,
+  "insert": "[:, None]",
+  "sha256_before": "3f2a87bbd2a9ca3ddd7ff530469bed371648821c2a99e537f56d1c47f54aa901",
+  "sha256_after": "0fe89dca4fab7c0c564802f3d8834bcaddd2582ffa9181de13ec34bc68ec0570",
+  "before": "lat_emb = lat[np.arange(d), idx.T].transpose(1,0,2)  # (B, d, k)",
+  "after": "lat_emb = lat[np.arange(d)[:, None], idx.T].transpose(1,0,2)  # (B, d, k)"
+ }
+]

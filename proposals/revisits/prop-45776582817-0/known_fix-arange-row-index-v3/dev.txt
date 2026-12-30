@@ -1,0 +1,6 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-45776582817-0/infer.c does not compile in the jail:
+/w/infer.c: In function 'main':
+/w/infer.c:45:34: error: subscripted value is neither array nor pointer nor vector
+   45 |     float bias = emb[d * 256 * K][0];
+      |                                  ^
+
