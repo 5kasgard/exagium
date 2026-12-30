@@ -113106,7 +113106,13 @@
      "from": "in progress",
      "to": "review"
     }
-   ]
+   ],
+   "work_types": {
+    "code_change": 0.992,
+    "analysis": 0.383
+   },
+   "work_types_key": "a8b4eecb275b5d97",
+   "work_types_at": "2026-12-30T17:01:50Z"
   },
   {
    "id": "K678",
@@ -113151,7 +113157,13 @@
    "requires_success": [
     "K677"
    ],
-   "batch": "B3"
+   "batch": "B3",
+   "work_types": {
+    "code_change": 0.987,
+    "experiment": 0.395
+   },
+   "work_types_key": "e1fb88f133a29a7c",
+   "work_types_at": "2026-12-30T17:01:50Z"
   },
   {
    "id": "K679",
@@ -113196,7 +113208,14 @@
    "requires_success": [
     "K678"
    ],
-   "batch": "B3"
+   "batch": "B3",
+   "work_types": {
+    "code_change": 0.988,
+    "experiment": 0.49,
+    "analysis": 0.247
+   },
+   "work_types_key": "0c6340f1a757c6cd",
+   "work_types_at": "2026-12-30T17:01:50Z"
   },
   {
    "id": "K680",
@@ -113503,7 +113522,12 @@
    ],
    "claimed_by": "worker-52796191495",
    "claimed_at": "2026-12-30T16:54:38Z",
-   "lease_until": "2026-12-30T18:54:38Z"
+   "lease_until": "2026-12-30T18:54:38Z",
+   "work_types": {
+    "code_change": 0.988
+   },
+   "work_types_key": "6f4c7b83fa263477",
+   "work_types_at": "2026-12-30T17:01:50Z"
   },
   {
    "id": "K681",
@@ -113548,7 +113572,12 @@
    "requires_success": [
     "K680"
    ],
-   "batch": "B3"
+   "batch": "B3",
+   "work_types": {
+    "code_change": 0.99
+   },
+   "work_types_key": "6065facbdd567ff8",
+   "work_types_at": "2026-12-30T17:01:50Z"
   }
  ],
  "batches": [
