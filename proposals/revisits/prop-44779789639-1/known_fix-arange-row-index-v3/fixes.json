@@ -1,0 +1,24 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 41,
+  "col": 32,
+  "insert": "[:, None]",
+  "sha256_before": "48d627a74526d04c79eee68d7dd2ad6a25fb92d831dff9eff85e88d7da250cd4",
+  "sha256_after": "4c79a48c3c326856834b2ff544f0b142b338a41f8f30af8a08d0b0943cebfa05",
+  "before": "x_emb = emb[np.arange(d), X_batch.T].transpose(1, 0, 2).reshape(batch, d * E)",
+  "after": "x_emb = emb[np.arange(d)[:, None], X_batch.T].transpose(1, 0, 2).reshape(batch, d * E)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 96,
+  "col": 32,
+  "insert": "[:, None]",
+  "sha256_before": "4c79a48c3c326856834b2ff544f0b142b338a41f8f30af8a08d0b0943cebfa05",
+  "sha256_after": "314e032cae860603d5d88d93ca21390d861f732e621485360cc9910a899a18a4",
+  "before": "x_emb = emb[np.arange(d), X_batch.T].transpose(1, 0, 2).reshape(batch, d * E)",
+  "after": "x_emb = emb[np.arange(d)[:, None], X_batch.T].transpose(1, 0, 2).reshape(batch, d * E)"
+ }
+]

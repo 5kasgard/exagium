@@ -1,0 +1,15 @@
+FAILED: prop-44709474172-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 165, in <module>
+    main()
+  File "/w/train.py", line 140, in main
+    acc, params = train_model(X[train_idx], y[train_idx], C, cfg, cfg_rng, val_idx)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 115, in train_model
+    logits, _, _ = forward(val_idx)
+                   ^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 53, in forward
+    x = X[idx]  # [B, d]
+        ~^^^^^
+IndexError: index 19200 is out of bounds for axis 0 with size 19200
+
