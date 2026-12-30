@@ -106282,7 +106282,7 @@
    "id": "K646",
    "title": "Run experiment splitter_hold_replay: does the splitter's 7-day hold wait on the clock or on a change? (machinery as a subject)",
    "kind": "test",
-   "status": "open",
+   "status": "scheduled",
    "origin": "follow-up",
    "filed_at": "2026-12-30T03:47:01Z",
    "experiment": {
@@ -106310,7 +106310,17 @@
     "analysis": 0.248
    },
    "work_types_key": "c944aaa12ca26ba0",
-   "work_types_at": "2026-12-30T04:07:00Z"
+   "work_types_at": "2026-12-30T04:07:00Z",
+   "runs": [
+    {
+     "at": "2026-12-30T04:07:05Z",
+     "worker": "experiment-dispatch-run52675793325",
+     "result": "experiment splitter_hold_replay started",
+     "outcome": "dispatch",
+     "from": "open",
+     "to": "scheduled"
+    }
+   ]
   },
   {
    "id": "R253",
