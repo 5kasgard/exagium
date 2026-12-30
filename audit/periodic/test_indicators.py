@@ -143,6 +143,53 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class Mechanisms(unittest.TestCase):
+    """2026-12-30: how often the Forge changes its own mechanisms, and does so by itself with a measurement."""
+    NOW = 1_800_000_000
+
+    def at(self, hours_ago):
+        import datetime as dt
+        return dt.datetime.fromtimestamp(self.NOW - hours_ago * 3600, dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    def test_changed_measured_own(self):
+        a = self.at
+        items = [
+            # a splitter change the Forge made and merged itself (tier), with no measurement
+            {"id": "K1", "status": "done", "origin": "generated", "split_from": "G1", "code": {"files": ["worker/split.py"]},
+             "runs": [{"at": a(3), "worker": "tier-claude-haiku", "outcome": "confirm", "to": "done"}]},
+            # the same goal's experiment: a verdict, so K1 counts as sibling-measured; it changes no mechanism itself
+            {"id": "K2", "status": "done", "origin": "generated", "split_from": "G1", "experiment": {"name": "e"},
+             "touches": ["router-runs:experiments/e"], "runs": [{"at": a(2), "worker": "experiment-run1", "outcome": "verdict", "to": "done"}]},
+            # an experiment that edits the router and was merged by a Claude shift: changed and measured, not own
+            {"id": "K3", "status": "done", "origin": "generated", "experiment": {"name": "f"}, "touches": ["router/route.py"],
+             "runs": [{"at": a(2), "worker": "claude-shift-1", "outcome": "verdict", "to": "done"}]},
+            # changed, measured and own: the number this exists for
+            {"id": "K4", "status": "done", "origin": "generated", "experiment": {"name": "g"}, "touches": ["worker/tier.py"],
+             "runs": [{"at": a(2), "worker": "experiment-run2", "outcome": "verdict", "to": "done"}]},
+            # filed by an agent session: not own even though a Forge lane closed it
+            {"id": "K5", "status": "done", "origin": "follow-up", "touches": [".github/workflows/x.yml"],
+             "runs": [{"at": a(2), "worker": "pr-sync", "outcome": "merged", "to": "done"}]},
+            # runs a mechanism, changes none
+            {"id": "K6", "status": "done", "origin": "generated", "touches": ["tasks/optdigits/x.py"],
+             "runs": [{"at": a(2), "worker": "tier-claude", "outcome": "confirm", "to": "done"}]},
+            # left out: drained by rule, outside the window, not done
+            {"id": "K7", "status": "done", "origin": "generated", "touches": ["worker/split.py"],
+             "runs": [{"at": a(2), "worker": "drain-script", "outcome": "decide_done", "to": "done", "result": "closed by rule: x"}]},
+            {"id": "K8", "status": "done", "origin": "generated", "touches": ["worker/split.py"],
+             "runs": [{"at": a(24 * 9), "worker": "tier-claude", "outcome": "confirm", "to": "done"}]},
+            {"id": "K9", "status": "open", "touches": ["worker/split.py"], "runs": []},
+        ]
+        r = I.mechanisms({"items": items}, days=7, now=self.NOW)
+        self.assertEqual((r["closed"], r["changed"], r["measured"], r["own"], r["own_measured"], r["sibling_measured"]),
+                         (6, 4, 2, 2, 1, 1))
+        self.assertEqual((r["changed_share"], r["own_share_of_changed"]), (0.667, 0.5))
+
+    def test_no_queue_or_no_change(self):
+        self.assertIsNone(I.mechanisms(None))
+        r = I.mechanisms({"items": [{"id": "O", "status": "open", "runs": []}]}, now=self.NOW)
+        self.assertEqual((r["closed"], r["changed"], r["changed_share"], r["own_share_of_changed"]), (0, 0, None, None))
+
+
 class Gravity(unittest.TestCase):
     """Q95: the gravity reading from a real git history, worker/indicators.py loaded by path."""
     def repo(self):
