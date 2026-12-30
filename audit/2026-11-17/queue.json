@@ -112664,7 +112664,7 @@
    "id": "K677",
    "title": "Outside compare: read the child's own run() self-report from its out dir (pure, no subprocess)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-30T16:26:07Z",
@@ -112944,7 +112944,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-30T16:26:10Z",
+     "worker": "generator-run52790617024",
+     "result": "decision model p=0.967; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K678",
