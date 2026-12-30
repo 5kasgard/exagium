@@ -111046,7 +111046,13 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "work_types": {
+    "code_change": 0.994,
+    "analysis": 0.202
+   },
+   "work_types_key": "fd3cf3e1a4f47809",
+   "work_types_at": "2026-12-30T13:01:02Z"
   },
   {
    "id": "K669",
@@ -111092,7 +111098,12 @@
    "requires_success": [
     "K668"
    ],
-   "batch": "B3"
+   "batch": "B3",
+   "work_types": {
+    "code_change": 0.991
+   },
+   "work_types_key": "6beeb36ffe2799e7",
+   "work_types_at": "2026-12-30T13:01:02Z"
   },
   {
    "id": "K670",
@@ -111120,7 +111131,13 @@
    "blocked_by": [
     "K669"
    ],
-   "batch": "B3"
+   "batch": "B3",
+   "work_types": {
+    "experiment": 0.634,
+    "held": 0.424
+   },
+   "work_types_key": "9690195d54942e0a",
+   "work_types_at": "2026-12-30T13:01:02Z"
   }
  ],
  "batches": [
