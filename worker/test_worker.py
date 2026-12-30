@@ -4403,6 +4403,19 @@ class NoHumanTrend(unittest.TestCase):
         ])
 
 
+class Digest(unittest.TestCase):
+    """Tests for digest.py functions."""
+
+    def test_moves_from_runs_counts_one_move_and_one_expiry(self):
+        since = "2026-12-30T10:00:00Z"
+        runs = [
+            {"at": "2026-12-30T11:00:00Z", "outcome": "move"},
+            {"at": "2026-12-30T12:00:00Z", "outcome": "lease_expiry"},
+            {"at": "2026-12-30T09:00:00Z", "outcome": "move"},  # before since
+        ]
+        self.assertEqual(digest.moves_from_runs(runs, since), (1, 1))
+
+
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)

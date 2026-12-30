@@ -328,6 +328,25 @@ def claude_tokens_per_landed(rows, pool_key, pool, token_keys, landed_key):
     return float(sum(sum(r[k] for k in token_keys) for r in landed) / len(landed))
 
 
+def moves_from_runs(runs, since):
+    """Count moves and lease expiries from run records with timestamp >= since.
+    Returns (moves, lease_expiries)."""
+    moves = 0
+    lease_expiries = 0
+    for run in runs:
+        # run might be a tuple (item_id, run_dict) or just run_dict
+        if isinstance(run, tuple):
+            run = run[1]
+        at = run.get("at", "")
+        if at >= since:
+            outcome = run.get("outcome")
+            if outcome == "move":
+                moves += 1
+            elif outcome == "lease_expiry":
+                lease_expiries += 1
+    return moves, lease_expiries
+
+
 def flag(summary):
     out = []
     for s in re.split(r"(?<=[.!?])\s+", summary or ""):
