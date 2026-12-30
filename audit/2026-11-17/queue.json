@@ -112167,7 +112167,7 @@
    "id": "K674",
    "title": "Score all candidates in one numpy pass per greedy step, keeping the reference's order and tie rule",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K654",
    "generated_at": "2026-12-30T15:15:02Z",
@@ -112400,6 +112400,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-30T20:51:06Z",
+     "worker": "tier-claude-haiku-5-5-run52837184463",
+     "result": "tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The vectorised implementation has shape mismatches (e.g., NL & (y[:, None] == classes)) causing runtime errors, so it does not correctly implement the required behavior.",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
