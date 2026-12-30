@@ -114000,6 +114000,230 @@
    "claimed_by": "worker-52838236504",
    "claimed_at": "2026-12-30T21:02:20Z",
    "lease_until": "2026-12-30T23:02:20Z"
+  },
+  {
+   "id": "K684",
+   "title": "Add a vectorised one-step scorer to rcp_learner.py that matches the reference's choice",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K654",
+   "generated_at": "2026-12-30T21:08:44Z",
+   "formulation_inputs": {
+    "kind": "split-input-v1",
+    "run": "52839838165",
+    "parent": "K654",
+    "objective_sha256": "e16b9e7afbcb791b08185ad9b567d08fc871c73e0c8ced58b21ffaac69e866df",
+    "prompt_sha256": "f48284c0c9bed2234b1e9d809a54a75c0eb7300d04be6df44a6311dea08f4367",
+    "history": [
+     {
+      "item": "K660",
+      "line_sha256": "4112bfb2c1d580ff0898e3213c6f1da669e025f8f21a88aaf0816dac80201adc",
+      "event": {
+       "item": "K660",
+       "ordinal": 1,
+       "sha256": "223dca375fecb5cb95f2eed3b455c0a7d8ce1cf700bdf071dbb8541ebf709890"
+      }
+     },
+     {
+      "item": "K661",
+      "line_sha256": "906233d1cae8eae024d4bd6abe896810a6b5e70415f942a54f2e49ddfa7bba60",
+      "event": {
+       "item": "K661",
+       "ordinal": 1,
+       "sha256": "a3ecdcbdfe5c31f6af5067a306d89c1484243b0fe50602188ab60834bdc9b90d"
+      }
+     },
+     {
+      "item": "K662",
+      "line_sha256": "db3ad8fe56e23a44ace60441a976da689843a118058d915d5db0711f1dcba9d2",
+      "event": {
+       "item": "K662",
+       "ordinal": 1,
+       "sha256": "33d6d3d6d3766bf2527474c0d83ba74316348cb5b24a5bd33d5b55b38a36abe6"
+      }
+     },
+     {
+      "item": "K663",
+      "line_sha256": "5ac5fcf834bb5e52bccc2f1605393dfab71960ee1a2ba1c9fb1ca594f605c284",
+      "event": {
+       "item": "K663",
+       "ordinal": 1,
+       "sha256": "cfa86c98704e484bb936da165700c1e9c1d0d00a6c3897f698aaa64dde3d6d31"
+      }
+     },
+     {
+      "item": "K664",
+      "line_sha256": "e31a9d5bd9f20745b92b97a50ecf75bf3364a515eda8b265f7f99a0350304fe4",
+      "event": {
+       "item": "K664",
+       "ordinal": 9,
+       "sha256": "06d2e792181be94514c0154970cd295ae470a9b010769e6650504cb23fa04119"
+      }
+     },
+     {
+      "item": "K665",
+      "line_sha256": "1a9bd175966184acd9917f21ee4a547162542c56e53adcc3d952a2a96f458a04",
+      "event": {
+       "item": "K665",
+       "ordinal": 1,
+       "sha256": "1b921724e01180653f37b8cac9fcbe217140fc61cfdb9f88733aacf75b0022da"
+      }
+     },
+     {
+      "item": "K666",
+      "line_sha256": "8d671e1cdbd39c4052acd0bbbd088b7a7059e84afba86743a43c710f1eea6939",
+      "event": {
+       "item": "K666",
+       "ordinal": 1,
+       "sha256": "1b921724e01180653f37b8cac9fcbe217140fc61cfdb9f88733aacf75b0022da"
+      }
+     },
+     {
+      "item": "K674",
+      "line_sha256": "b8fcdb794dbf98eabc7d040628ca31c256e33dd59602723a013e05142e790dd6",
+      "event": {
+       "item": "K674",
+       "ordinal": 5,
+       "sha256": "09662be2ec576f0f0866293c945485e9a4ea459540fca6ecbd213bbaee40dbf9"
+      }
+     },
+     {
+      "item": "K675",
+      "line_sha256": "39b6450b0ccc5f8eb17c402b1dd97c50908385b9da468447dc0a77b9ff4c180d",
+      "event": {
+       "item": "K675",
+       "ordinal": 0,
+       "sha256": "6a24bac2a907efbb02b40e6a2829061a2c77ff17647efefafed7f87fc3313200"
+      }
+     }
+    ],
+    "artifacts": [
+     {
+      "path": "experiments/rediscover_cp/rcp_learner.py",
+      "commit": "0f802daf2191e7caefba25ebae7d1a9bb26d54d6",
+      "blob": "7fd9c2bf7ae9d836b0cfeb3d00b06fa96c31324b",
+      "view": "python-ast"
+     },
+     {
+      "path": "experiments/rediscover_cp/test_rcp_learner.py",
+      "commit": "0f802daf2191e7caefba25ebae7d1a9bb26d54d6",
+      "blob": "e2dd36db32f278ecf2a6b1b334969526075e2fc2",
+      "view": "python-ast"
+     },
+     {
+      "path": "experiments/rediscover_cp/rcp_reference.py",
+      "commit": "0f802daf2191e7caefba25ebae7d1a9bb26d54d6",
+      "blob": "ad6bc76287772e868c81301172c06d9635c4d08f",
+      "view": "python-ast"
+     },
+     {
+      "path": "experiments/rediscover_cp/rcp_tables.py",
+      "commit": "0f802daf2191e7caefba25ebae7d1a9bb26d54d6",
+      "blob": "cd307a08cc68b197d0cd0dff43d06e4f44d638d4",
+      "view": "python-ast"
+     },
+     {
+      "path": "transfer/families.py",
+      "commit": "0f802daf2191e7caefba25ebae7d1a9bb26d54d6",
+      "blob": "9fcaf8976fb0d1c0ea902ee648585fdb5ce778e5",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/test_worker.py",
+      "commit": "0f802daf2191e7caefba25ebae7d1a9bb26d54d6",
+      "blob": "ae4a2356559b609fe3c47df23410d70922add1a6",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/tier.py",
+      "commit": "0f802daf2191e7caefba25ebae7d1a9bb26d54d6",
+      "blob": "b82a9a03f5e41b2edd65f9ff0b8db305fdca38f6",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/change_facts.py",
+      "commit": "0f802daf2191e7caefba25ebae7d1a9bb26d54d6",
+      "blob": "5c46c313b1f3cb96e62cb72422be6045be8db139",
+      "view": "python-ast"
+     }
+    ],
+    "at_enqueue": {
+     "exposed_objective_matches": true,
+     "history_without_event": [],
+     "unresolved_history": [],
+     "history_changed": [],
+     "new_history_items": [],
+     "history_order_matches": true
+    }
+   },
+   "code": {
+    "files": [
+     "experiments/rediscover_cp/rcp_learner.py"
+    ],
+    "test": "experiments/rediscover_cp/test_rcp_learner.py",
+    "context": [
+     "experiments/rediscover_cp/rcp_reference.py",
+     "experiments/rediscover_cp/rcp_tables.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "experiments/rediscover_cp/rcp_learner.py",
+    "experiments/rediscover_cp/test_rcp_learner.py"
+   ],
+   "next": "Add a helper in rcp_learner.py, e.g. _score_all(B, y, C, rules_state, cands), that computes, with numpy and in one pass, the accuracy gain of every candidate rule ([one or two input bits] -> class) against the current rules. It must use the same prediction semantics as rcp_reference.predict (forward chaining, lowest true class, else default) and the same candidate order as rcp_reference.candidates. It returns the index of the winning candidate using the reference's tie rule. Do not change train() yet, and never write into B or y. The existing tests in test_rcp_learner.py (SameRules and Fast, unchanged) must still pass, showing that the file still imports and runs.",
+   "refs": [
+    "queue K654",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K685",
+   "title": "Make train() use the one-pass scorer and keep the reference's rules and order",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K654",
+   "generated_at": "2026-12-30T21:08:44Z",
+   "formulation_inputs_ref": {
+    "item": "K684",
+    "sha256": "b44f5951c430f8beff5dfaf1af318c94b201f07ccc1e7219794dcb92b1c43ca5"
+   },
+   "code": {
+    "files": [
+     "experiments/rediscover_cp/rcp_learner.py"
+    ],
+    "test": "experiments/rediscover_cp/test_rcp_learner.py",
+    "context": [
+     "experiments/rediscover_cp/rcp_reference.py",
+     "experiments/rediscover_cp/rcp_tables.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "experiments/rediscover_cp/rcp_learner.py",
+    "experiments/rediscover_cp/test_rcp_learner.py"
+   ],
+   "next": "Change train(B, y, C, h) in rcp_learner.py to call the _score_all helper from the previous step in its greedy loop, instead of re-running the reference search. It must add rules in the same order and with the same tie choice as rcp_reference.train(), and must not write into B or y. The full-size case in test_rcp_learner.py (3,800 rows, 256 bits, 10 classes, 32 rules) must finish within 60 seconds, and SameRules.test_small_tables, test_two_bits_together, test_inputs_unchanged, and Fast.test_full_size_within_limit must all pass as they are.",
+   "refs": [
+    "queue K654",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
