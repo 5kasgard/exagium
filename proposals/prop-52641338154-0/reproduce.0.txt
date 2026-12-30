@@ -1,0 +1,9 @@
+FAILED: prop-52641338154-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 156, in <module>
+    main()
+  File "/w/train.py", line 147, in main
+    f.write(struct.pack("<5i", MAGIC, d, C, F, K))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: 'i' format requires -2147483648 <= number <= 2147483647
+

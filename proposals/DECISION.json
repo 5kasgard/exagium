@@ -3,14 +3,14 @@
  "why": "4 of 4 arms active (window 864)",
  "tasks": [
   "anomaly",
-  "adult",
-  "optdigits"
+  "anomaly",
+  "anomaly"
  ],
  "window": 864,
- "seed": "propose-52639994872",
+ "seed": "propose-52641338154",
  "arms": {
   "adult": {
-   "proposals": 1718,
+   "proposals": 1719,
    "hits": 10,
    "hits_last_window": 2,
    "last_hit": 1224,
@@ -18,7 +18,7 @@
    "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard"
   },
   "anomaly": {
-   "proposals": 1630,
+   "proposals": 1631,
    "hits": 20,
    "hits_last_window": 9,
    "last_hit": 1570,
@@ -26,7 +26,7 @@
    "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-mlp2l, label-wisard"
   },
   "optdigits": {
-   "proposals": 1882,
+   "proposals": 1883,
    "hits": 26,
    "hits_last_window": 4,
    "last_hit": 1423,
