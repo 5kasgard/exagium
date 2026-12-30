@@ -178,11 +178,9 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (0)
 
-| id | batch | unlocks | severity | value | kind | title | next | refs |
-|---|---|---|---|---|---|---|---|---|
-| K671 | B3 |  | minor | high | fix | propose.py: write a packet-pilot record per proposal when given a pilot_dir | Add a keyword argument pilot_dir=None to the scoring path in propose.py. When it is None, write nothing, so the existing TestProposeArm tests never touch runner/results/packet-pilot. When it is set, write one JSON record per proposal to <pilot_dir>/<run_id>.json with exactly the keys arm (the arm string), valid (bool), calls (int, the model calls made for that proposal), and correct (int, dev items right, 0 when invalid). Use the same per-proposal values already computed for the scored result, and do not invent new scoring. Add one test in test_proposals.py that calls the scoring path with pilot_dir set to a tempfile.TemporaryDirectory and checks that the file exists, parses, has those four keys with the right types, and that experiments.packet_pilot.row_problem returns None for the record. The packet build step and the propose.yml arm input are not part of this sub-item: the workflow file needs a person to merge it, so they stay for the owner. | queue K86; worker/split.py |
+No open item has a job a worker can claim.
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (77)
 
@@ -298,11 +296,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | R236 | B3 |  | minor | medium | test | What are published patterns for validating deterministic experiment outputs against fixed archive/merge/keep rules while safely handling missing fields and empt | Worker job (research): literature card for K581. Why: Published validation patterns will show how to recompute per-row verdicts, enforce known row categories, and return holds/fails/invalid without raising exceptions. | queue K581; queue P27 (generator) |
 | R241 | B3 |  | minor | medium | test | How do Python subprocess wrappers reliably measure wall-clock time, CPU user/system time, peak resident memory, and distinguish normal exit codes from terminati | Worker job (research): literature card for K598. Why: The results will establish accepted patterns for resource measurement and exit-code/signal reporting that run_outside.run_one must implement when wrapping run_one.py as a measured child process. | queue K598; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (1)
+## Escalated (a check failed; the next tier takes it) (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K411 | B3 |  | minor | high | test | Run experiment tier_recheck_rule (K408) | Runs experiments/tier_recheck_rule.py once K410 lands; its own rule decides. | queue K410; experiments/README.md |
+| K671 | B3 |  | minor | high | fix | propose.py: write a packet-pilot record per proposal when given a pilot_dir | Add a keyword argument pilot_dir=None to the scoring path in propose.py. When it is None, write nothing, so the existing TestProposeArm tests never touch runner/results/packet-pilot. When it is set, write one JSON record per proposal to <pilot_dir>/<run_id>.json with exactly the keys arm (the arm string), valid (bool), calls (int, the model calls made for that proposal), and correct (int, dev items right, 0 when invalid). Use the same per-proposal values already computed for the scored result, and do not invent new scoring. Add one test in test_proposals.py that calls the scoring path with pilot_dir set to a tempfile.TemporaryDirectory and checks that the file exists, parses, has those four keys with the right types, and that experiments.packet_pilot.row_problem returns None for the record. The packet build step and the propose.yml arm input are not part of this sub-item: the workflow file needs a person to merge it, so they stay for the owner. | queue K86; worker/split.py |
 
 ## Needs the owner (4)
 
