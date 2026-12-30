@@ -110466,7 +110466,7 @@
    "id": "K667",
    "title": "propose.py: write packet-pilot record per proposal to a tmp-safe path",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "K86",
    "generated_at": "2026-12-30T11:03:32Z",
@@ -110631,6 +110631,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff does not do exactly what the item asks: it always writes correct=0 even for valid proposals (the item says correct is 0 only if invalid), it maps the arm to 'repair' rather than the specified 'packet', it does not update the existing TestProposeArm tests to pass pilot_dir (it instead mutates propose.PILOT_DIR globally at import), and the before/after directory check covers only the new te"
+     ],
+     "at": "2026-12-30T12:40:08Z",
+     "worker": "tier-claude-haiku-5-5-run52751638262",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #1012 not merged: files a person merges, or not the item's own: runner/proposals/propose.py, runner/proposals/test_proposals.py; model verdict: reject; model: The diff does not do exactly what the item asks: it always writes correct=0 even for valid proposals (the item says correct is 0 only if invalid), it maps the arm to 'repair' rather than",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
