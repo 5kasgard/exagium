@@ -110065,7 +110065,7 @@
    "id": "K663",
    "title": "Keep per-row covered state between greedy steps instead of re-predicting from all rules",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K654",
    "generated_at": "2026-12-30T10:49:12Z",
@@ -110104,7 +110104,24 @@
    "requires_success": [
     "K662"
    ],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "derived_from": [
+      {
+       "item": "K662",
+       "ordinal": 0,
+       "sha256": "c88cc1185385468f2d9264b6dc7426ca033a7c84ab9ddac63128493db6ddba71"
+      }
+     ],
+     "at": "2026-12-30T11:02:51Z",
+     "worker": "generator-run52735850559",
+     "result": "derived decision: declared successful-closure prerequisite failed",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
