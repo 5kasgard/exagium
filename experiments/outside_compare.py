@@ -1,6 +1,7 @@
 """Agreement between a run's own telemetry (run_one.Telemetry) and the outside measurement of the same run (run_outside.measure).
 agree() is a pure function; no experiment is run from here (K559)."""
 from statistics import median
+import json
 import os
 import run_outside
 
@@ -12,6 +13,36 @@ PLAN = ("Per run: the self-report's run()-only CPU must be at most the outside p
         "wrapper overhead is not below 1% of 180 s (1.8 s); holds otherwise.")
 SELF_KEYS = ("wall_s", "self_cpu_user_s", "self_cpu_system_s")   # run_one.Telemetry.FIELDS, checked in test_experiments.py
 OUT_KEYS = ("wall_s", "user_s", "sys_s")                        # run_outside.measure()
+
+
+def self_report(out_dir):
+    """K668: the child's own run() telemetry that run_one.py main() wrote into out_dir/verdict.json
+    (key "telemetry"), read purely. cpu_s is run()'s own user+system CPU, wall_s its wall time.
+    None, never 0, where a field is missing, null or unreadable, with the reason; both keys are always present."""
+    why = []
+    path = os.path.join(out_dir, "verdict.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            tel = json.load(f).get("telemetry")
+    except (OSError, ValueError) as e:
+        return {"cpu_s": None, "wall_s": None, "why": f"no readable telemetry: {type(e).__name__}"}
+    if not isinstance(tel, dict):
+        return {"cpu_s": None, "wall_s": None, "why": "verdict.json has no telemetry record"}
+    out = {}
+    cpu = {}
+    for k in ("self_cpu_user_s", "self_cpu_system_s", "wall_s"):
+        v = tel.get(k)
+        if not _num(v):
+            why.append(f"{k} unreadable: {tel.get('unavailable', {}).get(k) or repr(v)}")
+        elif k == "wall_s":
+            out["wall_s"] = v
+        else:
+            cpu[k] = v
+    out["wall_s"] = out.get("wall_s")
+    out["cpu_s"] = round(cpu["self_cpu_user_s"] + cpu["self_cpu_system_s"], 6) if len(cpu) == 2 else None
+    if why:
+        out["why"] = "; ".join(why)
+    return out
 
 
 def _num(x):
