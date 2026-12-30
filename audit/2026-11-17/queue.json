@@ -105726,7 +105726,7 @@
    "id": "K645",
    "title": "Add a pure owner-minutes-per-finding helper to digest.py, taking plain rows and key names as arguments",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-30T01:31:52Z",
@@ -106003,7 +106003,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-30T01:31:54Z",
+     "worker": "generator-run52653437132",
+     "result": "decision model p=0.906; controls 0.994/0.003",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
