@@ -105889,7 +105889,7 @@
    "id": "K645",
    "title": "Add a pure owner-minutes-per-finding helper to digest.py, taking plain rows and key names as arguments",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-30T01:31:52Z",
@@ -106201,6 +106201,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The helper and tests match the spec and nothing else changed, but the item requires showing that python3 -m unittest worker/test_worker.py passes, and no test output is included, so I cannot confirm the tests run green."
+     ],
+     "at": "2026-12-30T03:37:06Z",
+     "worker": "tier-claude-haiku-5-5-run52672213504",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #994 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The helper and tests match the spec and nothing else changed, but the item requires showing that python3 -m unittest worker/test_worker.py passes, and no test output is included, so I cannot confirm the tests ru",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
