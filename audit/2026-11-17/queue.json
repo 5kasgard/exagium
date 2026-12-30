@@ -105072,7 +105072,7 @@
    "id": "K642",
    "title": "Paired runs in outside_compare.run(n): each run gives the outside record and the child's own run()-only self-report, with the experiment key",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-30T00:57:42Z",
@@ -105221,6 +105221,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-30T06:30:38Z",
+     "worker": "drain-script-run52694857615",
+     "result": "closed by rule: failed sub-item of Q105 (parent live); last: tier: failed after its retry, parked for a smaller split; last: experiments/test_experiments.py rc 1: test_observer_arms, test_stub_rule_is_invalid: AssertionError: 'fails' != 'invalid'",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -107202,7 +107210,7 @@
    "id": "R254",
    "title": "What record keys, outcome values, and timestamp formats do open-source worker/runner systems conventionally use to represent move events and lease expirations i",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K648",
    "generated_at": "2026-12-30T05:46:30Z",
@@ -107242,6 +107250,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-30T06:30:38Z",
+     "worker": "drain-script-run52694857615",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.031; controls 0.958/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
