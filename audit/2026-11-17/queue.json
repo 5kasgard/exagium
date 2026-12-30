@@ -107971,7 +107971,7 @@
    "id": "K652",
    "title": "Digest: moves_from_runs(runs, since) counts moves and lease expiries from run records, with one test in class Digest",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-30T06:31:13Z",
@@ -108347,6 +108347,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff hardcodes the record key \"at\" and the outcome values \"move\" and \"lease_expiry\" without showing they match what runner/records.py and runner/run.py actually write, as the next step requires, and it adds unrequested tuple handling and no evidence that the test fails before the change."
+     ],
+     "at": "2026-12-30T08:29:28Z",
+     "worker": "tier-claude-haiku-5-5-run52711887792",
+     "result": "tier (claude-haiku-5-5): PR #1005 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff hardcodes the record key \"at\" and the outcome values \"move\" and \"lease_expiry\" without showing they match what runner/records.py and runner/run.py actually write, as the next step requires, and it adds unrequested tuple handling and no evidence that the test fails before the change.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
