@@ -24,7 +24,8 @@ CREATE TABLE IF NOT EXISTS messages (
   created TEXT NOT NULL,
   gh_state TEXT NOT NULL DEFAULT 'pending',   -- pending | mirrored | withheld | imported
   gh_ref TEXT,                      -- issue or comment id on GitHub (dedupe for imports, link for exports)
-  reply_to_corr TEXT                -- internal terminal reply marker (migrated by ensureSchema)
+  reply_to_corr TEXT,               -- internal terminal reply marker (migrated by ensureSchema)
+  reply_through INTEGER             -- the 'through' of that terminal reply (migrated by ensureSchema)
 );
 CREATE INDEX IF NOT EXISTS messages_thread ON messages(thread, id);
 CREATE INDEX IF NOT EXISTS messages_gh ON messages(gh_state);
