@@ -4340,6 +4340,18 @@ class ReaderBakeZeroBaseline(unittest.TestCase):
         self.assertFalse(summary["readers"]["alt,m1"]["qualifies"])
 
 
+class Digest(unittest.TestCase):
+    """K672: count moves and lease expiries from run records (digest.moves_and_expiries)."""
+
+    def test_move_and_expiry_in_window_move_before_window(self):
+        runs = [
+            {"at": "2026-12-24T09:00:00Z", "outcome": "merged"},            # move before `since`
+            {"at": "2026-12-24T11:00:00Z", "outcome": "merged"},            # a move inside the window
+            {"at": "2026-12-24T12:00:00Z", "outcome": "claim", "lost_lease": True},  # a lease expiry inside
+        ]
+        self.assertEqual(digest.moves_and_expiries(runs, "2026-12-24T10:00:00Z"), (1, 1))
+
+
 class CostPerAccepted(unittest.TestCase):
     """K490: pure cost per accepted item per pool (digest.cost_per_accepted)."""
 

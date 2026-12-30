@@ -239,6 +239,15 @@ def idle_runs(since):
     return n, len(ids)
 
 
+def moves_and_expiries(runs, since):
+    """K672: (moves, lease expiries) counted from the run records the writer makes, at or after `since`.
+    Timestamps are ISO with a Z suffix, so string compare works. A move is any recorded outcome but a claim
+    (P37b: a claim is not an action taken); a lease expiry is the writer's `lost_lease` flag on the record."""
+    in_window = [r for r in runs if str(r.get("at") or "") >= since]
+    return (sum(r.get("outcome") != "claim" for r in in_window),
+            sum(bool(r.get("lost_lease")) for r in in_window))
+
+
 def retry_yield(q, since, told=None):
     """(retries, reached a PR, refused for the same reason again): code attempts since `since` on an item whose last attempt was
     refused, by its own run or as a PR by the tier. A retry is only worth its run if it does something the last one did not
