@@ -110852,7 +110852,7 @@
    "id": "K668",
    "title": "Read the child's own run() self-report from its out dir (pure, no subprocess) in outside_compare.py",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-30T13:00:54Z",
@@ -111155,11 +111155,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52763581409",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52763581409",
+     "edits": 0,
+     "kind": "no_edits",
+     "why": [
+      "experiments/outside_compare.py: syntax error at line 34: invalid syntax"
+     ],
+     "worker": "worker-52763581409",
+     "at": "2026-12-30T14:00:30Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
-   ],
-   "claimed_by": "worker-52763581409",
-   "claimed_at": "2026-12-30T13:52:25Z",
-   "lease_until": "2026-12-30T15:52:25Z"
+   ]
   },
   {
    "id": "K669",
