@@ -107861,7 +107861,7 @@
    "id": "K652",
    "title": "Digest: moves_from_runs(runs, since) counts moves and lease expiries from run records, with one test in class Digest",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-30T06:31:13Z",
@@ -108158,16 +108158,31 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/1001",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52696119522",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-52696119522",
+     "at": "2026-12-30T06:51:33Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "374a8e0e0feac8bc",
-   "work_types_at": "2026-12-30T06:31:26Z",
-   "claimed_by": "worker-52696119522",
-   "claimed_at": "2026-12-30T06:39:31Z",
-   "lease_until": "2026-12-30T08:39:31Z"
+   "work_types_at": "2026-12-30T06:31:26Z"
   },
   {
    "id": "K653",
