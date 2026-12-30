@@ -1,27 +1,36 @@
-"""Item test for experiments/rediscover_cp/learner.py: same rules as the frozen reference, and fast at full size."""
+"""Item test for experiments/rediscover_cp/rcp_learner.py: same rules as the frozen reference, and fast at full size.
+
+SameRules runs wherever numpy is installed: experiments/test_experiments.py imports it, so the worker's checks run it (main CI has no numpy and skips it). Fast runs
+only when this file is run on its own (python3 -m unittest experiments/rediscover_cp/test_rcp_learner.py), which is how the
+worker runs an item's test: with the slow learner on main it takes over 60 s, and it must not slow every other job."""
 import os, signal, sys, time, unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import learner  # noqa: E402
-import reference  # noqa: E402
-from tables import table  # noqa: E402
+try:
+    import rcp_learner as learner
+    import rcp_reference as reference
+    from rcp_tables import table
+except ImportError:   # the unit venv has no numpy
+    learner = reference = table = None
 
-FULL = dict(n=3800, nb=256, C=10, planted=60, p=0.1)   # the size at which the reference search takes many hours
+OWN = any(str(a).replace("\\", "/").endswith("rediscover_cp/test_rcp_learner.py") for a in sys.argv)
+FULL = dict(n=3800, nb=256, C=10, planted=60, p=0.1)   # the size at which the reference search takes hours
 LIMIT_S = 60
 
 
+@unittest.skipIf(learner is None, "numpy")
 class SameRules(unittest.TestCase):
     def test_small_tables(self):
         for seed in range(12):
             n, nb, C = 40 + 7 * seed, 3 + seed % 8, 2 + seed % 3
             B, y = table(seed, n, nb, C)
             with self.subTest(seed=seed):
-                self.assertEqual(learner.train(B, y, C), reference.train(B, y, C))
+                self.assertEqual(learner.train(B.copy(), y.copy(), C), reference.train(B, y, C))
 
     def test_two_bits_together(self):
         B, y = table(5, 200, 6, 2, planted=1, noise=0.0)
-        rules = learner.train(B, y, 2)
+        rules = learner.train(B.copy(), y.copy(), 2)
         self.assertEqual(rules, reference.train(B, y, 2))
         self.assertEqual(len(rules[0][0]), 2)
 
@@ -32,6 +41,8 @@ class SameRules(unittest.TestCase):
         self.assertTrue((B == B0).all() and (y == y0).all())
 
 
+@unittest.skipIf(learner is None, "numpy")
+@unittest.skipUnless(OWN, "runs only as its own file (the item's test)")
 class Fast(unittest.TestCase):
     def test_full_size_within_limit(self):
         B, y = table(11, FULL["n"], FULL["nb"], FULL["C"], planted=FULL["planted"], p=FULL["p"])
