@@ -76,6 +76,9 @@ jobs:
           id=$(python3 -c "import json;i=json.load(open('$RUNNER_TEMP/claim.json')).get('item');print(i['id'] if i else '')")
           typ=$(python3 -c "import json,sys;sys.path.insert(0,'worker');import queue_ops as Q;i=json.load(open('$RUNNER_TEMP/claim.json')).get('item');print(Q.job_type(i) if i else '')")
           echo "ITEM=$id" >> "$GITHUB_ENV"; echo "TYPE=$typ" >> "$GITHUB_ENV"
+          # "code": {"free_only": true}: no paid fallback for this item (owner 2026-12-30, rediscovery test K654: Haiku wrote the draft)
+          fo=$(python3 -c "import json;i=json.load(open('$RUNNER_TEMP/claim.json')).get('item') or {};print(1 if (i.get('code') or {}).get('free_only') is True else '')")
+          echo "FREE_ONLY=$fo" >> "$GITHUB_ENV"
       - name: reserve budget (1 drafter or reader call, 1 checker call; neurons projected per job type)
         if: env.ITEM != ''
         run: |
@@ -97,12 +100,12 @@ jobs:
           fi
           echo "reserve exit $rc"
           # paid fallbacks for the reader (router/slots.py), reserved separately so a spent dollar cap never blocks free work
-          if [ "$rc" = 0 ] && { [ "$TYPE" = research ] || [ "$TYPE" = code ]; } && python3 -I worker/ledger.py reserve "$RUNNER_TEMP/r" "$WORKER" "openrouter_paid:3:8"; then
+          if [ "$rc" = 0 ] && [ -z "${FREE_ONLY:-}" ] && { [ "$TYPE" = research ] || [ "$TYPE" = code ]; } && python3 -I worker/ledger.py reserve "$RUNNER_TEMP/r" "$WORKER" "openrouter_paid:3:8"; then
             echo "PAID=1" >> "$GITHUB_ENV"; fi
           # Haiku 5.5 as the coder (owner 2026-12-16, while the OpenRouter credit is empty): 3 calls at an estimated $0.004
           # each (median coder call 10.4k in / 6.3k out at $0.10/$0.50 per MTok; ledger and Anthropic pricing, 2026-12-16),
           # under the ledger's shared Anthropic cap ($0.30/day, worker/ledger.py CAPS). A spent cap leaves free fillers.
-          if [ "$rc" = 0 ] && [ "$TYPE" = code ] && python3 -I worker/ledger.py reserve "$RUNNER_TEMP/r" "$WORKER" "anthropic:3:4"; then
+          if [ "$rc" = 0 ] && [ -z "${FREE_ONLY:-}" ] && [ "$TYPE" = code ] && python3 -I worker/ledger.py reserve "$RUNNER_TEMP/r" "$WORKER" "anthropic:3:4"; then
             echo "PAID_ANTHROPIC=1" >> "$GITHUB_ENV"; fi
       - id: out
         name: outputs, written once (a second write of a job output doesn't replace the first; release test, R2)
