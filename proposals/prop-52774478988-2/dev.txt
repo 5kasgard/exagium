@@ -1,0 +1,7 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-52774478988-2/infer.c does not compile in the jail:
+/w/infer.c: In function 'main':
+/w/infer.c:93:38: error: 'NFEAT' undeclared (first use in this function)
+   93 |     if (C != 2 || H != 0 || nfeat != NFEAT) { fprintf(stderr, "bad weights dims\n"); return 3; }
+      |                                      ^~~~~
+/w/infer.c:93:38: note: each undeclared identifier is reported only once for each function it appears in
+

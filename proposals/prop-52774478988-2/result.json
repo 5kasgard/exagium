@@ -1,0 +1,27 @@
+{
+ "name": "prop-52774478988-2",
+ "task": "anomaly",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "extracted": true,
+ "extract": "not scored",
+ "reproduced": true,
+ "valid": false,
+ "beats_linear": false,
+ "arm": "history",
+ "assignment": {
+  "arm": "history",
+  "history_sha256": "b611b9094950c21b4cab9a1d61ff2d27ae9034aeb155639e277a1132a1a70bc0",
+  "policy": "history-trial 2026-12-25"
+ },
+ "attempts": [
+  {
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "status": 200,
+   "latency_s": 32.47,
+   "usage": null
+  }
+ ],
+ "n_attempts": 1,
+ "not_scored_why": "dev.json missing",
+ "not_scored_log": "dev.txt: first FAILED line not read as this candidate's own fault: FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-52774478988-2/infer.c does not compile in the jail:"
+}
