@@ -106491,7 +106491,7 @@
    "id": "K647",
    "title": "Canary 3: main grades E1-E5 by content lookup (line_for), not the LINES table",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-30T04:06:50Z",
@@ -106755,6 +106755,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-30T05:57:55Z",
+     "worker": "drain-script-run52690210226",
+     "result": "closed by rule: failed sub-item of G20 (parent live); last: tier (claude-haiku-5-5): PR #997 not merged: files a person merges, or not the item's own: worker/grade_canary3.py, worker/test_worker.py; model verdict: reject; model: The diff deletes LINES without showing that nothing else imports it, and it relies on line_for matching case-insensitively ('nim pool' against 'NIM pool', '1. introduction",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
