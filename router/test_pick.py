@@ -12,6 +12,12 @@ def run(led, *a):
     return subprocess.run([sys.executable, "-I", PICK, f.name, *a], capture_output=True, text=True).stdout.split()
 
 
+def run_full(led, *a):
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+        json.dump(led, f)
+    return subprocess.run([sys.executable, "-I", PICK, f.name, *a], capture_output=True, text=True)
+
+
 def cap_calls(pool):
     return pick.CAPS[pool]["calls"]   # the real caps; a test must not add pools to the module's CAPS
 
@@ -22,7 +28,8 @@ def at(pool, frac):
 
 class Pick(unittest.TestCase):
     def test_spreads_across_pools(self):
-        got = run({"cloudflare": {"calls": 10, "neurons": 4900}, "nvidia": {"calls": 390}, "groq": {"calls": 5}, "openrouter": {"calls": 1}}, "2")
+        led = {"cloudflare": {"calls": 10, "neurons": 4900}, "nvidia": {"calls": 390}, "groq": {"calls": 5}, "openrouter": {"calls": 1, "reserved": 2}}
+        got = run(led, "2")
         self.assertEqual([g.split(":")[0] for g in got], ["openrouter", "groq"])   # openrouter 2/500 used < groq 6/500
 
     def test_full_pool_is_skipped_and_dropped(self):
@@ -52,6 +59,17 @@ class Pick(unittest.TestCase):
         """K58: no equivalent pool has room -> None."""
         full = {p: {"calls": cap_calls(p)} for p in pick.EQUIVALENT["gpt-oss-120b"]}
         self.assertIsNone(pick.best_pool(full, "gpt-oss-120b"))
+
+    def test_paid_openrouter_needs_reservation(self):
+        """K676: paid OpenRouter is refused by main unless the ledger reserved calls for it; a reservation lets it through."""
+        led = {p: {"calls": cap_calls(p)} for p in ("nvidia", "groq", "cloudflare")}
+        r = run_full(led, "1")   # no reservation: openrouter would be the least-used pool, so it must be refused
+        self.assertEqual(r.returncode, 2)
+        self.assertNotIn("openrouter", r.stdout)
+        led["openrouter"] = {"reserved": 2}
+        r = run_full(led, "1")
+        self.assertEqual(r.returncode, 0)
+        self.assertIn("openrouter", r.stdout)
 
 
 if __name__ == "__main__":

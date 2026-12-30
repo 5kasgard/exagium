@@ -61,6 +61,9 @@ def main(a):
     for pool, model in sorted(REVIEWERS, key=lambda r: uf(r[0])):
         if pool in pools or uf(pool) > 1.0:
             continue
+        # K676: paid OpenRouter requires a reservation in the ledger
+        if pool == "openrouter" and not led.get("openrouter", {}).get("reserved"):
+            continue
         picked.append(f"{pool}:{model}"); pools.add(pool)
         if len(picked) == k:
             break
