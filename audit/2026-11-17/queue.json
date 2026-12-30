@@ -103134,7 +103134,7 @@
    "id": "R250",
    "title": "What does published evidence say about the reliability of deriving operational audit facts such as moves, lease expirations, and escalations from structured run",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K629",
    "generated_at": "2026-12-29T10:02:58Z",
@@ -103175,6 +103175,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-30T00:44:59Z",
+     "worker": "drain-script-run52648021474",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.418; controls 0.983/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -104380,7 +104388,7 @@
    "id": "K640",
    "title": "Writer-cluster verdict experiment: writer-id check that returns a verdict instead of crashing",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q81",
    "generated_at": "2026-12-30T00:11:41Z",
@@ -104551,6 +104559,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-30T00:44:59Z",
+     "worker": "drain-script-run52648021474",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.307; controls 0.997/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   }
