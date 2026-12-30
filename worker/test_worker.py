@@ -4355,6 +4355,25 @@ class CostPerAccepted(unittest.TestCase):
         })
 
 
+class OwnerMinutesPerFinding(unittest.TestCase):
+    """K645: pure owner minutes per finding (digest.owner_minutes_per_finding)."""
+
+    def test_basic(self):
+        rows = [
+            {"minutes": 10, "finding": True},
+            {"minutes": 5, "finding": False},
+            {"minutes": 0, "finding": "yes"},
+        ]
+        self.assertEqual(digest.owner_minutes_per_finding(rows, "minutes", "finding"), 7.5)
+
+    def test_no_finding_rows_returns_none(self):
+        rows = [
+            {"minutes": 10, "finding": False},
+            {"minutes": 5, "finding": None},
+        ]
+        self.assertIsNone(digest.owner_minutes_per_finding(rows, "minutes", "finding"))
+
+
 class ClaudeTokensPerLanded(unittest.TestCase):
     """K618: pure tokens per landed item per pool (digest.claude_tokens_per_landed)."""
 
