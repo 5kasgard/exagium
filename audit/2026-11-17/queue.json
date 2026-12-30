@@ -108617,7 +108617,7 @@
    "id": "K655",
    "title": "Canary 3: main grades E1-E5 by content lookup (line_for), not the LINES table",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-30T08:02:34Z",
@@ -108841,16 +108841,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52721910745",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52721910745",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "coder gave no usable reply"
+     ],
+     "worker": "worker-52721910745",
+     "at": "2026-12-30T09:43:36Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
     "code_change": 0.992
    },
    "work_types_key": "d52c05fe712883da",
-   "work_types_at": "2026-12-30T08:02:44Z",
-   "claimed_by": "worker-52721910745",
-   "claimed_at": "2026-12-30T09:34:08Z",
-   "lease_until": "2026-12-30T11:34:08Z"
+   "work_types_at": "2026-12-30T08:02:44Z"
   },
   {
    "id": "K656",
