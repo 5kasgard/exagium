@@ -106310,7 +106310,7 @@
    "id": "R253",
    "title": "In automated splitting machinery, is a mandated post-split hold period governed by elapsed wall-clock time or by detection of a downstream state change before r",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K646",
    "generated_at": "2026-12-30T04:06:21Z",
@@ -106337,7 +106337,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-30T04:06:24Z",
+     "worker": "generator-run52675793325",
+     "result": "decision model p=0.178; controls 0.987/0.003",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
