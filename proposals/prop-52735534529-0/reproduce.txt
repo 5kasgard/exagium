@@ -1,0 +1,12 @@
+FAILED: prop-52735534529-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 170, in <module>
+    main()
+  File "/w/train.py", line 100, in main
+    Z = compute_features(X)  # (n, F)
+        ^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 66, in compute_features
+    zc1 = ((d1[:, :31, 1:] * d1[:, :31, :-1]) < 0).sum(axis=1).astype(np.float32)
+            ~~^^^^^^^^^^^^
+IndexError: too many indices for array: array is 2-dimensional, but 3 were indexed
+
