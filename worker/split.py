@@ -28,13 +28,15 @@ import plan_links as PL
 MODEL = "claude-haiku-5-5"
 MAX_PARENTS = 6   # items asked per run (about $0.0007 each); an item judged not worker-sized is skipped for RETRY_DAYS
 # 1 day, was 7 (2026-12-30). K646's recorded replay (experiments/splitter_hold_replay.py, run 52676343777): a goal asked
-# again a week after "nothing worker-sized" yielded sub-items 53 of 151 times when nothing about it had changed, the same
-# share as when it had (17 of 39; after the full hold 47/132 vs 8/22), so the 7 days waited on the clock, not on news. On
-# 2026-12-30 the hold kept 53 of 62 unblocked goals from being asked (outside goals Q104 P19 P5c P34 Q81 among them) and
-# 103 of 144 idle splitter runs since 12-28 had no goal to ask. Revert rule, fixed before the change runs: rerun the
-# replay after 7 days; if fewer than 0.20 of re-asks then yield a sub-item that passes the gate (baseline 39/132, 0.30),
-# go back to 7. Cost: at most 6 asks a run at about $0.0007 each, inside the existing split reservation and daily cap.
+# again after "nothing worker-sized" yielded sub-items 53 of 151 times when its own queue record had not changed and 17 of
+# 39 when it had (after the full 7 days: 47/132 vs 8/22; with neither the goal nor this file changed: 10/25), so the hold
+# waited on the clock, not on news about the goal. On 2026-12-30 it kept 53 of 62 unblocked splittable goals from being
+# asked (Q104 P5c P34 among them; 9 more were busy) and 103 of 144 idle splitter runs from 12-28 asked no goal. Revert
+# rule, fixed before the change runs: on day 10, over re-asks made in the first 7 days after this commit, if fewer than
+# 0.20 yield a sub-item that passes the gate (all 190 re-asks before it: 55, 0.29), go back to 7. Cost: at most 6 asks a
+# run at about $0.0007 each, inside the existing split reservation and daily cap.
 RETRY_DAYS = 1
+FEEDBACK_RETRY_DAYS = 7   # an owner-feedback round keeps its own 7-day retry window: K646 measured only the plain hold
 MAX_SUB = 3
 DIRS = ("worker", "router", "runner", "tasks", "store", "facts", "transfer", "experiments")
 
@@ -410,12 +412,12 @@ def failed_leaf(i):
             and (last.get("outcome") == "resplit" or "parked for a smaller split" in str(last.get("result") or "")))
 
 
-def recently_tried(i, q=None):
+def recently_tried(i, q=None, days=None):
     import datetime as dt
     t = i.get("split_tried")
     if not t or (q is not None and fresh_outcome(i, q)):
         return False
-    return dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(t.replace("Z", "+00:00")) < dt.timedelta(days=RETRY_DAYS)
+    return dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(t.replace("Z", "+00:00")) < dt.timedelta(days=RETRY_DAYS if days is None else days)
 
 
 def mark_tried(wt, ids, feedbacks=None, abstained=()):
@@ -509,7 +511,7 @@ def owner_feedback(q, parent):
             ref, at = entry["event"], entry["at"]
             if not isinstance(ref, dict) or not isinstance(ref.get("item"), str) or not isinstance(at, str):
                 return None
-            if recently_tried({"split_tried": at}):
+            if recently_tried({"split_tried": at}, days=FEEDBACK_RETRY_DAYS):
                 seen.append(ref)
     except (TypeError, ValueError, KeyError, AttributeError):
         return None

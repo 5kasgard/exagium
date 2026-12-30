@@ -3447,6 +3447,19 @@ class SplitterHoldReplay(unittest.TestCase):
         self.assertTrue(v["why"].startswith("clock"))
         self.assertTrue(m.rule({"changed": group(20, 2), "unchanged": group(40, 4)})["why"].startswith("neither"))
 
+    def test_followup_window_and_rule(self):
+        import splitter_hold_followup as f
+        day = 86400
+        pair = lambda at, ok: {"at": at, "passed_gate": ok, "yielded": ok}
+        r = {"pairs": [pair(-day, True)] + [pair(i * 3600, i % 4 == 0) for i in range(20)] + [pair(8 * day, True)]}
+        out = f.run(result=r, t0=0, now=11 * day)
+        self.assertEqual((out["n"], out["passed_gate"], out["share"]), (20, 5, 0.25))   # before and after the 7 days left out
+        self.assertEqual(f.rule(out)["verdict"], "holds")
+        self.assertEqual(f.rule(dict(out, passed_gate=3, share=0.15))["verdict"], "fails")
+        self.assertTrue(f.rule(f.run(result=r, t0=0, now=9 * day))["why"].startswith("pending"))
+        self.assertTrue(f.rule({"changed_at": None})["why"].startswith("pending"))
+        self.assertEqual(f.rule(dict(out, n=10))["verdict"], "invalid")
+
     def test_fisher(self):
         import splitter_hold_replay as m
         self.assertAlmostEqual(m.fisher_greater(3, 0, 0, 3), 0.05, places=4)   # 1 / C(6,3)

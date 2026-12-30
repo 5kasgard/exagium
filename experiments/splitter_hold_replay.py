@@ -153,7 +153,7 @@ def run(ev=None, queue_at=None, blobs=None, final=None):
         if prev and not prev[3]:   # a re-ask after a 'nothing worker-sized' mark
             before, after = inputs(queue_at(prev[0]), pid), inputs(queue_at(h + "^"), pid)
             if before is not None and after is not None:
-                pairs.append({"parent": pid, "mark": prev[0][:10], "reask": h[:10], "gap_days": round((t - prev[1]) / 86400, 2),
+                pairs.append({"parent": pid, "mark": prev[0][:10], "reask": h[:10], "at": t, "gap_days": round((t - prev[1]) / 86400, 2),
                               "changed": before != after, "code_changed": code_changed(blobs, prev[1], t),
                               "yielded": yielded, "passed_gate": yielded and reached(final, made, pid, ("accept",)),
                               "landed": yielded and reached(final, made, pid, ("confirm", "verdict"))})

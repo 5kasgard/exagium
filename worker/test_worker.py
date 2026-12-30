@@ -1874,10 +1874,10 @@ class Split(unittest.TestCase):
         iso = lambda d: (now - dt.timedelta(days=d)).strftime("%Y-%m-%dT%H:%M:%SZ")
         resplit = {"outcome": "resplit", "worker": "tier-x", "result": "tier: failed after its retry, parked for a smaller split"}
         q = {"items": [
-            {"id": "P1", "status": "open", "kind": "build", "split_tried": iso(2)},                      # new evidence since
-            {"id": "K1", "status": "done", "split_from": "P1", "runs": [{"at": iso(1), "outcome": "merged"}]},
-            {"id": "P2", "status": "open", "kind": "build", "split_tried": iso(1)},                      # nothing new: waits
-            {"id": "K2", "status": "done", "split_from": "P2", "runs": [{"at": iso(3), "outcome": "merged"}]},
+            {"id": "P1", "status": "open", "kind": "build", "split_tried": iso(SP.RETRY_DAYS * 0.5)},   # new evidence since
+            {"id": "K1", "status": "done", "split_from": "P1", "runs": [{"at": iso(SP.RETRY_DAYS * 0.25), "outcome": "merged"}]},
+            {"id": "P2", "status": "open", "kind": "build", "split_tried": iso(SP.RETRY_DAYS * 0.5)},   # nothing new: waits
+            {"id": "K2", "status": "done", "split_from": "P2", "runs": [{"at": iso(SP.RETRY_DAYS * 3), "outcome": "merged"}]},
             {"id": "K3", "status": "parked", "code": {"files": ["a.py"]}, "runs": [dict(resplit, at=iso(0))]},   # failed leaf
             {"id": "K4", "status": "parked", "split_from": "P9", "code": {"files": ["a.py"]}, "runs": [dict(resplit, at=iso(0))]},
             {"id": "K5", "status": "parked", "parked_reason": "owner: hold", "runs": [dict(resplit, at=iso(0))]},

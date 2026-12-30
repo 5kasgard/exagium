@@ -1625,7 +1625,7 @@ class NativeOwnerFeedback(unittest.TestCase):
         self.assertEqual(parent["owner_feedback_attempts"], [])
         self.assertEqual(parent["owner_feedback_retry"][0]["event"], ref)
         self.assertNotIn(parent, SP.candidates(q))
-        parent["owner_feedback_retry"][0]["at"] = SP.Q.iso(SP.Q.now() - datetime.timedelta(days=SP.RETRY_DAYS + 1))
+        parent["owner_feedback_retry"][0]["at"] = SP.Q.iso(SP.Q.now() - datetime.timedelta(days=SP.FEEDBACK_RETRY_DAYS + 1))
         self.assertIn(parent, SP.candidates(q))
 
 
