@@ -1,6 +1,7 @@
 """Agreement between a run's own telemetry (run_one.Telemetry) and the outside measurement of the same run (run_outside.measure).
 agree() is a pure function; no experiment is run from here (K559)."""
 from statistics import median
+import json
 import os
 import run_outside
 
@@ -33,6 +34,34 @@ def agree(self_rec, outside_rec, overhead_s):
     if self_rec["wall_s"] > outside_rec["wall_s"]:
         return False, f"self-report wall {self_rec['wall_s']} s is above outside wall {outside_rec['wall_s']} s"
     return True, "self-report agrees with the outside measurement"
+
+
+def self_report(out_dir):
+    """The child's own run() self-report (K656): what run_one.py main() writes beside its verdict as
+    meta["telemetry"] = clock.stop(outcome) in OUT_DIR/verdict.json (Telemetry.stop's record). Pure.
+    {"cpu_s": run()-only user+system CPU, "wall_s": run()-only wall}; a missing or unreadable field is
+    None with the reason in a sibling "why", never 0. Each field is judged on its own."""
+    path = os.path.join(out_dir, "verdict.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            rec = json.load(f)
+    except (OSError, ValueError) as e:
+        return {"cpu_s": None, "wall_s": None, "why": f"no readable {path}: {type(e).__name__}"}
+    tel = rec.get("telemetry")
+    if not isinstance(tel, dict):
+        return {"cpu_s": None, "wall_s": None,
+                "why": f"{path} has no telemetry record under 'telemetry' (run_one.py main writes it)"}
+    out, whys = {}, []
+    user, system, wall = tel.get("self_cpu_user_s"), tel.get("self_cpu_system_s"), tel.get("wall_s")
+    for name, v in (("self_cpu_user_s", user), ("self_cpu_system_s", system), ("wall_s", wall)):
+        if not _num(v):
+            whys.append(f"{name} unreadable: {v!r}")
+    # cpu_s depends only on the two CPU fields; wall_s only on wall_s
+    out["cpu_s"] = round(user + system, 6) if _num(user) and _num(system) else None
+    out["wall_s"] = wall if _num(wall) else None
+    if whys:
+        out["why"] = "; ".join(whys)
+    return out
 
 
 def _missing(rec, keys):

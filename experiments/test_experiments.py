@@ -3370,6 +3370,36 @@ class OutsideCompare(unittest.TestCase):
         self.assertEqual(jm["agree_share"], 0.0)
         self.assertEqual(jm["missing"]["self"], {})
 
+    def test_self_report_reads_the_telemetry_run_one_wrote(self):
+        import outside_compare as m
+        tel = {"version": 1, "scope": "run() only", "run": "returned",
+               "wall_s": 1.5, "self_cpu_user_s": 0.25, "self_cpu_system_s": 0.05,
+               "waited_children_cpu_user_s": 0.0, "waited_children_cpu_system_s": 0.0,
+               "unavailable": {}}
+        with tempfile.TemporaryDirectory() as out:
+            json.dump({"verdict": {"verdict": "holds", "why": "w"}, "telemetry": tel},
+                      open(os.path.join(out, "verdict.json"), "w"))
+            r = m.self_report(out)
+            self.assertEqual(r["cpu_s"], 0.3)
+            self.assertEqual(r["wall_s"], 1.5)
+            self.assertNotIn("why", r)
+            # fields are judged independently: a bad wall_s leaves the cpu_s reading standing
+            bad = json.load(open(os.path.join(out, "verdict.json")))
+            bad["telemetry"]["wall_s"] = None
+            json.dump(bad, open(os.path.join(out, "verdict.json"), "w"))
+            r = m.self_report(out)
+            self.assertEqual(r["cpu_s"], 0.3)
+            self.assertIsNone(r["wall_s"])
+            self.assertIn("wall_s", r["why"])
+
+    def test_self_report_missing_file_gives_none_with_reason(self):
+        import outside_compare as m
+        with tempfile.TemporaryDirectory() as out:
+            r = m.self_report(os.path.join(out, "absent"))
+        self.assertIsNone(r["cpu_s"])
+        self.assertIsNone(r["wall_s"])
+        self.assertIn("why", r)
+
     def test_observer_arms(self):
         import outside_compare as m
         bare = ["python3", "-I", "-c", "import subprocess,sys\nsubprocess.run([sys.executable,'-I','-c','pass'])"]
