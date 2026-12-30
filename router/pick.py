@@ -24,6 +24,9 @@ EQUIVALENT = {
     "gpt-oss-120b": ("groq", "cloudflare"),
 }
 
+# Paid pools that require a ledger reservation (pending_calls > 0) before they can be picked.
+PAID_POOLS = {"openrouter"}
+
 
 def used_fraction(led, pool, rolling=0.0):
     cap, e = CAPS.get(pool, {}), led.get(pool) or {}
@@ -61,6 +64,11 @@ def main(a):
     for pool, model in sorted(REVIEWERS, key=lambda r: uf(r[0])):
         if pool in pools or uf(pool) > 1.0:
             continue
+        # Paid pools require a reservation (pending_calls > 0) to be eligible
+        if pool in PAID_POOLS:
+            pending = sum((led.get(pool, {}).get("pending_calls") or {}).values())
+            if pending == 0:
+                continue
         picked.append(f"{pool}:{model}"); pools.add(pool)
         if len(picked) == k:
             break

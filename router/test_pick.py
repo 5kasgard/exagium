@@ -22,7 +22,7 @@ def at(pool, frac):
 
 class Pick(unittest.TestCase):
     def test_spreads_across_pools(self):
-        got = run({"cloudflare": {"calls": 10, "neurons": 4900}, "nvidia": {"calls": 390}, "groq": {"calls": 5}, "openrouter": {"calls": 1}}, "2")
+        got = run({"cloudflare": {"calls": 10, "neurons": 4900}, "nvidia": {"calls": 390}, "groq": {"calls": 5}, "openrouter": {"calls": 1, "pending_calls": {"test": 1}}}, "2")
         self.assertEqual([g.split(":")[0] for g in got], ["openrouter", "groq"])   # openrouter 2/500 used < groq 6/500
 
     def test_full_pool_is_skipped_and_dropped(self):
@@ -52,6 +52,32 @@ class Pick(unittest.TestCase):
         """K58: no equivalent pool has room -> None."""
         full = {p: {"calls": cap_calls(p)} for p in pick.EQUIVALENT["gpt-oss-120b"]}
         self.assertIsNone(pick.best_pool(full, "gpt-oss-120b"))
+
+    def test_paid_openrouter_needs_reservation(self):
+        """OpenRouter is a paid pool: refused unless the ledger shows reserved calls (pending_calls > 0)."""
+        # All free pools at full capacity
+        led = {
+            "nvidia": {"calls": cap_calls("nvidia")},
+            "groq": {"calls": cap_calls("groq")},
+            "cloudflare": {"calls": cap_calls("cloudflare"), "neurons": pick.ROLLING_NEURONS},
+        }
+        # OpenRouter at zero usage but no reservation
+        led["openrouter"] = {"calls": 0}
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+            json.dump(led, f)
+            led_file = f.name
+        # Ask for 1 pick - should fail (exit 2) because openrouter is paid and unreserved
+        proc = subprocess.run([sys.executable, "-I", PICK, led_file, "1"], capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 2)
+        self.assertNotIn("openrouter", proc.stdout)
+        # Same but with reservation
+        led["openrouter"]["pending_calls"] = {"run1": 1}
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+            json.dump(led, f)
+            led_file = f.name
+        proc = subprocess.run([sys.executable, "-I", PICK, led_file, "1"], capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0)
+        self.assertIn("openrouter", proc.stdout)
 
 
 if __name__ == "__main__":
