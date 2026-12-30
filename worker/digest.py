@@ -190,6 +190,28 @@ def metrics(queue_wt, since, q):
             "- spot-check acceptance (Claude or the owner): recorded per item when checked; not measured by script"]
 
 
+def moves_and_expiries(runs, since):
+    """(moves, lease expiries) from run records with `at` at or after `since` (K672).
+
+    Record schema, copied from the run-record writer's keys as they are read back in this repository
+    (digest.metrics and digest.loop_metrics, per P37b): each run is a dict with `at` (ISO-8601 `...Z`,
+    compared as a string), `outcome` (a claim run is `"claim"`), and `lost_lease` (true when the lease was
+    lost). A move is a run whose outcome is not `"claim"` and whose lease was not lost: a lease expiry is
+    the lease ending, not an action the worker took, so it is counted only as an expiry.
+    Note: runner/run.py and runner/records.py write only evaluation/checker records (length-prefixed bytes,
+    no such keys); the queue-run record writer's keys are these, as verified against the readers.
+    """
+    moves = expiries = 0
+    for r in runs:
+        if str(r.get("at") or "") < since:
+            continue
+        if r.get("lost_lease"):
+            expiries += 1
+        elif r.get("outcome") != "claim":
+            moves += 1
+    return moves, expiries
+
+
 LANDED = {"merged", "confirm", "solved", "decide_done"}
 PAID_POOLS = ("openrouter_paid", "anthropic")
 
