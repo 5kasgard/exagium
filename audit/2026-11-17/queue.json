@@ -105637,6 +105637,70 @@
    },
    "work_types_key": "152cfc9be9c764a2",
    "work_types_at": "2026-12-30T00:57:59Z"
+  },
+  {
+   "id": "R251",
+   "title": "What published techniques exist for locating specific lines in source code by matching unique content tokens rather than relying on fixed line numbers, and how ",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K643",
+   "generated_at": "2026-12-30T01:31:30Z",
+   "research": {
+    "question": "What published techniques exist for locating specific lines in source code by matching unique content tokens rather than relying on fixed line numbers, and how do they remain robust when the file is edited?",
+    "queries": [
+     "source code line lookup by unique content token instead of line number",
+     "robust line identification in edited source files using token matching",
+     "content-based line location algorithms in code grading tools",
+     "unique substring line_for source code stability under file edits"
+    ]
+   },
+   "touches": [
+    "research/cards/R251.md"
+   ],
+   "refs": [
+    "queue K643",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K643. Why: It identifies established content-based line-location methods that can replace the fixed LINES dict and survive blank-line shifts in tests/worker-canary-3.md.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "R252",
+   "title": "What key names, outcome strings, and timestamp formats are used in published worker run records to record task moves and lease expirations?",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K644",
+   "generated_at": "2026-12-30T01:31:30Z",
+   "research": {
+    "question": "What key names, outcome strings, and timestamp formats are used in published worker run records to record task moves and lease expirations?",
+    "queries": [
+     "worker run record key names outcome strings timestamp format",
+     "distributed worker lease expiry move run record schema",
+     "github worker run record lease expiry outcome",
+     "stack exchange worker run record move lease expiration timestamp"
+    ]
+   },
+   "touches": [
+    "research/cards/R252.md"
+   ],
+   "refs": [
+    "queue K644",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K644. Why: Published run-record conventions will reveal the exact keys, outcome strings, and timestamp format to copy from runner/run.py so the digest can count moves and lease expiries from records instead of c",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
