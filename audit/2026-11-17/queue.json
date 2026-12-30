@@ -103987,7 +103987,7 @@
    "id": "K638",
    "title": "Experiment: list which of the P9 process metrics the digest does not yet compute",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-30T00:11:41Z",
@@ -104279,6 +104279,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-30T00:13:18Z",
+     "worker": "worker-52643561816",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -104287,7 +104295,10 @@
     "code_change": 0.459
    },
    "work_types_key": "92c37c5f9b554b2a",
-   "work_types_at": "2026-12-30T00:11:57Z"
+   "work_types_at": "2026-12-30T00:11:57Z",
+   "claimed_by": "worker-52643561816",
+   "claimed_at": "2026-12-30T00:13:18Z",
+   "lease_until": "2026-12-30T02:13:18Z"
   },
   {
    "id": "K639",
