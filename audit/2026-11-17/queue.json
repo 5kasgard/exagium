@@ -105098,7 +105098,7 @@
    "id": "K643",
    "title": "Canary 3: main locates E1-E5 by content tokens, not the LINES table",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-30T00:57:42Z",
@@ -105304,6 +105304,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-30T01:28:59Z",
+     "worker": "tier-claude-haiku-5-5-run52654656764",
+     "result": "tier: one retry, told why: no accepted edit",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
