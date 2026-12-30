@@ -107562,7 +107562,7 @@
    "id": "K651",
    "title": "outside_compare.run(n): collect paired outside and self-report records through run_outside.run_one, with the child's own run()-only reading kept",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-30T06:31:13Z",
@@ -107967,6 +107967,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-30T08:56:18Z",
+     "worker": "drain-script-run52715752092",
+     "result": "closed by rule: failed sub-item of Q105 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
