@@ -111377,7 +111377,7 @@
    "id": "K671",
    "title": "propose.py: write a packet-pilot record per proposal when given a pilot_dir",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "K86",
    "generated_at": "2026-12-30T14:33:13Z",
@@ -111525,6 +111525,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-30T14:59:10Z",
+     "worker": "tier-claude-haiku-5-5-run52775234416",
+     "result": "tier: one retry, told why: reviewer: reject: The patch adds JSON dumping without ensuring json is imported, causing a NameError and breaking the new test.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
