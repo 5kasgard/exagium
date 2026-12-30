@@ -277,6 +277,40 @@ class TestOwnFault(unittest.TestCase):
             v = self.run_one(rep_log=log)
             self.assertEqual(v["extract"], "not scored", log)
 
+    def test_dev_json_without_this_candidate(self):
+        # backtest 2026-12-29 (blind test g046): dev.json written, no scores for this candidate. Before the fix it counted
+        # as not valid without its log being read; now its own failure line decides, as for a missing dev.json (F038)
+        with tempfile.TemporaryDirectory() as d:
+            rep, dev = os.path.join(d, "reproduce.json"), os.path.join(d, "dev.json")
+            json.dump([{"candidate": "p-1", "identical": True}], open(rep, "w"))
+            json.dump({"task": "adult", "floor": {"baseline": "b"}, "candidates": {"b": {"items": [0.5, 0.5]}}}, open(dev, "w"))
+            v = judge.one("p-1", "extracted", rep, dev, "adult")
+            self.assertEqual(v["extract"], "not scored")
+            self.assertFalse(v["valid"])
+            self.assertEqual(v["not_scored_why"], "no entry for this candidate in dev.json")
+            self.assertEqual(v["not_scored_log"], "dev.txt missing")   # kept: unresolved, not shown innocent
+            open(os.path.join(d, "dev.txt"), "w").write("FAILED: p-1: infer exited 139\n")
+            v = judge.one("p-1", "extracted", rep, dev, "adult")
+            self.assertEqual(v["extract"], "extracted")
+            self.assertIn("infer exited 139", v["failed_why"])
+
+    def test_dev_json_entry_with_no_items_or_an_empty_list(self):
+        # GPT's review of #984: an omitted items field and an empty list are told apart, and neither counts as not valid
+        # through a judge_error (an empty list raised in paired())
+        with tempfile.TemporaryDirectory() as d:
+            rep, dev = os.path.join(d, "reproduce.json"), os.path.join(d, "dev.json")
+            json.dump([{"candidate": "p-1", "identical": True}], open(rep, "w"))
+            open(os.path.join(d, "dev.txt"), "w").write("scoring adult\nkilled\n")
+            for entry, why in (({"mean": 0.5}, "no items field"), ({"items": []}, "an empty items list"),
+                               (42, "is a int, not an object")):   # GPT's second pass: a non-object entry raised TypeError
+                json.dump({"task": "adult", "floor": {"baseline": "b"},
+                           "candidates": {"b": {"items": [0.5, 0.5]}, "p-1": entry}}, open(dev, "w"))
+                v = judge.one("p-1", "extracted", rep, dev, "adult")
+                self.assertEqual(v["extract"], "not scored", entry)
+                self.assertIn(why, v["not_scored_why"])
+                self.assertNotIn("judge_error", v)
+                self.assertEqual(v["not_scored_log"], "dev.txt: no FAILED line (2 lines)")
+
 
 def tb312(src, n=6, expr=None, shapes="(3,) (3,5)"):
     """The log of a run that stopped on line n of src at expr (default: the first V[...] on it), with the traceback as Python

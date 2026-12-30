@@ -497,6 +497,42 @@ class Contract(unittest.TestCase):
         result["repair"]["correct"] = 3
         self.assertEqual(packet_pilot.rule(result)["verdict"], "fails")
 
+    def test_packet_pilot_crashed_run_is_invalid_not_fails(self):
+        # backtest 2026-12-29 (blind tests g044, g069): a run that measured nothing must not close the item as a result
+        import packet_pilot
+        for result in ({"baseline": {"proposals": 10, "valid": 3}},                       # repair arm missing
+                       {"error": "proposer crashed"},
+                       {"baseline": {"proposals": 0, "valid": 0}, "repair": {"proposals": 0, "valid": 0, "calls": 0, "correct": 0}},
+                       {"baseline": {"proposals": 10, "valid": 3}, "repair": {"proposals": 10, "valid": 3, "calls": 0, "correct": 0}}):
+            self.assertEqual(packet_pilot.rule(result)["verdict"], "invalid", result)
+
+    def test_packet_pilot_needs_both_arms_measured_in_possible_counts(self):
+        # GPT's review of #984: a zero-call baseline gave "holds" (0.4 > 1/3, 0.4 >= 0.3); impossible counts were scored
+        import packet_pilot
+        arm = lambda p, v, c, k: {"proposals": p, "valid": v, "calls": c, "correct": k}
+        good_b, good_r = arm(10, 3, 10, 3), arm(10, 4, 10, 4)
+        self.assertEqual(packet_pilot.rule({"baseline": good_b, "repair": good_r})["verdict"], "holds")
+        self.assertEqual(packet_pilot.rule({"baseline": good_b, "repair": arm(10, 4, 10, 0)})["verdict"], "fails")   # a measured zero
+        for b, r in ((arm(10, 3, 0, 0), good_r),            # zero-call baseline
+                     (arm(10, 3, -5, 0), good_r),           # negative calls
+                     (arm(10, 11, 10, 3), good_r),          # more valid than proposals
+                     (good_b, arm(10, 4, 10, 12)),          # more correct than calls
+                     (good_b, arm(10, 4.0, 10, 4)),         # not an integer count
+                     (good_b, arm(10, True, 10, 4))):
+            self.assertEqual(packet_pilot.rule({"baseline": b, "repair": r})["verdict"], "invalid", (b, r))
+        # GPT's second pass: rows are checked one by one, and a bad row makes the trial invalid, not dropped. Its example:
+        # repair rows (1 call, 2 correct) and (1 call, 0 correct) sum to a possible-looking 2 of 2 and gave "holds"
+        row = lambda a, v, c, k: {"arm": a, "valid": v, "calls": c, "correct": k}
+        control = [row("baseline", True, 1, 0), row("repair", True, 1, 1), row("repair", True, 1, 0)]
+        cases = [[row("baseline", True, 1, 0), row("repair", True, 1, 2), row("repair", True, 1, 0)],   # offset
+                 control + [row("baseline", True, -3, 0)], control + [row("baseline", True, 2, 0)],
+                 control + [row("repair", True, 0, 0)], control + [row("repair", "yes", 1, 0)]]
+        for rows in [control] + cases:
+            with tempfile.TemporaryDirectory() as d:
+                open(os.path.join(d, "r.json"), "w").write(json.dumps(rows))
+                v = packet_pilot.rule(packet_pilot.run(d))["verdict"]
+            self.assertEqual(v, "holds" if rows is control else "invalid", rows)
+
     def test_packet_pilot_ignores_unrelated_json(self):
         import packet_pilot
         with tempfile.TemporaryDirectory() as d:
