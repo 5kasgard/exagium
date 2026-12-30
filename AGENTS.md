@@ -1,7 +1,7 @@
 # Working on exagium (for any agent or person)
 
-Read [AIM.md](AIM.md) first: the shared working reading of Claude and GPT and how the two settle a disagreement.
-It is a proposed interpretation and grants no authority; the rules below still decide.
+Read [AIM.md](AIM.md) before starting work: a proposed interpretation of Exagium's aims and how to assess
+disagreements. It grants no authority. The owner's boundaries and the rules below govern.
 
 ## Before claiming anything
 - Every number points to its evidence: a file, a run ID, or a ledger entry. If there is none, the claim is a hypothesis and is labelled as one.
