@@ -1,0 +1,30 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-52707000989-2/infer.c does not compile in the jail:
+/w/infer.c: In function 'compute_features':
+/w/infer.c:151:10: warning: type defaults to 'int' in declaration of 'interp' [-Wimplicit-int]
+  151 |     auto interp = [&](float target) {
+      |          ^~~~~~
+/w/infer.c:151:19: error: expected expression before '[' token
+  151 |     auto interp = [&](float target) {
+      |                   ^
+/w/infer.c:151:37: error: expected ',' or ';' before '{' token
+  151 |     auto interp = [&](float target) {
+      |                                     ^
+/w/infer.c:160:17: error: called object 'interp' is not a function or function pointer
+  160 |     feats[27] = interp(0.5f);
+      |                 ^~~~~~
+/w/infer.c:151:10: note: declared here
+  151 |     auto interp = [&](float target) {
+      |          ^~~~~~
+/w/infer.c:161:17: error: called object 'interp' is not a function or function pointer
+  161 |     feats[28] = interp(0.75f) - interp(0.25f);
+      |                 ^~~~~~
+/w/infer.c:151:10: note: declared here
+  151 |     auto interp = [&](float target) {
+      |          ^~~~~~
+/w/infer.c:161:33: error: called object 'interp' is not a function or function pointer
+  161 |     feats[28] = interp(0.75f) - interp(0.25f);
+      |                                 ^~~~~~
+/w/infer.c:151:10: note: declared here
+  151 |     auto interp = [&](float target) {
+      |          ^~~~~~
+
