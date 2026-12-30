@@ -114503,7 +114503,7 @@
    "id": "K687",
    "title": "Run experiment splitter_type_predicate_replay: would admitting type-refused goals with a landed child reach real splitter runs? (GPT #367)",
    "kind": "test",
-   "status": "scheduled",
+   "status": "done",
    "origin": "follow-up",
    "filed_at": "2026-12-30T22:23:18Z",
    "experiment": {
@@ -114539,6 +114539,14 @@
      "outcome": "dispatch",
      "from": "open",
      "to": "scheduled"
+    },
+    {
+     "at": "2026-12-30T23:06:03Z",
+     "worker": "experiment-run52858437298",
+     "result": "experiment splitter_type_predicate_replay: holds: the narrow type predicate reaches real splitter runs: admitted by a landed child: P28, P33; entering asked slots from Dec 24: P28 (first 2026-12-24T01:11), P33 (first 2026-12-24T01:11); comparison group (type-refused, no landed child): 17 goals, 5 reach an asked slot from Dec 24 under the full type  (https://github.com/5kasgard/exagium/actions/runs/52858437298; router-runs experiments/splitter_type_predicate_replay/52858437298)",
+     "outcome": "verdict",
+     "from": "scheduled",
+     "to": "done"
     }
    ]
   }
