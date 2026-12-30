@@ -3388,13 +3388,20 @@ class SplitterHoldReplay(unittest.TestCase):
         qs = {"a": goal("n1"), "b^": goal("n1"), "c^": goal("n2"), "b": goal("n1"), "d^": goal("n2", [("K1", "done")])}
         ev = [("a", 0, "G", False, []), ("b", 7 * 86400, "G", False, []), ("c", 14 * 86400, "G", True, ["K1"]),
               ("d", 21 * 86400, "G", False, [])]
-        final = {"items": [{"id": "K1", "runs": [{"outcome": "accept"}, {"outcome": "confirm"}]}]}
+        final = {"items": [{"id": "K1", "split_from": "G", "runs": [{"outcome": "accept"}, {"outcome": "confirm"}]},
+                           {"id": "K9", "split_from": "H", "runs": [{"outcome": "confirm"}]}]}
         r = m.run(ev=ev, queue_at=lambda rev: qs.get(rev), blobs=[(10 * 86400, "x")], final=final)
         rows = [(p["reask"], p["changed"], p["code_changed"], p["yielded"], p["passed_gate"], p["landed"]) for p in r["pairs"]]
         # b: nothing changed; c: next changed, the splitter changed, it yielded K1, which passed the gate and landed;
         # d follows a yield, so it is no re-ask after a mark
         self.assertEqual(rows, [("b", False, False, False, False, False), ("c", True, True, True, True, True)])
         self.assertEqual((r["reasks"], r["changed"]["n"], r["unchanged"]["n"], r["last_ask_was_nothing"]), (2, 1, 1, 1))
+        self.assertEqual((r["strata"]["full_hold"]["changed"]["n"], r["strata"]["early"]["unchanged"]["n"],
+                          r["strata"]["first_per_goal"]["unchanged"]["n"]), (1, 0, 1))
+        # an item another goal made in the same commit is not credited to this one
+        self.assertFalse(m.reached(final, ["K9"], "G", ("confirm",)))
+        self.assertTrue(m.reached({"items": [{"id": "K1", "split_from": "G"}, {"id": "K2", "split_from": "G", "blocked_by": ["K1"],
+                                                                              "runs": [{"outcome": "verdict"}]}]}, ["K1"], "G", ("verdict",)))
         group = lambda n, y: {"n": n, "yielded": y, "share": round(y / n, 3)}
         self.assertEqual(m.rule({"changed": group(14, 10), "unchanged": group(40, 2)})["verdict"], "invalid")
         self.assertEqual(m.rule({"changed": group(20, 12), "unchanged": group(40, 4)})["verdict"], "holds")

@@ -17,15 +17,21 @@ PLAN = ("worker/split.py asks a model to cut an open goal into worker-sized sub-
         "held for RETRY_DAYS (7) and then asked again, whether or not anything changed (overhead study 2026-12-26: 36 of 98 "
         "open items held; REPLAY.md names this rule as an upstream bottleneck for outside work). This replays every re-ask "
         "after a 'nothing worker-sized' mark in the queue branch's history (commits 'splitter: nothing worker-sized in ...' "
-        "and 'splitter: ... proposed from ...'). A re-ask is 'changed' if, between the mark and the re-ask, the goal's own "
-        "inputs changed: its title, next step, kind, status, value, blockers, the blockers' statuses, or the set and status "
-        "of its sub-items. Changes to worker/split.py are reported beside it, not counted. Yield: the re-ask's commit "
+        "and 'splitter: ... proposed from ...'). A re-ask is 'changed' if, between the mark and the re-ask, what the splitter's "
+        "prompt reads about the goal changed: its title, next step, status, blockers and their statuses, its sub-items with "
+        "their status and last outcome, its retained investigation records, or its owner-feedback rounds. Not seen: the "
+        "repository listing the prompt also shows, which changes almost every week. Changes to worker/split.py are reported "
+        "beside it, not counted. Yield: the re-ask's commit "
         "proposed at least one sub-item for the goal. Rule: invalid if either group has fewer than 15 re-asks. holds if "
         "the changed group yields at least 0.15 more often and a one-sided Fisher exact test gives p < 0.05: retry on a "
         "change, not on the clock. fails otherwise; its why says 'clock' if unchanged re-asks still yield at least 0.25 of "
         "the time (the hold delays work a sooner retry would get) and 'neither' if not (re-asks rarely yield; the hold "
-        "costs little). Secondary, reported only: re-asks whose sub-items later passed the gate (a run 'accept') or landed "
-        "(a merge 'confirm', an experiment 'verdict' or 'solved'), and re-asks with a splitter code change in between.")
+        "costs little). Secondary, reported only: re-asks whose sub-items (by split_from, with the run items that wait on them) "
+        "later passed the gate (a run 'accept') or landed (a merge 'confirm', an experiment 'verdict'); re-asks with a splitter "
+        "code change in between; re-asks after the full hold (at least 6.9 days) apart from earlier ones (a same-day retry, "
+        "a cleared cooldown, a finished sub-item, owner feedback); and the first re-ask per goal only, since re-asks of one "
+        "goal are not independent and Fisher's test assumes they are.")
+HOLD_DAYS = 6.9
 
 NOTHING = re.compile(r"^splitter: nothing worker-sized in (.+?) \(retry after")
 PROPOSED = re.compile(r"^splitter: (.+?) proposed from (.+)$")
@@ -93,8 +99,10 @@ def inputs(q, pid):
     if p is None:
         return None
     blockers = sorted((b, by.get(b, {}).get("status")) for b in p.get("blocked_by") or [])
-    kids = sorted((i["id"], i.get("status")) for i in q["items"] if i.get("split_from") == pid)
-    return json.dumps([p.get(k) for k in ("title", "next", "kind", "status", "value")] + [blockers, kids], sort_keys=True, default=str)
+    kids = sorted((i["id"], i.get("status"), ((i.get("runs") or [{}])[-1] or {}).get("outcome"))
+                  for i in q["items"] if i.get("split_from") == pid)
+    return json.dumps([p.get(k) for k in ("title", "next", "status", "investigation_records", "owner_feedback_attempts",
+                                          "owner_feedback_retry")] + [blockers, kids], sort_keys=True, default=str)
 
 
 def splitter_blobs(rev="HEAD"):
@@ -110,11 +118,14 @@ def code_changed(blobs, t0, t1):
     return any(t0 < t < t1 for t, _ in blobs)
 
 
-def reached(final, made, outcomes):
-    """Any of the made sub-items has a run with one of these outcomes in today's queue (the gate's 'accept', the tier's
-    'confirm' of a merge, an experiment's 'verdict' or 'solved')."""
-    by = {i.get("id"): i for i in (final or {}).get("items", [])}
-    return any(r.get("outcome") in outcomes for k in made for r in by.get(k, {}).get("runs", []))
+def reached(final, made, pid, outcomes):
+    """Any of the made items that belong to this goal (split_from in today's queue; a multi-goal commit names them all),
+    or a run item waiting on one of them, has a run with one of these outcomes (the gate's 'accept', the tier's 'confirm'
+    of a merge, an experiment's 'verdict')."""
+    items = (final or {}).get("items", [])
+    own = {i.get("id") for i in items if i.get("id") in made and i.get("split_from") == pid}
+    mine = [i for i in items if i.get("id") in own or (i.get("split_from") == pid and set(i.get("blocked_by") or []) & own)]
+    return any(r.get("outcome") in outcomes for i in mine for r in i.get("runs", []))
 
 
 def fisher_greater(a, b, c, d):
@@ -142,8 +153,8 @@ def run(ev=None, queue_at=None, blobs=None, final=None):
             if before is not None and after is not None:
                 pairs.append({"parent": pid, "mark": prev[0][:10], "reask": h[:10], "gap_days": round((t - prev[1]) / 86400, 2),
                               "changed": before != after, "code_changed": code_changed(blobs, prev[1], t),
-                              "yielded": yielded, "passed_gate": yielded and reached(final, made, ("accept",)),
-                              "landed": yielded and reached(final, made, ("confirm", "verdict", "solved"))})
+                              "yielded": yielded, "passed_gate": yielded and reached(final, made, pid, ("accept",)),
+                              "landed": yielded and reached(final, made, pid, ("confirm", "verdict"))})
         last[pid] = (h, t, pid, yielded, made)
     if qs:
         qs.close()
@@ -155,7 +166,16 @@ def run(ev=None, queue_at=None, blobs=None, final=None):
                 "passed_gate": sum(r["passed_gate"] for r in rows), "landed": sum(r["landed"] for r in rows),
                 "median_gap_days": sorted(r["gap_days"] for r in rows)[n // 2] if n else None}
     ch, un = [r for r in pairs if r["changed"]], [r for r in pairs if not r["changed"]]
-    return {"asks": len(ev), "reasks": len(pairs), "changed": group(ch), "unchanged": group(un),
+    full = [r for r in pairs if r["gap_days"] >= HOLD_DAYS]
+    first, seen = [], set()
+    for r in pairs:
+        if r["parent"] not in seen:
+            seen.add(r["parent"])
+            first.append(r)
+    strata = {name: {"changed": group([r for r in rows if r["changed"]]), "unchanged": group([r for r in rows if not r["changed"]])}
+              for name, rows in (("full_hold", full), ("early", [r for r in pairs if r["gap_days"] < HOLD_DAYS]),
+                                 ("first_per_goal", first))}
+    return {"asks": len(ev), "reasks": len(pairs), "goals": len(seen), "changed": group(ch), "unchanged": group(un), "strata": strata,
             "code_only": group([r for r in un if r["code_changed"]]), "neither_changed": group([r for r in un if not r["code_changed"]]),
             "last_ask_was_nothing": len(held_now), "pairs": pairs}
 
