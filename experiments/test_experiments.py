@@ -3541,12 +3541,22 @@ class SplitterHoldReplay(unittest.TestCase):
         p1 = out["part1"]
         self.assertEqual(out["slot_rows"][0]["baseline"], ["A1", "P3"])
         self.assertEqual((p1["busy_off"]["targets_picked"], p1["type_off"]["targets_picked"]), (["P5d"], ["Q70"]))
-        self.assertEqual(p1["both"]["newly_picked"], {"P5d": 2, "Q70": 2})
+        self.assertEqual(p1["both"]["newly_picked_goal_slots"], {"P5d": 2, "Q70": 2})
+        self.assertEqual(out["slot_rows"][0]["asked"], ["A1"])               # the commit at t is slot 0's ask
+        self.assertEqual(out["slot_rows"][1]["asked"], [])
+        self.assertEqual(out["slot_rows"][0]["held_by_children"], ["P5d"])   # K71 open under P5d
+        self.assertEqual(p1["busy_off"]["targets_in_asked_slots_not_held_by_children"], {})
+        self.assertEqual(p1["both"]["targets_in_asked_slots_not_held_by_children"], {"Q70": 1})
+        self.assertEqual(p1["both"]["target_rank"]["Q70"], {"slots": 2, "best": 2, "median": 2})
+        self.assertEqual(out["fidelity"], {"slots_with_ask": 1, "asks": 1, "asks_in_baseline_top6": 1, "slots_exact": 0,
+                                           "baseline_slots_without_ask": 1})
         self.assertEqual(out["part2"]["current_1"], {"picks": 1, "distinct": 1, "outside_picks": 0, "repeat_days": 0, "top": [("A1", 1)]})
         self.assertEqual(out["part2"]["outside_first_1"]["outside_picks"], 1)
         self.assertEqual(out["part2"]["observed"]["picks"], 1)
         self.assertEqual(m.rule(dict(out, slots=1666))["verdict"], "holds")
         self.assertEqual(m.rule(out)["verdict"], "invalid")
+        quiet = m.run(revs=[(t, "a")], queue_at=lambda rev: q, ev=[("h", (t + dt.timedelta(hours=2)).timestamp(), "A1", False, [])])
+        self.assertEqual(m.rule(dict(quiet, slots=1666))["verdict"], "fails")   # no slot made an ask: nothing reaches a real call
 
     def test_fisher(self):
         import splitter_hold_replay as m

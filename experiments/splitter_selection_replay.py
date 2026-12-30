@@ -32,8 +32,13 @@ PLAN = ("At each real splitter run time 2026-12-13..30 (experiments/data/splitte
         "the current ranking and with the outside core first; distinct goals reached, picks of outside goals, and repeats "
         "(a goal picked on more than one day, inflated because no pick sets a new mark). Rule: invalid with fewer than 1,000 "
         "readable slots. holds if under type off, busy off or both at least one of Q70, P28, P5d (never asked in K682's "
-        "window) enters the first 6 of a real slot: the relaxation reaches a real call. fails otherwise: drop these "
-        "relaxations as the immediate lever for this window (GPT #363). Neither verdict says a viable child or a "
+        "window) enters the first 6 of a slot that made a real ask (a splitter commit within 30 minutes), in a slot where "
+        "it has no open unfinished children (GPT #363: check overlap with unfinished children first): the relaxation "
+        "reaches a real call. fails otherwise: drop these relaxations as the immediate lever for this window (GPT #363). "
+        "Rule revised after the first draft and an independent review (2026-12-30): the first rule counted any slot, "
+        "including the ~1,100 Dec 13-23 slots where the live splitter made no ask, and counted P5d, whose children K71 "
+        "and K86 are open in every slot. The queue read at a slot moves on to the run's own regate commit when one "
+        "follows within 2 minutes. A fidelity row reports how many observed asks the replay's baseline reproduces. Neither verdict says a viable child or a "
         "completion would follow; that needs real calls under a frozen design.")
 
 
@@ -45,18 +50,26 @@ def slots(path=SLOTS):
     return [_ts(s["at"]) for s in json.load(open(path))["slots"]]
 
 
-def revs_for(times, ref=R.QUEUE_REF):
-    """The queue branch commit in force at each time (the last one at or before it)."""
+def revs_for(times, ref=R.QUEUE_REF, regate_s=120):
+    """The queue branch commit each run read: the last one at or before its start, moved on to a "generator gate:" commit
+    made within regate_s after it, since split.py runs regate() before candidates() and that can commit first."""
     import subprocess
-    log = subprocess.run(["git", "-C", ROOT, "log", "--format=%H %ct", ref, "--", R.QUEUE_PATH],
+    log = subprocess.run(["git", "-C", ROOT, "log", "--format=%H %ct %s", ref, "--", R.QUEUE_PATH],
                          capture_output=True, text=True).stdout.split("\n")
-    commits = sorted((int(c), h) for h, c in (l.split() for l in log if l.strip()))
+    commits = sorted((int(c), h, rest) for h, c, rest in (l.split(" ", 2) if l.count(" ") >= 2 else l.split() + [""]
+                                                           for l in log if l.strip()))
     out, k = [], 0
     for t in sorted(times):
         ts = t.timestamp()
         while k + 1 < len(commits) and commits[k + 1][0] <= ts:
             k += 1
-        out.append((t, commits[k][1] if commits and commits[k][0] <= ts else None))
+        if not commits or commits[k][0] > ts:
+            out.append((t, None))
+            continue
+        j = k
+        while j + 1 < len(commits) and commits[j + 1][0] - ts <= regate_s and commits[j + 1][2].startswith("generator gate:"):
+            j += 1
+        out.append((t, commits[j][1]))
     return out
 
 
@@ -118,44 +131,82 @@ def ranked(q, ids, outside_first=False):
     return sorted(ids, key=(lambda g: (g not in OUTSIDE,) + key(g)) if outside_first else key)
 
 
+ASK_WINDOW_S = 1800   # a splitter commit within 30 minutes after a slot is that slot's observed ask
+
+
+def asks_by_slot(times, ev):
+    """{slot index: set of parents asked} from splitter commits (one commit, one run) within ASK_WINDOW_S after a slot."""
+    commits = collections.defaultdict(lambda: [None, set()])
+    for h, ts, p, y, made in ev:
+        commits[h][0] = ts
+        commits[h][1].add(p)
+    starts = [t.timestamp() for t in times]
+    out = collections.defaultdict(set)
+    import bisect
+    for ts, ps in commits.values():
+        k = bisect.bisect_right(starts, ts) - 1
+        if k >= 0 and ts - starts[k] <= ASK_WINDOW_S:
+            out[k] |= ps
+    return out
+
+
 def run(times=None, queue_at=None, ev=None, revs=None):
     times = slots() if times is None else times
     qs = None
     if queue_at is None:
         qs = R.Queues()
         queue_at = qs.at
+    ev = R.events() if ev is None else ev
+    pairs = revs_for(times) if revs is None else revs
+    asked = asks_by_slot([t for t, _ in pairs], ev)
     per_slot = []
-    for t, rev in (revs_for(times) if revs is None else revs):
+    for k, (t, rev) in enumerate(pairs):
         q = queue_at(rev) if rev else None
         if not q:
             continue
         cons, skip = considered(q, t)
-        row = {"at": t.isoformat(), "rev": rev[:10]}
+        row = {"at": t.isoformat(), "rev": rev[:10], "asked": sorted(asked.get(k, ())), "ranks": {},
+               "held_by_children": sorted(g for g in TARGETS if "busy" in cons.get(g, ()))}
         for name, lift in RELAX.items():
-            ok = [g for g, rs in cons.items() if not (rs - lift) and g not in skip]
-            row[name] = ranked(q, ok)[:MAX_PARENTS]
+            full = ranked(q, [g for g, rs in cons.items() if not (rs - lift) and g not in skip])
+            row[name] = full[:MAX_PARENTS]
+            row["ranks"][name] = {g: full.index(g) + 1 for g in TARGETS if g in full}
         row["baseline_all"] = ranked(q, [g for g, rs in cons.items() if not rs and g not in skip])
         row["baseline_outside_first"] = ranked(q, row["baseline_all"], outside_first=True)
         per_slot.append(row)
     if qs:
         qs.close()
+    ask_rows = [r for r in per_slot if r["asked"]]
+    fidelity = {"slots_with_ask": len(ask_rows), "asks": sum(len(r["asked"]) for r in ask_rows),
+                "asks_in_baseline_top6": sum(len(set(r["asked"]) & set(r["baseline"])) for r in ask_rows),
+                "slots_exact": sum(set(r["asked"]) == set(r["baseline"]) for r in ask_rows),
+                "baseline_slots_without_ask": sum(bool(r["baseline"]) and not r["asked"] for r in per_slot)}
     part1 = {}
     for name in RELAX:
-        new, displaced = collections.Counter(), collections.Counter()
+        new, displaced, reach = collections.Counter(), collections.Counter(), collections.Counter()
         for r in per_slot:
-            new.update(set(r[name]) - set(r["baseline"]))
+            fresh = set(r[name]) - set(r["baseline"])
+            new.update(fresh)
             displaced.update(set(r["baseline"]) - set(r[name]))
+            if r["asked"]:
+                reach.update(g for g in fresh & set(TARGETS) if g not in r["held_by_children"])
+        ranks = {g: sorted(r["ranks"][name][g] for r in per_slot if g in r["ranks"][name]) for g in TARGETS}
         part1[name] = {"idle_slots": sum(not r[name] for r in per_slot), "picks": sum(len(r[name]) for r in per_slot),
-                       "distinct": len({g for r in per_slot for g in r[name]}), "newly_picked": dict(new),
-                       "displaced": dict(displaced), "targets_picked": sorted(set(TARGETS) & set(new))}
-    ev = R.events() if ev is None else ev
+                       "distinct": len({g for r in per_slot for g in r[name]}),
+                       "newly_picked_goal_slots": dict(new), "displaced_goal_slots": dict(displaced),
+                       "targets_picked": sorted(set(TARGETS) & set(new)),
+                       "targets_in_asked_slots_not_held_by_children": dict(reach),
+                       "target_rank": {g: {"slots": len(v), "best": v[0], "median": v[len(v) // 2]} for g, v in ranks.items() if v}}
     first = per_slot and _ts(per_slot[0]["at"]).timestamp()
     last = per_slot and _ts(per_slot[-1]["at"]).timestamp()
     observed = collections.defaultdict(list)
     for h, ts, p, y, made in ev:
         if per_slot and first <= ts <= last:
             observed[dt.datetime.fromtimestamp(ts, dt.timezone.utc).date().isoformat()].append(p)
-    part2 = {"observed": {"picks": sum(len(v) for v in observed.values()), "distinct": len({p for v in observed.values() for p in v}),
+    part2 = {"note": ("Selection only. Repeats exist because a replayed pick sets no 7-day mark, so distinct counts understate "
+                      "what a ceiling would reach; observed figures include real marks. Each day's ceiling is spent at the "
+                      "first UTC slots of that day."),
+             "observed": {"picks": sum(len(v) for v in observed.values()), "distinct": len({p for v in observed.values() for p in v}),
                           "outside_picks": sum(p in OUTSIDE for v in observed.values() for p in v),
                           "per_day": {d: len(v) for d, v in sorted(observed.items())}}}
     for order in ("current", "outside_first"):
@@ -173,17 +224,18 @@ def run(times=None, queue_at=None, ev=None, revs=None):
             per_goal = collections.Counter(g for d in days_picked.values() for g in d)
             part2[f"{order}_{n}"] = {"picks": len(picks), "distinct": len(per_goal), "outside_picks": sum(g in OUTSIDE for g in picks),
                                      "repeat_days": sum(c - 1 for c in per_goal.values()), "top": per_goal.most_common(5)}
-    return {"slots": len(per_slot), "part1": part1, "part2": part2,
+    return {"slots": len(per_slot), "fidelity": fidelity, "part1": part1, "part2": part2,
             "slot_rows": [{k: v for k, v in r.items() if k not in ("baseline_all", "baseline_outside_first")} for r in per_slot]}
 
 
 def rule(r):
     if r["slots"] < 1000:
         return {"verdict": "invalid", "why": f"only {r['slots']} readable slots (need 1000)"}
-    p = r["part1"]
-    reached = {k: p[k]["targets_picked"] for k in ("type_off", "busy_off", "both")}
-    say = ("; ".join(f"{k}: {' '.join(v) or 'none'} (new {len(p[k]['newly_picked'])}, displaced {len(p[k]['displaced'])})"
-                     for k, v in reached.items()) + f"; baseline idle slots {p['baseline']['idle_slots']} of {r['slots']}")
+    p, f = r["part1"], r["fidelity"]
+    reached = {k: p[k]["targets_in_asked_slots_not_held_by_children"] for k in ("type_off", "busy_off", "both")}
+    say = ("; ".join(f"{k}: {', '.join(f'{g} in {n} asked slots' for g, n in sorted(v.items())) or 'none'}"
+                     for k, v in reached.items())
+           + f"; replay matches {f['asks_in_baseline_top6']} of {f['asks']} observed asks in {f['slots_with_ask']} asked slots")
     if any(reached.values()):
-        return {"verdict": "holds", "why": f"a never-asked goal reaches a real slot: {say}"}
-    return {"verdict": "fails", "why": f"no never-asked goal reaches a real slot: {say}"}
+        return {"verdict": "holds", "why": f"a never-asked goal not held by open children reaches a slot that made a real ask: {say}"}
+    return {"verdict": "fails", "why": f"no never-asked goal free of open children reaches a slot that made a real ask: {say}"}
