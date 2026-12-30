@@ -1,0 +1,12 @@
+FAILED: prop-52698684703-1 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 108, in <module>
+    main()
+  File "/w/train.py", line 60, in main
+    A = H_tr_b.T @ H_tr_b + lam * np.eye(H + 1, np.float32)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/lib/_twodim_base_impl.py", line 237, in eye
+    m = zeros((N, M), dtype=dtype, order=order, device=device)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: 'type' object cannot be interpreted as an integer
+
