@@ -112167,7 +112167,7 @@
    "id": "K674",
    "title": "Score all candidates in one numpy pass per greedy step, keeping the reference's order and tie rule",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K654",
    "generated_at": "2026-12-30T15:15:02Z",
@@ -112408,6 +112408,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-30T21:23:26Z",
+     "worker": "drain-script-run52841598228",
+     "result": "closed by rule: failed sub-item of K654 (parent live); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The vectorised implementation has shape mismatches (e.g., NL & (y[:, None] == classes)) causing runtime errors, so it does not correctly implement the required behavior.",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -112420,7 +112428,7 @@
    "id": "K675",
    "title": "Update candidate gains incrementally so the full-size case finishes within 60 seconds",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K654",
    "generated_at": "2026-12-30T15:15:02Z",
@@ -112480,6 +112488,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-30T21:23:26Z",
+     "worker": "drain-script-run52841598228",
+     "result": "closed by rule: rejected at the generator gate; last: derived decision: declared successful-closure prerequisite failed",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -113799,7 +113815,7 @@
    "id": "R257",
    "title": "Can rule-based eligibility checks in task-splitting or goal-generation machinery reliably prevent out-of-scope or external goals from entering the request queue",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K682",
    "generated_at": "2026-12-30T20:34:27Z",
@@ -113839,6 +113855,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-30T21:23:26Z",
+     "worker": "drain-script-run52841598228",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.323; controls 0.985/0.003",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
