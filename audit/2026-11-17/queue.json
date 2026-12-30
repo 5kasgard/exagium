@@ -105072,7 +105072,7 @@
    "id": "K642",
    "title": "Paired runs in outside_compare.run(n): each run gives the outside record and the child's own run()-only self-report, with the experiment key",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-30T00:57:42Z",
@@ -105116,7 +105116,24 @@
     "code_change": 0.989
    },
    "work_types_key": "16b4f9c8ae3958fa",
-   "work_types_at": "2026-12-30T00:57:59Z"
+   "work_types_at": "2026-12-30T00:57:59Z",
+   "runs": [
+    {
+     "prerequisite_evidence": [
+      {
+       "item": "K641",
+       "ordinal": 4,
+       "sha256": "fa224f296ca8a088e23329c3d414bd75afbc388802cde3fbf95026f89f0ec15f"
+      }
+     ],
+     "at": "2026-12-30T04:20:15Z",
+     "worker": "generator-run52677684944",
+     "result": "decision model p=0.978; controls 0.998/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K643",
