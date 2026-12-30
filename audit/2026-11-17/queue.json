@@ -112327,7 +112327,7 @@
    "id": "K676",
    "title": "pick: paid OpenRouter is refused unless reserved (test that fails before the fix)",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "G4",
    "generated_at": "2026-12-30T16:03:35Z",
@@ -112531,6 +112531,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff only skips openrouter in the selection loop and never makes main exit 2 with no pick printed when a paid pool is unreserved, so the test's returncode==2 assertion depends on unshown existing behaviour; it also edits an existing test's input (test_spreads_across_pools) and the required fail-before-fix run is not evidenced."
+     ],
+     "at": "2026-12-30T16:23:55Z",
+     "worker": "tier-claude-haiku-5-5-run52790605814",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #1020 not merged: files a person merges, or not the item's own: router/pick.py, router/test_pick.py; model verdict: reject; model: The diff only skips openrouter in the selection loop and never makes main exit 2 with no pick printed when a paid pool is unreserved, so the test's returncode==2 assertion depends on unshown existing behaviour; it ",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
