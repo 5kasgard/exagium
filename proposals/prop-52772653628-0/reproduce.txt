@@ -1,0 +1,9 @@
+FAILED: prop-52772653628-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 116, in <module>
+    main()
+  File "/w/train.py", line 62, in main
+    patches = np.lib.stride_tricks.sliding_window_view(z_pad, K, axis=1).squeeze(-1)  # (B, 64, K)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: cannot select an axis to squeeze out which has size not equal to one
+

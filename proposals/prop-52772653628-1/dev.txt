@@ -1,0 +1,12 @@
+FAILED: prop-52772653628-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 143, in <module>
+    main()
+  File "/w/train.py", line 96, in main
+    logits, conv_out, max_pos = forward(Xb)
+                                ^^^^^^^^^^^
+  File "/w/train.py", line 69, in forward
+    conv_out[:, k, t] = Xb[:, t:t+F] @ W_conv[k] + b_conv[k]
+                        ~~~~~~~~~~~~~^~~~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 5 is different from 4)
+
