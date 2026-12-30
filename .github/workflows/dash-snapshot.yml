@@ -7,7 +7,7 @@ on:
   # rarely or never (2026-11-26); also by hand
   workflow_dispatch:
 permissions:
-  contents: write    # push dash.json to the fabric-data branch only
+  contents: write    # push dash.json and system.json to the fabric-data branch only
   pull-requests: read
   actions: read
 concurrency: {group: fabric-data, cancel-in-progress: false}
@@ -24,10 +24,19 @@ jobs:
         env: {GITHUB_TOKEN: "${{ github.token }}"}
         run: |
           git fetch -q --depth 1 origin pilot/lgn-20261115
-          git show FETCH_HEAD:audit/2026-11-17/queue.json > "$RUNNER_TEMP/queue.json"
+          QUEUE_SHA=$(git rev-parse FETCH_HEAD)   # pin now: the fetches below overwrite FETCH_HEAD (owner OK 2026-12-30)
+          git show "$QUEUE_SHA:audit/2026-11-17/queue.json" > "$RUNNER_TEMP/queue.json"
+          LEDGER_SHA=$(git fetch -q --depth 1 origin worker-runs && git rev-parse FETCH_HEAD || true)   # model-call ledger; missing is said in system.json
           mkdir -p "$RUNNER_TEMP/data"
           if git fetch -q --depth 1 origin fabric-data 2>/dev/null; then git --work-tree="$RUNNER_TEMP/data" checkout FETCH_HEAD -- . ; fi
           python3 -I fabric/dash/snapshot.py "$RUNNER_TEMP/queue.json" "$RUNNER_TEMP/data/dash.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          # system view (fabric/dash/system_view.py): queue + findings at QUEUE_SHA, rules at this checkout, calls at LEDGER_SHA;
+          # a build failure keeps the last good system.json marked "not current"; if the script cannot run at all, the stdlib-only
+          # fallback does the same (or removes a file with no view), so a stale view is never shown as current; dash.json publishes
+          python3 -I fabric/dash/system_view.py --repo . --commit "$QUEUE_SHA" --code-commit "$(git rev-parse HEAD)" \
+            ${LEDGER_SHA:+--ledger-commit "$LEDGER_SHA"} --out "$RUNNER_TEMP/data/system.json" | tee -a "$GITHUB_STEP_SUMMARY" \
+            || python3 -I fabric/dash/system_stale.py "$RUNNER_TEMP/data/system.json" "builder did not run (run $GITHUB_RUN_ID)" | tee -a "$GITHUB_STEP_SUMMARY" \
+            || rm -f "$RUNNER_TEMP/data/system.json"
       - name: publish to fabric-data
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
