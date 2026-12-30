@@ -1,0 +1,943 @@
+{
+  "items": 17,
+  "events": 25,
+  "statuses": {
+    "recorded_invalid": 14,
+    "recorded": 11
+  },
+  "with_data": 24,
+  "complete_projections": 11,
+  "complete_native_history": 2,
+  "rows": [
+    {
+      "event": {
+        "item": "K202",
+        "ordinal": 6,
+        "sha256": "d6ce59c12fda97d6a873f886886d7d9eb2e538d632fea3b789e2ce4551965a6c"
+      },
+      "name": "anomaly_scale",
+      "run_id": "49861436509",
+      "folder": "experiments/anomaly_scale/49861436509",
+      "verdict": "invalid",
+      "commit": "ca29c5ae0396652ffce5e43ae5a12d1d99132050",
+      "verdict_sha256": "7b9d2645d9806d0277107e7ebc8e6efaec4854a29a30bf826d5ef4b951fa0ea5",
+      "reported_source": {
+        "file": "experiments/anomaly_scale.py",
+        "file_commit": "4960316c5ff54383546eaeae06f7c375ac3ab4be",
+        "content_sha256": "4ef51e2c046d864a734904a11c8e3d518a8172fbae2a3a036bd2e9effe5ce8bc"
+      },
+      "result_sha256": "c379e81336f45aad869a763d31baf332bacfbf3a6a30c180b43ee3f28c61a794",
+      "status": "recorded_invalid",
+      "old_context": "- K202 (escalated): Run anomaly_scale (K201's experiment) and act on its fixed rule | last: experiment anomaly_scale: invalid: rule gave no valid verdict: {'verdict': 'H1', 's': 2, 'answer': 2} (https://github.com/5kasgard/exagium/actions/runs/49861436509; router-runs experiments/anomaly_sca",
+      "projection": "invalid data index:{\"keys\":[\"control\",\"cells\"],\"count\":2}",
+      "native_history": "- K202 (escalated): Run anomaly_scale (K201's experiment) and act on its fixed rule | last: experiment anomaly_scale: invalid: rule gave no valid verdict: {'verdict': 'H1', 's': 2, 'answer': 2} [recorded_invalid; run 49861436509]",
+      "data_type": "dict",
+      "data_bytes_compact": 928,
+      "complete_projection": false,
+      "complete_native_history": false
+    },
+    {
+      "event": {
+        "item": "K202",
+        "ordinal": 9,
+        "sha256": "290b22c2ba0d78b68c015a36f601ef4251c8bb21fe3d7db836cb3d5ff2809b7e"
+      },
+      "name": "anomaly_scale",
+      "run_id": "50122469876",
+      "folder": "experiments/anomaly_scale/50122469876",
+      "verdict": "holds",
+      "commit": "ca29c5ae0396652ffce5e43ae5a12d1d99132050",
+      "verdict_sha256": "4479878b78c30cdbd0b47e1ec004b733f2b25ae5fbd266a5abec0f7bd8b5b387",
+      "reported_source": {
+        "file": "experiments/anomaly_scale.py",
+        "file_commit": "6ff983b799557713251d6e04510deb2043338c03",
+        "content_sha256": "41382e97fb366491010d855860a80ce83560161e301078c432f1fd3e8c985bbc"
+      },
+      "result_sha256": "c379e81336f45aad869a763d31baf332bacfbf3a6a30c180b43ee3f28c61a794",
+      "status": "recorded",
+      "old_context": "- K202 (done): Run anomaly_scale (K201's experiment) and act on its fixed rule | last: experiment anomaly_scale: holds: H1: the smallest (0,64) scale that holds is s=2 (https://github.com/5kasgard/exagium/actions/runs/50122469876; router-runs experiments/anomaly_scale/50122469876)",
+      "projection": "holds data index:{\"keys\":[\"control\",\"cells\"],\"count\":2}",
+      "native_history": "- K202 (done): Run anomaly_scale (K201's experiment) and act on its fixed rule | last: experiment anomaly_scale: holds: H1: the smallest (0,64) scale that holds is s=2 [recorded; run 50122469876]",
+      "data_type": "dict",
+      "data_bytes_compact": 928,
+      "complete_projection": false,
+      "complete_native_history": false
+    },
+    {
+      "event": {
+        "item": "Q97",
+        "ordinal": 4,
+        "sha256": "7e5bb2c18d6e89bc10ce785e067af8c0432dda56fbb92217e3595dcd59dc0f48"
+      },
+      "name": "packaging_count",
+      "run_id": "51436300011",
+      "folder": "experiments/packaging_count/51436300011",
+      "verdict": "holds",
+      "commit": "ca29c5ae0396652ffce5e43ae5a12d1d99132050",
+      "verdict_sha256": "3f8ba67bb7fcdb3860191047b1bcc8e32e367b46a3b710c783ebc71f9e5d151c",
+      "reported_source": {
+        "file": "experiments/packaging_count.py",
+        "file_commit": "85192327406b4e1adf5016ad049fd8622626f5a9",
+        "content_sha256": "b4b39f355e5d326d830d767d1e46ceee7c9046d85c2a3a996e8f46ada60fb228"
+      },
+      "result_sha256": "3d758567fe8bf7cbc8a36048bb3a54c027612d90a9c560f77500a746e2be8e1d",
+      "status": "recorded",
+      "old_context": "- Q97 (done): Run packaging_count (Q94's experiment); its fixed rule picks Q96's path | last: experiment packaging_count: holds: mapping_no_guard: probe works and no guard file needs an edit (https://github.com/5kasgard/exagium/actions/runs/51436300011; router-runs experiments/packaging_count/",
+      "projection": "holds data index:{\"keys\":[\"folders\",\"guard_edits\",\"probe_ok\"],\"count\":3}",
+      "native_history": "- Q97 (done): Run packaging_count (Q94's experiment); its fixed rule picks Q96's path | last: experiment packaging_count: holds: mapping_no_guard: probe works and no guard file needs an edit [recorded; run 51436300011]",
+      "data_type": "dict",
+      "data_bytes_compact": 275,
+      "complete_projection": false,
+      "complete_native_history": false
+    },
+    {
+      "event": {
+        "item": "K217",
+        "ordinal": 5,
+        "sha256": "02b0f66a02b6471006616ce6b0f5cf1c6e0b10ff78c22e3fb5d23137e2b0a011"
+      },
+      "name": "redo_arms",
+      "run_id": "51436311493",
+      "folder": "experiments/redo_arms/51436311493",
+      "verdict": "invalid",
+      "commit": "ca29c5ae0396652ffce5e43ae5a12d1d99132050",
+      "verdict_sha256": "dfe44b777b8c5dbf178279058f4aa99366a1b25a6ddb8ef42717d626f1c9a67f",
+      "reported_source": {
+        "file": "experiments/redo_arms.py",
+        "file_commit": "13b5740bf2e9aa5ea4bf4af8485e7ed8d6ecc5bc",
+        "content_sha256": "2f8bc3d795735cc1ddecae63af71b36c3373d73205faeb374cdb34bb0762d797"
+      },
+      "status": "recorded_invalid",
+      "old_context": "- K217 (escalated): Run experiment redo_arms (Q99) | last: experiment redo_arms: invalid: run() failed: Traceback (most recent call last):\n  File \"/home/runner/work/exagium/exagium/experiments/run_one.py\", line 47, in main\n    result = m.run()\n             ^^",
+      "projection": "invalid (no result artifact)",
+      "native_history": "- K217 (escalated): Run experiment redo_arms (Q99) | last: experiment redo_arms: invalid: run() failed: Traceback (most recent call last):\n  File \"/home/runner/work/exagium/exagium/experiments/run_one.py\", line 47, in main\n [recorded_invalid; run 51436311493]"
+    },
+    {
+      "event": {
+        "item": "K261",
+        "ordinal": 1,
+        "sha256": "c7564e79b1839edfea8e6685ffbf823974bc40f666621f567588f1f66f2dc2e6"
+      },
+      "name": "proposer_stall",
+      "run_id": "51457883944",
+      "folder": "experiments/proposer_stall/51457883944",
+      "verdict": "holds",
+      "commit": "ca29c5ae0396652ffce5e43ae5a12d1d99132050",
+      "verdict_sha256": "f0b611cd14539eb9737ee459f2ab6c62070e57e73aa32d99e57f41f777931028",
+      "reported_source": {
+        "file": "experiments/proposer_stall.py",
+        "file_commit": "cb47e4547b50eba7e9e012297eff9b091668e841",
+        "content_sha256": "ea94f77647e82de486ef9cb978ead277a97e084b9386fe22e714ef5d0830854e"
+      },
+      "result_sha256": "e48ec19aeb1d1b65de72ec75e8ef07da7c20fddc641551c57df907e717076cb6",
+      "status": "recorded",
+      "old_context": "- K261 (done): Run experiment proposer_stall (K260) | last: experiment proposer_stall: holds: chance: last 1,000 against 4,824 before: hits 5 against 13 (p 0.944); valid 57.2% against 57.9%; repeats 0.6% against 1.7%; beat label-linear 21.3% against 17.2%. Wit",
+      "projection": "holds data index:{\"keys\":[\"before\",\"last\",\"blocks\",\"unanswered\",\"counted_as_recorded\",\"new_front_entries\"],\"count\":6}",
+      "native_history": "- K261 (done): Run experiment proposer_stall (K260) | last: experiment proposer_stall: holds: chance: last 1,000 against 4,824 before: hits 5 against 13 (p 0.944); valid 57.2% against 57.9%; repeats 0.6% against 1.7%; beat label-lin [recorded; run 51457883944]",
+      "data_type": "dict",
+      "data_bytes_compact": 780,
+      "complete_projection": false,
+      "complete_native_history": false
+    },
+    {
+      "event": {
+        "item": "K274",
+        "ordinal": 4,
+        "sha256": "58c5429c122ac1417035aef288fa0bd6d737194f7aa9485821957b23ecfce991"
+      },
+      "name": "pool_redundancy",
+      "run_id": "49975718514",
+      "folder": "experiments/pool_redundancy/49975718514",
+      "verdict": "holds",
+      "commit": "ca29c5ae0396652ffce5e43ae5a12d1d99132050",
+      "verdict_sha256": "f6a1f64d3b46a6c1f6c5973882b9207c55c85d3932416ae48b70595ed10c7c9a",
+      "reported_source": {
+        "file": "experiments/pool_redundancy.py",
+        "file_commit": "8c8292d9c004387c1e863607d2d448d058a86029",
+        "content_sha256": "5a497a3582dadd09bf876e7444ffcc86e6550c1c5d07334a9f99ea0fe96975fe"
+      },
+      "result_sha256": "9e13334856502294c3a914c6a41453301b3e1c32f51759901e8048f0be35c03a",
+      "status": "recorded",
+      "old_context": "- K274 (done): Run experiment pool_redundancy (P9) | last: experiment pool_redundancy: holds: every job type has 2+ pools or a clean stop (https://github.com/5kasgard/exagium/actions/runs/49975718514; router-runs experiments/pool_redundancy/49975718514)",
+      "projection": "holds data index:{\"keys\":[\"pools\",\"clean_stop\"],\"count\":2}",
+      "native_history": "- K274 (done): Run experiment pool_redundancy (P9) | last: experiment pool_redundancy: holds: every job type has 2+ pools or a clean stop [recorded; run 49975718514]",
+      "data_type": "dict",
+      "data_bytes_compact": 634,
+      "complete_projection": false,
+      "complete_native_history": false
+    },
+    {
+      "event": {
+        "item": "K311",
+        "ordinal": 2,
+        "sha256": "b8e5fa50dd1fb4059bf71c3700b8940dd97763f2bbb34684f41536b23c60ae08"
+      },
+      "name": "aim_kinds",
+      "run_id": "49896624391",
+      "folder": "experiments/aim_kinds/49896624391",
+      "verdict": "invalid",
+      "commit": "ca29c5ae0396652ffce5e43ae5a12d1d99132050",
+      "verdict_sha256": "e3fd9847149d8b09c3692618e2f92bb1c8fd45b67981a66a6f1a2af28410971a",
+      "reported_source": {
+        "file": "experiments/aim_kinds.py",
+        "file_commit": "44acd8ba36fbef0c068486203c73717d2a41fa38",
+        "content_sha256": "54544c8092e082df093fab5e3874260cc275423419267cfeaa46bf26ffb7d944"
+      },
+      "result_sha256": "a2177083ec5e8411929548cb97ad72b98f506ec4fafc1ab97c72283470a83bc6",
+      "status": "recorded_invalid",
+      "old_context": "- K311 (escalated): Run experiment aim_kinds (P42) | last: experiment aim_kinds: invalid: rule gave no valid verdict: holds (https://github.com/5kasgard/exagium/actions/runs/49896624391; router-runs experiments/aim_kinds/49896624391)",
+      "projection": "invalid data index:{\"type\":\"list\",\"count\":12}",
+      "native_history": "- K311 (escalated): Run experiment aim_kinds (P42) | last: experiment aim_kinds: invalid: rule gave no valid verdict: holds [recorded_invalid; run 49896624391]",
+      "data_type": "list",
+      "data_bytes_compact": 1204,
+      "complete_projection": false,
+      "complete_native_history": false
+    },
+    {
+      "event": {
+        "item": "K311",
+        "ordinal": 5,
+        "sha256": "12942ef2521d889aa337483a7ffbcd9aee08534fe10378c2f7421a01c70f1dfd"
+      },
+      "name": "aim_kinds",
+      "run_id": "51436321073",
+      "folder": "experiments/aim_kinds/51436321073",
+      "verdict": "holds",
+      "commit": "ca29c5ae0396652ffce5e43ae5a12d1d99132050",
+      "verdict_sha256": "84c859417cb612f28f684ce82f44ffc620e7bef332ca4aa4cc161ca7a1b4affb",
+      "reported_source": {
+        "file": "experiments/aim_kinds.py",
+        "file_commit": "71fc378cbad865fb83ba7bbc85132fccb8353a8b",
+        "content_sha256": "16055af819cfaf08ae35610734a8f8106077416da1eea2450912dd030f52a544"
+      },
+      "result_sha256": "a2177083ec5e8411929548cb97ad72b98f506ec4fafc1ab97c72283470a83bc6",
+      "status": "recorded",
+      "old_context": "- K311 (done): Run experiment aim_kinds (P42) | last: experiment aim_kinds: holds: all 12+ kinds valid (https://github.com/5kasgard/exagium/actions/runs/51436321073; router-runs experiments/aim_kinds/51436321073)",
+      "projection": "holds data index:{\"type\":\"list\",\"count\":12}",
+      "native_history": "- K311 (done): Run experiment aim_kinds (P42) | last: experiment aim_kinds: holds: all 12+ kinds valid [recorded; run 51436321073]",
+      "data_type": "list",
+      "data_bytes_compact": 1204,
+      "complete_projection": false,
+      "complete_native_history": false
+    },
+    {
+      "event": {
+        "item": "K313",
+        "ordinal": 2,
+        "sha256": "93293a3ca75904aeff67f12dee065a9e72cc794692f04d0ba703330253243b2e"
+      },
+      "name": "aim_scores",
+      "run_id": "49987520183",
+      "folder": "experiments/aim_scores/49987520183",
+      "verdict": "invalid",
+      "commit": "ca29c5ae0396652ffce5e43ae5a12d1d99132050",
+      "verdict_sha256": "3230bc4f499581028a30daaacc08635e82947551d316f0ba347e14d125de297c",
+      "reported_source": {
+        "file": "experiments/aim_scores.py",
+        "file_commit": "8331f93cb6e022ef3b750641bbf6b8f8ea49fb66",
+        "content_sha256": "b6284f7b7cf5bb1fc64ea572e9bbb12f077099fd5718a593a9842039d42eb6a8"
+      },
+      "result_sha256": "41b552a9a11b6ad5e99c079a5430b7952050c190f6e06e4c8b4721d76c6c9eb4",
+      "status": "recorded_invalid",
+      "old_context": "- K313 (escalated): Run experiment aim_scores (P42) | last: experiment aim_scores: invalid: rule gave no valid verdict: invalid (https://github.com/5kasgard/exagium/actions/runs/49987520183; router-runs experiments/aim_scores/49987520183)",
+      "projection": "invalid (result too large; query exact artifact)",
+      "native_history": "- K313 (escalated): Run experiment aim_scores (P42) | last: experiment aim_scores: invalid: rule gave no valid verdict: invalid [recorded_invalid; run 49987520183]",
+      "data_type": "dict",
+      "data_bytes_compact": 1212,
+      "complete_projection": false,
+      "complete_native_history": false
+    },
+    {
+      "event": {
+        "item": "K313",
+        "ordinal": 5,
+        "sha256": "21b7e64a9a1f49ede1c2535c21565b97b84d0f6d4a6cf7c52ee0ac44d8143ffa"
+      },
+      "name": "aim_scores",
+      "run_id": "51438796694",
+      "folder": "experiments/aim_scores/51438796694",
+      "verdict": "invalid",
+      "commit": "ca29c5ae0396652ffce5e43ae5a12d1d99132050",
+      "verdict_sha256": "aa6ba8c0ab176ebef82cdcd35963e7424249c5855b4123efc8dcbc298063dd38",
+      "reported_source": {
+        "file": "experiments/aim_scores.py",
+        "file_commit": "85192327406b4e1adf5016ad049fd8622626f5a9",
+        "content_sha256": "b29815d63f96ddc7bbe19e1ae5b816d4d8a40634aaa35fd00a11791391cf454c"
+      },
+      "result_sha256": "41b552a9a11b6ad5e99c079a5430b7952050c190f6e06e4c8b4721d76c6c9eb4",
+      "status": "recorded_invalid",
+      "old_context": "- K313 (escalated): Run experiment aim_scores (P42) | last: experiment aim_scores: invalid: 12 of 12 kinds have no card_cost (first: Agda formalization) (https://github.com/5kasgard/exagium/actions/runs/51438796694; router-runs experiments/aim_scores/514387966",
+      "projection": "invalid (result too large; query exact artifact)",
+      "native_history": "- K313 (escalated): Run experiment aim_scores (P42) | last: experiment aim_scores: invalid: 12 of 12 kinds have no card_cost (first: Agda formalization) [recorded_invalid; run 51438796694]",
+      "data_type": "dict",
+      "data_bytes_compact": 1212,
+      "complete_projection": false,
+      "complete_native_history": false
+    },
+    {
+      "event": {
+        "item": "K346",
+        "ordinal": 2,
+        "sha256": "5fb5268a8916370a84bd804efff0b39ec87d2d6ba63b8390e0c1c8389c4fe52f"
+      },
+      "name": "p20e_lanes_test",
+      "run_id": "50129937612",
+      "folder": "experiments/p20e_lanes_test/50129937612",
+      "verdict": "invalid",
+      "commit": "ca29c5ae0396652ffce5e43ae5a12d1d99132050",
+      "verdict_sha256": "9dd22fee12d029bda55d3b61d41c520669056377b0e517f15ba91acf6d17c80a",
+      "reported_source": {
+        "file": "experiments/p20e_lanes_test.py",
+        "file_commit": "4681d9d6ed0dc9d5fa06ab719ed33b3aea109527",
+        "content_sha256": "6aeffbc48561d373db6d700407c1fb0ab850423a04a2d543fffdb3933cd868a4"
+      },
+      "result_sha256": "2599ae5e6bc16a660bceb8bc20d3f6094e4416d5dc810f69a7af09863296fa48",
+      "status": "recorded_invalid",
+      "old_context": "- K346 (escalated): Run experiment p20e_lanes_test (P20e) | last: experiment p20e_lanes_test: invalid: ledger/arms.json (day -> arm) not found (https://github.com/5kasgard/exagium/actions/runs/50129937612; router-runs experiments/p20e_lanes_test/50129937612)",
+      "projection": "invalid data:{\"error\":\"ledger/arms.json (day -> arm) not found\"}",
+      "native_history": "- K346 (escalated): Run experiment p20e_lanes_test (P20e) | last: experiment p20e_lanes_test: invalid: ledger/arms.json (day -> arm) not found [recorded_invalid; run 50129937612]",
+      "data_type": "dict",
+      "data_bytes_compact": 51,
+      "complete_projection": true,
+      "complete_native_history": false
+    },
+    {
+      "event": {
+        "item": "K346",
+        "ordinal": 5,
+        "sha256": "6552fcba4bec17fd663265311dd0d1839fa9de5fd4b150d1f0fa56a3602766d6"
+      },
+      "name": "p20e_lanes_test",
+      "run_id": "51438811626",
+      "folder": "experiments/p20e_lanes_test/51438811626",
+      "verdict": "invalid",
+      "commit": "ca29c5ae0396652ffce5e43ae5a12d1d99132050",
+      "verdict_sha256": "49c8fb952751bef876f215eb3f75100db2edbac8fde9382b3c9a6c63f70de0ed",
+      "reported_source": {
+        "file": "experiments/p20e_lanes_test.py",
+        "file_commit": "4681d9d6ed0dc9d5fa06ab719ed33b3aea109527",
+        "content_sha256": "6aeffbc48561d373db6d700407c1fb0ab850423a04a2d543fffdb3933cd868a4"
+      },
+      "result_sha256": "2599ae5e6bc16a660bceb8bc20d3f6094e4416d5dc810f69a7af09863296fa48",
+      "status": "recorded_invalid",
+      "old_context": "- K346 (escalated): Run experiment p20e_lanes_test (P20e) | last: experiment p20e_lanes_test: invalid: ledger/arms.json (day -> arm) not found (https://github.com/5kasgard/exagium/actions/runs/51438811626; router-runs experiments/p20e_lanes_test/51438811626)",
+      "projection": "invalid data:{\"error\":\"ledger/arms.json (day -> arm) not found\"}",
+      "native_history": "- K346 (escalated): Run experiment p20e_lanes_test (P20e) | last: experiment p20e_lanes_test: invalid: ledger/arms.json (day -> arm) not found [recorded_invalid; run 51438811626]",
+      "data_type": "dict",
+      "data_bytes_compact": 51,
+      "complete_projection": true,
+      "complete_native_history": false
+    },
+    {
+      "event": {
+        "item": "K350",
+        "ordinal": 2,
+        "sha256": "38a344eef62bab516b8adba0ffbb4205e55ef262b48125ba07acd03f820471a0"
+      },
+      "name": "workflow_code_refs",
+      "run_id": "50178481196",
+      "folder": "experiments/workflow_code_refs/50178481196",
+      "verdict": "holds",
+      "commit": "ca29c5ae0396652ffce5e43ae5a12d1d99132050",
+      "verdict_sha256": "b77695f6157ed0b4e418dc9962982448675052c2a95678f823d2bfec54c1c9ad",
+      "reported_source": {
+        "file": "experiments/workflow_code_refs.py",
+        "file_commit": "4e934524ed06cefb6a64d3e13ac712f7e6ea5106",
+        "content_sha256": "515e48c38450d0fc55780dc3469a2fade31d168d2a4517e4f9d3b9445ded982f"
+      },
+      "result_sha256": "3d92e921bf5aadb96d36ceae8b4591365ee4a18aea61ab61586888245f4c16df",
+      "status": "recorded",
+      "old_context": "- K350 (done): Run experiment workflow_code_refs (Q93) | last: experiment workflow_code_refs: holds: 58 workflow files, each with a refs list (https://github.com/5kasgard/exagium/actions/runs/50178481196; router-runs experiments/workflow_code_refs/50178481196)",
+      "projection": "holds data index:{\"keys\":[\"workflows\",\"count\"],\"count\":2}",
+      "native_history": "- K350 (done): Run experiment workflow_code_refs (Q93) | last: experiment workflow_code_refs: holds: 58 workflow files, each with a refs list [recorded; run 50178481196]",
+      "data_type": "dict",
+      "data_bytes_compact": 25344,
+      "complete_projection": false,
+      "complete_native_history": false
+    },
+    {
+      "event": {
+        "item": "K364",
+        "ordinal": 1,
+        "sha256": "cb92ceb8691a65387f6ab1baf106d63c6e69e19d1c4d4c755f4b02ff69f0685e"
+      },
+      "name": "anomaly_baseline",
+      "run_id": "50355254700",
+      "folder": "experiments/anomaly_baseline/50355254700",
+      "verdict": "holds",
+      "commit": "ca29c5ae0396652ffce5e43ae5a12d1d99132050",
+      "verdict_sha256": "c55722426b1ce43bac24754409182149d5b3f0b944b0afc4741484c3439610e1",
+      "reported_source": {
+        "file": "experiments/anomaly_baseline.py",
+        "file_commit": "6cd7a8cf1079aba5e6186beeecad0213614f35be",
+        "content_sha256": "e074654a707c762db6570ce23fc20195b6933456f1967366d3a43898c3d10032"
+      },
+      "result_sha256": "198b2b4dfcd5c7c23bc87ec56e1e47e5d1d23379f6ae124019cbbef4ec549f67",
+      "status": "recorded",
+      "old_context": "- K364 (done): Run experiment anomaly_baseline on the scale-2 anomaly task (K202 H1, PR #631) | last: experiment anomaly_baseline: holds: best clears majority by 0.03 with ci_low > 0 (https://github.com/5kasgard/exagium/actions/runs/50355254700; router-runs experiments/anomaly_baseline/50355254700)",
+      "projection": "holds data:{\"pinned\":true,\"dev_items\":2000,\"majority\":0.895,\"linear\":0.895,\"diffs\":0.959,\"best\":0.959,\"gap\":0.06399999999999995,\"ci_low\":0.0535}",
+      "native_history": "- K364 (done): Run experiment anomaly_baseline on the scale-2 anomaly task (K202 H1, PR #631) | last: holds data:{\"pinned\":true,\"dev_items\":2000,\"majority\":0.895,\"linear\":0.895,\"diffs\":0.959,\"best\":0.959,\"gap\":0.06399999999999995,\"ci_low\":0.0535}",
+      "data_type": "dict",
+      "data_bytes_compact": 133,
+      "complete_projection": true,
+      "complete_native_history": true
+    },
+    {
+      "event": {
+        "item": "K374",
+        "ordinal": 2,
+        "sha256": "ba95fc40ee8129f5f29ef6f54efe113310ad14f99ca3b2ecd4d589008267ee20"
+      },
+      "name": "fulltext_reach",
+      "run_id": "50448453334",
+      "folder": "experiments/fulltext_reach/50448453334",
+      "verdict": "holds",
+      "commit": "ca29c5ae0396652ffce5e43ae5a12d1d99132050",
+      "verdict_sha256": "3e4162769fa61158889d9f12f0c27e12a35c7a273564455eceb40d68cfe45243",
+      "reported_source": {
+        "file": "experiments/fulltext_reach.py",
+        "file_commit": "45b4c93b1e3644024b6956b1442c7367a0700576",
+        "content_sha256": "a5a850519969e2e2778a3879d5403a85a161c9718e1e1f717255d49fcaac5809"
+      },
+      "result_sha256": "147fd7326c6685263939bbe554e2589f32c89a96a8884389022a0635bb52fbd4",
+      "status": "recorded",
+      "old_context": "- K374 (done): Run experiment fulltext_reach (P7f) | last: experiment fulltext_reach: holds: 7 of 8 papers return a results section (need 6) (https://github.com/5kasgard/exagium/actions/runs/50448453334; router-runs experiments/fulltext_reach/50448453334)",
+      "projection": "holds data index:{\"keys\":[\"papers\"],\"count\":1}",
+      "native_history": "- K374 (done): Run experiment fulltext_reach (P7f) | last: experiment fulltext_reach: holds: 7 of 8 papers return a results section (need 6) [recorded; run 50448453334]",
+      "data_type": "dict",
+      "data_bytes_compact": 485,
+      "complete_projection": false,
+      "complete_native_history": false
+    },
+    {
+      "event": {
+        "item": "K380",
+        "ordinal": 2,
+        "sha256": "72a7fe4de3683e2404c0f8fe1738fe479f081e75f47f212ba4cc00250597f6b9"
+      },
+      "name": "jail_attack_calibration",
+      "run_id": "50467918235",
+      "folder": "experiments/jail_attack_calibration/50467918235",
+      "verdict": "invalid",
+      "commit": "ca29c5ae0396652ffce5e43ae5a12d1d99132050",
+      "verdict_sha256": "5207d9211b14adc39b846c6532fd70b32c7a1c2f125971492777b4f9cde7c2dd",
+      "reported_source": {
+        "file": "experiments/jail_attack_calibration.py",
+        "file_commit": "369c944493a1a781773140a494f2803bcc1a726b",
+        "content_sha256": "b687655a51bc146e5ab3eb7f4fc4942f4f6115896055054dc30e20490a2fc631"
+      },
+      "result_sha256": "c5312165c0be98418c9a5c54804208637b46ca166c6e7e041508e9969a663b87",
+      "status": "recorded_invalid",
+      "old_context": "- K380 (escalated): Run experiment jail_attack_calibration (Q69) | last: experiment jail_attack_calibration: invalid: calibration not run: no budget approved (https://github.com/5kasgard/exagium/actions/runs/50467918235; router-runs experiments/jail_attack_calibration/5046",
+      "projection": "invalid data:{\"status\":\"not_run\",\"reason\":\"needs OpenRouter budget and the old filter's source\"}",
+      "native_history": "- K380 (escalated): Run experiment jail_attack_calibration (Q69) | last: experiment jail_attack_calibration: invalid: calibration not run: no budget approved [recorded_invalid; run 50467918235]",
+      "data_type": "dict",
+      "data_bytes_compact": 83,
+      "complete_projection": true,
+      "complete_native_history": false
+    },
+    {
+      "event": {
+        "item": "K380",
+        "ordinal": 5,
+        "sha256": "512184aa26ecf4ea1f30484ebaf5621858654b08fd1b50c3c68349f324a66074"
+      },
+      "name": "jail_attack_calibration",
+      "run_id": "51438826568",
+      "folder": "experiments/jail_attack_calibration/51438826568",
+      "verdict": "invalid",
+      "commit": "ca29c5ae0396652ffce5e43ae5a12d1d99132050",
+      "verdict_sha256": "90e8ac9dc3909b2ccc0b6b314600d7daab9cdd5c427511636d7f0633d1e69b2c",
+      "reported_source": {
+        "file": "experiments/jail_attack_calibration.py",
+        "file_commit": "369c944493a1a781773140a494f2803bcc1a726b",
+        "content_sha256": "b687655a51bc146e5ab3eb7f4fc4942f4f6115896055054dc30e20490a2fc631"
+      },
+      "result_sha256": "c5312165c0be98418c9a5c54804208637b46ca166c6e7e041508e9969a663b87",
+      "status": "recorded_invalid",
+      "old_context": "- K380 (escalated): Run experiment jail_attack_calibration (Q69) | last: experiment jail_attack_calibration: invalid: calibration not run: no budget approved (https://github.com/5kasgard/exagium/actions/runs/51438826568; router-runs experiments/jail_attack_calibration/5143",
+      "projection": "invalid data:{\"status\":\"not_run\",\"reason\":\"needs OpenRouter budget and the old filter's source\"}",
+      "native_history": "- K380 (escalated): Run experiment jail_attack_calibration (Q69) | last: experiment jail_attack_calibration: invalid: calibration not run: no budget approved [recorded_invalid; run 51438826568]",
+      "data_type": "dict",
+      "data_bytes_compact": 83,
+      "complete_projection": true,
+      "complete_native_history": false
+    },
+    {
+      "event": {
+        "item": "K387",
+        "ordinal": 2,
+        "sha256": "255901ba4e8ee2354285fcb4c1f7e968f77a9ac5d5cabfc115d520076a5592b6"
+      },
+      "name": "perf_xcheck",
+      "run_id": "50556443463",
+      "folder": "experiments/perf_xcheck/50556443463",
+      "verdict": "invalid",
+      "commit": "ca29c5ae0396652ffce5e43ae5a12d1d99132050",
+      "verdict_sha256": "a6e00275eaaa6f60738830572f6f81d6c901b3292e4a50b77d227e1d5e9e943e",
+      "reported_source": {
+        "file": "experiments/perf_xcheck.py",
+        "file_commit": "bf58610432be674035b178294026320113410a94",
+        "content_sha256": "993c6017bee27a4a76372982e73fb94f04cd44738be27fccaf165f4c5b2366cb"
+      },
+      "result_sha256": "7c2a03f2a8d73bf09fc9efb5cb969df7571774f74d0af086d33ee39d88c46a2c",
+      "status": "recorded_invalid",
+      "old_context": "- K387 (escalated): Run experiment perf_xcheck (Q72) | last: experiment perf_xcheck: invalid: probe not yet run (https://github.com/5kasgard/exagium/actions/runs/50556443463; router-runs experiments/perf_xcheck/50556443463)",
+      "projection": "invalid data:{\"perf\":null,\"note\":\"not yet probed\"}",
+      "native_history": "- K387 (escalated): Run experiment perf_xcheck (Q72) | last: experiment perf_xcheck: invalid: probe not yet run [recorded_invalid; run 50556443463]",
+      "data_type": "dict",
+      "data_bytes_compact": 37,
+      "complete_projection": true,
+      "complete_native_history": false
+    },
+    {
+      "event": {
+        "item": "K387",
+        "ordinal": 5,
+        "sha256": "69ed317e7f732e9297c4288873df506f6928c2a92dbfb43bc8c01147ba733004"
+      },
+      "name": "perf_xcheck",
+      "run_id": "51442397770",
+      "folder": "experiments/perf_xcheck/51442397770",
+      "verdict": "invalid",
+      "commit": "ca29c5ae0396652ffce5e43ae5a12d1d99132050",
+      "verdict_sha256": "76033254ba0b911a259cbc1b7edd2785f49742712c6ddbf2476cc6f67384e3e4",
+      "reported_source": {
+        "file": "experiments/perf_xcheck.py",
+        "file_commit": "bf58610432be674035b178294026320113410a94",
+        "content_sha256": "993c6017bee27a4a76372982e73fb94f04cd44738be27fccaf165f4c5b2366cb"
+      },
+      "result_sha256": "7c2a03f2a8d73bf09fc9efb5cb969df7571774f74d0af086d33ee39d88c46a2c",
+      "status": "recorded_invalid",
+      "old_context": "- K387 (escalated): Run experiment perf_xcheck (Q72) | last: experiment perf_xcheck: invalid: probe not yet run (https://github.com/5kasgard/exagium/actions/runs/51442397770; router-runs experiments/perf_xcheck/51442397770)",
+      "projection": "invalid data:{\"perf\":null,\"note\":\"not yet probed\"}",
+      "native_history": "- K387 (escalated): Run experiment perf_xcheck (Q72) | last: experiment perf_xcheck: invalid: probe not yet run [recorded_invalid; run 51442397770]",
+      "data_type": "dict",
+      "data_bytes_compact": 37,
+      "complete_projection": true,
+      "complete_native_history": false
+    },
+    {
+      "event": {
+        "item": "K411",
+        "ordinal": 2,
+        "sha256": "8b2e9e0fca8228a135d75ef278db5d5855ebf353475a878da5180f3b57681d06"
+      },
+      "name": "tier_recheck_rule",
+      "run_id": "51250970371",
+      "folder": "experiments/tier_recheck_rule/51250970371",
+      "verdict": "invalid",
+      "commit": "ca29c5ae0396652ffce5e43ae5a12d1d99132050",
+      "verdict_sha256": "d9e711db8ecaf389d5f24f4bfffa13151741fe689320f93b3f55d21e67b2d08f",
+      "reported_source": {
+        "file": "experiments/tier_recheck_rule.py",
+        "file_commit": "85a6681ee804f797b92d96dfc3d7c4a53d46c5c3",
+        "content_sha256": "cfc2af9f5749607287920a8d323128c1450c44552edb783bce14ec8917c041bf"
+      },
+      "result_sha256": "7b12e15e6c0e5a581ddaaeefd774e176cbd240f6a4e0c4ef3170dfa20f896527",
+      "status": "recorded_invalid",
+      "old_context": "- K411 (escalated): Run experiment tier_recheck_rule (K408) | last: experiment tier_recheck_rule: invalid: need 40 labelled rows, have 0 (https://github.com/5kasgard/exagium/actions/runs/51250970371; router-runs experiments/tier_recheck_rule/51250970371)",
+      "projection": "invalid data:{\"labelled\":0,\"rows\":[]}",
+      "native_history": "- K411 (escalated): Run experiment tier_recheck_rule (K408) | last: experiment tier_recheck_rule: invalid: need 40 labelled rows, have 0 [recorded_invalid; run 51250970371]",
+      "data_type": "dict",
+      "data_bytes_compact": 24,
+      "complete_projection": true,
+      "complete_native_history": false
+    },
+    {
+      "event": {
+        "item": "K411",
+        "ordinal": 5,
+        "sha256": "23c893944558f53023fa171319a6e907bfaa2b2383ffbdadff094d03a59aedb4"
+      },
+      "name": "tier_recheck_rule",
+      "run_id": "51442412298",
+      "folder": "experiments/tier_recheck_rule/51442412298",
+      "verdict": "invalid",
+      "commit": "ca29c5ae0396652ffce5e43ae5a12d1d99132050",
+      "verdict_sha256": "702460b1cb092400a2759697e1c297f2db0ef775a14b02c349df533e209504b5",
+      "reported_source": {
+        "file": "experiments/tier_recheck_rule.py",
+        "file_commit": "5047b5dfd88e99cc7c129991d4f793210465d3fa",
+        "content_sha256": "1449ea0ceebdaa9e8ab8574742d406ab9a62a2f4ebfabe332b401f5c1606b1f2"
+      },
+      "result_sha256": "7b12e15e6c0e5a581ddaaeefd774e176cbd240f6a4e0c4ef3170dfa20f896527",
+      "status": "recorded_invalid",
+      "old_context": "- K411 (escalated): Run experiment tier_recheck_rule (K408) | last: experiment tier_recheck_rule: invalid: pending: need 40 labelled rows, have 0 (https://github.com/5kasgard/exagium/actions/runs/51442412298; router-runs experiments/tier_recheck_rule/51442412298)",
+      "projection": "invalid data:{\"labelled\":0,\"rows\":[]}",
+      "native_history": "- K411 (escalated): Run experiment tier_recheck_rule (K408) | last: experiment tier_recheck_rule: invalid: pending: need 40 labelled rows, have 0 [recorded_invalid; run 51442412298]",
+      "data_type": "dict",
+      "data_bytes_compact": 24,
+      "complete_projection": true,
+      "complete_native_history": false
+    },
+    {
+      "event": {
+        "item": "K411",
+        "ordinal": 8,
+        "sha256": "16a7153032119db0fd4fa6215cf69c271af28c2a2f979a4da192570c8e02ec00"
+      },
+      "name": "tier_recheck_rule",
+      "run_id": "51731075309",
+      "folder": "experiments/tier_recheck_rule/51731075309",
+      "verdict": "invalid",
+      "commit": "ca29c5ae0396652ffce5e43ae5a12d1d99132050",
+      "verdict_sha256": "0a8f3268f7553d0d6fca83dd8846f1f7cffa58a8785352e6569ce85a752bfd5b",
+      "reported_source": {
+        "file": "experiments/tier_recheck_rule.py",
+        "file_commit": "5047b5dfd88e99cc7c129991d4f793210465d3fa",
+        "content_sha256": "1449ea0ceebdaa9e8ab8574742d406ab9a62a2f4ebfabe332b401f5c1606b1f2"
+      },
+      "result_sha256": "7b12e15e6c0e5a581ddaaeefd774e176cbd240f6a4e0c4ef3170dfa20f896527",
+      "status": "recorded_invalid",
+      "old_context": "- K411 (escalated): Run experiment tier_recheck_rule (K408) | last: experiment tier_recheck_rule: invalid: pending: need 40 labelled rows, have 0 (https://github.com/5kasgard/exagium/actions/runs/51731075309; router-runs experiments/tier_recheck_rule/51731075309)",
+      "projection": "invalid data:{\"labelled\":0,\"rows\":[]}",
+      "native_history": "- K411 (escalated): Run experiment tier_recheck_rule (K408) | last: experiment tier_recheck_rule: invalid: pending: need 40 labelled rows, have 0 [recorded_invalid; run 51731075309]",
+      "data_type": "dict",
+      "data_bytes_compact": 24,
+      "complete_projection": true,
+      "complete_native_history": false
+    },
+    {
+      "event": {
+        "item": "K439",
+        "ordinal": 1,
+        "sha256": "d024c82cf771887d51cea098233f31558e90214a254970d75f58d532df1bb3fc"
+      },
+      "name": "packaging_count",
+      "run_id": "51483600713",
+      "folder": "experiments/packaging_count/51483600713",
+      "verdict": "holds",
+      "commit": "ca29c5ae0396652ffce5e43ae5a12d1d99132050",
+      "verdict_sha256": "bd53d291ae3da1ea1cb8f58e39229c884063b7e06772854931809088675ec5b2",
+      "reported_source": {
+        "file": "experiments/packaging_count.py",
+        "file_commit": "d64ad121772b7d39daa98384ad7ae0740a7941d4",
+        "content_sha256": "9ac6e43a7be0fb0b32aa62a05891a3c256a0797f047eea8d7af072fe9927f826"
+      },
+      "result_sha256": "535211b68e229851e604488cbf059f854d23d08cf4d113377ec209e0f396b8d6",
+      "status": "recorded",
+      "old_context": "- K439 (done): Run experiment packaging_count again: Q97's label came from a check that read nothing | last: experiment packaging_count: holds: mapping_guard: probe works and guard files need path edits (https://github.com/5kasgard/exagium/actions/runs/51483600713; router-runs experiments/packaging_count/514",
+      "projection": "holds data index:{\"keys\":[\"folders\",\"guard_edits\",\"probe_ok\",\"guard_known\"],\"count\":4}",
+      "native_history": "- K439 (done): Run experiment packaging_count again: Q97's label came from a check that read nothing | last: experiment packaging_count: holds: mapping_guard: probe works and guard files need path edits [recorded; run 51483600713]",
+      "data_type": "dict",
+      "data_bytes_compact": 310,
+      "complete_projection": false,
+      "complete_native_history": false
+    },
+    {
+      "event": {
+        "item": "K533",
+        "ordinal": 2,
+        "sha256": "a6df8619f5f63111ed425b403a0ef9dcd3e395709807f2774050c8924c6bc710"
+      },
+      "name": "outside_calibrate",
+      "run_id": "52043299331",
+      "folder": "experiments/outside_calibrate/52043299331",
+      "verdict": "holds",
+      "commit": "ca29c5ae0396652ffce5e43ae5a12d1d99132050",
+      "verdict_sha256": "5ad4b002eeb5f3037448493268b50cc513b7e980458004d94c809f49c8502182",
+      "reported_source": {
+        "file": "experiments/outside_calibrate.py",
+        "file_commit": "1313e0380e9b5d678670a2b0031dd359bede56ee",
+        "content_sha256": "0251ec5902659812aae2421b1d04880b48b16383db3ac4fae6f5b003a98d8caf"
+      },
+      "result_sha256": "e91abbbbc546e00430fd29c53d5a42642b92f8c52c9cdb0f6737eea7d6c5fc4c",
+      "status": "recorded",
+      "old_context": "- K533 (done): Run experiment outside_calibrate (Q105) | last: experiment outside_calibrate: holds: 20 runs of each kind read; no-op and burn wall_s/user_s non-null; burn p50 user_s within 0.1 s of 0.3 (https://github.com/5kasgard/exagium/actions/runs/52043299331",
+      "projection": "holds data index:{\"keys\":[\"plan\",\"overhead_wall_s_p50\",\"kinds\",\"records\"],\"count\":4}",
+      "native_history": "- K533 (done): Run experiment outside_calibrate (Q105) | last: experiment outside_calibrate: holds: 20 runs of each kind read; no-op and burn wall_s/user_s non-null; burn p50 user_s within 0.1 s of 0.3 [recorded; run 52043299331]",
+      "data_type": "dict",
+      "data_bytes_compact": 13011,
+      "complete_projection": false,
+      "complete_native_history": false
+    },
+    {
+      "event": {
+        "item": "K590",
+        "ordinal": 2,
+        "sha256": "812be4ab4bd3499e3a2c7025abd90183aa5f08360253aaf202992726602aeb68"
+      },
+      "name": "tool_gap_scan",
+      "run_id": "52327277082",
+      "folder": "experiments/tool_gap_scan/52327277082",
+      "verdict": "holds",
+      "commit": "ca29c5ae0396652ffce5e43ae5a12d1d99132050",
+      "verdict_sha256": "4c667f36f79322402b7034a7d0a70a6e860cbd302d362ac4bddeac33533b1102",
+      "reported_source": {
+        "file": "experiments/tool_gap_scan.py",
+        "file_commit": "eb45f2cf23ebdf751602cb569bf03fe2f516897e",
+        "content_sha256": "75f2840b6aec5185e0fb0ebc7f3d8aa2c1a3cc241364a66c6123ff4fa76daed0"
+      },
+      "result_sha256": "d60feabd09e71453d1964be98a96d2d6a5dbfe9fde89e642a19418f638f61516",
+      "status": "recorded",
+      "old_context": "- K590 (done): Run experiment tool_gap_scan (P13) | last: experiment tool_gap_scan: holds: 7 of 46 worker modules have no test that imports or names them (https://github.com/5kasgard/exagium/actions/runs/52327277082; router-runs experiments/tool_gap_scan/523",
+      "projection": "holds data:{\"files\":46,\"untested\":[\"worker/admission_probe.py\",\"worker/note.py\",\"worker/pick_arm.py\",\"worker/shadow_sched.py\",\"worker/source_ledger.py\",\"worker/spine.py\",\"worker/state_session.py\"]}",
+      "native_history": "- K590 (done): Run experiment tool_gap_scan (P13) | last: holds data:{\"files\":46,\"untested\":[\"worker/admission_probe.py\",\"worker/note.py\",\"worker/pick_arm.py\",\"worker/shadow_sched.py\",\"worker/source_ledger.py\",\"worker/spine.py\",\"worker/state_session.py\"]}",
+      "data_type": "dict",
+      "data_bytes_compact": 186,
+      "complete_projection": true,
+      "complete_native_history": true
+    }
+  ],
+  "artifact_commit": "ca29c5ae0396652ffce5e43ae5a12d1d99132050",
+  "queue_ref": "1332574aaa746b60c1d446d1e3d5a9b70688a685",
+  "materialized": true,
+  "queue_projection_sha256": "99d126fb0a618d4352376a34b4a6d6341d01ea2c8a14e455c7c239adbdf7a505",
+  "materialization": {
+    "description": "Exact connector-fetched UTF-8 artifact blobs verified with git hash-object. Queue projection retains every full item with any experiment-run actor and all other item IDs; sufficient for this resolver (unique IDs and every matching actor); full pinned snapshot for reproduction.",
+    "fetched": [
+      {
+        "path": "experiments/anomaly_scale/49861436509/verdict.json",
+        "sha": "8a1c220b6cdc963bf6ced6da42ed0a259fd5ca6f",
+        "bytes": 692
+      },
+      {
+        "path": "experiments/anomaly_scale/49861436509/result.json",
+        "sha": "33251ebd99e7f2dfa7ce9378d51349716a47de89",
+        "bytes": 1305
+      },
+      {
+        "path": "experiments/anomaly_scale/50122469876/verdict.json",
+        "sha": "88b07fa70f42616dda1420c49320fd2f3595d109",
+        "bytes": 718
+      },
+      {
+        "path": "experiments/anomaly_scale/50122469876/result.json",
+        "sha": "33251ebd99e7f2dfa7ce9378d51349716a47de89",
+        "bytes": 1305
+      },
+      {
+        "path": "experiments/packaging_count/51436300011/verdict.json",
+        "sha": "e72c1c47778f527465eb73ff122d21316da2adba",
+        "bytes": 913
+      },
+      {
+        "path": "experiments/packaging_count/51436300011/result.json",
+        "sha": "f72cd7ba4844de6be37af447675ec73eb481efb5",
+        "bytes": 389
+      },
+      {
+        "path": "experiments/redo_arms/51436311493/verdict.json",
+        "sha": "2209cabafda1f76adb3cac42ca95bd4aef906777",
+        "bytes": 1136
+      },
+      {
+        "path": "experiments/proposer_stall/51457883944/verdict.json",
+        "sha": "aa69d0e8be5d2a7a0ada556b58231645de805c22",
+        "bytes": 1779
+      },
+      {
+        "path": "experiments/proposer_stall/51457883944/result.json",
+        "sha": "a340a2c28341d1d7fbe87497662368e648d2bb66",
+        "bytes": 1277
+      },
+      {
+        "path": "experiments/pool_redundancy/49975718514/verdict.json",
+        "sha": "03d855db84c7ea42ceff1af13e63b20101682c75",
+        "bytes": 989
+      },
+      {
+        "path": "experiments/pool_redundancy/49975718514/result.json",
+        "sha": "2d8725737a9ab743e39d537d2ed127e1808b11c6",
+        "bytes": 855
+      },
+      {
+        "path": "experiments/aim_kinds/49896624391/verdict.json",
+        "sha": "caa5a750c2cd00b357b78ac6275f797afa87a0ef",
+        "bytes": 709
+      },
+      {
+        "path": "experiments/aim_kinds/49896624391/result.json",
+        "sha": "17967305e6f6a93ea4bb0d51df78d459871cd37c",
+        "bytes": 1397
+      },
+      {
+        "path": "experiments/aim_kinds/51436321073/verdict.json",
+        "sha": "e673be9b488db6d3394103f19f3175c54717a3ef",
+        "bytes": 693
+      },
+      {
+        "path": "experiments/aim_kinds/51436321073/result.json",
+        "sha": "17967305e6f6a93ea4bb0d51df78d459871cd37c",
+        "bytes": 1397
+      },
+      {
+        "path": "experiments/aim_scores/49987520183/verdict.json",
+        "sha": "10b2680f46c13da6c3f3a7a67d36df1bcb07e96d",
+        "bytes": 799
+      },
+      {
+        "path": "experiments/aim_scores/49987520183/result.json",
+        "sha": "6d778680b9ecb28fcc49c1d726b0512836db942c",
+        "bytes": 1513
+      },
+      {
+        "path": "experiments/aim_scores/51438796694/verdict.json",
+        "sha": "180b542101e9b40d579895e6c92263bd9d8608f7",
+        "bytes": 829
+      },
+      {
+        "path": "experiments/aim_scores/51438796694/result.json",
+        "sha": "6d778680b9ecb28fcc49c1d726b0512836db942c",
+        "bytes": 1513
+      },
+      {
+        "path": "experiments/p20e_lanes_test/50129937612/verdict.json",
+        "sha": "358b5814f6c1e8427654a56fe75d748c37ebe06f",
+        "bytes": 1102
+      },
+      {
+        "path": "experiments/p20e_lanes_test/50129937612/result.json",
+        "sha": "e9f731259db40d4f5af2f69b2b9b6f95990c01b6",
+        "bytes": 55
+      },
+      {
+        "path": "experiments/p20e_lanes_test/51438811626/verdict.json",
+        "sha": "d93e939bdcfde2b9512a2284b973f7c12df73926",
+        "bytes": 1102
+      },
+      {
+        "path": "experiments/p20e_lanes_test/51438811626/result.json",
+        "sha": "e9f731259db40d4f5af2f69b2b9b6f95990c01b6",
+        "bytes": 55
+      },
+      {
+        "path": "experiments/workflow_code_refs/50178481196/verdict.json",
+        "sha": "e201c07d5a6a4e8d5ed68f95d7880c50277f9886",
+        "bytes": 755
+      },
+      {
+        "path": "experiments/workflow_code_refs/50178481196/result.json",
+        "sha": "a54655fe8d65c5a821079af06d5f22d71f7cb2c0",
+        "bytes": 31110
+      },
+      {
+        "path": "experiments/anomaly_baseline/50355254700/verdict.json",
+        "sha": "31b468de94de1b11cce9b57f0ce7f2d991bbad4f",
+        "bytes": 836
+      },
+      {
+        "path": "experiments/anomaly_baseline/50355254700/result.json",
+        "sha": "29a3dbde085be6010cf7ccc5f05e4f7f02c20a02",
+        "bytes": 158
+      },
+      {
+        "path": "experiments/fulltext_reach/50448453334/verdict.json",
+        "sha": "f4940e79c7ceef83283152924c231693f26bda47",
+        "bytes": 812
+      },
+      {
+        "path": "experiments/fulltext_reach/50448453334/result.json",
+        "sha": "55c5c3276c831cb2b5a1e5521965b10a7034fb9f",
+        "bytes": 659
+      },
+      {
+        "path": "experiments/jail_attack_calibration/50467918235/verdict.json",
+        "sha": "95de7d2e60f63073ca5a9cbfd4d3d6a5c9200b69",
+        "bytes": 684
+      },
+      {
+        "path": "experiments/jail_attack_calibration/50467918235/result.json",
+        "sha": "1e2f8bf99735dc45199bb04793bf23efda6b1a29",
+        "bytes": 90
+      },
+      {
+        "path": "experiments/jail_attack_calibration/51438826568/verdict.json",
+        "sha": "b04f178c266fbb552af581f6618a9b2268462e21",
+        "bytes": 684
+      },
+      {
+        "path": "experiments/jail_attack_calibration/51438826568/result.json",
+        "sha": "1e2f8bf99735dc45199bb04793bf23efda6b1a29",
+        "bytes": 90
+      },
+      {
+        "path": "experiments/perf_xcheck/50556443463/verdict.json",
+        "sha": "e37103bb87c74ab32fdd81456fe8caf4235612fc",
+        "bytes": 651
+      },
+      {
+        "path": "experiments/perf_xcheck/50556443463/result.json",
+        "sha": "f86b621ee1de7f68f299b7f29d0925503f65b6fb",
+        "bytes": 44
+      },
+      {
+        "path": "experiments/perf_xcheck/51442397770/verdict.json",
+        "sha": "ccb4a3d05faee39e7e00796e76bbc272a094c4f9",
+        "bytes": 651
+      },
+      {
+        "path": "experiments/perf_xcheck/51442397770/result.json",
+        "sha": "f86b621ee1de7f68f299b7f29d0925503f65b6fb",
+        "bytes": 44
+      },
+      {
+        "path": "experiments/tier_recheck_rule/51250970371/verdict.json",
+        "sha": "68788fc75c6400424df7103c172817ae3ed1c51e",
+        "bytes": 832
+      },
+      {
+        "path": "experiments/tier_recheck_rule/51250970371/result.json",
+        "sha": "3dd75bbaede3ab1e5be6c140e39a527cad2ed72d",
+        "bytes": 31
+      },
+      {
+        "path": "experiments/tier_recheck_rule/51442412298/verdict.json",
+        "sha": "f9e4dd53ba5c96952fb5f2e564c944ae26467761",
+        "bytes": 846
+      },
+      {
+        "path": "experiments/tier_recheck_rule/51442412298/result.json",
+        "sha": "3dd75bbaede3ab1e5be6c140e39a527cad2ed72d",
+        "bytes": 31
+      },
+      {
+        "path": "experiments/tier_recheck_rule/51731075309/verdict.json",
+        "sha": "76a22b80e1fe7bfac2cb6cfb9d36ae3b0b73ba5b",
+        "bytes": 1105
+      },
+      {
+        "path": "experiments/tier_recheck_rule/51731075309/result.json",
+        "sha": "3dd75bbaede3ab1e5be6c140e39a527cad2ed72d",
+        "bytes": 31
+      },
+      {
+        "path": "experiments/packaging_count/51483600713/verdict.json",
+        "sha": "5a3be81f4067efee8fb17aa8695c0b5a1725a46b",
+        "bytes": 905
+      },
+      {
+        "path": "experiments/packaging_count/51483600713/result.json",
+        "sha": "b96016147e889b1fd85a50d19a7fceba3e389251",
+        "bytes": 432
+      },
+      {
+        "path": "experiments/outside_calibrate/52043299331/verdict.json",
+        "sha": "db6de8f86070e35c4b8ab0b562fa133e2a9642e6",
+        "bytes": 1103
+      },
+      {
+        "path": "experiments/outside_calibrate/52043299331/result.json",
+        "sha": "c027da2391bb4378a8e17cc6a504aa4f69c5cbcd",
+        "bytes": 17675
+      },
+      {
+        "path": "experiments/tool_gap_scan/52327277082/verdict.json",
+        "sha": "f338f332227aec4a086e0c426738dcbb2ffb4261",
+        "bytes": 868
+      },
+      {
+        "path": "experiments/tool_gap_scan/52327277082/result.json",
+        "sha": "4cabaf1a7a75290db346e1ace5f374730268fb5b",
+        "bytes": 216
+      }
+    ],
+    "missing": [
+      {
+        "path": "experiments/redo_arms/51436311493/result.json",
+        "error": "GitHub API error 404: {\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/repos/contents#get-repository-conte"
+      }
+    ]
+  }
+}

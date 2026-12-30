@@ -19,6 +19,145 @@ from worker import provenance  # noqa: E402
 
 
 class TestProvenance(unittest.TestCase):
+    def test_process_formulation_changes_procedure_when_catalogue_changes(self):
+        from worker import process_formulation as pf, repo_index as ri
+        sources = {"worker/a.py": b"pass", "worker/b.py": b"pass",
+                   "worker/test_a.py": b"from worker import a"}
+        claims = b'{"untested":["worker/a.py","worker/b.py"]}'
+        expected = {"kind": "contradictions", "paths": {"worker/a.py": ["worker/test_a.py"]}}
+        verify = lambda raw: json.loads(raw) == expected
+        rank = lambda recipe: len(recipe["steps"])
+        limits = dict(max_bytes=50000, max_states=40, max_events=40)
+        roots = ri.reference_process_inputs(claims, sources)
+        bulk = ri.reference_process_operators()
+        spec = [{"operator": op.name, "revision": op.revision}
+                for op in bulk if op.name != "bulk-read"]
+        incremental = pf.select_operators(bulk, json.loads(json.dumps(spec)))
+        with self.assertRaisesRegex(ValueError, "unavailable or changed"):
+            pf.select_operators(bulk, [{"operator": "unknown", "revision": "v1"}])
+        results = []
+        for ops in (bulk, incremental):
+            search = ri.formulate_reference_process(
+                claims, sources, verify, rank, operators=ops, max_probes=5000, **limits)
+            self.assertEqual(search["status"], "saturated")
+            recipe = search["recipes"][0]
+            self.assertEqual(json.loads(pf.replay(recipe, roots, ops, verify, **limits)), expected)
+            results.append(recipe)
+        self.assertEqual(len(results[0]["steps"]), 4)
+        self.assertEqual(len(results[1]["steps"]), 6)
+        with self.assertRaisesRegex(ValueError, "unavailable or changed"):
+            pf.replay(results[0], roots, incremental, verify, **limits)
+        from dataclasses import replace
+        changed = [replace(op, revision="different") for op in bulk]
+        with self.assertRaisesRegex(ValueError, "unavailable or changed"):
+            pf.replay(results[0], roots, changed, verify, **limits)
+        changed_roots = ri.reference_process_inputs(claims, dict(sources, **{"worker/test_a.py": b"pass"}))
+        with self.assertRaisesRegex(ValueError, "input scope"):
+            pf.replay(results[0], changed_roots, bulk, verify, **limits)
+        with self.assertRaisesRegex(ValueError, "independent verification"):
+            pf.replay(results[0], changed_roots, bulk, verify, exact=False, **limits)
+        empty = pf.formulate(roots, bulk, verify, rank, max_probes=0, **limits)
+        self.assertEqual((empty["status"], empty["recipes"]), ("probe_budget", []))
+        tiny = pf.formulate(roots, bulk, verify, rank, max_probes=100,
+                            max_bytes=sum(map(len, roots)), max_states=40, max_events=40)
+        self.assertEqual((tiny["status"], tiny["recipes"]), ("retention_budget", []))
+
+    def test_process_formulation_ordered_multi_input_and_new_scope(self):
+        from worker import process_formulation as pf
+        ops = [pf.Operator("join", "v1", 2, lambda d: d[0] != d[1], lambda d: b"".join(d))]
+        limits = dict(max_bytes=20, max_states=10, max_events=10)
+        verify = lambda raw: raw == b"ba"
+        search = pf.formulate((b"a", b"b"), ops, verify, lambda r: len(r["steps"]),
+                              max_probes=10, **limits)
+        recipe = search["recipes"][0]
+        self.assertEqual(recipe["steps"][0]["inputs"], [1, 0])
+        self.assertEqual(pf.replay(recipe, (b"c", b"d"), ops, lambda x: x == b"dc",
+                                   exact=False, **limits), b"dc")
+        tampered = json.loads(json.dumps(recipe))
+        tampered["steps"][0]["inputs"] = [-1, 0]
+        with self.assertRaisesRegex(ValueError, "invalid recipe input"):
+            pf.replay(tampered, (b"a", b"b"), ops, verify, **limits)
+
+    def test_process_formulation_rejects_oversized_candidate_not_feasible_sibling(self):
+        from worker import process_formulation as pf
+        def applicable(data):
+            return data == (b"a",)
+        ops = [pf.Operator("grow", "v1", 1, applicable, lambda d: b"x" * 1024),
+               pf.Operator("direct", "v1", 1, applicable, lambda d: b"z")]
+        for catalogue in (ops, list(reversed(ops))):
+            result = pf.formulate((b"a",), catalogue, lambda x: x == b"z",
+                                  lambda recipe: len(recipe["steps"]),
+                                  max_bytes=3, max_states=5, max_events=5, max_probes=10)
+            self.assertEqual(result["status"], "retention_budget")
+            self.assertEqual(result["retention_rejections"], 1)
+            self.assertEqual(result["recipes"][0]["steps"][0]["operator"], "direct")
+
+    def test_investigation_purpose_from_data_reuse_and_non_json_output(self):
+        from worker import investigation as I, process_formulation as P
+        from dataclasses import replace
+        # Another interpretation of a byte-oriented observation, with no AST or
+        # lexical vocabulary and no caller-supplied goal answer.
+        def propose(observation, context):
+            return [{"purpose": observation["relation"], "scope": P.digest(context)}] if observation.get("relation") == "reverse" else []
+        def prepare(question, observation, context):
+            ops = [P.Operator("reverse", "v1", 1, lambda d: len(d[0]) > 1, lambda d: d[0][::-1])]
+            # Independent index-based calculation, not the candidate callable.
+            expected = bytes(context[len(context) - i - 1] for i in range(len(context)))
+            return (context,), ops, lambda d: d == expected, lambda r: len(r["steps"])
+        adapter = I.Interpretation("byte-relation", "v1", propose, prepare, lambda q, raw: [])
+        observation = {"relation": "reverse"}
+        limits = dict(max_probes=50, max_bytes=100, max_states=12, max_events=12)
+        q1, _ = I.questions(observation, b"ab", (adapter,))[0]
+        a = I.investigate(q1, adapter, observation, b"ab", [], limits=limits)
+        self.assertEqual((a["status"], a["method"]), ("verified", "formulate"))
+        q2, _ = I.questions(observation, b"cd", (adapter,))[0]
+        b = I.investigate(q2, adapter, observation, b"cd", [a], limits=limits)
+        self.assertEqual((b["method"], b["verified_replay_operations"]), ("reuse", 1))
+        self.assertNotEqual(a["output_sha256"], b["output_sha256"])
+        self.assertEqual(b["attempts"][0]["record"], a["record_sha256"])
+        self.assertEqual(I.questions({"relation": "unknown"}, b"cd", (adapter,)), [])
+        with self.assertRaisesRegex(ValueError, "no longer derived"):
+            I.investigate(q1, adapter, observation, b"cd", [a], limits=limits)
+        # A changed operator is not silently replayed; formulate against the
+        # currently authorised catalogue and independent goal.
+        def changed(question, observation, context):
+            roots, ops, verify, rank = prepare(question, observation, context)
+            return roots, [replace(op, revision="v2") for op in ops], verify, rank
+        updated = replace(adapter, prepare=changed)
+        c = I.investigate(q2, updated, observation, b"cd", [a], limits=limits)
+        self.assertEqual((c["method"], c["attempts"][0]["outcome"]), ("formulate", "operator_changed"))
+        too_small = I.investigate(q2, adapter, observation, b"cd", [], limits=dict(limits, max_probes=0))
+        self.assertEqual(too_small["status"], "unresolved")
+        self.assertNotIn("recipe", too_small)
+        tampered = dict(a, output_sha256="wrong")
+        self.assertFalse(I.compatible(q2, tampered))
+
+    def test_investigation_zero_step_replay_consumes_allowance(self):
+        from worker import investigation as I, process_formulation as P
+        verified = []
+        def propose(observation, context):
+            return [{"purpose": "identity-when-equal", "scope": P.digest(context)}]
+        def prepare(question, observation, context):
+            def verify(output):
+                verified.append(output)
+                return output == observation["expect"]
+            return (context,), [], verify, lambda r: len(r["steps"])
+        adapter = I.Interpretation("identity", "v1", propose, prepare, lambda q, raw: [])
+        limits = dict(max_probes=5, max_bytes=100, max_states=10, max_events=10)
+        previous = []
+        for raw in (b"a", b"b", b"c"):
+            observation = {"expect": raw}
+            q, _ = I.questions(observation, raw, (adapter,))[0]
+            previous.append(I.investigate(q, adapter, observation, raw, [], limits=limits))
+        observation = {"expect": b"z"}
+        q, _ = I.questions(observation, b"d", (adapter,))[0]
+        verified.clear()
+        result = I.investigate(q, adapter, observation, b"d", previous,
+                               limits=dict(limits, max_probes=0))
+        self.assertEqual(result["status"], "unresolved")
+        self.assertEqual(len(verified), 1) # only fresh root consideration
+        self.assertTrue(all(a["outcome"] == "probe_budget" for a in result["attempts"]))
+
     def _fixture(self):
         queue = {
             "items": [
@@ -425,6 +564,83 @@ class TestProvenance(unittest.TestCase):
         no_events = Session(max_bytes=10, max_states=1, max_events=0)
         with self.assertRaises(ValueError):
             no_events.apply((), "never invoked", lambda _: self.fail("event budget should refuse before call"))
+
+
+    def test_interface_discovery_existing_primitives(self):
+        from worker import repo_index as RI
+        modules = {m["path"]: m for m in RI.build(REPO)}
+        ss = modules["worker/state_session.py"]
+        ap = modules["worker/admission_probe.py"]
+        for m in (ss, ap):
+            self.assertIn("worker/test_provenance.py", m["tested_by"])
+            self.assertTrue(any(ref["path"] == "worker/test_provenance.py"
+                                and ref["kind"] in ("qualified", "member")
+                                for ref in m["test_imports"]))
+        summary = RI.show([ss], max_parts=15)
+        for method in ("Session.__init__(self, *, max_bytes, max_states, max_events)",
+                       "Session.capture(self, payload, label)", "Session.apply(self, inputs, label, operation)",
+                       "Session.read(self, ref)", "Session.copy(self, ref, label)"):
+            self.assertIn(method, summary)
+        bounded = RI.show([ss], max_parts=3)
+        self.assertIn("class StateRef", bounded)
+        self.assertIn("class Event", bounded)
+        self.assertIn("class Session", bounded)
+        self.assertNotIn("def Session.apply", bounded)
+        self.assertIn("not coverage", summary)
+
+    def test_interface_discovery_import_forms_and_optional_members(self):
+        from pathlib import Path
+        from worker import repo_index as RI
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            files = {
+                "worker/session.py": '"""Snapshots."""\nclass S:\n    def materialise_alternative(self, *, source):\n        pass\n    def _private(self):\n        pass\nraise RuntimeError("not executed")\n',
+                "router/session.py": '"""Decoy route."""\nclass Other:\n    pass\n',
+                "worker/sub/session.py": '"""Nested decoy."""\n',
+                "worker/test_qualified.py": "import router.session as other\n",
+                "worker/test_member.py": "from worker import session as s\n",
+                "worker/test_relative.py": "from . import session\n",
+                "worker/test_bare.py": "import session\n",
+                "worker/sub/test_up.py": "from .. import session\n",
+                "worker/sub/test_invalid.py": "from ... import session\n",
+                "worker/pkg.py": "class P: pass\n",
+                "worker/pkg/__init__.py": "class Q: pass\n",
+                "worker/test_ambiguous.py": "from worker import pkg\n",
+                "worker/router.py": "",
+                "router/__init__.py": "",
+                "worker/test_top_package.py": "import router\n",
+                "worker/pkg/submodule.py": "",
+                "worker/test_local_dotted.py": "from pkg import submodule\nimport pkg.submodule\nfrom pkg.submodule import obj\n",
+
+            }
+            for path, source in files.items():
+                p = root / path
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(source)
+            mods = RI.build(d)
+            by = {m["path"]: m for m in mods}
+            self.assertEqual(set(by["worker/session.py"]["tested_by"]),
+                             {"worker/test_bare.py", "worker/test_member.py",
+                              "worker/test_relative.py", "worker/sub/test_up.py"})
+            self.assertEqual(by["router/session.py"]["tested_by"], ["worker/test_qualified.py"])
+            self.assertEqual(by["worker/sub/session.py"]["tested_by"], [])
+            for path in ("worker/pkg.py", "worker/pkg/__init__.py"):
+                self.assertIn({"path": "worker/test_ambiguous.py", "reference": "worker.pkg",
+                               "kind": "member-ambiguous"}, by[path]["test_imports"])
+            self.assertIn({"path": "worker/test_top_package.py", "reference": "router",
+                           "kind": "bare-ambiguous"}, by["worker/router.py"]["test_imports"])
+            self.assertIn({"path": "worker/test_top_package.py", "reference": "router",
+                           "kind": "absolute-bare-ambiguous"}, by["router/__init__.py"]["test_imports"])
+            self.assertEqual({ref["kind"] for ref in by["worker/pkg/submodule.py"]["test_imports"]},
+                             {"local-member", "local-qualified"})
+            detail = RI.show([by["worker/session.py"]], max_parts=2)
+            self.assertIn("S.materialise_alternative(self, *, source)", detail)
+            self.assertNotIn("S._private", detail)
+            for fn in (RI.rank, RI.rank_bm25):
+                self.assertNotIn("worker/session.py", [m["path"] for m in fn(mods, "materialise alternative", 1)])
+                self.assertEqual(fn(mods, "materialise alternative", 1, include_members=True)[0]["path"],
+                                 "worker/session.py")
+                self.assertEqual(fn(mods, "router/session.py", 1, include_members=True)[0]["path"], "router/session.py")
 
 
 if __name__ == "__main__":

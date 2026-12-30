@@ -147,6 +147,9 @@ Each kind of work goes to the cheapest worker that measurably does it well. The 
 Open work is in one queue: `audit/2026-11-17/QUEUE.md` on the pilot branch. Also open with the owner, outside that queue: the four workflow-file findings above (F006/F033/F011/F009), which the change-landing tool cannot write (403 on `.github/workflows/*`). [AGENTS.md](AGENTS.md) says how any agent working here closes a session.
 
 ## Next
+
+The [worker feedback recovery draft](experiments/native_loop_integration/RECOVERY.md) tests what happens when a prerequisite closes without proof or an investigation lacks historical inputs. New paid rounds around owner decisions and the optional investigation reader default off. Deployment and end-to-end cost remain open.
+
 "AI" here means more than neural networks: in-context learners (PFNs), trees and boosting, probabilistic models, theorem provers and SAT solvers, planners and search, program synthesis, agents, and hybrids of these. The plan, in order, each step a test of whether the next is worth building:
 1. ~~**Do rankings transfer?**~~ Done 2026-11-18: no. The order of families changed across digits, text and tabular data ([`transfer/`](transfer/)). Two lessons carried forward: every task card needs a tuning budget on a split inside training, or capacity effects pass for structural ones; and a model's size rule that grows with the number of classes needs its own test.
 2. ~~**A general task contract:**~~ Done 2026-11-18: records in, records out, and a checker program per task; it held on four tasks, one of them checked with no answer key (SAT) ([`runner/`](runner/)).

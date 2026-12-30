@@ -1,0 +1,96 @@
+[
+  {
+    "id": "K577",
+    "title": "run() collects 20 paired runs of the calibration no-op child, outside and self-report, from the calibration's own child argv",
+    "next": "Set the child argv in outside_compare.py to the same no-op child that outside_calibrate.py runs (import its constant or copy its argv exactly; do not call outside_calibrate.run()). In run(n=20), for each i run measure(argv, timeout_s) from run_outside, and read the self-report Telemetry the child writes to its out dir. Return {'pairs': [...], 'n': n} built with pair_runs from the previous sub-item, with the reason on any null. Do not monkeypatch measure in tests. The test calls run(n=2) and checks that two pairs with outside wall_s and user_s, or nulls with reasons, come back. Set the experiment field to outside_compare on this sub-item.",
+    "origin": "generated",
+    "generated_at": "2026-12-28T04:45:07Z",
+    "code": {
+      "files": [
+        "experiments/outside_compare.py"
+      ],
+      "test": "experiments/test_experiments.py",
+      "context": [
+        "experiments/outside_calibrate.py",
+        "experiments/run_outside.py"
+      ],
+      "new": [],
+      "lane": "auto"
+    }
+  },
+  {
+    "id": "K578",
+    "title": "Observer effect: outside wall of the no-telemetry runner versus telemetry-on, added in run() and rule()",
+    "next": "In run(n) also run the same no-op child n times without the telemetry wrapper (the bare child, as a runner without it would start it), and time each with measure(). Return the median outside wall of each arm, the observer effect as the difference of medians, and the added cost per run. Have rule() report the observer effect and added cost in why, and fail when the observer effect is at or above 1% of the telemetry-off median. Test with n=2 and a fake bare-child argv that spawns a trivial script: check that both arms return numeric medians and that the difference equals telemetry-on minus telemetry-off.",
+    "origin": "generated",
+    "generated_at": "2026-12-28T04:45:07Z",
+    "code": {
+      "files": [
+        "experiments/outside_compare.py"
+      ],
+      "test": "experiments/test_experiments.py",
+      "context": [
+        "experiments/run_one.py",
+        "experiments/outside_calibrate.py"
+      ],
+      "new": [],
+      "lane": "auto"
+    }
+  },
+  {
+    "id": "K581",
+    "title": "Q93: rule() in the verdict experiment checks run()'s own output against the fixed archive/merge/keep rule",
+    "next": "In experiments/workflow_verdict.py, implement rule(result) so it returns {\"verdict\": \"holds\"|\"fails\"|\"invalid\", \"why\": \"...\"}. Read run()'s return shape in that file first and use only the keys it sets. Recompute verdict(row) for each row in result, using the row name and fields exactly as run() gives them. Return \"holds\" when every recomputed verdict equals the one run() reported and the known deploy rows (the *-deploy.yml files) come out \"keep\" and the known idle rows come out \"archive\". Return \"fails\" on any mismatch, and \"invalid\" (never an exception) when a key is missing or the result is empty. In experiments/test_experiments.py, add a test that rule(run()) gives \"holds\", and a test that rule() on a copy of run()'s output with one row's verdict changed gives \"fails\". Do not edit ROWS, verdict(), or the PLAN text. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today.",
+    "origin": "generated",
+    "generated_at": "2026-12-28T06:39:58Z",
+    "code": {
+      "files": [
+        "experiments/workflow_verdict.py"
+      ],
+      "test": "experiments/test_experiments.py",
+      "context": [
+        "experiments/workflow_code_refs.py"
+      ],
+      "new": [],
+      "lane": "auto",
+      "experiment": "workflow_verdict"
+    }
+  },
+  {
+    "id": "K583",
+    "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py, keyed from the ledger's own record format",
+    "next": "In worker/digest.py, add claude_tokens_per_landed(rows): rows are plain dicts, one per ledger record. Before writing any code, read worker/source_ledger.py and copy the exact key names it writes for the pool or engine, the token counts (prompt and completion, or total), and the accepted or landed flag. Also copy the Claude engine value from router/engines.py (claude_cost / anthropic_call). Use those keys exactly; do not guess. Return {'tokens': total Claude tokens, 'landed': count of landed rows, 'per_landed': tokens/landed, or None when landed is 0}. Follow the shape of cost_per_accepted(rows) in the same file. In worker/test_worker.py add a class ClaudeTokensPerLanded with a test that builds rows with the keys copied from source_ledger.py, asserts the totals, and asserts None when nothing landed. Show the output of python3 -m unittest worker/test_worker.py in the reply.",
+    "origin": "generated",
+    "generated_at": "2026-12-28T07:17:35Z",
+    "code": {
+      "files": [
+        "worker/digest.py"
+      ],
+      "test": "worker/test_worker.py",
+      "context": [
+        "worker/source_ledger.py",
+        "router/engines.py"
+      ],
+      "new": [],
+      "lane": "owner"
+    }
+  },
+  {
+    "id": "K579",
+    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records",
+    "next": "Read runner/records.py first and use only the field names, outcome values and timestamp format it defines (if it defines none, say so in a comment and take them from the record writer, not from guesses). In worker/digest.py add a pure function moves_from_runs(runs, since) that takes the already-loaded run records and returns (moves, lease_expiries) counted from records at or after `since`, excluding records before `since`. Do not change facts() or remove the git log call in this sub-item. In worker/test_worker.py add one test in class Digest that builds one move record and one lease-expiry record inside the window and one record before `since`, and asserts moves_from_runs returns exactly one move and one lease expiry. The test must fail before the function exists and pass after. Keep all existing tests passing.",
+    "origin": "generated",
+    "generated_at": "2026-12-28T06:39:58Z",
+    "code": {
+      "files": [
+        "worker/digest.py"
+      ],
+      "test": "worker/test_worker.py",
+      "context": [
+        "runner/records.py"
+      ],
+      "new": [],
+      "lane": "owner"
+    }
+  }
+]

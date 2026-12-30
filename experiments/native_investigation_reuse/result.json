@@ -1,0 +1,285 @@
+{
+  "observation": {
+    "commit": "ca29c5ae0396652ffce5e43ae5a12d1d99132050",
+    "event": {
+      "item": "K590",
+      "ordinal": 2,
+      "sha256": "812be4ab4bd3499e3a2c7025abd90183aa5f08360253aaf202992726602aeb68"
+    },
+    "folder": "experiments/tool_gap_scan/52327277082",
+    "name": "tool_gap_scan",
+    "reported_source": {
+      "content_sha256": "75f2840b6aec5185e0fb0ebc7f3d8aa2c1a3cc241364a66c6123ff4fa76daed0",
+      "file": "experiments/tool_gap_scan.py",
+      "file_commit": "eb45f2cf23ebdf751602cb569bf03fe2f516897e"
+    },
+    "result_sha256": "d60feabd09e71453d1964be98a96d2d6a5dbfe9fde89e642a19418f638f61516",
+    "run_id": "52327277082",
+    "status": "recorded",
+    "verdict": "holds",
+    "verdict_sha256": "4c667f36f79322402b7034a7d0a70a6e860cbd302d362ac4bddeac33533b1102"
+  },
+  "records": [
+    {
+      "attempts": [],
+      "catalogue_sha256": "dd78f017cd74f726dfa062dd5c5af1332774d1abb9ce5d0b03b1e2ee78a8b1c7",
+      "followup_questions": [
+        {
+          "contradicted_paths": [
+            "worker/admission_probe.py",
+            "worker/state_session.py"
+          ],
+          "derived_from": "3b4642b0da0a1a0f1c39905a998fd520f2a7cd14c891bb933b5f4d8071bbe0f9",
+          "purpose": "explain-disagreement-in-measurement",
+          "status": "unresolved"
+        }
+      ],
+      "inputs": [
+        "00f4524791bf5c688a6a1e2290b8d00e030294fc04ab0c7dd969706d2855acd2",
+        "d7d936380538f3906d84c94ced7771741e958c4c244f606af1c70bdf9de5316c"
+      ],
+      "limits": {
+        "max_bytes": 7757640,
+        "max_events": 45,
+        "max_probes": 10125,
+        "max_states": 45
+      },
+      "method": "formulate",
+      "output": {
+        "kind": "contradictions",
+        "paths": {
+          "worker/admission_probe.py": [
+            "worker/test_provenance.py"
+          ],
+          "worker/state_session.py": [
+            "worker/test_provenance.py"
+          ]
+        }
+      },
+      "output_b64": "eyJraW5kIjoiY29udHJhZGljdGlvbnMiLCJwYXRocyI6eyJ3b3JrZXIvYWRtaXNzaW9uX3Byb2JlLnB5IjpbIndvcmtlci90ZXN0X3Byb3ZlbmFuY2UucHkiXSwid29ya2VyL3N0YXRlX3Nlc3Npb24ucHkiOlsid29ya2VyL3Rlc3RfcHJvdmVuYW5jZS5weSJdfX0=",
+      "output_sha256": "1a6af939fbd8cc9b6a27cf68f17e3aac4521018ba2c80f6b9a597ef3bdf8d718",
+      "question": {
+        "id": "3b4642b0da0a1a0f1c39905a998fd520f2a7cd14c891bb933b5f4d8071bbe0f9",
+        "interpretation": "lexical-gap-claim",
+        "revision": "4fcab8a4013a04a5f7acfc23767b4fde79ebae85551c10768fc9cb580f68c70c",
+        "spec": {
+          "claims": [
+            "worker/admission_probe.py",
+            "worker/note.py",
+            "worker/pick_arm.py",
+            "worker/shadow_sched.py",
+            "worker/source_ledger.py",
+            "worker/spine.py",
+            "worker/state_session.py"
+          ],
+          "evidence": {
+            "commit": "ca29c5ae0396652ffce5e43ae5a12d1d99132050",
+            "event": {
+              "item": "K590",
+              "ordinal": 2,
+              "sha256": "812be4ab4bd3499e3a2c7025abd90183aa5f08360253aaf202992726602aeb68"
+            },
+            "result_sha256": "d60feabd09e71453d1964be98a96d2d6a5dbfe9fde89e642a19418f638f61516"
+          },
+          "purpose": "check-scoped-lexical-reference-claim",
+          "source_basis": "reported-experiment-file-revision",
+          "source_blobs": {
+            "worker/admission_probe.py": "de4972af8c9603bc891293e785851e44f84761c4",
+            "worker/note.py": "d9a36b609df912aaad669ee5e279f348c2c77554",
+            "worker/pick_arm.py": "0e7f000e72daa97ab68e2f4200cb722bb5778b78",
+            "worker/shadow_sched.py": "784a2c319947f74b9fbf27cfbbff77c2b53c5a21",
+            "worker/source_ledger.py": "53104a769fbafe2b064b8426a95b2d8e4a4b336e",
+            "worker/spine.py": "fa1baeb38c63ea7f32d3f5a131b00dda7a749d58",
+            "worker/state_session.py": "df9a44095e80609434d09ca59eda14acb7a213a9",
+            "worker/test_provenance.py": "ef5d6bd64f76c9e4d224bbb2e5a505664b3a97aa"
+          },
+          "source_commit": "eb45f2cf23ebdf751602cb569bf03fe2f516897e",
+          "tests": [
+            "worker/test_provenance.py"
+          ]
+        }
+      },
+      "recipe": {
+        "output": 5,
+        "roots": [
+          "00f4524791bf5c688a6a1e2290b8d00e030294fc04ab0c7dd969706d2855acd2",
+          "d7d936380538f3906d84c94ced7771741e958c4c244f606af1c70bdf9de5316c"
+        ],
+        "sha256": "1a6af939fbd8cc9b6a27cf68f17e3aac4521018ba2c80f6b9a597ef3bdf8d718",
+        "steps": [
+          {
+            "inputs": [
+              0
+            ],
+            "operator": "extract-claims",
+            "revision": "36354c789efb449ee7336f8a8979a77f261e69d931010253a63d9188213596fa"
+          },
+          {
+            "inputs": [
+              1
+            ],
+            "operator": "bulk-read",
+            "revision": "36354c789efb449ee7336f8a8979a77f261e69d931010253a63d9188213596fa"
+          },
+          {
+            "inputs": [
+              3
+            ],
+            "operator": "link",
+            "revision": "36354c789efb449ee7336f8a8979a77f261e69d931010253a63d9188213596fa"
+          },
+          {
+            "inputs": [
+              2,
+              4
+            ],
+            "operator": "compare",
+            "revision": "36354c789efb449ee7336f8a8979a77f261e69d931010253a63d9188213596fa"
+          }
+        ]
+      },
+      "record_sha256": "2d19b60319696ed4130ecc26c03797579916bd082a02a0a42e7cfbe6dd4ee424",
+      "search": {
+        "calls": 12,
+        "probes": 221,
+        "retained_bytes": 541240,
+        "retention_rejections": 0,
+        "states": 14,
+        "status": "saturated"
+      },
+      "status": "verified",
+      "verified_replay_operations": 4
+    },
+    {
+      "attempts": [
+        {
+          "outcome": "verified",
+          "record": "2d19b60319696ed4130ecc26c03797579916bd082a02a0a42e7cfbe6dd4ee424",
+          "reserved_replay_allowance": 4
+        }
+      ],
+      "catalogue_sha256": "dd78f017cd74f726dfa062dd5c5af1332774d1abb9ce5d0b03b1e2ee78a8b1c7",
+      "followup_questions": [
+        {
+          "contradicted_paths": [
+            "worker/shadow_sched.py",
+            "worker/source_ledger.py"
+          ],
+          "derived_from": "9d95071dfe04d7f4866c73d81c4af8cd0896bc1c5f8108f6dbf3dab93de47fb4",
+          "purpose": "explain-disagreement-in-measurement",
+          "status": "unresolved"
+        }
+      ],
+      "inputs": [
+        "00f4524791bf5c688a6a1e2290b8d00e030294fc04ab0c7dd969706d2855acd2",
+        "6fd369dff0397cc597ae7793c45fe58195cd7fc52d4733ed91081efa17a4cde2"
+      ],
+      "limits": {
+        "max_bytes": 36668520,
+        "max_events": 45,
+        "max_probes": 10125,
+        "max_states": 45
+      },
+      "method": "reuse",
+      "output": {
+        "kind": "contradictions",
+        "paths": {
+          "worker/shadow_sched.py": [
+            "worker/test_worker.py"
+          ],
+          "worker/source_ledger.py": [
+            "worker/test_worker.py"
+          ]
+        }
+      },
+      "output_b64": "eyJraW5kIjoiY29udHJhZGljdGlvbnMiLCJwYXRocyI6eyJ3b3JrZXIvc2hhZG93X3NjaGVkLnB5IjpbIndvcmtlci90ZXN0X3dvcmtlci5weSJdLCJ3b3JrZXIvc291cmNlX2xlZGdlci5weSI6WyJ3b3JrZXIvdGVzdF93b3JrZXIucHkiXX19",
+      "output_sha256": "857b16bc4c61546ba6911ac60798738344c2c90cda004893d8afbc48aa8fcdf8",
+      "question": {
+        "id": "9d95071dfe04d7f4866c73d81c4af8cd0896bc1c5f8108f6dbf3dab93de47fb4",
+        "interpretation": "lexical-gap-claim",
+        "revision": "4fcab8a4013a04a5f7acfc23767b4fde79ebae85551c10768fc9cb580f68c70c",
+        "spec": {
+          "claims": [
+            "worker/admission_probe.py",
+            "worker/note.py",
+            "worker/pick_arm.py",
+            "worker/shadow_sched.py",
+            "worker/source_ledger.py",
+            "worker/spine.py",
+            "worker/state_session.py"
+          ],
+          "evidence": {
+            "commit": "ca29c5ae0396652ffce5e43ae5a12d1d99132050",
+            "event": {
+              "item": "K590",
+              "ordinal": 2,
+              "sha256": "812be4ab4bd3499e3a2c7025abd90183aa5f08360253aaf202992726602aeb68"
+            },
+            "result_sha256": "d60feabd09e71453d1964be98a96d2d6a5dbfe9fde89e642a19418f638f61516"
+          },
+          "purpose": "check-scoped-lexical-reference-claim",
+          "source_basis": "reported-experiment-file-revision",
+          "source_blobs": {
+            "worker/admission_probe.py": "de4972af8c9603bc891293e785851e44f84761c4",
+            "worker/note.py": "d9a36b609df912aaad669ee5e279f348c2c77554",
+            "worker/pick_arm.py": "0e7f000e72daa97ab68e2f4200cb722bb5778b78",
+            "worker/shadow_sched.py": "784a2c319947f74b9fbf27cfbbff77c2b53c5a21",
+            "worker/source_ledger.py": "53104a769fbafe2b064b8426a95b2d8e4a4b336e",
+            "worker/spine.py": "fa1baeb38c63ea7f32d3f5a131b00dda7a749d58",
+            "worker/state_session.py": "df9a44095e80609434d09ca59eda14acb7a213a9",
+            "worker/test_worker.py": "fde4b45a9bd9d4afe2c8ef18659dfbe09646df09"
+          },
+          "source_commit": "eb45f2cf23ebdf751602cb569bf03fe2f516897e",
+          "tests": [
+            "worker/test_worker.py"
+          ]
+        }
+      },
+      "recipe": {
+        "output": 5,
+        "roots": [
+          "00f4524791bf5c688a6a1e2290b8d00e030294fc04ab0c7dd969706d2855acd2",
+          "6fd369dff0397cc597ae7793c45fe58195cd7fc52d4733ed91081efa17a4cde2"
+        ],
+        "sha256": "857b16bc4c61546ba6911ac60798738344c2c90cda004893d8afbc48aa8fcdf8",
+        "steps": [
+          {
+            "inputs": [
+              0
+            ],
+            "operator": "extract-claims",
+            "revision": "36354c789efb449ee7336f8a8979a77f261e69d931010253a63d9188213596fa"
+          },
+          {
+            "inputs": [
+              1
+            ],
+            "operator": "bulk-read",
+            "revision": "36354c789efb449ee7336f8a8979a77f261e69d931010253a63d9188213596fa"
+          },
+          {
+            "inputs": [
+              3
+            ],
+            "operator": "link",
+            "revision": "36354c789efb449ee7336f8a8979a77f261e69d931010253a63d9188213596fa"
+          },
+          {
+            "inputs": [
+              2,
+              4
+            ],
+            "operator": "compare",
+            "revision": "36354c789efb449ee7336f8a8979a77f261e69d931010253a63d9188213596fa"
+          }
+        ]
+      },
+      "record_sha256": "db39b570cdc6efcd74a1a053aee9f9462042575e464103b94367c4e1772502b9",
+      "search": null,
+      "status": "verified",
+      "verified_replay_operations": 4
+    }
+  ],
+  "unknown_observation": "abstained",
+  "wrong_scope": "abstained"
+}
