@@ -112462,7 +112462,7 @@
    "id": "K676",
    "title": "pick: paid OpenRouter is refused unless reserved (test that fails before the fix)",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G4",
    "generated_at": "2026-12-30T16:03:35Z",
@@ -112727,6 +112727,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The new test adds subprocess calls and temp files that the item did not ask for (it said to call main directly), and the diff alters the existing test_spreads_across_pools fixture, so it changes more than the requested behavior and the required exit-2 handling in main is not shown."
+     ],
+     "at": "2026-12-30T20:50:33Z",
+     "worker": "tier-claude-haiku-5-5-run52837184463",
+     "result": "tier (claude-haiku-5-5): PR #1022 not merged: files a person merges, or not the item's own: router/pick.py, router/test_pick.py; model verdict: reject; model: The new test adds subprocess calls and temp files that the item did not ask for (it said to call main directly), and the diff alters the existing test_spreads_across_pools fixture, so it changes more than the requested behavior and the required exit-2 handling in main is not shown.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
