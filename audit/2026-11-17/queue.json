@@ -107493,7 +107493,7 @@
    "id": "K651",
    "title": "outside_compare.run(n): collect paired outside and self-report records through run_outside.run_one, with the child's own run()-only reading kept",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-30T06:31:13Z",
@@ -107795,7 +107795,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-30T06:31:16Z",
+     "worker": "generator-run52694857615",
+     "result": "decision model p=0.925; controls 0.996/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K652",
