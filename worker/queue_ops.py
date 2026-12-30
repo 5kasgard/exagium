@@ -512,7 +512,7 @@ TIER_OUTCOMES = {"achieved", "confirm", "redo", "escalate", "defer", "hold", "so
 EXPERIMENT_FAILED = "lost"   # only the experiment record job moves scheduled -> open with it (move(..., allow_failed=True))
 
 
-def move(wt, actor, item_id, outcome, reason, allow_failed=False, **extra):
+def move(wt, actor, item_id, outcome, reason, allow_failed=False, *, precondition=None, **extra):
     """The tier above the workers (the Claude session, the owner's chat) moves an item: the same table, the same record.
     extra: more fields of the event (why=[...], the reasons for a refusal, uncut).
     Chat edits used to set status by hand, past transitions.py (Q60 open point)."""
@@ -524,6 +524,9 @@ def move(wt, actor, item_id, outcome, reason, allow_failed=False, **extra):
     for _ in range(TRIES):
         sync(wt)
         q = load(wt)
+        # Check against the very snapshot we will commit, including after a lost push.
+        if precondition is not None and not precondition(q):
+            return 1
         i = next((x for x in q["items"] if x["id"] == item_id), None)
         if i is None:
             raise SystemExit(f"no item {item_id}")
