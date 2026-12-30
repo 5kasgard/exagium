@@ -109636,6 +109636,152 @@
      "to": "parked"
     }
    ]
+  },
+  {
+   "id": "K660",
+   "title": "Rewrite rcp_learner.train() to reproduce the reference's rules exactly",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K654",
+   "generated_at": "2026-12-30T09:32:41Z",
+   "formulation_inputs": {
+    "kind": "split-input-v1",
+    "run": "52720726412",
+    "parent": "K654",
+    "objective_sha256": "e16b9e7afbcb791b08185ad9b567d08fc871c73e0c8ced58b21ffaac69e866df",
+    "prompt_sha256": "cb66f8ef188d68f7b5a31e8175775bbfbcda297fbd320500048fc24eae33dcea",
+    "history": [],
+    "artifacts": [
+     {
+      "path": "experiments/rediscover_cp/rcp_learner.py",
+      "commit": "18eb0a4cc336cbb3c34e381e1c6dfa70de159e20",
+      "blob": "7fd9c2bf7ae9d836b0cfeb3d00b06fa96c31324b",
+      "view": "python-ast"
+     },
+     {
+      "path": "experiments/rediscover_cp/test_rcp_learner.py",
+      "commit": "18eb0a4cc336cbb3c34e381e1c6dfa70de159e20",
+      "blob": "e2dd36db32f278ecf2a6b1b334969526075e2fc2",
+      "view": "python-ast"
+     },
+     {
+      "path": "experiments/rediscover_cp/rcp_reference.py",
+      "commit": "18eb0a4cc336cbb3c34e381e1c6dfa70de159e20",
+      "blob": "ad6bc76287772e868c81301172c06d9635c4d08f",
+      "view": "python-ast"
+     },
+     {
+      "path": "experiments/rediscover_cp/rcp_tables.py",
+      "commit": "18eb0a4cc336cbb3c34e381e1c6dfa70de159e20",
+      "blob": "cd307a08cc68b197d0cd0dff43d06e4f44d638d4",
+      "view": "python-ast"
+     },
+     {
+      "path": "transfer/families.py",
+      "commit": "18eb0a4cc336cbb3c34e381e1c6dfa70de159e20",
+      "blob": "9fcaf8976fb0d1c0ea902ee648585fdb5ce778e5",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/test_worker.py",
+      "commit": "18eb0a4cc336cbb3c34e381e1c6dfa70de159e20",
+      "blob": "ae4a2356559b609fe3c47df23410d70922add1a6",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/tier.py",
+      "commit": "18eb0a4cc336cbb3c34e381e1c6dfa70de159e20",
+      "blob": "b82a9a03f5e41b2edd65f9ff0b8db305fdca38f6",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/change_facts.py",
+      "commit": "18eb0a4cc336cbb3c34e381e1c6dfa70de159e20",
+      "blob": "5c46c313b1f3cb96e62cb72422be6045be8db139",
+      "view": "python-ast"
+     }
+    ],
+    "at_enqueue": {
+     "exposed_objective_matches": true,
+     "history_without_event": [],
+     "unresolved_history": [],
+     "history_changed": [],
+     "new_history_items": [],
+     "history_order_matches": true
+    }
+   },
+   "code": {
+    "files": [
+     "experiments/rediscover_cp/rcp_learner.py"
+    ],
+    "test": "experiments/rediscover_cp/test_rcp_learner.py",
+    "context": [
+     "experiments/rediscover_cp/rcp_reference.py",
+     "experiments/rediscover_cp/rcp_tables.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "experiments/rediscover_cp/rcp_learner.py",
+    "experiments/rediscover_cp/test_rcp_learner.py"
+   ],
+   "next": "Read rcp_reference.py and rewrite train(B, y, C, h) in rcp_learner.py so it returns the same rules, in the same order, with the same tie-breaking between equal candidates. Keep the candidate enumeration order from candidates(). Score each candidate from per-bit and per-pair row sets (for example Python int bitmasks or precomputed column sums) instead of re-running predict() over all rows for every candidate, and do not write into B or y. Done when SameRules.test_small_tables, SameRules.test_two_bits_together and SameRules.test_inputs_unchanged in experiments/rediscover_cp/test_rcp_learner.py pass unchanged. Do not edit rcp_reference.py, rcp_tables.py or the test file.",
+   "refs": [
+    "queue K654",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K661",
+   "title": "Bring the full-size rediscover_cp train() under 60 seconds",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K654",
+   "generated_at": "2026-12-30T09:32:41Z",
+   "formulation_inputs_ref": {
+    "item": "K660",
+    "sha256": "10455f22b0d1976adb0eef8c28ed1121acb2af43619c03d89ff36c5222004e63"
+   },
+   "code": {
+    "files": [
+     "experiments/rediscover_cp/rcp_learner.py"
+    ],
+    "test": "experiments/rediscover_cp/test_rcp_learner.py",
+    "context": [
+     "experiments/rediscover_cp/rcp_tables.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "experiments/rediscover_cp/rcp_learner.py",
+    "experiments/rediscover_cp/test_rcp_learner.py"
+   ],
+   "next": "Profile train() at full size (3,800 rows, 256 input bits, 10 classes, 32 rules) and remove the remaining hot spots in rcp_learner.py, for example by caching the per-step accuracy update and reusing the bitmasks across rules, without changing the output. Done when Fast.test_full_size_within_limit and all of SameRules pass in experiments/rediscover_cp/test_rcp_learner.py unchanged, and the full-size run finishes within 60 seconds.",
+   "refs": [
+    "queue K654",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K660"
+   ],
+   "requires_success": [
+    "K660"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
