@@ -401,7 +401,51 @@ class FormulationInputs(unittest.TestCase):
         self.assertEqual(SP.G.resolve_event({"items": [failed]}, ref), failed["runs"][0])
         self.assertEqual(SP.outcome_observation({"id": "K2", "title": "Unknown", "status": "open"})[1], None)
 
+    def test_completion_rechecks_goal_and_evidence_on_push_retry(self):
+        import copy
+        import split as SP
+        goal = item("P1", "open", next="Measure transfer")
+        child = item("K1", "done", split_from="P1", where="merged PR #1",
+                     runs=[{"worker": "tier-x", "outcome": "confirm", "result": "merged PR #1"}])
+        original = {"items": [goal, child]}
+        evidence = SP.evidence(goal, original)
+        self.assertEqual(evidence[0], ["K1"])
+        for index, edit in [(0, {"next": "Measure cost"}), (0, {"needs": "the owner"}),
+                            (0, {"code": {"files": ["x"]}}), (1, {"status": "parked"}), (0, {})]:
+            retry = copy.deepcopy(original)
+            retry["items"][index].update(edit)
+            with mock.patch.object(SP.Q, "sync"), mock.patch.object(SP.Q, "save"), \
+                    mock.patch.object(SP.Q, "load", side_effect=[copy.deepcopy(original), retry]), \
+                    mock.patch.object(SP.Q, "commit_push", side_effect=[False, True]) as push:
+                closed = SP.close_achieved("wt", [(goal, evidence, "complete")],
+                                           lambda _: ([1., 0., 0., 1.], None))
+            self.assertEqual(closed, [] if edit else ["P1"])
+            self.assertEqual(push.call_count, 1 if edit else 2)
+            self.assertEqual(retry["items"][0]["status"], "open" if edit else "done")
+
+    def test_no_work_after_revision_does_not_start_cooldown(self):
+        import split as SP
+        goal = item("P1", "open", next="x" * 3000 + "A")
+        current = dict(goal, next="x" * 3000 + "B")
+        other = item("P2", "open")
+        fresh = item("P3", "open")
+        q = {"items": [current, other, fresh]}
+        attempts = {p["id"]: (dict(p), SP.child_snapshot(q, p["id"])) for p in (goal, other, fresh)}
+        q["items"].append(item("K1", "done", split_from="P3"))
+        with mock.patch.object(SP.Q, "sync"), mock.patch.object(SP.Q, "load", return_value=q), \
+                mock.patch.object(SP.Q, "save"), mock.patch.object(SP.Q, "commit_push", return_value=True):
+            SP.mark_tried("wt", attempts)
+        self.assertNotIn("split_tried", fresh)
+        self.assertNotIn("split_tried", current)
+        self.assertIn("split_tried", other)
+
+    def test_revised_goal_cannot_receive_prior_proposal(self):
+        self._proposal(revise=True)
+
     def test_native_proposal_records_actual_inputs_and_staleness(self):
+        self._proposal(revise=False)
+
+    def _proposal(self, revise):
         import hashlib, json, tempfile
         import split as SP
         root, git = self.fixture()
@@ -415,7 +459,8 @@ class FormulationInputs(unittest.TestCase):
         seen = []
         def ask(prompt):
             seen.append(prompt)
-            parent["next"] = "Revised after ask"
+            if revise:
+                parent["next"] = "Revised after ask"
             kid["runs"][0]["result"] = "changed after ask"
             sub = {"title": "Measure example mechanism", "files": ["worker/example.py"],
                    "test": "worker/test_example.py", "next": "Measure the existing mechanism without editing the guard."}
@@ -432,6 +477,10 @@ class FormulationInputs(unittest.TestCase):
         self.assertEqual(len(seen), 1)
         self.assertIn("observed prior", seen[0])
         self.assertIn("Original objective", seen[0])
+        if revise:
+            self.assertEqual(len(q["items"]), 3)
+            move.assert_not_called()
+            return
         proposal = q["items"][-1]
         self.assertEqual(proposal["id"], "K4")
         self.assertNotIn("formulation_inputs", proposal)
@@ -439,7 +488,7 @@ class FormulationInputs(unittest.TestCase):
         move.assert_called_once()
         m = SP.resolve_formulation_inputs(proposal, q)
         self.assertEqual(m["prompt_sha256"], hashlib.sha256(seen[0].encode()).hexdigest())
-        self.assertEqual(m["at_enqueue"], {"exposed_objective_matches": False, "history_without_event": [1], "unresolved_history": [0],
+        self.assertEqual(m["at_enqueue"], {"exposed_objective_matches": True, "history_without_event": [1], "unresolved_history": [0],
                                            "history_changed": [0], "new_history_items": [], "history_order_matches": True})
         self.assertEqual(m["history"][0]["event"]["ordinal"], 0)
         self.assertIsNone(m["history"][1]["event"])
