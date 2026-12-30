@@ -27,7 +27,14 @@ import plan_links as PL
 
 MODEL = "claude-haiku-5-5"
 MAX_PARENTS = 6   # items asked per run (about $0.0007 each); an item judged not worker-sized is skipped for RETRY_DAYS
-RETRY_DAYS = 7
+# 1 day, was 7 (2026-12-30). K646's recorded replay (experiments/splitter_hold_replay.py, run 52676343777): a goal asked
+# again a week after "nothing worker-sized" yielded sub-items 53 of 151 times when nothing about it had changed, the same
+# share as when it had (17 of 39; after the full hold 47/132 vs 8/22), so the 7 days waited on the clock, not on news. On
+# 2026-12-30 the hold kept 53 of 62 unblocked goals from being asked (outside goals Q104 P19 P5c P34 Q81 among them) and
+# 103 of 144 idle splitter runs since 12-28 had no goal to ask. Revert rule, fixed before the change runs: rerun the
+# replay after 7 days; if fewer than 0.20 of re-asks then yield a sub-item that passes the gate (baseline 39/132, 0.30),
+# go back to 7. Cost: at most 6 asks a run at about $0.0007 each, inside the existing split reservation and daily cap.
+RETRY_DAYS = 1
 MAX_SUB = 3
 DIRS = ("worker", "router", "runner", "tasks", "store", "facts", "transfer", "experiments")
 
