@@ -106636,7 +106636,7 @@
    "id": "K648",
    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-30T04:06:50Z",
@@ -106956,6 +106956,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff uses run-record keys ('t', 'status' with value 'claim', 'lost_lease') that cannot be confirmed against runner/records.py or runner/run.py, which the item required reading first, and nothing shows the test failing before the change."
+     ],
+     "at": "2026-12-30T05:00:37Z",
+     "worker": "tier-claude-haiku-5-5-run52683109285",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #996 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff uses run-record keys ('t', 'status' with value 'claim', 'lost_lease') that cannot be confirmed against runner/records.py or runner/run.py, which the item required reading first, and nothing shows the te",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ]
   },
