@@ -109226,7 +109226,7 @@
    "id": "K659",
    "title": "Digest: take moves and lease expiries from run records, drop the commit-subject regex, test in class Digest",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-30T08:56:56Z",
@@ -109515,8 +109515,19 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-30T09:16:52Z",
+     "worker": "worker-52719182011",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
-   ]
+   ],
+   "claimed_by": "worker-52719182011",
+   "claimed_at": "2026-12-30T09:16:52Z",
+   "lease_until": "2026-12-30T11:16:52Z"
   }
  ],
  "batches": [
