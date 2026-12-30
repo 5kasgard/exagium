@@ -110761,6 +110761,366 @@
    "claimed_by": "worker-52752500228",
    "claimed_at": "2026-12-30T12:49:35Z",
    "lease_until": "2026-12-30T14:49:35Z"
+  },
+  {
+   "id": "K668",
+   "title": "Read the child's own run() self-report from its out dir (pure, no subprocess) in outside_compare.py",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q105",
+   "generated_at": "2026-12-30T13:00:54Z",
+   "formulation_inputs": {
+    "kind": "split-input-v1",
+    "run": "52754663421",
+    "parent": "Q105",
+    "objective_sha256": "6eed63dc1d2b354cc4a9c74b639d3a3654ced60cabb8865209ce86282ecc2414",
+    "prompt_sha256": "f94954097363c814b72f9d31844c88d0ec6eca12142182b1adb848e73e1527a2",
+    "history": [
+     {
+      "item": "K569",
+      "line_sha256": "e3eed262bc468de19410aa502502e3110dbdfe30870d8ab76e079e2926baeb5f",
+      "event": {
+       "item": "K569",
+       "ordinal": 6,
+       "sha256": "26b95921c6b72ce92119cf535e1bc68798991c20c550fe77ab8367e0668a5a07"
+      }
+     },
+     {
+      "item": "K570",
+      "line_sha256": "93e484a6ff3211a0d925d5c5cfae5ef60df6ce9e283dd40d38ce104d06a1ac54",
+      "event": {
+       "item": "K570",
+       "ordinal": 3,
+       "sha256": "1a71d9f6be70bfc2063c19a80baa72e71affeba10bf039b01fed2664bebce37c"
+      }
+     },
+     {
+      "item": "K576",
+      "line_sha256": "09124a6f0831a98e7581c0e211e2285b4a4e49b39fc254048fde3e67970ab3fa",
+      "event": {
+       "item": "K576",
+       "ordinal": 6,
+       "sha256": "fa0580d5ea6c25fc6dcaae212f26fdebd14d1ac711079a3ef65436361e35cce4"
+      }
+     },
+     {
+      "item": "K577",
+      "line_sha256": "967dfa04dddfa44296c51734430585e3f3136d0e8b4c3d586cd772ecd27ae102",
+      "event": {
+       "item": "K577",
+       "ordinal": 10,
+       "sha256": "08fa321bf50d1cdc0263fa6ba8f03eb4a94cc4ab25326dfce3712d65b44ec773"
+      }
+     },
+     {
+      "item": "K578",
+      "line_sha256": "96381b74d4687f86518249d0e9d09b3d5eb9ea3d28237bbc863ab60c4f33fad2",
+      "event": {
+       "item": "K578",
+       "ordinal": 3,
+       "sha256": "550eb55b86864b51a6f650bcbff71771d6b1a5787c81729fdc15d9eaaa08cc35"
+      }
+     },
+     {
+      "item": "K584",
+      "line_sha256": "54c2fc7c2ed925dbf04b4813fbe543f22e4df4655d38ca6c3260e5f2a25be470",
+      "event": {
+       "item": "K584",
+       "ordinal": 6,
+       "sha256": "4fca199474fa6d46b3d5d6fc9e433d647515bad82ba79ba2fa5d4521b28e3828"
+      }
+     },
+     {
+      "item": "K585",
+      "line_sha256": "35dcabe3475338d3bb29b6200f58848045fb6e72d50f83ca2e1c13df76f438b9",
+      "event": {
+       "item": "K585",
+       "ordinal": 7,
+       "sha256": "bbcbc12f6a413a38f2e3fb48f72718826cc1a013e5205faf1370b463bfe4a215"
+      }
+     },
+     {
+      "item": "K598",
+      "line_sha256": "d1c798f367f7cd6247ed6bdc86486490e92885d30317562f1d4387f7498a9ce6",
+      "event": {
+       "item": "K598",
+       "ordinal": 6,
+       "sha256": "44e7c6a43e5443a7baac8bd602c6067eafc279904b578eae16889ffc93cc3e1f"
+      }
+     },
+     {
+      "item": "K599",
+      "line_sha256": "70e44613bc5d35fd837907f91e7637d2649ed0a2b1285c5f814bbbe4e2083c52",
+      "event": {
+       "item": "K599",
+       "ordinal": 9,
+       "sha256": "94f5bd9beed3a49724a4683709c5aa929f359d352178167340e908483feffbf1"
+      }
+     },
+     {
+      "item": "K610",
+      "line_sha256": "7fed822962bef23e5f9510d104703879464a6f2b073885838e729378698c0c28",
+      "event": {
+       "item": "K610",
+       "ordinal": 6,
+       "sha256": "b67677aa780988670db5a48a69974f32783645ee22ac4119809e9599d2636784"
+      }
+     },
+     {
+      "item": "K611",
+      "line_sha256": "0a8fb090967f21777758a12ce3abc8c7ce5820e046a88a422f1a03cbf9f509e7",
+      "event": {
+       "item": "K611",
+       "ordinal": 6,
+       "sha256": "00d2f2f6be918806f2dc8b1bcacd7f89242aeef5af70f14482c185e345bb2caa"
+      }
+     },
+     {
+      "item": "K624",
+      "line_sha256": "1fe74226329b9898c64293738029a47392cb6e8c9a9ea4831f290b6f046b84e3",
+      "event": {
+       "item": "K624",
+       "ordinal": 8,
+       "sha256": "0d7dba0cafad7a6fbaa87bba9f22d6de53c3c013eb3a4814a0c7d05388b37769"
+      }
+     },
+     {
+      "item": "K625",
+      "line_sha256": "319ef0204a5da9106ecb796cd3f3ac4d59346b161ae94a1b6a6a2aac50163af1",
+      "event": {
+       "item": "K625",
+       "ordinal": 1,
+       "sha256": "9d466dcd613f25d3ffc8697aba9c1ba6c9f66362b663999346c38804232aeaa7"
+      }
+     },
+     {
+      "item": "K631",
+      "line_sha256": "fa3974b13c3f6f3a4806472d4757cdaaa47bc56b91daf167112a05b792d8f0c3",
+      "event": {
+       "item": "K631",
+       "ordinal": 7,
+       "sha256": "d8d156de9e06a874c1940db1b628fde67b0869d212fffb1137d4c19e11dce24b"
+      }
+     },
+     {
+      "item": "K641",
+      "line_sha256": "ea3fcf77e446fbf4e02cc6efbb544abe58f536e81d8bb8851296d09237cd1e7c",
+      "event": {
+       "item": "K641",
+       "ordinal": 4,
+       "sha256": "fa224f296ca8a088e23329c3d414bd75afbc388802cde3fbf95026f89f0ec15f"
+      }
+     },
+     {
+      "item": "K642",
+      "line_sha256": "1bb9bef8fd01928dc8dd38ede0a4e689619b7972cfccdf85e862d9e3d411294d",
+      "event": {
+       "item": "K642",
+       "ordinal": 7,
+       "sha256": "3065faf30b54932b075dd5928b3358e5772bc0124f2dfbde0bca81353ae9d4c9"
+      }
+     },
+     {
+      "item": "K651",
+      "line_sha256": "6d9fa9865bd1874c654e9cb11b2af87a812613b60943a4af398a31a27dd172a7",
+      "event": {
+       "item": "K651",
+       "ordinal": 3,
+       "sha256": "149725c8d6fb84dacbb3a6844ee5f9aaf025df12e456dd000e55f854f958fc77"
+      }
+     },
+     {
+      "item": "K656",
+      "line_sha256": "4549e70fc8c1a97aa865c782fc43a664a6157c3f5e3cf612bb6b5a28c4ded945",
+      "event": {
+       "item": "K656",
+       "ordinal": 6,
+       "sha256": "4f004f5c737cf7ccd08643a87b62b3ac1bdc20ad0d417bac4f9a479f699fedd3"
+      }
+     },
+     {
+      "item": "K657",
+      "line_sha256": "1cd402070b74137d84e81c504c851f5ad34ad563f308823d752898d193cb89ae",
+      "event": {
+       "item": "K657",
+       "ordinal": 0,
+       "sha256": "d1c87edc6a20d81d32ede226f34ca3ce43aa06cbc829644212f6f720d2e1ec2f"
+      }
+     },
+     {
+      "item": "K658",
+      "line_sha256": "e933811f23b999a53557961a23cfce3ddd975d57df02bbfc4c7064da1bba42cd",
+      "event": {
+       "item": "K658",
+       "ordinal": 0,
+       "sha256": "769be79482453daa26fa43b2b109234de06f209520a8ec8f5961f14ea8ecf62c"
+      }
+     }
+    ],
+    "omitted_history_count": 14,
+    "omitted_history_sha256": "6deb70d2bea8dfca3c63f0cf8931a7572bc8725cb3cecd731b2f750ffee0532f",
+    "artifacts": [
+     {
+      "path": "experiments/run_outside.py",
+      "commit": "205b2cb429b42f3d29eb0500e6c47d8045de81f7",
+      "blob": "f9405404e8b9b0e5f1eb072122a26defd2a1e1e2",
+      "view": "python-ast"
+     },
+     {
+      "path": ".github/workflows/experiment.yml",
+      "commit": "205b2cb429b42f3d29eb0500e6c47d8045de81f7",
+      "blob": "c0475ccb8e64bc882d7d7183959b4a5bd0134687",
+      "view": "metadata-only"
+     },
+     {
+      "path": "experiments/run_one.py",
+      "commit": "205b2cb429b42f3d29eb0500e6c47d8045de81f7",
+      "blob": "06f9022861392028571efeec39924341fb45f73b",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/test_worker.py",
+      "commit": "205b2cb429b42f3d29eb0500e6c47d8045de81f7",
+      "blob": "ae4a2356559b609fe3c47df23410d70922add1a6",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/change_facts.py",
+      "commit": "205b2cb429b42f3d29eb0500e6c47d8045de81f7",
+      "blob": "5c46c313b1f3cb96e62cb72422be6045be8db139",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/tier.py",
+      "commit": "205b2cb429b42f3d29eb0500e6c47d8045de81f7",
+      "blob": "b82a9a03f5e41b2edd65f9ff0b8db305fdca38f6",
+      "view": "python-ast"
+     },
+     {
+      "path": "router/engines.py",
+      "commit": "205b2cb429b42f3d29eb0500e6c47d8045de81f7",
+      "blob": "c4d381d195adbee31ab902644c44007edc40b44c",
+      "view": "python-ast"
+     },
+     {
+      "path": "runner/proposals/judge.py",
+      "commit": "205b2cb429b42f3d29eb0500e6c47d8045de81f7",
+      "blob": "99ad31f18c57f3162eb2756701fe6aa00318d3cb",
+      "view": "python-ast"
+     }
+    ],
+    "at_enqueue": {
+     "exposed_objective_matches": true,
+     "history_without_event": [],
+     "unresolved_history": [],
+     "history_changed": [],
+     "new_history_items": [],
+     "omitted_history_unchecked": 14,
+     "history_order_matches": false
+    }
+   },
+   "code": {
+    "files": [
+     "experiments/outside_compare.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/run_one.py",
+     "experiments/run_outside.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/outside_compare.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Add a pure function self_report(out_dir) to experiments/outside_compare.py that reads the run() telemetry that experiments/run_one.py main() writes into out_dir. Use the exact file name and key names that run_one.py writes, and do not guess them. Return {\"cpu_s\": ..., \"wall_s\": ...} for run() alone, or {\"cpu_s\": None, \"wall_s\": None, \"why\": \"<reason>\"} when the file or a field is missing or unreadable, never 0. Test: in test_experiments.py, write a telemetry file to a temp dir using the same names and structure as run_one.py, and check the readings; then check that an empty dir gives None with a reason. Do not change any existing test.",
+   "refs": [
+    "queue Q105",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K669",
+   "title": "run(n) collects n paired runs of the calibration no-op: outside record and the child's own self-report",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q105",
+   "generated_at": "2026-12-30T13:00:54Z",
+   "formulation_inputs_ref": {
+    "item": "K668",
+    "sha256": "b75f00fd1b9eb5da2d1d061384e73387a0f0f2230414b547d7871ab7a1ef38dd"
+   },
+   "code": {
+    "files": [
+     "experiments/outside_compare.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/run_outside.py",
+     "experiments/outside_calibrate.py"
+    ],
+    "new": [],
+    "lane": "auto",
+    "experiment": "outside_compare"
+   },
+   "touches": [
+    "experiments/outside_compare.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Change run() in experiments/outside_compare.py to take a parameter n=20 and a runner=run_outside.run_one default argument (dependency injection, not monkeypatching). For each of n runs, call runner(\"outside_calibrate\", <fresh temp dir>), take the outside record from its return value, and take the self side from self_report(dir) (added by the required step). Pair them with the existing pair_runs and return its result inside run()'s dict. Keep rule() and every existing test unchanged. Add a test that passes a fake runner (a function that writes a telemetry file in the given dir and returns a fake outside record) with n=3, and checks that pair_runs receives 3 pairs and that a runner returning None gives a null reading with a reason, not 0. The test must not spawn any subprocess. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today.",
+   "refs": [
+    "queue Q105",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [
+    "K668"
+   ],
+   "requires_success": [
+    "K668"
+   ],
+   "batch": "B3"
+  },
+  {
+   "id": "K670",
+   "title": "Run experiment outside_compare (Q105)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q105",
+   "generated_at": "2026-12-30T13:00:54Z",
+   "experiment": {
+    "name": "outside_compare"
+   },
+   "touches": [
+    "router-runs:experiments/outside_compare/"
+   ],
+   "next": "Runs experiments/outside_compare.py once K669 lands; its own rule decides.",
+   "refs": [
+    "queue K669",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [
+    "K669"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
