@@ -109353,7 +109353,7 @@
    "id": "K658",
    "title": "outside_compare run() collects paired runs and rule() gives the experiment verdict",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-30T08:56:56Z",
@@ -109398,7 +109398,24 @@
     "experiment": 0.355
    },
    "work_types_key": "ce8d75a638a5bab4",
-   "work_types_at": "2026-12-30T09:32:53Z"
+   "work_types_at": "2026-12-30T09:32:53Z",
+   "runs": [
+    {
+     "derived_from": [
+      {
+       "item": "K657",
+       "ordinal": 0,
+       "sha256": "d1c87edc6a20d81d32ede226f34ca3ce43aa06cbc829644212f6f720d2e1ec2f"
+      }
+     ],
+     "at": "2026-12-30T13:00:03Z",
+     "worker": "generator-run52754663421",
+     "result": "derived decision: declared successful-closure prerequisite failed",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K659",
