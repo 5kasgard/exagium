@@ -2424,6 +2424,32 @@ class Classify(unittest.TestCase):
         self.assertIsNone(CL.judge(items, lambda pairs: ([0.2, 0.1] + [0.9] * n, None)))   # control failed: nothing used
         self.assertEqual(CL.todo({"items": [dict(items[0], status="open", work_types_key=CL.key(items[0]))]}, 5), [])
 
+    def test_run_reads_newly_held_again_and_caps_calls(self):
+        import classify as CL, queue_ops as Q
+        from unittest import mock
+        n = len(CL.TYPES)
+        held_at = list(CL.TYPES).index("held")
+        q = {"items": [{"id": f"A{k}", "title": "t", "next": "x" * 1000 + " Remaining: build it", "status": "open",
+                        "work_types": {"build": 0.9}} for k in range(5)]}
+        sizes = []
+        def decide(pairs):
+            sizes.append(len(pairs))
+            return [0.9, 0.1] + [0.9 if (k % n) == held_at else 0.1 for k in range(len(pairs) - 2)], None
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(Q, "sync"), mock.patch.object(Q, "load", lambda wt: json.loads(json.dumps(q))), \
+                mock.patch.object(Q, "save", lambda wt, new: q.update(new)), mock.patch.object(Q, "commit_push", return_value=True):
+            CL.run(d, d, max_items=6, decide_fn=decide)
+            self.assertEqual(len(sizes), 2)                                     # 6 items / 3 per call: 2 calls
+            self.assertTrue(all(i["work_types_key"].endswith(":600") for i in q["items"][:5] if "work_types_key" in i))
+            judged = [i["id"] for i in q["items"] if "work_types_key" in i]
+            self.assertEqual([i["id"] for i in CL.todo(q, 9)][:len(judged)], judged)   # newly held: read again in full
+            sizes.clear()
+            CL.run(d, d, max_items=6, decide_fn=decide)
+            self.assertEqual(sizes, [2 + n, 2 + n])                              # held items now go one per call, 2 calls
+            for _ in range(2):
+                CL.run(d, d, max_items=6, decide_fn=decide)
+            self.assertFalse(any(i["work_types_key"].endswith(":600") for i in q["items"] if i["id"] in judged))
+            self.assertEqual(CL.todo(q, 9), [])                                  # settled: no further re-judging
+
     def test_held_label_rejudged_on_state(self):
         """P3 (2026-12-30 audit): held away from the splitter by a label whose reason (an owner PR) had merged, and never
         re-judged because its text did not change. A held item's key follows its blockers, children and latest run."""

@@ -140,7 +140,10 @@ def run(wt, out, max_items=12, decide_fn=None):
                 if i["id"] in got:
                     i["work_types"] = {t: p for t, p in sorted(got[i["id"]].items(), key=lambda kv: -kv[1]) if p >= 0.2}
                     seen = next((x for x in q0["items"] if x.get("id") == i["id"]), i)
-                    i["work_types_key"], i["work_types_at"] = key(i, st=state(seen, q0) if held(i) else ""), Q.iso(Q.now())
+                    k = key(i, st=state(seen, q0) if held(i) else "")
+                    if held(i) and not held(seen):
+                        k += ":600"   # newly held but read at NEXT_LEN: judge once more at HELD_LEN (review of #1036)
+                    i["work_types_key"], i["work_types_at"] = k, Q.iso(Q.now())
             Q.save(wt, q)
             if Q.commit_push(wt, f"classify: work types for {', '.join(sorted(got))}"):
                 break
