@@ -1,6 +1,7 @@
 """Agreement between a run's own telemetry (run_one.Telemetry) and the outside measurement of the same run (run_outside.measure).
 agree() is a pure function; no experiment is run from here (K559)."""
 from statistics import median
+import json
 import os
 import run_outside
 
@@ -16,6 +17,44 @@ OUT_KEYS = ("wall_s", "user_s", "sys_s")                        # run_outside.me
 
 def _num(x):
     return isinstance(x, (int, float)) and not isinstance(x, bool) and x == x and x >= 0
+
+
+def self_report(out_dir):
+    """Read the child's own run() self-report from its out_dir/verdict.json.
+    Returns {wall_s, cpu_s} with each field null plus a reason when missing or not a number."""
+    verdict_path = os.path.join(out_dir, "verdict.json")
+    if not os.path.isfile(verdict_path):
+        return {"wall_s": None, "cpu_s": None,
+                "reasons": {"wall_s": "verdict.json not found", "cpu_s": "verdict.json not found"}}
+    try:
+        with open(verdict_path) as f:
+            verdict = json.load(f)
+    except (OSError, json.JSONDecodeError) as e:
+        return {"wall_s": None, "cpu_s": None,
+                "reasons": {"wall_s": f"could not read verdict.json: {type(e).__name__}",
+                            "cpu_s": f"could not read verdict.json: {type(e).__name__}"}}
+    t = verdict.get("telemetry") or {}
+    u = t.get("unavailable") or {}
+    wall_s = t.get("wall_s")
+    if not _num(wall_s):
+        wall_s = None
+        wall_reason = u.get("wall_s", "missing or not a number")
+    else:
+        wall_reason = None
+    self_user = t.get("self_cpu_user_s")
+    self_sys = t.get("self_cpu_system_s")
+    if _num(self_user) and _num(self_sys):
+        cpu_s = round(self_user + self_sys, 6)
+        cpu_reason = None
+    else:
+        cpu_s = None
+        cpu_reason = u.get("self_cpu_user_s") or u.get("self_cpu_system_s") or "missing or not a number"
+    res = {"wall_s": wall_s, "cpu_s": cpu_s}
+    reasons = {}
+    if wall_reason: reasons["wall_s"] = wall_reason
+    if cpu_reason: reasons["cpu_s"] = cpu_reason
+    if reasons: res["reasons"] = reasons
+    return res
 
 
 def agree(self_rec, outside_rec, overhead_s):

@@ -3442,6 +3442,45 @@ class OutsideCompare(unittest.TestCase):
             self.assertIsInstance(r[k], (int, float))
         self.assertAlmostEqual(r["observer_effect"], r["telemetry_on_median_s"] - r["telemetry_off_median_s"], places=5)
 
+    def test_self_report(self):
+        import outside_compare as m, json, tempfile, os
+        def wr(td, d):
+            with open(os.path.join(td, "verdict.json"), "w") as f: json.dump(d, f)
+
+        with tempfile.TemporaryDirectory() as td:
+            wr(td, {"telemetry": {"version":1,"scope":"run() only","run":"returned",
+                                  "wall_s":1.5,"self_cpu_user_s":0.3,"self_cpu_system_s":0.1,
+                                  "waited_children_cpu_user_s":0.0,"waited_children_cpu_system_s":0.0,"unavailable":{}}})
+            r = m.self_report(td)
+            self.assertEqual((r["wall_s"], r["cpu_s"]), (1.5, 0.4))
+            self.assertNotIn("reasons", r)
+
+        with tempfile.TemporaryDirectory() as td:
+            wr(td, {"telemetry": {"version":1,"scope":"run() only","run":"returned",
+                                  "wall_s":None,"self_cpu_user_s":0.3,"self_cpu_system_s":0.1,
+                                  "unavailable":{"wall_s":"reading failed: ValueError"}}})
+            r = m.self_report(td)
+            self.assertIsNone(r["wall_s"]); self.assertEqual(r["cpu_s"], 0.4)
+            self.assertEqual(r["reasons"]["wall_s"], "reading failed: ValueError")
+
+        with tempfile.TemporaryDirectory() as td:
+            wr(td, {"telemetry": {"version":1,"scope":"run() only","run":"returned",
+                                  "wall_s":1.5,"self_cpu_user_s":None,"self_cpu_system_s":0.1,
+                                  "unavailable":{"self_cpu_user_s":"no resource module on this platform"}}})
+            r = m.self_report(td)
+            self.assertEqual(r["wall_s"], 1.5); self.assertIsNone(r["cpu_s"])
+            self.assertEqual(r["reasons"]["cpu_s"], "no resource module on this platform")
+
+        with tempfile.TemporaryDirectory() as td:
+            r = m.self_report(td)
+            self.assertIsNone(r["wall_s"]); self.assertIsNone(r["cpu_s"])
+            self.assertEqual(r["reasons"]["wall_s"], "verdict.json not found")
+
+        with tempfile.TemporaryDirectory() as td:
+            with open(os.path.join(td, "verdict.json"), "w") as f: f.write("x")
+            r = m.self_report(td)
+            self.assertIsNone(r["wall_s"]); self.assertIn("could not read verdict.json", r["reasons"]["wall_s"])
+
 
 class SplitterHoldReplay(unittest.TestCase):
     """experiments/splitter_hold_replay.py: re-asks after a 'nothing worker-sized' mark, grouped by whether the goal changed."""
