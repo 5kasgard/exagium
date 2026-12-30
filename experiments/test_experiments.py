@@ -6,6 +6,7 @@ sys.path.insert(0, HERE)
 import run_one  # noqa: E402
 import aim_kinds  # noqa: E402
 import proposer_stall  # noqa: E402
+import metric_coverage  # noqa: E402
 
 
 class ToolGapScan(unittest.TestCase):
@@ -57,6 +58,26 @@ class DistillCEmitAgree(unittest.TestCase):
             m.agree([1, 2], [1])
         with self.assertRaises(ValueError):
             m.agree([], [])
+
+
+class MetricCoverage(unittest.TestCase):
+    def test_plan_run_rule_exist(self):
+        self.assertTrue(isinstance(metric_coverage.PLAN, str) and len(metric_coverage.PLAN) > 40)
+        self.assertTrue(callable(metric_coverage.run))
+        self.assertTrue(callable(metric_coverage.rule))
+    def test_run_returns_dict_with_present_missing(self):
+        r = metric_coverage.run()
+        self.assertIsInstance(r, dict)
+        self.assertIn("present", r)
+        self.assertIn("missing", r)
+    def test_rule_returns_verdict_dict_with_why(self):
+        v = metric_coverage.rule(metric_coverage.run())
+        self.assertIsInstance(v, dict)
+        self.assertIn("verdict", v)
+        self.assertIn("why", v)
+        self.assertIn(v["verdict"], ("holds", "fails", "invalid"))
+        self.assertIsInstance(v["why"], str)
+        self.assertGreater(len(v["why"]), 0)
 
 
 class Contract(unittest.TestCase):
