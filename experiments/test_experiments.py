@@ -3369,6 +3369,31 @@ class OutsideCompare(unittest.TestCase):
         self.assertEqual(jm["agree_share"], 0.0)
         self.assertEqual(jm["missing"]["self"], {})
 
+    def test_run_pairs_each_run(self):
+        import run_outside
+        from unittest import mock
+        import outside_compare as m
+        fixed_out = {"wall_s": 1.2, "user_s": 0.6, "sys_s": 0.2}
+        telem = {"wall_s": 1.0, "self_cpu_user_s": 0.5, "self_cpu_system_s": 0.1, "unavailable": {}}
+        with mock.patch.object(run_outside, "run_one", lambda name, d: dict(fixed_out)):
+            with tempfile.TemporaryDirectory() as out:
+                with open(os.path.join(out, "verdict.json"), "w") as f:
+                    json.dump({"telemetry": telem}, f)
+                r = m.run(n=3, bare_argv=None, out_dir=out)
+                self.assertEqual(len(r["run_pairs"]), 3)
+                for p in r["run_pairs"]:
+                    self.assertEqual(p["outside"], fixed_out)
+                    self.assertEqual(p["self"]["wall_s"], 1.0)
+                    self.assertEqual(p["self"]["self_cpu_user_s"], 0.5)
+                    self.assertEqual(p["self"]["self_cpu_system_s"], 0.1)
+            with tempfile.TemporaryDirectory() as out:   # no verdict.json: every self reading null, each with a reason
+                r = m.run(n=3, bare_argv=None, out_dir=out)
+                for p in r["run_pairs"]:
+                    self.assertEqual(p["outside"], fixed_out)
+                    for k in m.SELF_KEYS:
+                        self.assertIsNone(p["self"][k])
+                        self.assertTrue(p["self"]["reasons"][k])
+
     def test_observer_arms(self):
         import outside_compare as m
         bare = ["python3", "-I", "-c", "import subprocess,sys\nsubprocess.run([sys.executable,'-I','-c','pass'])"]

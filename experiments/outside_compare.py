@@ -1,6 +1,7 @@
 """Agreement between a run's own telemetry (run_one.Telemetry) and the outside measurement of the same run (run_outside.measure).
 agree() is a pure function; no experiment is run from here (K559)."""
 from statistics import median
+import json
 import os
 import run_outside
 
@@ -80,17 +81,41 @@ def _arm(argv, n):
     return walls, (median(ok) if len(ok) == n else None)
 
 
-def run(n=20, bare_argv=BARE_ARGV):
-    bare_argv = list(bare_argv)
-    off, off_med = _arm(bare_argv, n)
-    on, on_med = _arm(["python3", "-I", "-c", WRAPPED % (HERE, bare_argv)], n)
-    if off_med is None or on_med is None:
-        effect, cost, reason = None, None, "an outside wall_s reading was unreadable in one arm"
+def _self_report(out_dir):
+    """K651: the child's own run()-only Telemetry reading (from its verdict.json), null with a reason where absent."""
+    try:
+        t = json.load(open(os.path.join(out_dir, "verdict.json")))["telemetry"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return {k: None for k in SELF_KEYS}, {k: "no telemetry from the child" for k in SELF_KEYS}
+    rec, reasons = {}, {}
+    for k in SELF_KEYS:
+        rec[k] = t[k] if _num(t.get(k)) else None
+        if rec[k] is None:
+            reasons[k] = (t.get("unavailable") or {}).get(k) or "missing from the child's telemetry"
+    return rec, reasons
+
+
+def run(n=20, bare_argv=BARE_ARGV, out_dir=None):
+    bare_argv = None if bare_argv is None else list(bare_argv)
+    run_pairs = []
+    if out_dir is not None:
+        for _ in range(n):
+            o = run_outside.run_one("outside_calibrate", out_dir)
+            s, reasons = _self_report(out_dir)
+            run_pairs.append({"outside": o, "self": dict(s, reasons=reasons)})
+    if bare_argv is None:
+        off_med = on_med = effect = cost = None
+        reason = "bare_argv is None: no observer arms measured"
     else:
-        effect = round(on_med - off_med, 6)
-        cost = round(sum(b - a for a, b in zip(off, on)) / n, 6)
-        reason = None
-    return {"experiment": "outside_compare", "pairs": [],
+        off, off_med = _arm(bare_argv, n)
+        on, on_med = _arm(["python3", "-I", "-c", WRAPPED % (HERE, bare_argv)], n)
+        if off_med is None or on_med is None:
+            effect, cost, reason = None, None, "an outside wall_s reading was unreadable in one arm"
+        else:
+            effect = round(on_med - off_med, 6)
+            cost = round(sum(b - a for a, b in zip(off, on)) / n, 6)
+            reason = None
+    return {"experiment": "outside_compare", "pairs": [], "run_pairs": run_pairs,
             "calibration": None, "calibration_reason": "no calibration record attached to this result",
             "telemetry_off_median_s": off_med, "telemetry_on_median_s": on_med,
             "observer_effect": effect, "observer_effect_reason": reason,
