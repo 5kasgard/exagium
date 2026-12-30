@@ -108829,7 +108829,7 @@
    "id": "K656",
    "title": "Read the child's own run() self-report from its out dir (pure, no subprocess)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-30T08:56:56Z",
@@ -109109,7 +109109,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-30T09:08:20Z",
+     "worker": "generator-run52715918535",
+     "result": "decision model p=0.932; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K657",
