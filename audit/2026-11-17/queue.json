@@ -110629,7 +110629,7 @@
    "id": "K666",
    "title": "Keep per-row covered state between greedy steps so the full-size case finishes within 60 seconds",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K654",
    "generated_at": "2026-12-30T11:03:32Z",
@@ -110673,7 +110673,24 @@
     "code_change": 0.994
    },
    "work_types_key": "726fc57f5fe1b706",
-   "work_types_at": "2026-12-30T11:30:10Z"
+   "work_types_at": "2026-12-30T11:30:10Z",
+   "runs": [
+    {
+     "derived_from": [
+      {
+       "item": "K665",
+       "ordinal": 0,
+       "sha256": "4b0fffe4328778a2c6d376712f435ae14031bd210ebf7cbb4440581dda1f84ef"
+      }
+     ],
+     "at": "2026-12-30T14:32:27Z",
+     "worker": "generator-run52770186238",
+     "result": "derived decision: declared successful-closure prerequisite failed",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K667",
