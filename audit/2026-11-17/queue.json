@@ -108310,7 +108310,7 @@
    "id": "K654",
    "title": "Make train() in experiments/rediscover_cp/rcp_learner.py fast, with exactly the reference's rules",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "follow-up",
    "code": {
     "files": [
@@ -108369,6 +108369,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: I cannot verify from the diff that it matches rcp_reference.py: it assumes the reference's prediction is the lowest fired class rather than first-match in insertion order, and it orders singles before pairs for tie-breaking without showing that this matches the reference's candidates() order."
+     ],
+     "at": "2026-12-30T07:47:33Z",
+     "worker": "tier-claude-haiku-5-5-run52705672215",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #1004 not merged: files a person merges, or not the item's own: experiments/rediscover_cp/rcp_learner.py; model verdict: reject; model: I cannot verify from the diff that it matches rcp_reference.py: it assumes the reference's prediction is the lowest fired class rather than first-match in insertion order, and it orders singles before pairs fo",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ]
   }
