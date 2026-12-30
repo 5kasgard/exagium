@@ -106442,7 +106442,7 @@
    "id": "K647",
    "title": "Canary 3: main grades E1-E5 by content lookup (line_for), not the LINES table",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-30T04:06:50Z",
@@ -106637,6 +106637,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-30T05:00:42Z",
+     "worker": "tier-claude-haiku-5-5-run52683109285",
+     "result": "tier: one retry, told why: reviewer: reject: The change uses undefined function line_for, causing a runtime error and not fulfilling the required behavior.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ]
   },
