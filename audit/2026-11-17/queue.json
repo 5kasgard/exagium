@@ -108617,7 +108617,7 @@
    "id": "K655",
    "title": "Canary 3: main grades E1-E5 by content lookup (line_for), not the LINES table",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-30T08:02:34Z",
@@ -108857,13 +108857,24 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-30T09:53:01Z",
+     "worker": "worker-52724917193",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.992
    },
    "work_types_key": "d52c05fe712883da",
-   "work_types_at": "2026-12-30T08:02:44Z"
+   "work_types_at": "2026-12-30T08:02:44Z",
+   "claimed_by": "worker-52724917193",
+   "claimed_at": "2026-12-30T09:53:01Z",
+   "lease_until": "2026-12-30T11:53:01Z"
   },
   {
    "id": "K656",
