@@ -11,6 +11,7 @@ import argparse
 import collections
 import datetime as dt
 import json
+import os
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 import subprocess
@@ -84,12 +85,29 @@ def _pin(repo, commit, now):
 
 
 def pinned(repo, commit, code=None, ledger=None, now=None):
-    """One view from commits fixed by the caller: queue and register from one queue commit, the rules from the
-    code commit checked out here, the call ledger from its own commit. Fetches nothing. A missing optional source
-    is named per source, never filled in."""
+    """One view from commits fixed by the caller: queue and register from one queue commit, the call ledger from its
+    own commit. Fetches nothing. A missing optional source is named per source, never filled in; an unreadable one
+    fails the build with the source named. The conformance rules are the worker/transitions.py imported beside this
+    file, whatever --repo says: the caller passes that checkout's commit as `code` so the view records it."""
     now = now or dt.datetime.now(dt.timezone.utc)
-    q, findings = G.load(str(repo), queue_ref=commit)
-    register_present = G._show(str(repo), commit, G.REGISTER) is not None
+    raw = G._show(str(repo), commit, G.QUEUE)
+    if raw is None:
+        raise RuntimeError(f"queue: no {G.QUEUE} at {commit[:12]}")
+    try:
+        q = json.loads(raw)
+        if not isinstance(q, dict) or not isinstance(q.get("items"), list):
+            raise ValueError("no items list")
+    except ValueError as e:
+        raise RuntimeError(f"queue at {commit[:12]}: {e}") from None
+    text = G._show(str(repo), commit, G.REGISTER)
+    register_present = text is not None
+    findings = []
+    for n, line in enumerate((text or "").splitlines(), 1):
+        if line.strip():
+            try:
+                findings.append(json.loads(line))
+            except ValueError as e:
+                raise RuntimeError(f"findings register at {commit[:12]}, line {n}: {e}") from None
     record = G.Record(q, findings)
     data = project(record)
     pins = {"queue": {**_pin(repo, commit, now), "path": G.QUEUE},
@@ -103,13 +121,16 @@ def pinned(repo, commit, code=None, ledger=None, now=None):
                       "outward": record.outward(since=since, show=10)}
     covered = ["queue items", "recorded queue runs"] + (["findings register"] if register_present else [])
     not_covered = ["runtime service topology", "mail/wake delivery", "code imports", "unrecorded transitions"]
+    if not register_present:
+        not_covered.insert(0, "findings register")
     text = G._show(str(repo), ledger, LEDGER) if ledger else None
     if text is None:
         pins["ledger"] = {"missing": (LEDGER + " not at the ledger commit") if ledger else "no ledger commit given"}
         not_covered.insert(1, "model calls")
     else:
-        pins["ledger"] = {**_pin(repo, ledger, now), "path": LEDGER}
-        calls = [c for c in map(flowmap._row, text.splitlines()) if c is not None]
+        lines = [l for l in text.splitlines() if l.strip()]
+        calls = [c for c in map(flowmap._row, lines) if isinstance(c, dict)]
+        pins["ledger"] = {**_pin(repo, ledger, now), "path": LEDGER, "malformed_lines": len(lines) - len(calls)}
         s = flowmap.summary(q, calls)
         rows = s["ledger_rows"]
         data["checks"]["model_calls"] = {
@@ -133,6 +154,7 @@ def pinned(repo, commit, code=None, ledger=None, now=None):
 def write_pinned(repo, commit, code, ledger, out):
     """Write the view; if it cannot be built, keep the last good file and mark it so (never call it current)."""
     out = Path(out)
+    tmp = out.with_name(out.name + ".tmp")
     try:
         data = pinned(repo, commit, code, ledger)
         msg = (f"system view: {sum(n['kind'] == 'item' for n in data['nodes'])} items, {len(data['edges'])} links, "
@@ -141,14 +163,15 @@ def write_pinned(repo, commit, code, ledger, out):
         now = dt.datetime.now(dt.timezone.utc).isoformat()
         try:
             data = json.loads(out.read_text())
-            if not isinstance(data.get("source"), dict) or "nodes" not in data:
+            if not isinstance(data, dict) or not isinstance(data.get("source"), dict) or "nodes" not in data:
                 raise ValueError("no previous view")
             data["source"].update(status="last good, not current", failed_at=now, error=str(e)[:300])
             msg = f"system view FAILED ({e}); kept the last good view from {data['source'].get('read_at')}, marked not current"
         except (OSError, ValueError):
             data = {"error": f"system view could not be built: {str(e)[:300]}", "failed_at": now}
             msg = f"system view FAILED ({e}); no previous view to keep"
-    out.write_text(json.dumps(data, separators=(",", ":")))
+    tmp.write_text(json.dumps(data, separators=(",", ":")))
+    os.replace(tmp, out)   # a reader never sees half a file
     return msg
 
 

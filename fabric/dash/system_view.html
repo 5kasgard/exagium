@@ -66,10 +66,16 @@ $('hint').textContent='Recorded run timestamps, newest first. Ordinal preserves 
 const sorted=events.slice().sort((a,b)=>String(b.at||'').localeCompare(String(a.at||''))||b.ordinal-a.ordinal);out.append(make('p',sorted.length+' recorded events; newest 200 shown. Filter to inspect an item.','muted'));
 out.append(table(sorted.slice(0,200).map(e=>[e.at,itemButton(by.get(e.item),'record #'+(e.ordinal+1)),e.actor,e.from,e.to,e.outcome,e.reason]),['Time (recorded)','Item','Actor','From','To','Outcome','Reason']))
 }}
+// The source line and any not-current warning (tested in test_system_view.py). A pinned snapshot older than 2.5 h means
+// the hourly job stopped: say so even though the file itself says current.
+function sourceNote(s,now){const hrs=t=>((now-Date.parse(t))/36e5).toFixed(1),pins=s.pins;
+const source=s.mode+' · '+(pins?Object.entries(pins).map(([k,v])=>k+' '+(v.commit?v.commit.slice(0,12)+' ('+hrs(v.commit_at)+' h old now)'+(v.malformed_lines?', '+v.malformed_lines+' unreadable lines left out':''):'missing: '+v.missing)).join(' · '):s.commit.slice(0,12)+' · commit '+s.commit_at)+' · read '+s.read_at;
+const error=s.status&&s.status!=='current'?s.status+': the last build failed at '+s.failed_at+' ('+s.error+'). Shown as it was at '+s.read_at+'.'
+:pins&&hrs(s.read_at)>2.5?'Not current: not refreshed since '+s.read_at+' ('+hrs(s.read_at)+' h ago; the hourly job should have run).':'';
+return {source,error}}
 async function refresh(){const b=$('refresh');b.disabled=true;$('error').textContent='';$('source').textContent='Reading source…';try{const r=await fetch('/api/system',{cache:'no-store'}),d=await r.json();if(!r.ok||!d.nodes)throw Error(d.error||r.status);data=d;by=new Map(d.nodes.map(n=>[n.id,n]));
-const pins=d.source.pins;$('source').textContent=d.source.mode+' · '+(pins?Object.entries(pins).map(([k,v])=>k+' '+(v.commit?v.commit.slice(0,12)+' ('+v.age_hours+' h old at read)':'missing: '+v.missing)).join(' · '):d.source.commit.slice(0,12)+' · commit '+d.source.commit_at)+' · read '+d.source.read_at;
-if(d.source.status&&d.source.status!=='current')$('error').textContent=d.source.status+': the last build failed at '+d.source.failed_at+' ('+d.source.error+'). Shown as it was at '+d.source.read_at+'.';
-document.querySelector('[data-view="checks"]').hidden=!d.checks;$('refresh').textContent=pins?'Reload snapshot':'Refresh from source';
+const note=sourceNote(d.source,Date.now());$('source').textContent=note.source;$('error').textContent=note.error;
+document.querySelector('[data-view="checks"]').hidden=!d.checks;if(!d.checks&&view==='checks')switchView('graph');$('refresh').textContent=pins?'Reload snapshot':'Refresh from source';
 $('coverage').textContent='Coverage: '+d.source.coverage.join(', ')+'. Not covered: '+d.source.not_covered.join(', ')+'.';
 $('stats').replaceChildren(...[[d.nodes.filter(n=>n.kind==='item'&&n.state==='present').length,'items'],[d.edges.filter(e=>!e.weak).length,'recorded links'],[d.edges.filter(e=>e.weak).length,'weak links'],[d.events.length,'recorded runs'],[d.nodes.filter(n=>n.state==='unresolved').length,'unresolved references']].map(([v,k])=>{const x=make('div',undefined,'stat');x.append(make('strong',v),make('span',k));return x}));
 const old=$('relation').value;$('relation').replaceChildren(new Option('All',''),...[...new Set(d.edges.map(e=>e.relation))].sort().map(k=>new Option(k,k)));$('relation').value=[...$('relation').options].some(o=>o.value===old)?old:'';

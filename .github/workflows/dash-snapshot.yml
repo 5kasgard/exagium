@@ -31,11 +31,12 @@ jobs:
           if git fetch -q --depth 1 origin fabric-data 2>/dev/null; then git --work-tree="$RUNNER_TEMP/data" checkout FETCH_HEAD -- . ; fi
           python3 -I fabric/dash/snapshot.py "$RUNNER_TEMP/queue.json" "$RUNNER_TEMP/data/dash.json" | tee -a "$GITHUB_STEP_SUMMARY"
           # system view (fabric/dash/system_view.py): queue + findings at QUEUE_SHA, rules at this checkout, calls at LEDGER_SHA;
-          # a build failure keeps the last good system.json marked "not current"; if the script cannot run at all, the file is
-          # removed (the page then says the source is unavailable), never left looking current; dash.json publishes either way
+          # a build failure keeps the last good system.json marked "not current"; if the script cannot run at all, the stdlib-only
+          # fallback does the same (or removes a file with no view), so a stale view is never shown as current; dash.json publishes
           python3 -I fabric/dash/system_view.py --repo . --commit "$QUEUE_SHA" --code-commit "$(git rev-parse HEAD)" \
             ${LEDGER_SHA:+--ledger-commit "$LEDGER_SHA"} --out "$RUNNER_TEMP/data/system.json" | tee -a "$GITHUB_STEP_SUMMARY" \
-            || { rm -f "$RUNNER_TEMP/data/system.json"; echo "system view did not run; system.json removed" | tee -a "$GITHUB_STEP_SUMMARY"; }
+            || python3 -I fabric/dash/system_stale.py "$RUNNER_TEMP/data/system.json" "builder did not run (run $GITHUB_RUN_ID)" | tee -a "$GITHUB_STEP_SUMMARY" \
+            || rm -f "$RUNNER_TEMP/data/system.json"
       - name: publish to fabric-data
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |

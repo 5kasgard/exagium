@@ -1,6 +1,8 @@
 """Controls for the read-through viewer (stdlib only)."""
 import json
 from pathlib import Path
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -8,6 +10,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).parent))
 import system_view as V
+import system_stale as S
 
 
 def git(repo, *args):
@@ -109,9 +112,14 @@ class ViewTests(unittest.TestCase):
                 git(repo, "add", ".")
                 git(repo, "commit", "-m", msg)
                 return git(repo, "rev-parse", "HEAD")
-            run = {"at": "2099-01-01T00:00:00Z", "worker": "worker-77", "from": "open", "outcome": "claim", "to": "in progress"}
-            queue = put(V.G.QUEUE, json.dumps({"items": [{"id": "A", "status": "in progress", "runs": [run]}]}), "queue")
-            ledger = put(V.LEDGER, json.dumps({"run": "worker-77", "item": "A", "usage": {"total_tokens": 5}}) + "\n", "ledger")
+            run = lambda w: {"at": "2099-01-01T00:00:00Z", "worker": w, "from": "open", "outcome": "claim", "to": "in progress"}
+            queue = put(V.G.QUEUE, json.dumps({"items": [{"id": "A", "status": "in progress", "runs": [run("worker-77")]},
+                                                         {"id": "B", "status": "open", "runs": [run("worker-88")]},
+                                                         {"id": "C", "status": "open", "runs": [run("worker-88")]}]}), "queue")
+            rows = [{"run": "worker-77", "usage": {"total_tokens": 5}},   # one item's run: associated
+                    {"run": "worker-88", "usage": {}},                    # B and C share the run: shared, usage unknown
+                    {"run": "worker-99"}]                                 # no event in that run: unmatched
+            ledger = put(V.LEDGER, "\n".join(map(json.dumps, rows)) + "\nnot json\n[1]\n", "ledger")
             later = put(V.G.QUEUE, json.dumps({"items": []}), "later queue")   # pinning, not the newest commit
             out = Path(temp, "system.json")
             V.write_pinned(repo, queue, later, ledger, out)
@@ -122,9 +130,14 @@ class ViewTests(unittest.TestCase):
             self.assertEqual(src["pins"]["code"]["commit"], later)
             self.assertEqual(src["pins"]["ledger"]["commit"], ledger)
             self.assertIn("missing", src["pins"]["findings"])         # no register at that commit: said, not filled in
-            self.assertEqual(d["status_counts"], {"in progress": 1})
-            self.assertEqual(d["checks"]["model_calls"]["ledger_rows"], 1)
-            self.assertTrue(d["checks"]["model_calls"]["attribution"].startswith("partial"))
+            self.assertEqual(d["status_counts"], {"in progress": 1, "open": 2})
+            m = d["checks"]["model_calls"]
+            self.assertEqual((m["ledger_rows"], m["associated_rows"], m["shared_rows"], m["unmatched_rows"]), (3, 1, 1, 1))
+            self.assertEqual((m["coverage"], m["usage_unknown_rows"]), (round(1 / 3, 3), 2))
+            self.assertEqual(m["unmatched_by_reason"]["no_event_in_run"], 1)
+            self.assertEqual(src["pins"]["ledger"]["malformed_lines"], 2)   # said, not silently dropped
+            self.assertTrue(m["attribution"].startswith("partial"))
+            self.assertIn("findings register", src["not_covered"])
             self.assertTrue(d["checks"]["conformance"] and d["checks"]["outward"])
             self.assertNotIn("model calls", src["not_covered"])
             no_ledger = V.pinned(repo, queue, later, None)
@@ -141,6 +154,39 @@ class ViewTests(unittest.TestCase):
             V.write_pinned(repo, "0" * 40, later, ledger, fresh)
             self.assertNotIn("nodes", json.loads(fresh.read_text()))   # nothing good to keep: an error, never a view
             self.assertIn("error", json.loads(fresh.read_text()))
+            fresh.write_text("[1, 2]")   # valid JSON but no view: still an error file, not a crash
+            V.write_pinned(repo, "0" * 40, later, ledger, fresh)
+            self.assertIn("error", json.loads(fresh.read_text()))
+            bad = put(V.G.REGISTER, "{not json\n", "bad register")
+            self.assertIn("findings register at " + bad[:12] + ", line 1", V.write_pinned(repo, bad, later, ledger, out))
+            # the workflow's fallback when the builder cannot run at all: never leave a view looking current
+            good = Path(temp, "good.json")
+            V.write_pinned(repo, queue, later, ledger, good)
+            S.mark_stale(good, "builder did not run")
+            self.assertEqual(json.loads(good.read_text())["source"]["status"], "last good, not current")
+            fresh.write_text('{"error": "x"}')
+            S.mark_stale(fresh, "builder did not run")
+            self.assertFalse(fresh.exists())
+
+    def test_page_says_when_a_view_is_not_current(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node not installed")
+        page = Path(V.__file__).with_suffix(".html").read_text()
+        fn = re.search(r"function sourceNote\(s,now\)\{.*?return \{source,error\}\}", page, re.S).group(0)
+        pin = {"commit": "a" * 40, "commit_at": "2026-12-30T00:00:00Z"}
+        base = {"mode": "hourly snapshot, pinned commits", "commit": "a" * 40, "read_at": "2026-12-30T00:00:00Z",
+                "pins": {"queue": pin, "ledger": {**pin, "malformed_lines": 2}, "findings": {"missing": "x"}}}
+        cases = [({**base, "status": "current"}, 1), ({**base, "status": "current"}, 3),
+                 ({**base, "status": "last good, not current", "failed_at": "t", "error": "e"}, 1)]
+        script = fn + ";const T=Date.parse('2026-12-30T00:00:00Z');console.log(JSON.stringify(" + json.dumps(cases) + \
+            ".map(([s,h])=>sourceNote(s,T+h*36e5))))"
+        out = json.loads(subprocess.check_output([node, "-e", script], text=True))
+        self.assertEqual(out[0]["error"], "")                                  # fresh and current
+        self.assertIn("Not current: not refreshed since", out[1]["error"])    # the hourly job stopped
+        self.assertIn("last good, not current", out[2]["error"])              # the build failed
+        self.assertIn("2 unreadable lines left out", out[0]["source"])
+        self.assertIn("findings missing: x", out[0]["source"])
 
 
 if __name__ == "__main__":
