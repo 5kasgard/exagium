@@ -1,0 +1,9 @@
+FAILED: prop-52796676830-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 168, in <module>
+    main()
+  File "/w/train.py", line 99, in main
+    grad_conv_weight = x_col.T @ grad_conv_out + L2 * conv_weight
+                       ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (5,16) (16,5) 
+
