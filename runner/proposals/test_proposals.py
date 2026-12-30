@@ -1634,10 +1634,6 @@ class RecordJob(unittest.TestCase):
                     self.assertTrue(v["not_scored_why"].startswith("no reply recorded" if (k or "replies" not in have) else "no model reply"), v)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class Revisit(unittest.TestCase):
     """revisit.py (2026-12-30): saved failures a changed constraint may undo are picked once per key, and a revisit is written
     beside the original record, never over it."""
@@ -1665,6 +1661,14 @@ class Revisit(unittest.TestCase):
         self._prop(root, "prop-104-0", {"name": "prop-104-0", "task": "optdigits", "valid": False, "fixes": 1}, src,
                    {"reproduce.txt": KnownFix.LOG, "fixes.json": "[]"})   # already repaired when it was scored
 
+    def _pick(self, root, picked, n=5):
+        import revisit
+        xs = revisit.pick(root, n)
+        for x in xs:
+            os.makedirs(os.path.join(picked, x["name"]))
+            json.dump(x, open(os.path.join(picked, x["name"], "revisit.json"), "w"))
+        return xs
+
     def test_pick_takes_only_what_a_changed_constraint_may_undo(self):
         import revisit, known_fix
         with tempfile.TemporaryDirectory() as root:
@@ -1676,38 +1680,52 @@ class Revisit(unittest.TestCase):
 
     def test_record_writes_beside_the_original_and_only_once_per_key(self):
         import revisit
-        with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as scored:
+        with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as picked, tempfile.TemporaryDirectory() as scored:
             self._root(root)
             before = open(os.path.join(root, "prop-101-0", "result.json")).read()
-            for x in revisit.pick(root, 5):
-                d = os.path.join(scored, x["name"]); os.makedirs(d)
-                json.dump(x, open(os.path.join(d, "revisit.json"), "w"))
+            for x in self._pick(root, picked):
+                d = os.path.join(scored, x["name"]); os.makedirs(os.path.join(d, "records"))
                 json.dump({"name": x["name"], "task": x["task"], "valid": x["name"] == "prop-101-0", "beats_linear": False,
                            "mean": 0.9, "se": 0.01, "ir_per_item": 5.0}, open(os.path.join(d, "result.json"), "w"))
-            lines = revisit.record(root, scored, "revisit-1")
+                open(os.path.join(d, "records", "c.json"), "w").write("{}")
+            lines = revisit.record(root, picked, scored, "revisit-1")
             self.assertEqual(sorted(l["name"] for l in lines), ["prop-100-0", "prop-101-0"])
             self.assertEqual(open(os.path.join(root, "prop-101-0", "result.json")).read(), before)   # the original stands
             self.assertTrue(os.path.isfile(os.path.join(root, "revisits", "prop-101-0", "retry-1", "result.json")))
-            self.assertEqual(revisit.record(root, scored, "revisit-2"), [])   # the same batch again writes nothing
-            self.assertEqual(revisit.candidates(root), [])                    # and nothing is picked twice under one key
+            self.assertTrue(os.path.isfile(os.path.join(root, "revisits", "prop-101-0", "retry-1", "records", "c.json")))
+            self.assertEqual(revisit.record(root, picked, scored, "revisit-2"), [])   # the same batch again writes nothing
+            self.assertEqual(revisit.candidates(root), [])                            # and nothing is picked twice under one key
 
-    def test_a_lost_score_is_recorded_not_scored(self):
+    def test_a_lost_score_is_tried_again_once(self):
         import revisit
         with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as scored:
             self._root(root)
-            x = revisit.pick(root, 1)[0]
-            os.makedirs(os.path.join(scored, x["name"]))
-            json.dump(x, open(os.path.join(scored, x["name"], "revisit.json"), "w"))   # the score job left only the pick
-            (line,) = revisit.record(root, scored, "revisit-1")
-            self.assertEqual((line["valid"], line["extract"]), (False, "not scored"))
-            self.assertNotIn(x["name"], [c["name"] for c in revisit.candidates(root)])
+            for t in (1, 2):
+                with tempfile.TemporaryDirectory() as picked:
+                    x = self._pick(root, picked, 1)[0]
+                    self.assertEqual(x["name"], "prop-100-0")   # lost once: picked again
+                    (line,) = revisit.record(root, picked, scored, f"revisit-{t}")   # the score job left nothing
+                    self.assertTrue(line["lost"])
+            self.assertNotIn("prop-100-0", [c["name"] for c in revisit.candidates(root)])   # lost twice: done
+            by, left = revisit.summary(root)
+            self.assertEqual((by, left), ({}, 1))
 
-    def test_record_refuses_a_bad_key_or_an_unknown_name(self):
+    def test_record_trusts_only_the_pick_and_known_keys(self):
         import revisit
-        with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as scored:
+        with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as picked, tempfile.TemporaryDirectory() as scored:
             self._root(root)
-            for name, key in (("prop-100-0", "../../x"), ("prop-999-0", "retry-1")):
-                os.makedirs(os.path.join(scored, name))
-                json.dump({"name": name, "key": key, "class": "c"}, open(os.path.join(scored, name, "revisit.json"), "w"))
-            self.assertEqual(revisit.record(root, scored, "revisit-1"), [])
-            self.assertFalse(os.path.exists(os.path.join(root, "x")))
+            for name, meta in (("prop-100-0", {"name": "prop-100-0", "key": "..", "class": "repair"}),
+                               ("prop-101-0", {"name": "prop-101-0", "key": "retry-1", "class": "repair"}),   # key of another class
+                               ("prop-999-0", {"name": "prop-999-0", "key": "retry-1", "class": "retry-segfault"}),   # no such proposal
+                               ("prop-102-0", ["not", "a", "dict"])):
+                os.makedirs(os.path.join(picked, name)); os.makedirs(os.path.join(scored, name))
+                json.dump(meta, open(os.path.join(picked, name, "revisit.json"), "w"))
+                json.dump({"valid": True}, open(os.path.join(scored, name, "result.json"), "w"))
+            # a revisit.json in the score job's output is never read
+            json.dump({"name": "prop-104-0", "key": "retry-1", "class": "retry-segfault"}, open(os.path.join(scored, "prop-102-0", "revisit.json"), "w"))
+            self.assertEqual(revisit.record(root, picked, scored, "revisit-1"), [])
+            self.assertFalse(os.path.exists(os.path.join(root, "revisits", "result.json")))
+
+
+if __name__ == "__main__":
+    unittest.main()

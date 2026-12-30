@@ -10,13 +10,15 @@ runs whose train.py segfaulted (exit 139) on the runner trained when run again. 
 task's accuracy-cost front, so a revisit is reported apart from the proposer's own results and does not enter arms.py.
 
 python3 -I revisit.py pick PROPOSALS_DIR N         -> JSON list of up to N candidates not yet revisited under their key
-python3 -I revisit.py record PROPOSALS_DIR OUT RUN  -> OUT/<name>/ (a scored revisit) into PROPOSALS_DIR/revisits/
+python3 -I revisit.py record PROPOSALS_DIR PICKED SCORED RUN -> each pick in PICKED/<name>/, with its scored revisit in
+                                                     SCORED/<name>/ if one came back, into PROPOSALS_DIR/revisits/; prints the
+                                                     lines and, last, "scored=<n>" (how many came back with a result)
 python3 -I revisit.py summary PROPOSALS_DIR         -> PROPOSALS_DIR/revisits/SUMMARY.md, counts per class
 python3 -I revisit.py remaining PROPOSALS_DIR       -> how many candidates are still waiting (a number)
 
 A class names the changed constraint and the failures it may undo. Its key changes when the constraint changes again (a new
 known_fix version), so the same failure is revisited once per key, never twice under one."""
-import json, os, re, sys
+import glob, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -24,7 +26,8 @@ import known_fix  # noqa: E402
 
 LOG_BYTES = 200_000
 SEGV = re.compile(r"^FAILED: \S+ on \S+: train\.py exited 139:", re.M)   # the runner's report of a segfault in training
-KEEP = ("task", "reply.md", "fixes.json", "reproduce.0.txt", "reproduce.txt", "dev.txt", "result.json", "peritem.json")
+KEEP = ("task", "reply.md", "fixes.json", "reproduce.0.txt", "reproduce.txt", "dev.txt", "result.json", "peritem.json",
+        "repair_cost.json")
 MAX_BYTES = 2_000_000
 
 
@@ -66,15 +69,25 @@ def _result(d):
         return None
 
 
+KEYS = {key: cls for cls, key, _ in CLASSES}
+LOST_TRIES = 2   # a pick whose score job left no result is tried again once; after two such losses it counts as done
+
+
 def done(root):
-    """{(name, key)} already revisited."""
-    out = set()
+    """{(name, key)} already revisited: a scored revisit, or LOST_TRIES picks that came back with no result."""
+    out, lost = set(), {}
     for line in _read(os.path.join(root, "revisits", "index.jsonl"), 10 ** 8).splitlines():
         try:
             x = json.loads(line)
-            out.add((x["name"], x["key"]))
+            k = (x["name"], x["key"])
         except (ValueError, KeyError, TypeError):
             continue
+        if x.get("lost"):
+            lost[k] = lost.get(k, 0) + 1
+            if lost[k] >= LOST_TRIES:
+                out.add(k)
+        else:
+            out.add(k)
     return out
 
 
@@ -108,36 +121,53 @@ def pick(root, n):
     return candidates(root)[:max(0, n)]
 
 
-def record(root, scored, run):
-    """Copy each scored revisit in `scored` (scored/<name>/ with revisit.json naming its class and key) to
-    root/revisits/<name>/<key>/ and append its line to root/revisits/index.jsonl. Returns the lines written."""
+def _meta(path):
+    try:
+        m = json.load(open(path))
+    except (OSError, ValueError):
+        return None
+    return m if isinstance(m, dict) and KEYS.get(m.get("key")) == m.get("class") else None
+
+
+def record(root, picked, scored, run):
+    """For each pick in `picked` (picked/<name>/revisit.json, written by the read-only pick job: the class and key come from
+    there, never from the score job's output), copy its scored revisit (scored/<name>/) to root/revisits/<name>/<key>/ and
+    append a line to root/revisits/index.jsonl. A pick with no result.json is recorded as lost (tried again once). Returns the
+    lines written."""
     rv = os.path.join(root, "revisits")
     os.makedirs(rv, exist_ok=True)
     seen, lines = done(root), []
-    for name in sorted(os.listdir(scored)) if os.path.isdir(scored) else []:
+    for name in sorted(os.listdir(picked)) if os.path.isdir(picked) else []:
+        m = _meta(os.path.join(picked, name, "revisit.json"))
+        if not (m and m.get("name") == name and re.fullmatch(r"prop-[0-9]+-[0-9]+", name) and os.path.isdir(os.path.join(root, name))):
+            continue
+        key = m["key"]
+        if (name, key) in seen:
+            continue
         src = os.path.join(scored, name)
-        meta = os.path.join(src, "revisit.json")
-        if not (name.startswith("prop-") and os.path.isfile(meta) and os.path.isdir(os.path.join(root, name))):
-            continue
-        m = json.load(open(meta))
-        key = m.get("key", "")
-        if not re.fullmatch(r"[A-Za-z0-9_.-]+", key) or (name, key) in seen:
-            continue
-        dst = os.path.join(rv, name, key)
-        os.makedirs(dst, exist_ok=True)
-        for f in KEEP:
-            p = os.path.join(src, f)
-            if os.path.isfile(p) and os.path.getsize(p) <= MAX_BYTES:
-                with open(p, "rb") as a, open(os.path.join(dst, f), "wb") as b:
-                    b.write(a.read())
-        r = _result(dst) or {"valid": False, "extract": "not scored", "not_scored_why": "no result.json"}
-        line = {"name": name, "key": key, "class": m.get("class"), "task": m.get("task"), "run": run,
-                "valid": bool(r.get("valid")), "beats_linear": bool(r.get("beats_linear")), "extract": r.get("extract"),
-                "mean": r.get("mean"), "se": r.get("se"), "ir_per_item": r.get("ir_per_item"), "fixes": r.get("fixes", 0),
-                "why": (r.get("failed_why") or r.get("not_scored_why") or "")[:200]}
+        r = _result(src) if os.path.isdir(src) else None
+        line = {"name": name, "key": key, "class": m["class"], "task": m.get("task"), "run": run}
+        if r is None:
+            line.update(lost=True, valid=False, why="the score job left no result (tried again once)")
+        else:
+            dst = os.path.join(rv, name, key)
+            os.makedirs(dst, exist_ok=True)
+            for f in KEEP:
+                p = os.path.join(src, f)
+                if os.path.isfile(p) and os.path.getsize(p) <= MAX_BYTES:
+                    with open(p, "rb") as a, open(os.path.join(dst, f), "wb") as b:
+                        b.write(a.read())
+            for p in sorted(glob.glob(os.path.join(src, "records", "*.json"))):   # the counter records behind the Ir numbers
+                if os.path.isfile(p) and os.path.getsize(p) <= MAX_BYTES:
+                    os.makedirs(os.path.join(dst, "records"), exist_ok=True)
+                    with open(p, "rb") as a, open(os.path.join(dst, "records", os.path.basename(p)), "wb") as b:
+                        b.write(a.read())
+            line.update(valid=bool(r.get("valid")), beats_linear=bool(r.get("beats_linear")), extract=r.get("extract"),
+                        mean=r.get("mean"), se=r.get("se"), ir_per_item=r.get("ir_per_item"), fixes=r.get("fixes", 0),
+                        why=(r.get("failed_why") or r.get("not_scored_why") or "")[:200])
         with open(os.path.join(rv, "index.jsonl"), "a") as f:
             f.write(json.dumps(line, separators=(",", ":")) + "\n")
-        seen.add((name, key))
+        seen = done(root)
         lines.append(line)
     return lines
 
@@ -166,8 +196,10 @@ def summary(root):
             rows.append(json.loads(line))
         except ValueError:
             continue
-    hits = front_hits(root, rows) if rows else set()
     by = {}
+    lost = sum(1 for x in rows if x.get("lost"))
+    rows = [x for x in rows if not x.get("lost")]
+    hits = front_hits(root, rows) if rows else set()
     for x in rows:
         c = by.setdefault((x.get("class"), x.get("key")), {"revisited": 0, "valid": 0, "beats_linear": 0, "front": 0})
         c["revisited"] += 1
@@ -182,7 +214,7 @@ def summary(root):
            "| class | key | revisited | now valid | beats linear | on the front |", "|---|---|---|---|---|---|"]
     for (cls, key), c in sorted(by.items(), key=lambda kv: str(kv[0])):
         out.append(f"| {cls} | {key} | {c['revisited']} | {c['valid']} | {c['beats_linear']} | {c['front']} |")
-    out += ["", f"Waiting to be revisited: {left}.", ""]
+    out += ["", f"Waiting to be revisited: {left}. Picks whose score job left no result: {lost} (each tried again once).", ""]
     if hits:
         out += ["On the front today: " + ", ".join(sorted(hits)), ""]
     os.makedirs(os.path.join(root, "revisits"), exist_ok=True)
@@ -194,9 +226,11 @@ def summary(root):
 def main(a):
     if a[:1] == ["pick"] and len(a) == 3:
         print(json.dumps(pick(a[1], int(a[2])), separators=(",", ":")))
-    elif a[:1] == ["record"] and len(a) == 4:
-        for line in record(a[1], a[2], a[3]):
+    elif a[:1] == ["record"] and len(a) == 5:
+        lines = record(a[1], a[2], a[3], a[4])
+        for line in lines:
             print(json.dumps(line, separators=(",", ":")))
+        print(f"scored={sum(1 for x in lines if not x.get('lost'))}")
     elif a[:1] == ["summary"] and len(a) == 2:
         by, left = summary(a[1])
         print(f"{sum(c['revisited'] for c in by.values())} revisited; {left} waiting")

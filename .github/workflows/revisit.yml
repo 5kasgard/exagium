@@ -18,8 +18,7 @@ on:
   push:
     branches: [main]
     paths:
-      - runner/proposals/known_fix.py
-      - runner/proposals/revisit.py
+      - runner/proposals/known_fix.py   # a new repair rule or version: its failures get a new key
 permissions: {}
 concurrency:
   group: revisit${{ github.event.inputs.dry == '1' && '-dry' || '' }}
@@ -46,13 +45,14 @@ jobs:
           N_IN: ${{ github.event.inputs.n || '12' }}
         run: |
           case "$N_IN" in [1-9]|1[0-9]|2[0-4]) ;; *) echo "n must be 1-24"; exit 1 ;; esac
+          case "$DRY" in ''|0|1) ;; *) echo "dry must be 0 or 1"; exit 1 ;; esac
           n="$N_IN"; [ "$DRY" = 1 ] && n=1
           if [ -f runner/proposals/PAUSE ] && [ "$DRY" != 1 ]; then echo "paused by runner/proposals/PAUSE"; echo "names=[]" >> "$GITHUB_OUTPUT"; echo "n=0" >> "$GITHUB_OUTPUT"; exit 0; fi
           git fetch -q --depth 1 origin proposals && git worktree add -q --detach "$RUNNER_TEMP/p" FETCH_HEAD
           python3 -I runner/proposals/revisit.py pick "$RUNNER_TEMP/p/proposals" "$n" > picks.json
           cat picks.json
           mkdir -p picked
-          python3 - "$RUNNER_TEMP/p/proposals" picks.json picked <<'EOF'
+          python3 -I - "$RUNNER_TEMP/p/proposals" picks.json picked <<'EOF'
           import json, os, shutil, sys
           root, picks, out = sys.argv[1:4]
           for x in json.load(open(picks)):
@@ -100,7 +100,7 @@ jobs:
       - name: extract, reproduce (with today's repairs) and score on dev, in the jail
         run: |
           # the same steps as propose.yml's score job; only the input differs (the saved reply) and where the result goes
-          case "$NAME" in prop-[0-9]*-[0-9]) ;; *) echo "bad name"; exit 1 ;; esac
+          case "$NAME" in *[!a-z0-9-]*) echo "bad name"; exit 1 ;; prop-[0-9]*-[0-9]) ;; *) echo "bad name"; exit 1 ;; esac
           PY="$RUNNER_TEMP/venv/bin/python"; o="out/$NAME"; mkdir -p "$o"
           cp "picked/$NAME/reply.md" "picked/$NAME/task" "picked/$NAME/revisit.json" "$o/"
           task=$(cat "$o/task"); python3 -I runner/proposals/arms.py check "$task" || { echo "bad task"; exit 1; }
@@ -117,8 +117,11 @@ jobs:
               [ ! -f "$o/reproduce.json" ] && [ "$SECONDS" -lt 900 ] \
                 && python3 -I runner/proposals/known_fix.py "runner/candidates/$NAME" "$o/reproduce.txt" "$o/fixes.json" || break
             done
+            # what the reruns after a repair cost, wall and CPU seconds (judge.py repaired() adds it to the result)
+            awk '$1 == "T" && ++i > 1 {w+=$2; c+=$3+$4; n++} END {if (n) printf "{\"reruns\": %d, \"wall_s\": %.1f, \"cpu_s\": %.1f}\n", n, w, c}' "$o/times.txt" > "$o/repair_cost.json"
+            [ -s "$o/repair_cost.json" ] || rm -f "$o/repair_cost.json"
             "$PY" runner/run.py evaluate --data "$RUNNER_TEMP/built" --task "$task" --cand majority label-linear $(python3 -I runner/proposals/arms.py refs-cands "$task") "$NAME" \
-              --split dev --rounds 3 --out "$o/dev.json" > "$o/dev.txt" 2>&1 || true
+              --split dev --rounds 3 --out "$o/dev.json" --records "$o/records" > "$o/dev.txt" 2>&1 || true   # counter records kept (GLM F055)
             tail -n 5 "$o/reproduce.txt" "$o/dev.txt" || true
           fi
           python3 -I runner/proposals/judge.py one "$NAME" "$st" "$o/reproduce.json" "$o/dev.json" "$o/result.json" "$task"
@@ -132,7 +135,7 @@ jobs:
           path: staged/
   record:
     needs: [pick, score]
-    if: ${{ always() && needs.pick.result == 'success' && needs.pick.outputs.n != '0' }}
+    if: ${{ !cancelled() && needs.pick.result == 'success' && needs.pick.outputs.n != '0' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -153,8 +156,6 @@ jobs:
       - name: write the revisits beside the originals, and start the next batch
         run: |
           mkdir -p scored
-          # a picked failure whose score job left nothing is still recorded (not scored), or the next batch would pick it again
-          for d in picked/prop-*; do n=$(basename "$d"); [ -f "scored/$n/revisit.json" ] || { mkdir -p "scored/$n"; cp "$d/revisit.json" "scored/$n/"; }; done
           if [ "$DRY" = 1 ]; then
             for f in scored/*/result.json; do echo "$f"; cat "$f"; done; echo "dry run: nothing written, nothing started"; exit 0
           fi
@@ -163,7 +164,9 @@ jobs:
           for t in 1 2 3; do
             git fetch -q origin proposals && git worktree add -q --detach "$RUNNER_TEMP/p$t" FETCH_HEAD
             P="$RUNNER_TEMP/p$t/proposals"
-            python3 -I runner/proposals/revisit.py record "$P" scored "$RUN" > "$RUNNER_TEMP/recorded.txt"
+            # class and key come from the read-only pick job (picked/), never from the score job's output (scored/); a pick
+            # whose score job left no result is recorded as lost and tried once more
+            python3 -I runner/proposals/revisit.py record "$P" picked scored "$RUN" > "$RUNNER_TEMP/recorded.txt"
             python3 -I runner/proposals/revisit.py summary "$P" > "$RUNNER_TEMP/summary.txt"
             git -C "$RUNNER_TEMP/p$t" add -A proposals/revisits && git -C "$RUNNER_TEMP/p$t" commit -qm "revisits: $RUN" \
               && git -C "$RUNNER_TEMP/p$t" push -q origin HEAD:proposals && { pushed=1; break; }
@@ -171,10 +174,12 @@ jobs:
           done
           [ "$pushed" = 1 ] || { echo "::error::proposals push failed 3 times: not starting the next batch"; exit 1; }
           cat "$RUNNER_TEMP/recorded.txt"; cat "$P/revisits/SUMMARY.md" >> "$GITHUB_STEP_SUMMARY"
-          wrote=$(grep -c . "$RUNNER_TEMP/recorded.txt" || true)
+          scoredn=$(sed -n 's/^scored=//p' "$RUNNER_TEMP/recorded.txt")
           left=$(python3 -I runner/proposals/revisit.py remaining "$P")
           if [ -f runner/proposals/PAUSE ]; then echo "paused: not starting the next batch"
-          elif [ "${wrote:-0}" = 0 ]; then echo "::error::this batch recorded nothing: not starting the next (a loop would pick the same failures)"; exit 1
+          elif [ "${scoredn:-0}" = 0 ]; then
+            # every score job of the batch came back empty: a fault of the runners or the build, not of the proposals
+            echo "::error::no score came back in this batch: not starting the next (the picks were recorded as lost once)"; exit 1
           elif [ "$left" -gt 0 ]; then
             ok=0; for try in 1 2 3; do
               GH_TOKEN="${{ github.token }}" gh workflow run revisit.yml -R "${{ github.repository }}" --ref main && { ok=1; break; }
