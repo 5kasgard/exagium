@@ -104286,7 +104286,7 @@
    "id": "K639",
    "title": "Run experiment metric_coverage (P9)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-30T00:11:41Z",
@@ -104308,7 +104308,24 @@
    "blocked_by": [
     "K638"
    ],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "derived_from": [
+      {
+       "item": "K638",
+       "ordinal": 0,
+       "sha256": "581989b1a62746787bc11094cf3cda47492bd43a2dc92cf8405e0991ca6a5da1"
+      }
+     ],
+     "at": "2026-12-30T00:11:49Z",
+     "worker": "generator-run52643065033",
+     "result": "derived decision: source code gate accepted",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K640",
