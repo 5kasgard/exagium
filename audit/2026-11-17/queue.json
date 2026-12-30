@@ -110122,6 +110122,347 @@
      "to": "parked"
     }
    ]
+  },
+  {
+   "id": "K664",
+   "title": "Score all candidate rules with one numpy pass per greedy step, with the reference's tie rule",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K654",
+   "generated_at": "2026-12-30T11:03:32Z",
+   "formulation_inputs": {
+    "kind": "split-input-v1",
+    "run": "52735850559",
+    "parent": "K654",
+    "objective_sha256": "e16b9e7afbcb791b08185ad9b567d08fc871c73e0c8ced58b21ffaac69e866df",
+    "prompt_sha256": "6e24882b32dbf63744823e61db794cb18a265f121bf540fe5a7bfe11ac19706f",
+    "history": [
+     {
+      "item": "K660",
+      "line_sha256": "4112bfb2c1d580ff0898e3213c6f1da669e025f8f21a88aaf0816dac80201adc",
+      "event": {
+       "item": "K660",
+       "ordinal": 1,
+       "sha256": "223dca375fecb5cb95f2eed3b455c0a7d8ce1cf700bdf071dbb8541ebf709890"
+      }
+     },
+     {
+      "item": "K661",
+      "line_sha256": "906233d1cae8eae024d4bd6abe896810a6b5e70415f942a54f2e49ddfa7bba60",
+      "event": {
+       "item": "K661",
+       "ordinal": 1,
+       "sha256": "a3ecdcbdfe5c31f6af5067a306d89c1484243b0fe50602188ab60834bdc9b90d"
+      }
+     },
+     {
+      "item": "K662",
+      "line_sha256": "fb1960706c7fd8133737f33632b2381a23d7176a6646596b874c0ef7d8ff03a3",
+      "event": {
+       "item": "K662",
+       "ordinal": 0,
+       "sha256": "c88cc1185385468f2d9264b6dc7426ca033a7c84ab9ddac63128493db6ddba71"
+      }
+     },
+     {
+      "item": "K663",
+      "line_sha256": "b5ed41208e15311f584e77cfc2a29590b42b90fe95f0e242bcd16253b47e4cbe",
+      "event": {
+       "item": "K663",
+       "ordinal": 0,
+       "sha256": "b2d79ea5ec2b9d297a6b7ff6b7bb647b4cb1ce727e0a04b8c2e09867ccde9161"
+      }
+     }
+    ],
+    "artifacts": [
+     {
+      "path": "experiments/rediscover_cp/rcp_learner.py",
+      "commit": "205b2cb429b42f3d29eb0500e6c47d8045de81f7",
+      "blob": "7fd9c2bf7ae9d836b0cfeb3d00b06fa96c31324b",
+      "view": "python-ast"
+     },
+     {
+      "path": "experiments/rediscover_cp/test_rcp_learner.py",
+      "commit": "205b2cb429b42f3d29eb0500e6c47d8045de81f7",
+      "blob": "e2dd36db32f278ecf2a6b1b334969526075e2fc2",
+      "view": "python-ast"
+     },
+     {
+      "path": "experiments/rediscover_cp/rcp_reference.py",
+      "commit": "205b2cb429b42f3d29eb0500e6c47d8045de81f7",
+      "blob": "ad6bc76287772e868c81301172c06d9635c4d08f",
+      "view": "python-ast"
+     },
+     {
+      "path": "experiments/rediscover_cp/rcp_tables.py",
+      "commit": "205b2cb429b42f3d29eb0500e6c47d8045de81f7",
+      "blob": "cd307a08cc68b197d0cd0dff43d06e4f44d638d4",
+      "view": "python-ast"
+     },
+     {
+      "path": "transfer/families.py",
+      "commit": "205b2cb429b42f3d29eb0500e6c47d8045de81f7",
+      "blob": "9fcaf8976fb0d1c0ea902ee648585fdb5ce778e5",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/test_worker.py",
+      "commit": "205b2cb429b42f3d29eb0500e6c47d8045de81f7",
+      "blob": "ae4a2356559b609fe3c47df23410d70922add1a6",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/tier.py",
+      "commit": "205b2cb429b42f3d29eb0500e6c47d8045de81f7",
+      "blob": "b82a9a03f5e41b2edd65f9ff0b8db305fdca38f6",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/change_facts.py",
+      "commit": "205b2cb429b42f3d29eb0500e6c47d8045de81f7",
+      "blob": "5c46c313b1f3cb96e62cb72422be6045be8db139",
+      "view": "python-ast"
+     }
+    ],
+    "at_enqueue": {
+     "exposed_objective_matches": true,
+     "history_without_event": [],
+     "unresolved_history": [],
+     "history_changed": [],
+     "new_history_items": [],
+     "history_order_matches": true
+    }
+   },
+   "code": {
+    "files": [
+     "experiments/rediscover_cp/rcp_learner.py"
+    ],
+    "test": "experiments/rediscover_cp/test_rcp_learner.py",
+    "context": [
+     "experiments/rediscover_cp/rcp_reference.py",
+     "experiments/rediscover_cp/rcp_tables.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "experiments/rediscover_cp/rcp_learner.py",
+    "experiments/rediscover_cp/test_rcp_learner.py"
+   ],
+   "next": "In rcp_learner.py, add a helper that builds the candidate-rule matrix from candidates(nb, C) once, as a numpy array, and computes every candidate's accuracy gain for the current rule set in one vectorised pass. Copy B and y into new arrays so neither is written to. Break ties by the first candidate in candidates() order, as rcp_reference.py does. Keep train() as it is for now. Done when test_rcp_learner.py's SameRules tests (test_small_tables, test_two_bits_together, test_inputs_unchanged) still pass.",
+   "refs": [
+    "queue K654",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K665",
+   "title": "Use the vectorised scorer in train() so the greedy loop returns the reference's rules",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K654",
+   "generated_at": "2026-12-30T11:03:32Z",
+   "formulation_inputs_ref": {
+    "item": "K664",
+    "sha256": "185459d47c8f38f7d2a09945f6055107cfdb8cfe5ffe2403ea991e93f30ab276"
+   },
+   "code": {
+    "files": [
+     "experiments/rediscover_cp/rcp_learner.py"
+    ],
+    "test": "experiments/rediscover_cp/test_rcp_learner.py",
+    "context": [
+     "experiments/rediscover_cp/rcp_reference.py",
+     "experiments/rediscover_cp/rcp_tables.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "experiments/rediscover_cp/rcp_learner.py",
+    "experiments/rediscover_cp/test_rcp_learner.py"
+   ],
+   "next": "Change train() in rcp_learner.py to call the vectorised scorer from the previous step at each greedy step, and to add the chosen rule in the same order the reference does. Done when test_rcp_learner.py's SameRules tests pass, and the rule lists from train() equal those of rcp_reference.train() for the small tables, in order.",
+   "refs": [
+    "queue K654",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K664"
+   ],
+   "requires_success": [
+    "K664"
+   ],
+   "batch": "B3"
+  },
+  {
+   "id": "K666",
+   "title": "Keep per-row covered state between greedy steps so the full-size case finishes within 60 seconds",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K654",
+   "generated_at": "2026-12-30T11:03:32Z",
+   "formulation_inputs_ref": {
+    "item": "K664",
+    "sha256": "185459d47c8f38f7d2a09945f6055107cfdb8cfe5ffe2403ea991e93f30ab276"
+   },
+   "code": {
+    "files": [
+     "experiments/rediscover_cp/rcp_learner.py"
+    ],
+    "test": "experiments/rediscover_cp/test_rcp_learner.py",
+    "context": [
+     "experiments/rediscover_cp/rcp_reference.py",
+     "experiments/rediscover_cp/rcp_tables.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "experiments/rediscover_cp/rcp_learner.py",
+    "experiments/rediscover_cp/test_rcp_learner.py"
+   ],
+   "next": "In rcp_learner.py, store each row's covered state (which class the rules so far predict for it) in a numpy array updated incrementally when a rule is added, instead of re-predicting from all rules at each step. The rules and their order must not change. Done when all of test_rcp_learner.py passes as it is, including Fast.test_full_size_within_limit (3,800 rows, 256 bits, 10 classes, 32 rules, under 60 seconds).",
+   "refs": [
+    "queue K654",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K665"
+   ],
+   "requires_success": [
+    "K665"
+   ],
+   "batch": "B3"
+  },
+  {
+   "id": "K667",
+   "title": "propose.py: write packet-pilot record per proposal to a tmp-safe path",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K86",
+   "generated_at": "2026-12-30T11:03:32Z",
+   "formulation_inputs": {
+    "kind": "split-input-v1",
+    "run": "52735850559",
+    "parent": "K86",
+    "objective_sha256": "7c8d17fb5f269d06ef1c3351090c021545aac4b5738c615f1f11a453ee51334f",
+    "prompt_sha256": "1d14617674983b6ec62da3bb39a466ff5dcf4db62d0ff6b7ba42d485a81a5d1e",
+    "history": [
+     {
+      "item": "K90",
+      "line_sha256": "7f5c4e9ce6507464795882ac17e1fe439a892883022ca17bc1fcd703af738779",
+      "event": {
+       "item": "K90",
+       "ordinal": 6,
+       "sha256": "3f2b9514a36ef38bea3a96aebfa36728c22a46fb7a75b159ff8a613f801031a7"
+      }
+     }
+    ],
+    "artifacts": [
+     {
+      "path": ".github/workflows/propose.yml",
+      "commit": "205b2cb429b42f3d29eb0500e6c47d8045de81f7",
+      "blob": "ba8a5f34ca0b1dc3cbb98444c9ffdbc1f8a92d57",
+      "view": "metadata-only"
+     },
+     {
+      "path": "experiments/packet_pilot.py",
+      "commit": "205b2cb429b42f3d29eb0500e6c47d8045de81f7",
+      "blob": "f372768ed5f42d03b36922cb632713d8a0758038",
+      "view": "python-ast"
+     },
+     {
+      "path": "runner/proposals/test_proposals.py",
+      "commit": "205b2cb429b42f3d29eb0500e6c47d8045de81f7",
+      "blob": "1d65a89311b5e405bb3d604ba22c30cae5a44864",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/test_worker.py",
+      "commit": "205b2cb429b42f3d29eb0500e6c47d8045de81f7",
+      "blob": "ae4a2356559b609fe3c47df23410d70922add1a6",
+      "view": "python-ast"
+     },
+     {
+      "path": "runner/proposals/judge.py",
+      "commit": "205b2cb429b42f3d29eb0500e6c47d8045de81f7",
+      "blob": "99ad31f18c57f3162eb2756701fe6aa00318d3cb",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/tier.py",
+      "commit": "205b2cb429b42f3d29eb0500e6c47d8045de81f7",
+      "blob": "b82a9a03f5e41b2edd65f9ff0b8db305fdca38f6",
+      "view": "python-ast"
+     },
+     {
+      "path": "runner/proposals/recover.py",
+      "commit": "205b2cb429b42f3d29eb0500e6c47d8045de81f7",
+      "blob": "7da92b07ed9d3cf0ada5641720225ee5b755074a",
+      "view": "python-ast"
+     },
+     {
+      "path": "router/engines.py",
+      "commit": "205b2cb429b42f3d29eb0500e6c47d8045de81f7",
+      "blob": "c4d381d195adbee31ab902644c44007edc40b44c",
+      "view": "python-ast"
+     }
+    ],
+    "at_enqueue": {
+     "exposed_objective_matches": true,
+     "history_without_event": [],
+     "unresolved_history": [],
+     "history_changed": [],
+     "new_history_items": [],
+     "history_order_matches": true
+    }
+   },
+   "code": {
+    "files": [
+     "runner/proposals/propose.py"
+    ],
+    "test": "runner/proposals/test_proposals.py",
+    "context": [
+     "experiments/packet_pilot.py",
+     "runner/proposals/judge.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "runner/proposals/propose.py",
+    "runner/proposals/test_proposals.py"
+   ],
+   "next": "In propose.py, after a proposal is scored, write its record to <pilot_dir>/<run_id>.json, where pilot_dir defaults to runner/results/packet-pilot and can be passed in. Use the exact layout packet_pilot.run() reads (check the file list and the per-record keys in experiments/packet_pilot.py first: one file per run_id, and either a list or a single object, matching what run() parses). Each record is {arm, valid (bool), calls (int), correct (int, 0 if invalid)}. Do not add a per-k suffix to the filename. Only write when the run is a real run (not dry=1). In test_proposals.py, update the existing TestProposeArm tests so every call that reaches the record step passes pilot_dir=a tempfile.mkdtemp() directory, so no file lands in the repo. Add one test: with a fake scored proposal of arm 'packet', the written file in the temp dir parses with packet_pilot's expected keys, and running the test suite leaves runner/results/packet-pilot unchanged (compare the directory listing before and after).",
+   "refs": [
+    "queue K86",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
