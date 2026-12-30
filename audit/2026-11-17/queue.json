@@ -107987,7 +107987,7 @@
    "id": "K652",
    "title": "Digest: moves_from_runs(runs, since) counts moves and lease expiries from run records, with one test in class Digest",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-30T06:31:13Z",
@@ -108374,6 +108374,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-30T09:08:09Z",
+     "worker": "drain-script-run52715918535",
+     "result": "closed by rule: failed sub-item of G7 (parent live); last: tier (claude-haiku-5-5): PR #1005 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff hardcodes the record key \"at\" and the outcome values \"move\" and \"lease_expiry\" without showing they match what runner/records.py and runner/run.py actually write, as the",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -108386,7 +108394,7 @@
    "id": "K653",
    "title": "Digest: facts() takes moves and lease expiries from run records; the commit-subject regex is removed",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-30T06:31:13Z",
@@ -108446,6 +108454,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-30T09:08:09Z",
+     "worker": "drain-script-run52715918535",
+     "result": "closed by rule: rejected at the generator gate; last: derived decision: declared successful-closure prerequisite failed",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
