@@ -1,0 +1,12 @@
+FAILED: prop-52693306038-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 204, in <module>
+    main()
+  File "/w/train.py", line 149, in main
+    gX, gWc, gbc, gWd, gbd = backward(Xb, h, h_pool, grad_logits)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 131, in backward
+    grad_h[h <= 0] = 0
+    ~~~~~~^^^^^^^^
+ValueError: assignment destination is read-only
+

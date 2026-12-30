@@ -1,0 +1,12 @@
+FAILED: prop-52693306038-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 176, in <module>
+    main()
+  File "/w/train.py", line 131, in main
+    grads = backward(grad_logits, pooled, conv_out, Z_batch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 105, in backward
+    for i in range(out_len):
+                   ^^^^^^^
+NameError: name 'out_len' is not defined
+
