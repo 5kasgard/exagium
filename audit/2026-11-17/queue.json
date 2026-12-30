@@ -105017,7 +105017,7 @@
    "id": "K643",
    "title": "Canary 3: main locates E1-E5 by content tokens, not the LINES table",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-30T00:57:42Z",
@@ -105165,7 +105165,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-30T00:57:47Z",
+     "worker": "generator-run52649056116",
+     "result": "decision model p=0.891; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K644",
