@@ -1,0 +1,15 @@
+FAILED: prop-52827145504-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 199, in <module>
+    main()
+  File "/w/train.py", line 140, in main
+    params, acc = train_model(Xtr, ytr, Xval, yval, K, SEED)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 95, in train_model
+    dWc, dbc = backward(dlogits, cache, Wf, K, B, L2)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 61, in backward
+    dWc = dh_flat.T @ cols + L2 * Wc  # (K, 3)
+                                  ^^
+NameError: name 'Wc' is not defined. Did you mean: 'Wf'?
+
