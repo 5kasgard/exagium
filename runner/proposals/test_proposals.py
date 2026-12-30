@@ -5,6 +5,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import extract  # noqa: E402
 import judge  # noqa: E402
 import staged  # noqa: E402
+import propose  # noqa: E402
+propose.PILOT_DIR = tempfile.mkdtemp()   # the propose tests' pilot rows go here, never into the repository
 
 GOOD = "intro\n```hypothesis\nA family.\n```\n```python\ndef main():\n    pass\n```\n```c\nint main(void){return 0;}\n```\n"
 
@@ -1924,6 +1926,32 @@ class RecordJob(unittest.TestCase):
                 for k, v in got.items():
                     self.assertEqual((v["extract"], v["assignment"]["policy"]), ("not scored", propose.POLICY), (k, v))
                     self.assertTrue(v["not_scored_why"].startswith("no reply recorded" if (k or "replies" not in have) else "no model reply"), v)
+
+
+class PilotRow(unittest.TestCase):
+    """Queue K667: a real run writes its packet-pilot row to a given folder, which experiments/packet_pilot.py reads."""
+    def test_written_file_parses_with_packet_pilot(self):
+        from unittest import mock
+        exp = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "experiments")
+        sys.path.insert(0, exp)
+        import packet_pilot
+        real = os.path.join(os.path.dirname(exp), "runner", "results", "packet-pilot")
+        before = sorted(os.listdir(real)) if os.path.isdir(real) else None
+        out, pdir = tempfile.mkdtemp(), tempfile.mkdtemp()
+        packet = os.path.join(pdir, "packet.json")
+        open(packet, "w").write("{}")
+        fake = lambda arm, call, p, check: (check(GOOD), {"calls": 2, "reply": GOOD})[1]
+        with mock.patch.object(propose.repair, "run_arm", fake), mock.patch.dict(os.environ, {"RUN": "k667"}), \
+                contextlib.redirect_stdout(io.StringIO()):
+            propose.main([out, "1", "0", "--arm", "packet", "--packet", packet, "--pilot-dir", pdir])
+        rows = json.load(open(os.path.join(pdir, "k667.json")))
+        self.assertEqual(rows, [{"arm": "repair", "valid": True, "calls": 2, "correct": 0}])
+        self.assertIsNone(packet_pilot.row_problem(rows[0]))
+        res = packet_pilot.run(pdir)
+        self.assertNotIn("malformed", res)
+        self.assertEqual(res["repair"]["proposals"], 1)
+        after = sorted(os.listdir(real)) if os.path.isdir(real) else None
+        self.assertEqual(before, after)
 
 
 if __name__ == "__main__":

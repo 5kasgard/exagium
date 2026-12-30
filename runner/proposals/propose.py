@@ -35,6 +35,7 @@ ARGS = {SECOND: SECOND_ARGS, THIRD: THIRD_ARGS}
 POLICY = "history-trial 2026-12-25"
 TASKS = ("optdigits", "text", "adult")
 EXAMPLE = "label-linear"
+PILOT_DIR = os.path.join(ROOT, "runner", "results", "packet-pilot")   # experiments/packet_pilot.py's RESULTS_DIR
 
 
 def section(md, title):
@@ -250,6 +251,25 @@ def dry_reply():
             + open(os.path.join(ex, "train.py")).read() + "```\n```c\n" + open(os.path.join(ex, "infer.c")).read() + "```\n")
 
 
+def pilot_write(pilot_dir, run_id, row):
+    """Append one packet-pilot row to pilot_dir/<run_id>.json, a list as experiments/packet_pilot.py reads it. The file is
+    replaced whole, through a temp file in the same folder, so a cut write leaves the old file, not a broken one."""
+    os.makedirs(pilot_dir, exist_ok=True)
+    path = os.path.join(pilot_dir, f"{run_id}.json")
+    try:
+        with open(path) as f:
+            rows = json.load(f)
+    except (OSError, ValueError):
+        rows = []
+    if not isinstance(rows, list):
+        rows = []
+    rows.append(row)
+    fd, tmp_path = tempfile.mkstemp(dir=pilot_dir, suffix=".tmp")
+    with os.fdopen(fd, "w") as f:
+        json.dump(rows, f)
+    os.replace(tmp_path, path)
+
+
 def flag(rest, name):
     return rest[rest.index(name) + 1] if name in rest and rest.index(name) + 1 < len(rest) else None
 
@@ -280,6 +300,7 @@ def main(argv=None):
     arm = flag(rest, "--arm") or "baseline"
     if arm not in ("baseline", "packet"):
         sys.exit(f"--arm must be baseline or packet, not {arm!r}")
+    pilot = flag(rest, "--pilot-dir") or PILOT_DIR
     packet = None
     if arm == "packet":   # no fallback to baseline: a pilot arm without its packet is not that arm (K85)
         try:
@@ -348,7 +369,12 @@ def main(argv=None):
             return r.get("text") or ""
 
         with tempfile.TemporaryDirectory() as tmp:
-            res = repair.run_arm(arm, call, p, lambda reply: extract.extract(reply, tmp))
+            verdict = {}
+
+            def check(reply):
+                verdict["err"] = extract.extract(reply, tmp)
+                return verdict["err"]
+            res = repair.run_arm(arm, call, p, check)
         r = last
         open(os.path.join(d, "calls"), "w").write(str(res["calls"]))
         open(os.path.join(d, "arm"), "w").write(arm)
@@ -360,6 +386,9 @@ def main(argv=None):
             f.write(reply or f"(no reply: status {r.get('status')}: {r.get('error')})")
         with open(os.path.join(d, "finish"), "w") as f:
             f.write(str(r.get("finish") or ""))
+        if not dry:   # packet_pilot.py names its arms baseline and repair; correct is not known here (scoring comes later)
+            pilot_write(pilot, os.environ.get("RUN") or "local", {"arm": "repair" if arm == "packet" else "baseline",
+                        "valid": verdict.get("err") is None, "calls": int(res["calls"]), "correct": 0})
         print(f"proposal {k}: task {task}, arm {shown}, call ok {r.get('ok')}, status {r.get('status')}, finish {r.get('finish')}")
 
 
