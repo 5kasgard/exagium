@@ -109445,7 +109445,7 @@
    "id": "K659",
    "title": "Digest: take moves and lease expiries from run records, drop the commit-subject regex, test in class Digest",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-30T08:56:56Z",
@@ -109790,6 +109790,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-30T14:24:02Z",
+     "worker": "tier-claude-haiku-5-5-run52769112651",
+     "result": "tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The change adds a new move_counts helper but does not remove the old commit‑subject regex parsing or update the existing Digest test; it also introduces a duplicate Digest class instead of updating the existing one, violating the item requirements.",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
