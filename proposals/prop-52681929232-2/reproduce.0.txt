@@ -1,0 +1,18 @@
+FAILED: prop-52681929232-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 196, in <module>
+    main()
+  File "/w/train.py", line 167, in main
+    loss, t = train_epoch(X_tr_n, y_tr, params, state, t)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 132, in train_epoch
+    loss, grads = backward(xb, yb, params, cache)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 118, in backward
+    grad_h, grad_Wl, grad_bl = linear_backward(pool_out, grad)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 74, in linear_backward
+    grad_x = grad @ W.T
+                    ^
+NameError: name 'W' is not defined
+
