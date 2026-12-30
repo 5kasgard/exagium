@@ -285,8 +285,11 @@ def progress(queue, days=7, now=None):
 
 
 # The Forge's own decision machinery: what makes, routes, judges, merges and counts work (2026-12-30, machinery as a subject).
-# A closure that changes a file here changes a mechanism; any other closure runs one. Hand-kept, like GROUPS in worker/indicators.py.
-MECHANISM = ("worker/", "router/", "fabric/", "agent/", "runner/proposals/", "runner/jail", "counter/", ".github/", "audit/periodic/")
+# A closure that changes a code file here changes a mechanism; any other closure runs one. Hand-kept, like GROUPS in
+# worker/indicators.py. Code only: router/ also holds result rows and reports (review of 2026-12-30: K407 counted by a .jsonl).
+MECHANISM = ("worker/", "router/", "fabric/", "agent/", "runner/proposals/", "runner/jail", "counter/", ".github/", "audit/periodic/",
+             "experiments/run_one.py", "facts/", "record/")
+MECHANISM_CODE = CODE + (".yml", ".yaml", ".js", ".mjs", ".ts")
 # Who closed it: a session of an outside agent (Claude chat or shift, GPT, Codex, the owner) rather than one of the Forge's own lanes
 # (tier, worker, experiment run, pr-sync). The run log's worker field names it.
 OUTSIDE_AGENT = ("chat-", "claude-", "gpt", "codex", "antigravity", "owner", "forge-act")
@@ -296,9 +299,10 @@ def mechanisms(queue, days=7, now=None):
     """How often the Forge changes its own mechanisms, and how often it does so by itself and with a measurement (GPT and the
     owner, 2026-12-30: none of its agents, queues, evaluators or workflows is exempt from replacement, and the outside agents
     becoming unnecessary is the evidence of progress). Over the substantive closures that progress() counts (admin-drained,
-    superseded and achieved left out): changed = the item's touches or code files fall under MECHANISM; measured = the item
-    itself is an experiment or its run log holds a verdict; own = the queue generated it (origin 'generated') and its closing
-    run was not an outside agent's session. own_measured, the changes the Forge both made and measured itself, is the
+    superseded and achieved left out): changed = a code file among the item's touches or code files falls under MECHANISM;
+    measured = the item itself is an experiment or its run log holds a 'verdict' ('solved' also closes merged code, so it
+    is not a measurement); own = the queue generated it (origin 'generated'), its closing run was not an outside agent's
+    session, and it was never escalated to the owner (an escalated PR that pr-sync later finds merged was merged outside). own_measured, the changes the Forge both made and measured itself, is the
     number this exists for. sibling_measured, looser and reported only: another item split from the same goal has a verdict.
     A proxy from the run log, to track week on week: a change of a mechanism filed under other paths is not seen."""
     if queue is None:
@@ -306,7 +310,9 @@ def mechanisms(queue, days=7, now=None):
     now = now or dt.datetime.now(dt.timezone.utc).timestamp()
     since = now - days * 86400
     items = queue["items"]
-    has_verdict = lambda i: bool(i.get("experiment")) or any(r.get("outcome") in ("verdict", "solved") for r in i.get("runs", []))
+    has_verdict = lambda i: bool(i.get("experiment")) or any(r.get("outcome") == "verdict" for r in i.get("runs", []))
+    escalated = lambda i: any(r.get("outcome") == "escalate" or "owner-only" in str(r.get("result") or r.get("reason") or "")
+                              for r in i.get("runs", []))
     goals_measured = {i.get("split_from") for i in items if i.get("split_from") and has_verdict(i)}
     c = collections.Counter()
     for i in items:
@@ -320,10 +326,11 @@ def mechanisms(queue, days=7, now=None):
         t = [t] if isinstance(t, str) else t
         files = [str(x).split(":", 1)[-1] for x in list(t) + list((i.get("code") or {}).get("files") or [])]
         c["closed"] += 1
-        if not any(f.startswith(MECHANISM) for f in files):
+        if not any(f.startswith(MECHANISM) and f.endswith(MECHANISM_CODE) for f in files):
             continue
         measured = has_verdict(i)
-        own = i.get("origin") == "generated" and not str(ends[-1].get("worker") or "").startswith(OUTSIDE_AGENT)
+        own = (i.get("origin") == "generated" and not str(ends[-1].get("worker") or "").startswith(OUTSIDE_AGENT)
+               and not escalated(i))
         c["changed"] += 1
         c["measured"] += measured
         c["own"] += own

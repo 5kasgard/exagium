@@ -169,6 +169,13 @@ class Mechanisms(unittest.TestCase):
             # filed by an agent session: not own even though a Forge lane closed it
             {"id": "K5", "status": "done", "origin": "follow-up", "touches": [".github/workflows/x.yml"],
              "runs": [{"at": a(2), "worker": "pr-sync", "outcome": "merged", "to": "done"}]},
+            # made by the worker, escalated as owner-only and merged outside; pr-sync only found the merge: not own
+            {"id": "K10", "status": "done", "origin": "generated", "code": {"files": ["worker/digest.py"]},
+             "runs": [{"at": a(4), "worker": "tier-claude-haiku", "outcome": "escalate", "result": "owner-only: keyed-merge"},
+                      {"at": a(2), "worker": "pr-sync", "outcome": "solved", "to": "done"}]},
+            # result rows under router/ are not a mechanism; 'solved' on merged code is not a measurement
+            {"id": "K11", "status": "done", "origin": "generated", "touches": ["router/review/rows.jsonl"],
+             "runs": [{"at": a(2), "worker": "tier-claude", "outcome": "solved", "to": "done"}]},
             # runs a mechanism, changes none
             {"id": "K6", "status": "done", "origin": "generated", "touches": ["tasks/optdigits/x.py"],
              "runs": [{"at": a(2), "worker": "tier-claude", "outcome": "confirm", "to": "done"}]},
@@ -181,8 +188,8 @@ class Mechanisms(unittest.TestCase):
         ]
         r = I.mechanisms({"items": items}, days=7, now=self.NOW)
         self.assertEqual((r["closed"], r["changed"], r["measured"], r["own"], r["own_measured"], r["sibling_measured"]),
-                         (6, 4, 2, 2, 1, 1))
-        self.assertEqual((r["changed_share"], r["own_share_of_changed"]), (0.667, 0.5))
+                         (8, 5, 2, 2, 1, 1))
+        self.assertEqual((r["changed_share"], r["own_share_of_changed"]), (0.625, 0.4))
 
     def test_no_queue_or_no_change(self):
         self.assertIsNone(I.mechanisms(None))
