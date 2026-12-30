@@ -110852,7 +110852,7 @@
    "id": "K668",
    "title": "Read the child's own run() self-report from its out dir (pure, no subprocess) in outside_compare.py",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-30T13:00:54Z",
@@ -111138,7 +111138,17 @@
     "analysis": 0.202
    },
    "work_types_key": "fd3cf3e1a4f47809",
-   "work_types_at": "2026-12-30T13:01:02Z"
+   "work_types_at": "2026-12-30T13:01:02Z",
+   "runs": [
+    {
+     "at": "2026-12-30T13:50:16Z",
+     "worker": "generator-run52763010600",
+     "result": "decision model p=0.975; controls 0.996/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K669",
