@@ -18,9 +18,11 @@ dev.key, built in the record job; it counts only when its sha256 is the one main
 Acceptance (GPT, Forge Mail #270; pilot 2026-12-26, 17 of 20 optdigits): never the mean alone (two pilot proposals
 share a mean of 0.9529 and differ on 52 items). A replay is "verified" only when the original run kept the proposal's
 own record on the scored items (<name>-n<N>, N = the per-item count), no folder holds two records of one candidate and
-size, every record has at least one round with an output hash and its input digests, and, for every counter record the
-original run kept, the replay has the same record with equal per-round output hashes (reps[].stdout_sha256) and equal input and
-weights digests, and its valid, mean, se and ir_per_item are equal. The compiled infer binary's hash is not compared:
+size, every one of the proposal's own records has at least one round with an output hash and its input digests, and,
+for every record of the proposal's own the original run kept, the replay has the same record with equal per-round output
+hashes (reps[].stdout_sha256) and equal input and weights digests, and its valid, mean, se and ir_per_item are equal.
+The baselines' records (majority, label-linear, references), retrained in the replay, are compared and reported in
+other_records but do not decide: they don't bear on the proposal's own scores (2026-12-30 text batch). The compiled infer binary's hash is not compared:
 it depends on the compiler build, while its outputs do not. A proposal with no original records cannot be verified and
 is never written ("unverified"); a mismatch is recorded with its reason and nothing is written for it either.
 
@@ -192,7 +194,7 @@ def verify(orig, replay, name, meta, key=None, pin=None):
     is kept apart as replay_reported. The stored bytes are built here from verified values only: scores computed from
     the outputs and the key, the outputs re-packed from the decoded stream, the summary from the original result.json,
     the run id of the original run. Verified needs: the decoded output stream hashes to the original run's own record
-    on every round, every other counter record and its weights and input digests come back equal, task, split and N
+    on every round, every record of the proposal's own with its weights and input digests comes back equal, task, split and N
     agree, and every score is int(output record == key record) for a key whose sha256 is pin, the digest main's task
     card pins (GPT #283 and #286; separate agent's check of f695bf7)."""
     rec = {"name": name, "status": "failed", "reason": "",
@@ -242,14 +244,22 @@ def verify(orig, replay, name, meta, key=None, pin=None):
             rec["reason"] = "; ".join(x for x in (odup and f"more than one record for {sorted(set(odup))} in the original",
                                                   ndup and f"{len(ndup)} records repeated in the replay") if x)
             return rec, None
-        incomplete = [k for k in od if not _complete(od[k]) or (k in nd and not _complete(nd[k]))]
-        missing = [k for k in od if k not in nd]
-        differ = [k for k in od if k in nd and od[k] != nd[k]]
+        # the proposal's own records decide (2026-12-30, text batch: 41 of 44 refusals were only the label-linear
+        # baseline, retrained in the replay, coming out differently; the proposal's own outputs and weights were equal).
+        # The baselines' records are compared and reported, but they don't bear on the proposal's own scores
+        mine = [k for k in od if k.startswith(f"{name}-n")]
+        incomplete = [k for k in mine if not _complete(od[k]) or (k in nd and not _complete(nd[k]))]
+        missing = [k for k in mine if k not in nd]
+        differ = [k for k in mine if k in nd and od[k] != nd[k]]
         if incomplete or missing or differ:
             rec["status"] = "mismatch"
-            rec["reason"] = (f"records without every round's output hash or the weights and input digests {incomplete}, "
-                             f"missing from the replay {missing}, or with other outputs or inputs {differ}")
+            rec["reason"] = (f"the proposal's records without every round's output hash or the weights and input digests "
+                             f"{incomplete}, missing from the replay {missing}, or with other outputs or inputs {differ}")
             return rec, None
+        others = [k for k in od if k not in mine]
+        rec["other_records"] = {"equal": [k for k in others if nd.get(k) == od[k]],
+                                "differ": [k for k in others if k in nd and nd[k] != od[k]],
+                                "missing": [k for k in others if k not in nd]}
         # the scored outputs are the ones the original run hashed, on every round
         try:
             stream = base64.b64decode(c.get("output_b64") or "", validate=True)
@@ -296,7 +306,8 @@ def verify(orig, replay, name, meta, key=None, pin=None):
         rec["bound"] = original_files(orig)
         rec["peritem"] = {"sha256": sha(pbytes), "n": N, "mean": sum(scores) / N, "task": task, "split": "dev"}
         rec["status"] = "verified"
-        rec["reason"] = f"{len(od)} counter records, every round's outputs equal; {N} scores checked against the pinned dev.key"
+        rec["reason"] = (f"{len(mine)} own counter records, every round's outputs equal; {N} scores checked against the pinned "
+                         f"dev.key; baseline records equal {len(rec['other_records']['equal'])} of {len(others)}")
         return rec, pbytes
     except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError) as exc:
         # the type only: an exception's message can carry a replay's file names or text

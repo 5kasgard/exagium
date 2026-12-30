@@ -1515,8 +1515,8 @@ class NoReply(unittest.TestCase):
 
 
 class Recover(unittest.TestCase):
-    """P44 recovery (recover.py): a replay counts only when the proposal's own record and every other original
-    counter record come back with equal per-round outputs and named input digests, the scored output stream is the
+    """P44 recovery (recover.py): a replay counts only when the proposal's own record and the proposal's other own
+    counter records come back with equal per-round outputs and named input digests, the scored output stream is the
     one the original run hashed, and every score follows from its output and the dev key (GPT, Forge Mail #270 and
     #283; the 2026-12-26 pilot). Never on the mean alone, and never on the replay's own peritem.json."""
 
@@ -1657,6 +1657,24 @@ class Recover(unittest.TestCase):
         rec2, pb2 = self.pair("ok2", peritem=json.dumps(own).encode())
         self.assertEqual((rec2["status"], pb2), ("verified", pb))
 
+    def test_a_baseline_that_comes_out_differently_does_not_decide(self):
+        """2026-12-30, text batch: 41 of 44 refusals were only the label-linear baseline's records differing; the
+        proposal's own outputs and weights were equal. Its scores are recovered, and the baselines are reported."""
+        other = dict(self.records(), **{"majority-n2-bbbb.json": self.rec(self.h(self.stream([b"1", b"1"])))})
+        rec, pb = self.pair("baseline", replay_recs=other)
+        self.assertEqual(rec["status"], "verified", rec["reason"])
+        self.assertEqual(rec["other_records"], {"equal": [], "differ": ["majority-n2"], "missing": []})
+        sib = dict(self.records(), **{"prop-1-01-n2-eeee.json": self.rec("e" * 64)})   # a sibling proposal's record
+        rec3, _ = self.pair("sibling", orig_recs=sib, replay_recs=dict(sib, **{"prop-1-01-n2-eeee.json": self.rec("f" * 64)}))
+        self.assertEqual((rec3["status"], rec3["other_records"]["differ"]), ("verified", ["prop-1-01-n2"]))
+        own0 = dict(self.records(), **{f"{self.NAME}-n0-cccc.json": self.rec(self.h(b"x"), inp="empty")})
+        rec4, pb4 = self.pair("own0differs", replay_recs=own0)   # the proposal's own record on no items still decides
+        self.assertEqual((rec4["status"], pb4), ("mismatch", None))
+        gone = {k: v for k, v in self.records().items() if k.startswith(self.NAME)}
+        rec2, pb2 = self.pair("nobaseline", replay_recs=gone)
+        self.assertEqual((rec2["status"], rec2["other_records"]["missing"]), ("verified", ["majority-n2"]))
+        self.assertEqual(pb, pb2)
+
     def test_anything_short_of_that_is_not_written(self):
         base = {k: v for k, v in self.records().items() if not k.startswith("prop-")}
         swapped = json.dumps({"task": "optdigits", "split": "dev", "n": 2, "score_bits": "Ag=="}).encode()
@@ -1665,7 +1683,7 @@ class Recover(unittest.TestCase):
                 f"{self.NAME}-n2-aaaa.json": dict(self.records()[f"{self.NAME}-n2-aaaa.json"],
                                                   reps=[{"stdout_sha256": self.h(x)} for x in "abc"])})),
             "weights differ": dict(replay_recs=self.records(weights="zz")),
-            "a record is missing": dict(replay_recs={k: v for k, v in self.records().items() if k.startswith("prop-")}),
+            "an own record is missing": dict(replay_recs={k: v for k, v in self.records().items() if "-n0-" not in k}),
             "summary differs": dict(replay_res=dict(self.res, se=0.2)),
             "another split": dict(dev=self.dev(split="test")),
             "another task": dict(dev=self.dev(task="text")),
