@@ -1,0 +1,12 @@
+FAILED: prop-52830546605-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 134, in <module>
+    main()
+  File "/w/train.py", line 107, in main
+    grads = backward(h, grad_logits, xb)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 89, in backward
+    grad_conv_w[f, k] = (xpad[:, k:k+d, 0] * grad_h_pre[:, f]).sum()
+                         ~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (32,64) (32,) 
+
