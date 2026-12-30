@@ -1,0 +1,9 @@
+FAILED: prop-52705592605-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 141, in <module>
+    main()
+  File "/w/train.py", line 108, in main
+    grad_conv_w[f, k] = emb[:, k:k+T, :].transpose(0,2,1) @ g_hidden[:, :, f:f+1]
+    ~~~~~~~~~~~^^^^^^
+ValueError: could not broadcast input array from shape (64,8,1) into shape (8,)
+
