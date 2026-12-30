@@ -114503,7 +114503,7 @@
    "id": "K687",
    "title": "Run experiment splitter_type_predicate_replay: would admitting type-refused goals with a landed child reach real splitter runs? (GPT #367)",
    "kind": "test",
-   "status": "open",
+   "status": "scheduled",
    "origin": "follow-up",
    "filed_at": "2026-12-30T22:23:18Z",
    "experiment": {
@@ -114530,7 +114530,17 @@
     "owner_action": 0.229
    },
    "work_types_key": "c31c674e2ad50ed1",
-   "work_types_at": "2026-12-30T23:03:29Z"
+   "work_types_at": "2026-12-30T23:03:29Z",
+   "runs": [
+    {
+     "at": "2026-12-30T23:03:35Z",
+     "worker": "experiment-dispatch-run52857843178",
+     "result": "experiment splitter_type_predicate_replay started",
+     "outcome": "dispatch",
+     "from": "open",
+     "to": "scheduled"
+    }
+   ]
   }
  ],
  "batches": [
