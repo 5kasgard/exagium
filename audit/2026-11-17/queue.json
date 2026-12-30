@@ -113625,6 +113625,33 @@
    },
    "work_types_key": "6065facbdd567ff8",
    "work_types_at": "2026-12-30T17:01:50Z"
+  },
+  {
+   "id": "K682",
+   "title": "Run experiment splitter_supply_replay: do the splitter's eligibility rules keep outside goals from being asked? (GPT #345, machinery as a subject)",
+   "kind": "test",
+   "status": "open",
+   "origin": "follow-up",
+   "filed_at": "2026-12-30T20:22:36Z",
+   "experiment": {
+    "name": "splitter_supply_replay"
+   },
+   "touches": [
+    "router-runs:experiments/splitter_supply_replay/"
+   ],
+   "next": "Runs experiments/splitter_supply_replay.py (merged in #1028); its own rule decides. If it holds, the next test is real asks of the never-asked goals it names (paid splitter calls on the owner's key: owner decision). Its NOT_NOW count is the candidate for the next machinery item (classifier verdicts never re-examined).",
+   "refs": [
+    "queue P38",
+    "PR #1028",
+    "Forge Mail #345 #353",
+    "K646"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
