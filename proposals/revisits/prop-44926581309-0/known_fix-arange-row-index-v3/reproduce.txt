@@ -1,0 +1,9 @@
+FAILED: prop-44926581309-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 148, in <module>
+    main()
+  File "/w/train.py", line 59, in main
+    interaction = 0.5 * (sum_v_sq - v_norm_sq)
+                         ~~~~~~~~~^~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (256,) (14,) 
+

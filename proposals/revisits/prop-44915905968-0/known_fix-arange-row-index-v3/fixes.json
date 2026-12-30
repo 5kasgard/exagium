@@ -1,0 +1,13 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 70,
+  "col": 51,
+  "insert": "[:, None]",
+  "sha256_before": "1b80fa36edb0b7839585e614809a3ec234c0c8fa93dbbc89431c290f9d191e77",
+  "sha256_after": "6a0ef2a50c60962df8b4f0b8cfffd6f0221d847010b89330eed816db7f69d664",
+  "before": "lin = bias + np.sum(linear[np.arange(d), xb.T], axis=0)  # (bsz,)",
+  "after": "lin = bias + np.sum(linear[np.arange(d)[:, None], xb.T], axis=0)  # (bsz,)"
+ }
+]

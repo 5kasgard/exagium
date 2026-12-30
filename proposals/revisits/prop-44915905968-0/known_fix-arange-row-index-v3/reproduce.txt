@@ -1,0 +1,15 @@
+FAILED: prop-44915905968-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 167, in <module>
+    main()
+  File "/w/train.py", line 149, in main
+    acc = evaluate(X_tune, y_tune, bias, linear, emb, K)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 124, in evaluate
+    logits = fm_forward(X, bias, linear, emb, K)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 36, in fm_forward
+    lin = bias + np.sum(linear[X, np.arange(d)], axis=1)  # linear[d,256] -> need proper indexing
+                        ~~~~~~^^^^^^^^^^^^^^^^^
+IndexError: index 156 is out of bounds for axis 0 with size 14
+

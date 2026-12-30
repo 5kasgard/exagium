@@ -1,0 +1,13 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 81,
+  "col": 36,
+  "insert": "[:, None]",
+  "sha256_before": "3fd2b14d2a57d1182d1a1d268284e62fa5ce1cf5dd5b4bd5de64eeb48432c551",
+  "sha256_after": "fe1edbd5a8bb4e71103bccdacff2cb8899aa34f7a9b57e3a9ade553064e9ad4e",
+  "before": "v_batch = v[np.arange(d), xi.T]  # (d, B, k)",
+  "after": "v_batch = v[np.arange(d)[:, None], xi.T]  # (d, B, k)"
+ }
+]
