@@ -217,7 +217,8 @@ def coverage(rs, out, res, lb, other=None, man=None):
         elif counts(r, man):
             good.setdefault(b, set()).add(k)
     plain = {int(k): set(v) for k, v in (other or {}).items() if num(k)}
-    kept = {int(k) for k in man if re.fullmatch(r"[0-9]+", str(k))}   # a saved manifest proves the batch was assigned (GPT #279)
+    # a saved manifest, or a lost.jsonl line under this policy, proves the batch was assigned (GPT #279; agent on 378241327)
+    kept = {int(k) for k in man if num(k)} | {int(x) for x in (lb[2] if len(lb) > 2 else ()) if num(x)}
     skip = {b for b, n in res.items()
             if b not in good and b not in assigned and b not in kept and set(range(n)) <= plain.get(b, set())}
     want = {b: n for b, n in res.items() if lo <= b <= hi and b not in skip}
@@ -239,7 +240,7 @@ def reservations(ref="origin/worker-runs"):
 
 
 def lost(ref="origin/proposals"):
-    """[slots, batches] of batches whose replies and manifest never reached the record job (proposals/lost.jsonl). A line that
+    """[slots, batches, runs] of batches whose replies and manifest never reached the record job (proposals/lost.jsonl). A line that
     cannot be read raises: an unreadable count of lost slots is not zero."""
     try:
         text = git("show", f"{ref}:proposals/lost.jsonl").decode()
@@ -248,7 +249,10 @@ def lost(ref="origin/proposals"):
     try:
         rows = [json.loads(x) for x in text.splitlines() if x.strip()]
         rows = [r for r in rows if r.get("policy") == POLICY]   # batches dispatched under this trial's rule
-        return [sum(int(r["n"]) for r in rows), len(rows)]
+        runs = [str(r["run"]) for r in rows]
+        if not all(num(x) for x in runs):
+            raise ValueError("a run that is not a batch number")
+        return [sum(int(r["n"]) for r in rows), len(rows), runs]   # the runs: proof each batch was assigned (agent, 378241327)
     except (ValueError, KeyError, TypeError, AttributeError) as e:
         raise RuntimeError(f"proposals/lost.jsonl unreadable ({e}): lost slots unknown")
 

@@ -516,3 +516,18 @@ class TestEveryTestFileRuns(unittest.TestCase):
         self.assertEqual({f: c for f, c in partial.items() if f not in run}, {},
                          "test classes no run file imports (unittest would never collect them)")
         self.assertEqual(sorted(set(py) - run), [], "test files no workflow runs: add them to tests.yml")
+
+
+class RescoreIsARunNumber(unittest.TestCase):
+    """Separate agent on #700 (378241327): the record job keeps proposals/manifests/<run>.jsonl, and the history trial reads a
+    manifest named by a non-canonical number as unreadable, so a rescore of "0123" would make the trial invalid. The input
+    guard takes only digits with no leading zero."""
+    def test_guard(self):
+        import subprocess
+        text = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".github", "workflows", "propose.yml")).read()
+        line = next(x.strip() for x in text.splitlines() if x.strip().startswith('case "$RESCORE" in'))
+        for v, ok in (("", True), ("51948531729", True), ("0123", False), ("12a", False), ("-1", False)):
+            with self.subTest(v=v):
+                p = subprocess.run(["bash", "-c", line + "\nexit 7"], capture_output=True, text=True,
+                                   env={"PATH": os.environ["PATH"], "RESCORE": v, "N_IN": "3", "START_IN": "0", "GITHUB_OUTPUT": os.devnull})
+                self.assertEqual(p.returncode, 7 if v == "" else (0 if ok else 1), p.stdout)
