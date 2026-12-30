@@ -3366,5 +3366,20 @@ class OutsideCompare(unittest.TestCase):
         self.assertAlmostEqual(r["observer_effect"], r["telemetry_on_median_s"] - r["telemetry_off_median_s"], places=5)
 
 
+class MetricCoverage(unittest.TestCase):
+    def test_plan_run_rule(self):
+        import metric_coverage as m
+        self.assertTrue(m.PLAN)
+        r = m.run()
+        json.dumps(r)
+        self.assertIn("present", r)
+        self.assertIn("missing", r)
+        v = m.rule(r)
+        self.assertIn(v["verdict"], ("holds", "fails", "invalid"))
+        self.assertIsInstance(v["why"], str)
+        self.assertTrue(v["why"])
+        self.assertEqual(m.rule({"error": "cannot parse worker/digest.py: boom"})["verdict"], "invalid")
+
+
 if __name__ == "__main__":
     unittest.main()
