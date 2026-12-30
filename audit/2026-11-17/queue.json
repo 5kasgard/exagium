@@ -113050,7 +113050,7 @@
    "id": "K680",
    "title": "Digest: add moves_from_runs(runs, since) that reads moves and lease expiries from run records",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-30T16:26:07Z",
@@ -113330,7 +113330,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-30T16:26:13Z",
+     "worker": "generator-run52790617024",
+     "result": "decision model p=0.930; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K681",
