@@ -105072,7 +105072,7 @@
    "id": "K642",
    "title": "Paired runs in outside_compare.run(n): each run gives the outside record and the child's own run()-only self-report, with the experiment key",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-30T00:57:42Z",
@@ -105196,11 +105196,25 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52687343760",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52687343760",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "experiments/test_experiments.py rc 1: test_observer_arms, test_stub_rule_is_invalid: AssertionError: 'fails' != 'invalid'"
+     ],
+     "worker": "worker-52687343760",
+     "at": "2026-12-30T05:53:12Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
-   ],
-   "claimed_by": "worker-52687343760",
-   "claimed_at": "2026-12-30T05:33:19Z",
-   "lease_until": "2026-12-30T07:33:19Z"
+   ]
   },
   {
    "id": "K643",

@@ -178,12 +178,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (2)
+## Can run now (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K648 | B3 | 1 | minor | medium | fix | Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records | Before writing any code, read runner/records.py for the run record's keys, outcome values and timestamp format. If it does not define them, read runner/run.py where the record is written and take the names from there. Do not infer names from digest.py. In worker/digest.py add moves_from_runs(runs, since) that returns (moves, lease_expiries) counted from those records in the window, using the record's own fields exactly as the writer sets them. Add one test in class Digest in worker/test_worker.py: build a run record with one move and one lease expiry inside the window and one run before since, then assert exactly (1, 1) with the pre-since run excluded. The test must fail before this change because the function does not exist yet. Change nothing else. | queue G7; worker/split.py |
-| K642 | B3 |  | minor | medium | fix | Paired runs in outside_compare.run(n): each run gives the outside record and the child's own run()-only self-report, with the experiment key | In experiments/outside_compare.py, make run(n=20) call run_outside.run_one on the calibration no-op experiment n times, each into its own temporary out_dir. For each run, read the child's own run()-only CPU and wall from the verdict or telemetry file that run_one.py writes, using the field names that run_one.py actually writes (check them there, do not guess). Return the list of paired records in the form pair_runs already accepts. Set "experiment": "outside_compare" on this sub-item. Do not change rule(), pair_runs(), agree(), or any existing test. Add one new test that replaces run_one with a stub returning fixed records for two runs and checks that run(2) pairs them in order, so the test spawns no real child process. Keep the existing test_stub_rule_is_invalid unchanged. | queue Q105; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (77)
 
@@ -297,11 +296,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | R236 | B3 |  | minor | medium | test | What are published patterns for validating deterministic experiment outputs against fixed archive/merge/keep rules while safely handling missing fields and empt | Worker job (research): literature card for K581. Why: Published validation patterns will show how to recompute per-row verdicts, enforce known row categories, and return holds/fails/invalid without raising exceptions. | queue K581; queue P27 (generator) |
 | R241 | B3 |  | minor | medium | test | How do Python subprocess wrappers reliably measure wall-clock time, CPU user/system time, peak resident memory, and distinguish normal exit codes from terminati | Worker job (research): literature card for K598. Why: The results will establish accepted patterns for resource measurement and exit-code/signal reporting that run_outside.run_one must implement when wrapping run_one.py as a measured child process. | queue K598; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (1)
+## Escalated (a check failed; the next tier takes it) (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K411 | B3 |  | minor | high | test | Run experiment tier_recheck_rule (K408) | Runs experiments/tier_recheck_rule.py once K410 lands; its own rule decides. | queue K410; experiments/README.md |
+| K642 | B3 |  | minor | medium | fix | Paired runs in outside_compare.run(n): each run gives the outside record and the child's own run()-only self-report, with the experiment key | In experiments/outside_compare.py, make run(n=20) call run_outside.run_one on the calibration no-op experiment n times, each into its own temporary out_dir. For each run, read the child's own run()-only CPU and wall from the verdict or telemetry file that run_one.py writes, using the field names that run_one.py actually writes (check them there, do not guess). Return the list of paired records in the form pair_runs already accepts. Set "experiment": "outside_compare" on this sub-item. Do not change rule(), pair_runs(), agree(), or any existing test. Add one new test that replaces run_one with a stub returning fixed records for two runs and checks that run(2) pairs them in order, so the test spawns no real child process. Keep the existing test_stub_rule_is_invalid unchanged. | queue Q105; worker/split.py |
 
 ## Needs the owner (4)
 
