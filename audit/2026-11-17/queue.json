@@ -107562,7 +107562,7 @@
    "id": "K651",
    "title": "outside_compare.run(n): collect paired outside and self-report records through run_outside.run_one, with the child's own run()-only reading kept",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-30T06:31:13Z",
@@ -107942,16 +107942,30 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52705679662",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52705679662",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "tests did not run"
+     ],
+     "worker": "worker-52705679662",
+     "at": "2026-12-30T08:14:43Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.992
    },
    "work_types_key": "0a23316ebcd775a2",
-   "work_types_at": "2026-12-30T06:31:26Z",
-   "claimed_by": "worker-52705679662",
-   "claimed_at": "2026-12-30T07:47:50Z",
-   "lease_until": "2026-12-30T09:47:50Z"
+   "work_types_at": "2026-12-30T06:31:26Z"
   },
   {
    "id": "K652",
