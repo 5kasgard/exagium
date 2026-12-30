@@ -301,12 +301,14 @@ def ingest_proposals(db, repo, ref):
     except subprocess.CalledProcessError:
         db.execute("insert into skipped values (?,?)", (ref, "proposals ref not found")); return
     have = set(names)
-    results = [n for n in names if n.endswith("/result.json")]
+    # a proposal's own result only: proposals/<name>/result.json. Files deeper down are not proposals (revisits under
+    # proposals/revisits/<proposal>/<attempt>/result.json, 2026-12-30, gave two "revisits" parts and stopped the build)
+    results = [n for n in names if n.endswith("/result.json") and n.count("/") == 2]
     if not results:
         return
     judge = _load_judge()
     blobs = git(repo, "cat-file", "--batch", data=input_lines(ref, results))
-    per = [n for n in names if n.endswith("/peritem.json")]   # K125: kept by propose.yml from 2026-12-02 on
+    per = [n for n in names if n.endswith("/peritem.json") and n.count("/") == 2]   # K125: kept by propose.yml from 2026-12-02 on
     per_blobs = git(repo, "cat-file", "--batch", data=input_lines(ref, per)) if per else b""
     peritem, peritem_sha = {}, {}
     for path, body in zip(per, split_raw(per_blobs)):
@@ -319,7 +321,7 @@ def ingest_proposals(db, repo, ref):
     # P44: per-item scores recovered by a replay (runner/proposals/recover.py) carry a recovery.json; they count only
     # when it says verified, names these very bytes and the original files it was checked against, and their mean is
     # the recorded one
-    rv = [n for n in names if n.endswith("/recovery.json")]
+    rv = [n for n in names if n.endswith("/recovery.json") and n.count("/") == 2]
     recovery = {}
     for path, body in zip(rv, split_raw(git(repo, "cat-file", "--batch", data=input_lines(ref, rv)) if rv else b"")):
         try:

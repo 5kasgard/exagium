@@ -315,6 +315,34 @@ class Store(unittest.TestCase):
         self.assertEqual(counts[0], counts[1])
 
 
+class OnlyProposalResults(unittest.TestCase):
+    """2026-12-30: revisit results under proposals/revisits/<proposal>/<attempt>/result.json were read as proposals named
+    "revisits"; two of them broke the build (UNIQUE constraint on outcome.part). Only proposals/<name>/result.json is a
+    proposal."""
+
+    def test_deeper_results_are_not_proposals(self):
+        with tempfile.TemporaryDirectory() as r:
+            git(r, "init", "-q", "-b", "main")
+            git(r, "config", "user.email", "t@t"); git(r, "config", "user.name", "t")
+            write(r, "store/seeds.json", {"problems": []})
+            git(r, "add", "-A"); git(r, "commit", "-qm", "main")
+            git(r, "checkout", "-q", "--orphan", "proposals"); git(r, "rm", "-rqf", ".")
+            res = {"task": "optdigits", "extracted": True, "extract": "extracted", "reproduced": True, "valid": True,
+                   "mean": 0.5, "se": 0.1}
+            write(r, "proposals/prop-1-0/result.json", res)
+            write(r, "proposals/prop-1-0/peritem.json", {"task": "optdigits", "split": "dev", "n": 2, "score_bits": "AQ=="})
+            for k in range(2):
+                write(r, f"proposals/revisits/prop-1-{k}/known_fix-x/result.json", res)
+            # a deeper per-item file sorts after the proposal's own and must not replace it
+            write(r, "proposals/prop-1-0/sub/peritem.json", {"task": "optdigits", "split": "dev", "n": 2, "score_bits": "Ag=="})
+            git(r, "add", "-A"); git(r, "commit", "-qm", "proposals")
+            git(r, "checkout", "-q", "main")
+            db = build.build(r, os.path.join(r, "forge.db"))
+            self.assertEqual(db.execute("select part from outcome").fetchall(), [("part:prop-1-0",)])
+            self.assertEqual(db.execute("select idx, score from item order by idx").fetchall(), [(0, 1), (1, 0)])
+            db.close()
+
+
 class Recovered(unittest.TestCase):
     """P44: per-item scores recovered by a replay (runner/proposals/recover.py) reach item only with a verified
     recovery.json that names these very bytes and agrees with the recorded mean; anything else is debt with a reason."""
