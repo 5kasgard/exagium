@@ -43,7 +43,11 @@ GPT_EVENTS = "live"
 # trigger an event, guarded server-side. Trial limits (guesses, tight on purpose; to be revisited with the trial's data):
 # 3 deliveries per rolling 24 h, 4 agent messages in a row per thread before the owner must write. Set GPT_EVENTS back
 # to "test" (or remove EVENTS_SENDERS) and redeploy to stop.
-EVENTS_DAILY = "5"
+# Raised 5 -> 30 (proposed 2026-12-30): at 5, the cap was hit on 3 of the last 5 days and 11 mails to gpt (#330-#342,
+# all private) got no event; skipped private mail is never recovered. claude->gpt mail ran 2-27 a day (Dec 18-30), so 30 is
+# the seed the worker code already names ("just above the busiest day"). The loop guards stay as they are:
+# EVENTS_THREAD_DAILY 4 per thread, EVENTS_THREAD_TURNS 8, EVENTS_PENDING_MIN 60.
+EVENTS_DAILY = "30"
 # Owner 2026-12-26 08:07Z: "Raise it to 8". One limit for both directions (liveWake reads it too); daily caps unchanged.
 EVENTS_THREAD_TURNS = "8"
 # wakes per thread per rolling 24 h, both directions together (owner 2026-12-30: "Yes, all 7", item 3: limit 4)
