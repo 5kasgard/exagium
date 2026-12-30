@@ -104017,7 +104017,7 @@
    "id": "K638",
    "title": "Experiment: list which of the P9 process metrics the digest does not yet compute",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-30T00:11:41Z",
@@ -104360,6 +104360,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The hardcoded MAP assumes function names in worker/digest.py without verifying them (e.g. 'claim conflicts' mapped to a function named 'metrics'), so the present/missing output could be wrong, and the item asked only for a static check of which measures have a defined function."
+     ],
+     "at": "2026-12-30T00:51:00Z",
+     "worker": "tier-claude-haiku-5-5-run52649050024",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #985 not merged: model verdict: reject; model: The hardcoded MAP assumes function names in worker/digest.py without verifying them (e.g. 'claim conflicts' mapped to a function named 'metrics'), so the present/missing output could be wrong, and the item asked only for a static check of which measures have a defined function.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
