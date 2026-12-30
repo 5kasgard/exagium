@@ -103246,7 +103246,7 @@
    "id": "K631",
    "title": "outside_compare.run(): collect 20 paired runs of the calibration no-op, outside record and the child's own self-report, with the measurer passed in",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-29T16:32:31Z",
@@ -103378,6 +103378,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-30T00:56:32Z",
+     "worker": "drain-script-run52649056116",
+     "result": "closed by rule: failed sub-item of Q105 (parent live); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The change removes an existing test (test_observer_arms), violating the requirement to not modify existing tests.",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -103523,7 +103531,7 @@
    "id": "K633",
    "title": "Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-29T16:32:31Z",
@@ -103682,6 +103690,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-30T00:56:32Z",
+     "worker": "drain-script-run52649056116",
+     "result": "closed by rule: failed sub-item of G7 (parent live); last: tier (claude-haiku-5-5): PR #980 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff does not remove the commit-subject regex or change the existing subject-counting test, both of which the item requires; it instead adds a new test class alongside the old",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -103860,7 +103876,7 @@
    "id": "K637",
    "title": "Canary 3: main finds E1-E5 lines by content tokens, not LINES",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-29T18:03:40Z",
@@ -104013,6 +104029,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-30T00:56:32Z",
+     "worker": "drain-script-run52649056116",
+     "result": "closed by rule: failed sub-item of G20 (parent live); last: tier (claude-haiku-5-5): PR #982 not merged: files a person merges, or not the item's own: worker/grade_canary3.py, worker/test_worker.py; model verdict: reject; model: The token sets are not shown to be verbatim from tests/worker-canary-3.md, and \"never\" appears in both the E3 and E5 tokens, which the item forbids because tokens must not",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
