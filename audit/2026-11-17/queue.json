@@ -107933,7 +107933,7 @@
    "id": "K652",
    "title": "Digest: moves_from_runs(runs, since) counts moves and lease expiries from run records, with one test in class Digest",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-30T06:31:13Z",
@@ -108259,13 +108259,24 @@
      "outcome": "redo",
      "from": "review",
      "to": "open"
+    },
+    {
+     "at": "2026-12-30T07:54:42Z",
+     "worker": "worker-52706646657",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "374a8e0e0feac8bc",
-   "work_types_at": "2026-12-30T06:31:26Z"
+   "work_types_at": "2026-12-30T06:31:26Z",
+   "claimed_by": "worker-52706646657",
+   "claimed_at": "2026-12-30T07:54:42Z",
+   "lease_until": "2026-12-30T09:54:42Z"
   },
   {
    "id": "K653",
