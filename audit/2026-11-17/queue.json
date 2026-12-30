@@ -113221,7 +113221,7 @@
    "id": "K680",
    "title": "Digest: add moves_from_runs(runs, since) that reads moves and lease expiries from run records",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-30T16:26:07Z",
@@ -113534,6 +113534,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-30T17:24:46Z",
+     "worker": "claude-shift-20261230",
+     "result": "redo: spec rewritten with the record keys from worker/queue_ops.py event() and an exact fixture; 5 earlier tries (K600-K632) guessed keys from runner/run.py, which does not write them",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
