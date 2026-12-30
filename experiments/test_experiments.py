@@ -3548,8 +3548,16 @@ class SplitterHoldReplay(unittest.TestCase):
         self.assertEqual(p1["busy_off"]["targets_in_asked_slots_not_held_by_children"], {})
         self.assertEqual(p1["both"]["targets_in_asked_slots_not_held_by_children"], {"Q70": 1})
         self.assertEqual(p1["both"]["target_rank"]["Q70"], {"slots": 2, "best": 2, "median": 2})
-        self.assertEqual(out["fidelity"], {"slots_with_ask": 1, "asks": 1, "asks_in_baseline_top6": 1, "slots_exact": 0,
-                                           "baseline_slots_without_ask": 1})
+        self.assertEqual({k: v for k, v in out["fidelity"].items() if k != "from_dec24"},
+                         {"slots_with_ask": 1, "asks": 1, "asks_in_baseline_top6": 1, "slots_exact": 0, "baseline_slots_without_ask": 1})
+        self.assertEqual(out["fidelity"]["from_dec24"]["asks"], 0)
+        from unittest import mock
+        log = ("h3 1100 generator gate: x\nh4 1130 splitter: y\nh5 1140 generator gate: z\n"
+               "h2 1050 generator gate: w\nh1 1000 queue: a\n")
+        with mock.patch("subprocess.run", return_value=mock.Mock(stdout=log)):
+            at = lambda s: dt.datetime.fromtimestamp(s, dt.timezone.utc)
+            got = [h for _, h in m.revs_for([at(900), at(1000), at(1120), at(1300)])]
+        self.assertEqual(got, [None, "h3", "h3", "h5"])   # moves through gate commits within 120 s, never past splitter:
         self.assertEqual(out["part2"]["current_1"], {"picks": 1, "distinct": 1, "outside_picks": 0, "repeat_days": 0, "top": [("A1", 1)]})
         self.assertEqual(out["part2"]["outside_first_1"]["outside_picks"], 1)
         self.assertEqual(out["part2"]["observed"]["picks"], 1)

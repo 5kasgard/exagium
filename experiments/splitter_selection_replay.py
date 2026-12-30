@@ -38,7 +38,9 @@ PLAN = ("At each real splitter run time 2026-12-13..30 (experiments/data/splitte
         "Rule revised after the first draft and an independent review (2026-12-30): the first rule counted any slot, "
         "including the ~1,100 Dec 13-23 slots where the live splitter made no ask, and counted P5d, whose children K71 "
         "and K86 are open in every slot. The queue read at a slot moves on to the run's own regate commit when one "
-        "follows within 2 minutes. A fidelity row reports how many observed asks the replay's baseline reproduces. Neither verdict says a viable child or a "
+        "follows within 2 minutes. A fidelity row reports how many observed asks the replay's baseline reproduces, overall and "
+        "from Dec 24. displaced_goal_slots counts every slot, including those where the live splitter made no ask; "
+        "displaced_in_asked_slots counts only slots that made one. Neither verdict says a viable child or a "
         "completion would follow; that needs real calls under a frozen design.")
 
 
@@ -165,6 +167,8 @@ def run(times=None, queue_at=None, ev=None, revs=None):
         if not q:
             continue
         cons, skip = considered(q, t)
+        # "busy" = an open child not waiting on data and not orphaned by a parked blocker: the proxy for open unfinished
+        # children. It leaves waiting and orphaned children out; for the three targets it is exact over this window.
         row = {"at": t.isoformat(), "rev": rev[:10], "asked": sorted(asked.get(k, ())), "ranks": {},
                "held_by_children": sorted(g for g in TARGETS if "busy" in cons.get(g, ()))}
         for name, lift in RELAX.items():
@@ -177,23 +181,28 @@ def run(times=None, queue_at=None, ev=None, revs=None):
     if qs:
         qs.close()
     ask_rows = [r for r in per_slot if r["asked"]]
-    fidelity = {"slots_with_ask": len(ask_rows), "asks": sum(len(r["asked"]) for r in ask_rows),
-                "asks_in_baseline_top6": sum(len(set(r["asked"]) & set(r["baseline"])) for r in ask_rows),
-                "slots_exact": sum(set(r["asked"]) == set(r["baseline"]) for r in ask_rows),
-                "baseline_slots_without_ask": sum(bool(r["baseline"]) and not r["asked"] for r in per_slot)}
+    def fid(rows):
+        a = [r for r in rows if r["asked"]]
+        return {"slots_with_ask": len(a), "asks": sum(len(r["asked"]) for r in a),
+                "asks_in_baseline_top6": sum(len(set(r["asked"]) & set(r["baseline"])) for r in a),
+                "slots_exact": sum(set(r["asked"]) == set(r["baseline"]) for r in a),
+                "baseline_slots_without_ask": sum(bool(r["baseline"]) and not r["asked"] for r in rows)}
+    fidelity = dict(fid(per_slot), from_dec24=fid([r for r in per_slot if r["at"] >= "2026-12-24"]))
     part1 = {}
     for name in RELAX:
-        new, displaced, reach = collections.Counter(), collections.Counter(), collections.Counter()
+        new, displaced, reach, disp_asked = (collections.Counter() for _ in range(4))
         for r in per_slot:
             fresh = set(r[name]) - set(r["baseline"])
             new.update(fresh)
             displaced.update(set(r["baseline"]) - set(r[name]))
             if r["asked"]:
+                disp_asked.update(set(r["baseline"]) - set(r[name]))
                 reach.update(g for g in fresh & set(TARGETS) if g not in r["held_by_children"])
         ranks = {g: sorted(r["ranks"][name][g] for r in per_slot if g in r["ranks"][name]) for g in TARGETS}
         part1[name] = {"idle_slots": sum(not r[name] for r in per_slot), "picks": sum(len(r[name]) for r in per_slot),
                        "distinct": len({g for r in per_slot for g in r[name]}),
                        "newly_picked_goal_slots": dict(new), "displaced_goal_slots": dict(displaced),
+                       "displaced_in_asked_slots": dict(disp_asked),
                        "targets_picked": sorted(set(TARGETS) & set(new)),
                        "targets_in_asked_slots_not_held_by_children": dict(reach),
                        "target_rank": {g: {"slots": len(v), "best": v[0], "median": v[len(v) // 2]} for g, v in ranks.items() if v}}
@@ -235,7 +244,8 @@ def rule(r):
     reached = {k: p[k]["targets_in_asked_slots_not_held_by_children"] for k in ("type_off", "busy_off", "both")}
     say = ("; ".join(f"{k}: {', '.join(f'{g} in {n} asked slots' for g, n in sorted(v.items())) or 'none'}"
                      for k, v in reached.items())
-           + f"; replay matches {f['asks_in_baseline_top6']} of {f['asks']} observed asks in {f['slots_with_ask']} asked slots")
+           + f"; replay matches {f['asks_in_baseline_top6']} of {f['asks']} observed asks in {f['slots_with_ask']} asked slots"
+           + f" ({f['from_dec24']['asks_in_baseline_top6']} of {f['from_dec24']['asks']} from Dec 24, after the 2026-12-23 rule change)")
     if any(reached.values()):
         return {"verdict": "holds", "why": f"a never-asked goal not held by open children reaches a slot that made a real ask: {say}"}
     return {"verdict": "fails", "why": f"no never-asked goal free of open children reaches a slot that made a real ask: {say}"}
