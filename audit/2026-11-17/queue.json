@@ -110268,7 +110268,7 @@
    "id": "K664",
    "title": "Score all candidate rules with one numpy pass per greedy step, with the reference's tie rule",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K654",
    "generated_at": "2026-12-30T11:03:32Z",
@@ -110534,6 +110534,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-30T14:24:04Z",
+     "worker": "tier-claude-haiku-5-5-run52769112651",
+     "result": "tier: failed after its retry, parked for a smaller split; last: experiments/rediscover_cp/test_rcp_learner.py rc 1: test_full_size_within_limit: TimeoutError: train took over 60 s at full size",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
