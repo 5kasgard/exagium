@@ -100,7 +100,8 @@
    "worker-52688157347": "af0b614f910f97fab08db948543d333a5a66954fca4d679baf42409d5c4fcd4a",
    "worker-52689657122": "a5572793bad79ccbafa2ae0fe3a5b731c0b9087bb82e3f8243057f6499a03734",
    "worker-52692674676": "54ac7983615e1a3684ad06263eae963ef4c94be421b249245488872135800fd1",
-   "worker-52695334005": "503c970bececdd43ab747c7fcdb48deb5388ab10857234f5323316bcf33710f5"
+   "worker-52695334005": "503c970bececdd43ab747c7fcdb48deb5388ab10857234f5323316bcf33710f5",
+   "worker-52696119522": "c80f9e8f0fae84926a1dd5d6aafdf2061399159d1720a84a5d5cb31e60a85c39"
   }
  },
  "anthropic": {
@@ -124,12 +125,8 @@
   "calls": 75,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-52696119522": 3
-  },
-  "pending_usd": {
-   "worker-52696119522": 0.03
-  },
+  "pending_calls": {},
+  "pending_usd": {},
   "reserved": 302,
   "runs": [
    "split-52643065033",
@@ -201,16 +198,14 @@
  "groq": {
   "by_dept": {
    "worker": {
-    "calls": 30,
+    "calls": 31,
     "neurons": 0.0
    }
   },
-  "calls": 30,
+  "calls": 31,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-52696119522": 1
-  },
+  "pending_calls": {},
   "reserved": 24,
   "runs": [
    "worker-52643561816",
@@ -238,7 +233,7 @@
    "worker-52695334005",
    "worker-52696119522"
   ],
-  "tokens": 66478
+  "tokens": 68019
  },
  "nvidia": {
   "by_dept": {
@@ -247,16 +242,15 @@
     "neurons": 0.0
    },
    "worker": {
-    "calls": 66,
+    "calls": 67,
     "neurons": 0.0
    }
   },
-  "calls": 153,
+  "calls": 154,
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "propose-52697358993": 3,
-   "worker-52696119522": 2
+   "propose-52697358993": 3
   },
   "reserved": 135,
   "runs": [
@@ -420,12 +414,8 @@
   "calls": 9,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-52696119522": 3
-  },
-  "pending_usd": {
-   "worker-52696119522": 0.024
-  },
+  "pending_calls": {},
+  "pending_usd": {},
   "reserved": 72,
   "runs": [
    "worker-52643561816",
