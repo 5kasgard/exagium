@@ -112405,7 +112405,7 @@
    "id": "K676",
    "title": "pick: paid OpenRouter is refused unless reserved (test that fails before the fix)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "G4",
    "generated_at": "2026-12-30T16:03:35Z",
@@ -112644,13 +112644,24 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-30T16:52:36Z",
+     "worker": "worker-52794972167",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.991
    },
    "work_types_key": "5a91708993add8fd",
-   "work_types_at": "2026-12-30T16:12:15Z"
+   "work_types_at": "2026-12-30T16:12:15Z",
+   "claimed_by": "worker-52794972167",
+   "claimed_at": "2026-12-30T16:52:36Z",
+   "lease_until": "2026-12-30T18:52:36Z"
   },
   {
    "id": "R256",
