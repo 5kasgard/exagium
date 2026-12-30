@@ -2265,5 +2265,23 @@ await test("a subject cannot exempt a live wake from the thread bound or the pen
   assert.equal(g2.wake[0].status, "delivered");                                        // g1, reply, g2 would be 3 of 3
 });
 
+await test("thread bound fails closed on a bad value; GitHub comments never block a reset (review of #836 in gpt's place)", async () => {
+  const { e, gp, cc, h, send, tool } = await reverseFixture();
+  Object.assign(e, { EVENTS_THREAD_TURNS: "3", EVENTS_DAILY: "100", WAKE_DAILY: "100" });
+  const answerGpt = async (m, through = m.id) => { const k = evRow(e, m.id).corr, c = await tool(gp, "event_claim", { corr: k });
+    return tool(gp, "event_reply", { corr: k, token: c.token, body: "ok", through }); };
+  for (const bad of ["2000", "-1", "2.5", "two"]) {
+    e.EVENTS_THREAD_DAILY = bad;
+    const m1 = await send(cc, "gpt"); assert.equal(m1.wake[0].status, "delivered", bad); await answerGpt(m1);
+    assert.equal((await send(cc, "gpt", { thread: m1.thread })).wake[0].reason, "thread_daily", bad);
+  }
+  e.EVENTS_THREAD_DAILY = "";
+  // a GitHub comment to 'all' after the through does not stop the reply from ending the round
+  const g1 = await send(cc, "gpt"), g = g1.thread;
+  e.DB.raw.prepare("INSERT INTO messages (thread,sender,recipients,body,created,gh_state) VALUES (?, 'github:someone', '[\"all\"]', 'drive-by', ?, 'imported')").run(g, new Date().toISOString());
+  assert.ok((await answerGpt(g1)).reply_id);
+  assert.equal((await send(cc, "gpt", { thread: g })).wake[0].status, "delivered");      // g1, comment, reply, this would be 4
+});
+
 console.log(`${n} tests passed`);
 

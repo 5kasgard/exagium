@@ -10,6 +10,8 @@ mutants={
  "claim-race": ('AND handled_id IS NULL RETURNING message_id','RETURNING message_id'),
  "turn": ("${ROUND_START}), 0)) < ?6","${ROUND_START}), 0)) >= 0 AND ?6 >= 0"),
  # the round reset (owner 2026-12-26): each mutant must be caught by test_mail.mjs
+ "thread-daily-bad-value-off": ('n <= 1000 ? n : 1; };', 'n <= 1000 ? n : 0; };'),
+ "round-github-blocks": ("AND rp.sender != messages.sender AND rp.sender NOT LIKE 'github:%'\n", 'AND rp.sender != messages.sender\n'),
  "thread-wakes-subject-exempt": ('WHERE tw.thread = ${t}\n      AND tw.claimed_at', "WHERE tw.thread = ${t} AND tw.thread NOT IN (SELECT id FROM threads WHERE subject LIKE '[event-test] %')\n      AND tw.claimed_at"),
  "rev-pending-subject-exempt": ('AND NOT EXISTS (SELECT 1 FROM event_deliveries d WHERE d.thread = ?3\n', "AND NOT EXISTS (SELECT 1 FROM event_deliveries d WHERE d.thread = ?3 AND d.thread NOT IN (SELECT id FROM threads WHERE subject LIKE '[event-test] %')\n"),
  "rev-pending-label-subject-exempt": ('UNION ALL SELECT 1 FROM event_deliveries d WHERE d.thread = ?1\n', "UNION ALL SELECT 1 FROM event_deliveries d WHERE d.thread = ?1 AND d.thread NOT IN (SELECT id FROM threads WHERE subject LIKE '[event-test] %')\n"),
@@ -22,7 +24,7 @@ mutants={
  "rev-thread-daily-guard": ('AND (?10 = 0 OR ${THREAD_WAKES("?3", "?7")} < ?10)', 'AND (1 OR ${THREAD_WAKES("?3", "?7")} < ?10)'),
  "rev-thread-daily-label": ('bind(msg.thread, since).first()).n >= threadDaily) reason = "thread_daily";', 'bind(msg.thread, since).first()).n >= threadDaily) reason = "claim_refused";'),
  "thread-wakes-one-way": ('+ (SELECT COUNT(*) FROM live_wakes tl WHERE', '+ 0 * (SELECT COUNT(*) FROM live_wakes tl WHERE'),
- "thread-daily-ignored": ('const threadDailyVar = (env) => intVar(env.EVENTS_THREAD_DAILY, 0, 0, 1000);', 'const threadDailyVar = (env) => 0;'),
+ "thread-daily-ignored": ('const threadDailyVar = (env) => { const v = env.EVENTS_THREAD_DAILY;', 'const threadDailyVar = (env) => { return 0; const v = env.EVENTS_THREAD_DAILY;'),
  "round-purge-loses-through": ('AND rp.id > COALESCE(messages.reply_through, (SELECT', 'AND rp.id > COALESCE(NULL, (SELECT'),
  "round-ignores-all": ("WHERE value = messages.sender OR value = 'all')", 'WHERE value = messages.sender)'),
  "through-rejects-all": ('includes(me) || JSON.parse(t.recipients).includes("all")) || t.reply_to_corr', 'includes(me)) || t.reply_to_corr'),

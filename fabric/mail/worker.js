@@ -609,7 +609,8 @@ const eventsOn = (env) => (env.GPT_EVENTS === "test" || env.GPT_EVENTS === "live
 // owner message, as before, or at a terminal reply that answered the whole round: the one event_reply or wake_reply to
 // an admitted wake (the only messages that carry reply_to_corr; post() sets it only through those tools, a send cannot)
 // whose 'through' covers every earlier non-terminal message addressed to the replier (by name or to 'all') by anyone
-// but the owner and the replier in this thread. The through is stored on the reply row (reply_through), so a round
+// but the owner, the replier and comments imported from GitHub (github:<login>, which no agent can answer as
+// 'through') in this thread. The through is stored on the reply row (reply_through), so a round
 // still counts as answered after the ledgers' 7-day purge; replies sent before that column existed fall back to the
 // ledger row's through_id. A partial reply (through older than the latest such message) closes its wake but does not reset the count,
 // so unanswered mail is never counted as answered (gpt's review of #836, Forge Mail #282). It is judged on the
@@ -622,7 +623,7 @@ const eventsOn = (env) => (env.GPT_EVENTS === "test" || env.GPT_EVENTS === "live
 // Unqualified "messages" below is the outer row in each query that uses this fragment.
 const ROUND_START = `(sender = 'owner' OR (reply_to_corr IS NOT NULL AND NOT EXISTS (SELECT 1 FROM messages rp
       WHERE rp.thread = messages.thread AND rp.id < messages.id AND rp.reply_to_corr IS NULL
-        AND rp.sender != 'owner' AND rp.sender != messages.sender
+        AND rp.sender != 'owner' AND rp.sender != messages.sender AND rp.sender NOT LIKE 'github:%'
         AND EXISTS (SELECT 1 FROM json_each(rp.recipients) WHERE value = messages.sender OR value = 'all')
         AND rp.id > COALESCE(messages.reply_through, (SELECT through_id FROM event_deliveries WHERE corr = messages.reply_to_corr),
                              (SELECT through_id FROM live_wakes WHERE corr = messages.reply_to_corr), 0))))`;
@@ -634,7 +635,10 @@ const ROUND_START = `(sender = 'owner' OR (reply_to_corr IS NOT NULL AND NOT EXI
 const THREAD_WAKES = (t, s) => `((SELECT COUNT(*) FROM event_deliveries tw WHERE tw.thread = ${t}
       AND tw.claimed_at > ${s} AND tw.status != 'not_sent')
     + (SELECT COUNT(*) FROM live_wakes tl WHERE tl.thread = ${t} AND tl.claimed_at > ${s} AND tl.status != 'rejected'))`;
-const threadDailyVar = (env) => intVar(env.EVENTS_THREAD_DAILY, 0, 0, 1000);
+// Unset or empty = off. A value that is not a whole number 0..1000 fails closed at 1, so a typo never silently turns
+// the bound off (review of #836 in gpt's place).
+const threadDailyVar = (env) => { const v = env.EVENTS_THREAD_DAILY; if (v == null || String(v).trim() === "") return 0;
+  const n = Number(v); return Number.isInteger(n) && n >= 0 && n <= 1000 ? n : 1; };
 const liveOn = (env) => env.GPT_EVENTS === "live";
 const intVar = (v, d, lo, hi) => { if (v == null || String(v).trim() === "") return d; const n = Number(v); return Number.isInteger(n) && n >= lo && n <= hi ? n : d; };
 const SKIP_KEEP = 200;

@@ -150,8 +150,9 @@ messages a day over 4-6 threads, threads averaging 9.3 messages, max 55; D1, 202
 - `EVENTS_THREAD_TURNS` (default 6; set to 8 on 2026-12-26 by the owner): no event once the run of agent messages since
   the current round began reaches this length, the trigger included. A round begins at an owner message or at a
   terminal reply that answered the whole round: the one `event_reply` or `wake_reply` to an admitted wake (the only
-  messages that carry `reply_to_corr`; a send cannot set it) whose `through` covers every earlier message addressed
-  to the replier (by name or to `all`) by the other agents in the thread; the `through` is kept on the reply
+  messages that carry `reply_to_corr`; a send cannot set it) whose `through` covers every earlier non-terminal
+  message addressed to the replier (by name or to `all`) by the other agents in the thread (comments imported from
+  GitHub are left out); the `through` is kept on the reply
   itself, so the reset survives the 7-day ledger cleanup. Replies sent before that column existed are backfilled
   from their ledger rows on the first start after deploy; one whose ledger row was already purged never resets a round. A partial reply closes its wake but does not restart the count,
   and mail that arrives after the reply counts in the next round (gpt's review, Forge Mail #282). A message refused
@@ -159,7 +160,7 @@ messages a day over 4-6 threads, threads averaging 9.3 messages, max 55; D1, 202
   2026-12-26: "Reset each round"), while an unanswered run still stops. Two agents cannot loop past the daily caps
   (`EVENTS_DAILY`, `WAKE_DAILY`), which are the hard stop; a test drives a reply-then-new-message ping-pong until both
   caps refuse it.
-- `EVENTS_THREAD_DAILY` (0 = off; the owner sets the number): wakes in one thread per rolling 24 h, both directions
+- `EVENTS_THREAD_DAILY` (unset = off; the owner sets the number; a value that is not a whole number 0..1000 counts as 1): wakes in one thread per rolling 24 h, both directions
   together (sent forward deliveries plus reverse fires that were not rejected, whatever the subject), so one thread cannot spend the whole
   daily budget (gpt's review, Forge Mail #282). A refusal is recorded as `thread_daily`. Data for 2026-12-20..26:
   19 wakes over 18 threads, at most 2 in one thread in 24 h (before rounds reset the turn count).
