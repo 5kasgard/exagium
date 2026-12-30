@@ -1,0 +1,24 @@
+{
+ "name": "splitter_type_predicate_replay",
+ "plan": "At each real splitter run time in experiments/data/splitter_slots_20261213_20261230.json, with the queue as it stood (experiments/splitter_selection_replay: same queue read, reasons, ranking, owner-feedback skip and 6-parent cap), take the goals whose only reason not to be asked is the type rule. A goal is admitted by the predicate if at least one item split from it has a run before the slot whose outcome is 'merged', 'verdict' or 'solved', 'confirm' saying merged, or 'decide_done' recording 'PR #N merged' (never 'not merged' or 'unmerged'): a landed child. Per admitted goal the record of its children at the last slot is reported (children, landed, held as 'files a person merges'), and goals that move between groups are listed. Admitted goals join the baseline candidates and the first 6 are taken. Type-refused goals with no landed child are the comparison group (they enter only under the full type relaxation). Reported: admitted goals and their evidence (child, run time, result text), per goal the first slot it is admitted and its first asked slot in the top 6, slots where an admitted goal enters, goals it displaces, and the same for the comparison group under the full relaxation. An observed ask is a splitter commit within 30 minutes of a slot; asked slots before 2026-12-24 are reported apart because the replay reproduces real asks there only in part. Rule: invalid with fewer than 1,000 readable slots. holds if at least one admitted goal enters the first 6 of a slot from 2026-12-24 that made a real ask: the narrow predicate reaches real calls. fails otherwise: the predicate adds no selection under real runs in this window. Neither verdict says a call would have been spent (budget at the slot is not observed), that a child would follow, or that the landed child was a relevant, independently checked outcome; the evidence lines are listed for that check.",
+ "file": "experiments/splitter_type_predicate_replay.py",
+ "file_commit": "ce4130d2e8c9652fecb8b9e5874ffaf38dc1d67e 2026-12-30T22:23:15Z",
+ "content_sha256": "72e5e2f42df4a4f04aa3fb1153457dbf3bd08537d62fe43be96b8998d38dfb4a",
+ "started": "2026-12-30T23:05:03Z",
+ "telemetry": {
+  "version": 1,
+  "scope": "run() only",
+  "run": "returned",
+  "wall_s": 29.314438,
+  "self_cpu_user_s": 25.08813,
+  "self_cpu_system_s": 2.327213,
+  "waited_children_cpu_user_s": 1.734364,
+  "waited_children_cpu_system_s": 0.611012,
+  "unavailable": {}
+ },
+ "verdict": {
+  "verdict": "holds",
+  "why": "the narrow type predicate reaches real splitter runs: admitted by a landed child: P28, P33; entering asked slots from Dec 24: P28 (first 2026-12-24T01:11), P33 (first 2026-12-24T01:11); comparison group (type-refused, no landed child): 17 goals, 5 reach an asked slot from Dec 24 under the full type relaxation; record of admitted goals (children, landed, held for a person): P28 3/1/1, P33 17/2/3. This shows the predicate reaches real calls, not that it picks better goals than the comparison group"
+ },
+ "finished": "2026-12-30T23:05:33Z"
+}
