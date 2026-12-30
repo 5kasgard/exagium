@@ -106230,6 +106230,34 @@
    "claimed_by": "worker-52672220015",
    "claimed_at": "2026-12-30T03:37:19Z",
    "lease_until": "2026-12-30T05:37:19Z"
+  },
+  {
+   "id": "K646",
+   "title": "Run experiment splitter_hold_replay: does the splitter's 7-day hold wait on the clock or on a change? (machinery as a subject)",
+   "kind": "test",
+   "status": "open",
+   "origin": "follow-up",
+   "filed_at": "2026-12-30T03:47:01Z",
+   "experiment": {
+    "name": "splitter_hold_replay"
+   },
+   "touches": [
+    "router-runs:experiments/splitter_hold_replay/"
+   ],
+   "next": "Runs experiments/splitter_hold_replay.py (merged in #992); its own rule decides. If it fails with 'clock' or holds, the follow-up is a change to worker/split.py's RETRY_DAYS hold, which is keyed code: owner decision with this verdict.",
+   "refs": [
+    "queue P38",
+    "PR #992",
+    "PR #993",
+    "audit/periodic/indicators.py mechanisms()",
+    "forge-overhead-20261226 REPLAY.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
