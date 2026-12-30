@@ -107282,7 +107282,7 @@
    "id": "K650",
    "title": "Canary 3: main locates E1-E5 by line_for content tokens, not the LINES table",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-30T05:58:22Z",
@@ -107481,6 +107481,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-30T06:50:43Z",
+     "worker": "tier-claude-haiku-5-5-run52697743752",
+     "result": "tier: one retry, told why: reviewer: reject: The change introduces a call to undefined function line_for without importing or defining it, breaking execution and the required tests.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
