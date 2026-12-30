@@ -142,7 +142,8 @@
    "worker-52718132616": "0f694e069e3d58c6e7e00ff8e26ba53794b2b6d5b46ae26fec3db92455d945da",
    "worker-52719182011": "f8e47c5afd8a9bf9711879e78503f028f5a9b545b75ecf232561ae6839ee285b",
    "worker-52720483210": "e5030b2587161c2a205839fed6911646968e5055b6e18aaee53e0b84efe89308",
-   "worker-52721910745": "dab14a2b818cacd6ceae1be2a4db9afcf635019281e2ff011343fb26614a58da"
+   "worker-52721910745": "dab14a2b818cacd6ceae1be2a4db9afcf635019281e2ff011343fb26614a58da",
+   "worker-52724917193": "910f86be777ac38c0aea8413f301ed512026c03938fe701fa180f053cf8bf26b"
   }
  },
  "anthropic": {
@@ -166,12 +167,8 @@
   "calls": 106,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-52724917193": 3
-  },
-  "pending_usd": {
-   "worker-52724917193": 0.03
-  },
+  "pending_calls": {},
+  "pending_usd": {},
   "reserved": 425,
   "runs": [
    "split-52643065033",
@@ -264,16 +261,14 @@
  "groq": {
   "by_dept": {
    "worker": {
-    "calls": 47,
+    "calls": 48,
     "neurons": 0.0
    }
   },
-  "calls": 47,
+  "calls": 48,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-52724917193": 1
-  },
+  "pending_calls": {},
   "reserved": 38,
   "runs": [
    "worker-52643561816",
@@ -315,7 +310,7 @@
    "worker-52721910745",
    "worker-52724917193"
   ],
-  "tokens": 108469
+  "tokens": 110907
  },
  "nvidia": {
   "by_dept": {
@@ -324,16 +319,15 @@
     "neurons": 0.0
    },
    "worker": {
-    "calls": 107,
+    "calls": 108,
     "neurons": 0.0
    }
   },
-  "calls": 233,
+  "calls": 234,
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "propose-52726193979": 3,
-   "worker-52724917193": 2
+   "propose-52726193979": 3
   },
   "reserved": 202,
   "runs": [
@@ -549,12 +543,8 @@
   "calls": 15,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-52724917193": 3
-  },
-  "pending_usd": {
-   "worker-52724917193": 0.024
-  },
+  "pending_calls": {},
+  "pending_usd": {},
   "reserved": 114,
   "runs": [
    "worker-52643561816",
