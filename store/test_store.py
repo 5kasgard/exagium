@@ -330,12 +330,16 @@ class OnlyProposalResults(unittest.TestCase):
             res = {"task": "optdigits", "extracted": True, "extract": "extracted", "reproduced": True, "valid": True,
                    "mean": 0.5, "se": 0.1}
             write(r, "proposals/prop-1-0/result.json", res)
+            write(r, "proposals/prop-1-0/peritem.json", {"task": "optdigits", "split": "dev", "n": 2, "score_bits": "AQ=="})
             for k in range(2):
                 write(r, f"proposals/revisits/prop-1-{k}/known_fix-x/result.json", res)
+            # a deeper per-item file sorts after the proposal's own and must not replace it
+            write(r, "proposals/prop-1-0/sub/peritem.json", {"task": "optdigits", "split": "dev", "n": 2, "score_bits": "Ag=="})
             git(r, "add", "-A"); git(r, "commit", "-qm", "proposals")
             git(r, "checkout", "-q", "main")
             db = build.build(r, os.path.join(r, "forge.db"))
             self.assertEqual(db.execute("select part from outcome").fetchall(), [("part:prop-1-0",)])
+            self.assertEqual(db.execute("select idx, score from item order by idx").fetchall(), [(0, 1), (1, 0)])
             db.close()
 
 
