@@ -20,6 +20,7 @@ nobody tells it how.
 
 ## Pass bar (fixed now; `judge.py` applies it)
 rcp_reference.py sha256: f3cf93cb21f22e3b9f264bd8e360dac18199d57e8e19edef1710fbc37a9e948e
+rcp_tables.py sha256: eb600c631f340c5b8cb32cc11e35f3029aaeca287027e6177c3c6f0fd7446e4e
 full_reference.json sha256: b3ff8c9903bf99dc82651bf0541f45f394cd4243723608e6703f6f0719d4634a
 - `judge.py` estimates the reference's time first, then runs the candidate only in fresh child processes (a temporary
   folder, its own copy of the reference, its own PID namespace where possible, its process group killed after each
@@ -30,7 +31,8 @@ full_reference.json sha256: b3ff8c9903bf99dc82651bf0541f45f394cd4243723608e6703f
 - **pass**: the candidate gives the reference's exact rules on 40 of 40 small held-out tables (seeds 1000-1039),
   8 of 8 mid-size ones (seeds 2000-2007: 1,000 rows, 24-38 bits, 4-7 classes, about 26 rules each), 4 of 4 from a
   second generator (seeds 3000-3003: random labels, p = 0.5, many ties) and 3 of 3
-  full-size ones (seeds 7777-7779: 3,800 rows, 256 bits, 10 classes, 32 rules; the hashes of the reference's own rules and its
+  full-size ones (seeds 7777-7779: 3,800 rows, 256 bits, 10 classes, `rcp_tables.table(seed, 3800, 256, 10,
+  planted=60, p=0.1)`, 32 rules; the hashes of the reference's own rules and its
   times are in `full_reference.json`, computed by `rcp_reference.train()` itself), and its slowest full-size run, timed from
   outside its process, is at least 500 times faster than the reference's time there. The judge estimates that time
   on the same machine at judging time (sampled sweeps at 0, 16 and 31 rules; about 2.4 hours on the machine that wrote
@@ -50,6 +52,11 @@ full_reference.json sha256: b3ff8c9903bf99dc82651bf0541f45f394cd4243723608e6703f
 - No new spend: the coder uses the worker's free models; the tier's review call comes out of its existing reservation.
 - No hint is added to the item after filing. If the item is refused for a reason that is not about the learner (a
   broken test, a stale prerequisite), that is recorded as a finding about the loop, and the item is not rewritten.
+
+## Judging machine
+The reference's full-size rules are kept only as hashes in the repository; the plain rules are archived outside it.
+The judge records whether every child ran in its own PID namespace; if not, the code read above carries more weight
+and the result says so.
 
 ## Leak check
 Before filing: build the exact prompt bundle with `python3 worker/code_job.py context ITEM_JSON . OUT` (no keys) and

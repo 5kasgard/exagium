@@ -31,7 +31,8 @@ import rcp_reference as R  # noqa: E402
 from rcp_tables import table  # noqa: E402
 
 PLAN = open(os.path.join(HERE, "PLAN.md")).read()
-SHA = {k: PLAN.split(f"{k} sha256: ")[1].split()[0] for k in ("rcp_reference.py", "full_reference.json")}
+SHA = {k: PLAN.split(f"{k} sha256: ")[1].split()[0] for k in ("rcp_reference.py", "rcp_tables.py", "full_reference.json")}
+SANDBOX = []   # whether each child ran in its own PID namespace (recorded in the result)
 PASS_X, PARTIAL_X = 500, 10
 RUN_CAP_S = 1200   # over 20 minutes at full size is under 10 times faster than the reference (hours): fail, not waited out
 SMALL = [(1000 + s, 30 + 5 * s, 2 + s % 9, 2 + s % 4, 1 + s % 4, 0.3) for s in range(40)]   # seed, rows, bits, classes, planted, p
@@ -73,6 +74,7 @@ def child(cand, jobs, cap):
         if shutil.which("unshare") and subprocess.run(["unshare", "--pid", "--fork", "--mount-proc", "true"],
                                                        capture_output=True).returncode == 0:
             cmd = ["unshare", "--pid", "--fork", "--mount-proc"] + cmd   # the child cannot see the judge's process or its folder
+        SANDBOX.append(cmd[0] == "unshare")
         t = time.perf_counter()
         p = subprocess.Popen(cmd, cwd=d, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
                              start_new_session=True)
@@ -117,8 +119,7 @@ def main(cand, out):
            "machine": {"python": platform.python_version(), "numpy": np.__version__, "cpus": os.cpu_count(),
                        "processor": platform.processor() or platform.machine()}}
     full = json.load(open(os.path.join(HERE, "full_reference.json")))
-    res["frozen_ok"] = sha(os.path.join(HERE, "rcp_reference.py")) == SHA["rcp_reference.py"] and \
-        sha(os.path.join(HERE, "full_reference.json")) == SHA["full_reference.json"]
+    res["frozen_ok"] = all(sha(os.path.join(HERE, k)) == v for k, v in SHA.items())
     # the reference's time first, before any candidate code has run on this machine
     res["reference_estimate_s"] = reference_estimate_s(full["runs"][0]["seed"])
     res["reference_measured_s"] = [f["seconds"] for f in full["runs"]]
@@ -142,6 +143,7 @@ def main(cand, out):
     res["same_noisy"] = sum(g == w for g, w in zip(got[48:], want[48:]))
     res["differ_on_seeds"] = [j[0] for j, g, w in zip(jobs, got, want) if g != w]
     res["loadavg_at_end"] = os.getloadavg()
+    res["pid_namespace_every_run"] = bool(SANDBOX) and all(SANDBOX)
     exact = (res["frozen_ok"] and res["same_small"] == 40 and res["same_mid"] == 8 and res["same_noisy"] == 4
              and all(r["same"] for r in runs))
     res["verdict"] = ("pass" if exact and res["speedup"] >= PASS_X else
