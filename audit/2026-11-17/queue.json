@@ -107493,7 +107493,7 @@
    "id": "K651",
    "title": "outside_compare.run(n): collect paired outside and self-report records through run_outside.run_one, with the child's own run()-only reading kept",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-30T06:31:13Z",
@@ -107830,6 +107830,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff adds an unrequested bare_argv is None branch that changes run()'s existing observer-arm behavior, and the self-report uses self_cpu_user_s / self_cpu_system_s (SELF_KEYS, not defined in the shown hunks) instead of the specified cpu_s and wall_s ."
+     ],
+     "at": "2026-12-30T06:50:40Z",
+     "worker": "tier-claude-haiku-5-5-run52697743752",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #1000 not merged: model verdict: reject; model: The diff adds an unrequested `bare_argv is None` branch that changes run()'s existing observer-arm behavior, and the self-report uses `self_cpu_user_s`/`self_cpu_system_s` (SELF_KEYS, not defined in the shown hunks) instead of the specified `cpu_s` and `wall_s`.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
