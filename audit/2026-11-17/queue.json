@@ -108618,7 +108618,7 @@
    "id": "K655",
    "title": "Canary 3: main grades E1-E5 by content lookup (line_for), not the LINES table",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-30T08:02:34Z",
@@ -108891,6 +108891,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-30T12:59:50Z",
+     "worker": "drain-script-run52754663421",
+     "result": "closed by rule: failed sub-item of G20 (parent live); last: tier: failed after its retry, parked for a smaller split; last: worker/test_worker.py rc 1: test_two_blank_lines_above_entries_grades_the_same: IndexError: list index out of range",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
