@@ -1,0 +1,12 @@
+FAILED: prop-45210629442-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 115, in <module>
+    main()
+  File "/w/train.py", line 96, in main
+    grads = backward(emb_out, h, logits, y_batch, X_batch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 82, in backward
+    grad_h_reshaped = grad_h.reshape(batch, d, E)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: cannot reshape array of size 4096 into shape (64,16,8)
+

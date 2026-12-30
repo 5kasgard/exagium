@@ -1,0 +1,9 @@
+FAILED: prop-45269420304-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 102, in <module>
+    main()
+  File "/w/train.py", line 75, in main
+    diff = sum_emb - emb[j, np.arange(bsz), v]  # [bsz, K]
+                     ~~~^^^^^^^^^^^^^^^^^^^^^^
+IndexError: index 57 is out of bounds for axis 2 with size 8
+

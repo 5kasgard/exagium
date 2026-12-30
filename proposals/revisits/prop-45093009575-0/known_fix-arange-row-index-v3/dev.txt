@@ -1,0 +1,9 @@
+FAILED: prop-45093009575-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 126, in <module>
+    main()
+  File "/w/train.py", line 59, in main
+    linear = bias + np.sum(L[np.arange(d)[:, None], xi.T, :], axis=0).T   # (B, C)
+             ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (2,) (2,64) 
+
