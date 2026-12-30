@@ -105072,7 +105072,7 @@
    "id": "K642",
    "title": "Paired runs in outside_compare.run(n): each run gives the outside record and the child's own run()-only self-report, with the experiment key",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-30T00:57:42Z",
@@ -105213,6 +105213,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-30T06:16:40Z",
+     "worker": "tier-claude-haiku-5-5-run52693108317",
+     "result": "tier: failed after its retry, parked for a smaller split; last: experiments/test_experiments.py rc 1: test_observer_arms, test_stub_rule_is_invalid: AssertionError: 'fails' != 'invalid'",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ]
   },
