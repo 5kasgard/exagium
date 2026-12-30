@@ -1,0 +1,15 @@
+FAILED: prop-52848852097-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 149, in <module>
+    main()
+  File "/w/train.py", line 93, in main
+    logits, h = forward(xb)
+                ^^^^^^^^^^^
+  File "/w/train.py", line 72, in forward
+    h = relu(conv1d(x, W1, b1))
+             ^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 60, in conv1d
+    cout, _, k = W.shape
+    ^^^^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+

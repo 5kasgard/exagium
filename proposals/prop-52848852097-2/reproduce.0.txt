@@ -1,0 +1,12 @@
+FAILED: prop-52848852097-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 148, in <module>
+    main()
+  File "/w/train.py", line 80, in main
+    Z = extract_features(X)
+        ^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 51, in extract_features
+    zc_win = ((diff1[:, :-1] * diff1[:, 1:]) < 0).reshape(n, n_win, win - 1).sum(axis=2)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: cannot reshape array of size 248000 into shape (4000,8,7)
+
