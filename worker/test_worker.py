@@ -4187,6 +4187,35 @@ class NoHumanTrend(unittest.TestCase):
         ])
 
 
+class DigestRunCounts(unittest.TestCase):
+    """K644: moves and lease expiries come from run records, not commit subjects."""
+
+    def rec(self, at, outcome="claim", lost=False):
+        return {"at": at, "outcome": outcome, "worker": "worker-1", "result": "did it", "lost_lease": lost}
+
+    def test_one_move_and_one_expiry_inside_the_window_only(self):
+        recs = [self.rec("2026-12-30T10:00:00Z", "pr"), self.rec("2026-12-30T11:00:00Z", lost=True),
+                self.rec("2026-12-30T09:00:00Z", "pr"), self.rec("2026-12-30T09:30:00Z", lost=True),
+                self.rec("2026-12-30T11:30:00Z", "claim")]
+        self.assertEqual(digest.run_counts(recs, "2026-12-30T09:45:00Z"), (1, 1))
+
+    def test_subject_looking_like_a_move_with_no_run_record_counts_zero(self):
+        with tempfile.TemporaryDirectory() as t:
+            with unittest.mock.patch.object(digest, "git", return_value="abc1234 worker: worker-2 moves Q99\n"), \
+                 unittest.mock.patch.object(digest, "queue_at", return_value=(None, "none")), \
+                 unittest.mock.patch.object(digest.Q, "load", return_value={"items": []}), \
+                 unittest.mock.patch.object(digest.Q, "now", return_value=dt.datetime(2026, 12, 30, 12, 0, tzinfo=dt.timezone.utc)), \
+                 unittest.mock.patch.object(digest, "owner_merges", return_value=[]), \
+                 unittest.mock.patch.object(digest, "owner_share", return_value=(0, 0)), \
+                 unittest.mock.patch.object(digest, "silent_models", return_value=[]), \
+                 unittest.mock.patch.object(digest, "metrics", return_value=[]), \
+                 unittest.mock.patch.object(digest, "loop_metrics", return_value=[]):
+                digest.facts(t, t, t, t, hours=24)
+            out = open(os.path.join(t, "facts.md")).read()
+        self.assertIn("0 moves", out)
+        self.assertNotIn("worker: worker-2 moves Q99", out.split("## Commits on main")[0].split("## Worker runs")[1])
+
+
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)
