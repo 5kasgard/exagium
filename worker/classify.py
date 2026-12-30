@@ -42,7 +42,8 @@ PER_CALL = 3   # items per call: 3 x 13 types + 2 controls = 41 pairs (the decis
 # Types that keep an item away from the splitter (worker/split.py NOT_NOW). A label of one of these is re-judged when the
 # item's state changes, not only its text: the audit of 2026-12-30 (Forge Mail #369, #370) found P3 still labelled
 # sandbox_or_workflow after the owner PR it waited on (#709) merged on 12-24, because its next step was never rewritten.
-HOLD_TYPES = ("held", "owner_action", "already_done", "sandbox_or_workflow")
+HOLD_TYPES = ("held", "owner_action", "already_done", "sandbox_or_workflow")   # = split.NOT_NOW (test_worker checks)
+STATE_LEN = 300   # the decision model sees 600 characters of the text (generate.decide next_len): state goes first
 LANDED = re.compile(r"(?<![A-Za-z])(?<!not )(?<!un)merged\b")
 
 
@@ -70,14 +71,16 @@ def state(i, q):
     runs = [r for r in i.get("runs") or [] if isinstance(r, dict)]
     if runs:
         r = runs[-1]
-        out.append(f"latest run {str(r.get('at'))[:10]} {r.get('outcome')}: {' '.join(str(r.get('result') or '').split())[:300]}")
-    return "; ".join(out)
+        out.append(f"latest run {str(r.get('at'))[:10]} {r.get('outcome')}: {' '.join(str(r.get('result') or '').split())[:200]}")
+    return "; ".join(out)[:STATE_LEN]
 
 
-def key(i, q=None):
+def key(i, q=None, st=None):
     """Changes when the item's text or the type list changes, so a new type re-judges every item once; for an item held
-    away from the splitter, also when its state() changes."""
-    extra = "\n" + state(i, q) if q and held(i) else ""
+    away from the splitter, also when its state() changes (st, when given, is the state the judging saw)."""
+    if st is None:
+        st = state(i, q) if q and held(i) else ""
+    extra = "\n" + st if st and held(i) else ""
     return hashlib.sha256((i["title"] + "\n" + i.get("next", "") + "\n" + ",".join(TYPES) + extra).encode()).hexdigest()[:16]
 
 
@@ -92,7 +95,7 @@ def judge(items, decide_fn, q=None):
     pairs = [(TYPES[CONTROL_YES], CONTROL[1], CONTROL[2]), (TYPES[CONTROL_NO], CONTROL[1], CONTROL[2])]
     for i in items:
         st = state(i, q) if q and held(i) else ""
-        text = i.get("next", "") + (f"\nSTATE NOW (newer than the text above where they differ): {st}" if st else "")
+        text = (f"STATE NOW (newer than the next step below where they differ): {st}\n" if st else "") + i.get("next", "")
         pairs += [(TYPES[t], i["title"], text) for t in names]
     ps, err = decide_fn(pairs)
     if ps is None or len(ps) != len(pairs) or not (ps[0] >= 0.5 and ps[1] < 0.5):
@@ -127,7 +130,8 @@ def run(wt, out, max_items=12, decide_fn=None):
             for i in q["items"]:
                 if i["id"] in got:
                     i["work_types"] = {t: p for t, p in sorted(got[i["id"]].items(), key=lambda kv: -kv[1]) if p >= 0.2}
-                    i["work_types_key"], i["work_types_at"] = key(i, q), Q.iso(Q.now())
+                    seen = next((x for x in q0["items"] if x.get("id") == i["id"]), i)
+                    i["work_types_key"], i["work_types_at"] = key(i, st=state(seen, q0) if held(i) else ""), Q.iso(Q.now())
             Q.save(wt, q)
             if Q.commit_push(wt, f"classify: work types for {', '.join(sorted(got))}"):
                 break

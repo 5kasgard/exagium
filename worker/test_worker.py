@@ -2441,7 +2441,16 @@ class Classify(unittest.TestCase):
         n = len(CL.TYPES)
         seen = []
         CL.judge([p], lambda pairs: (seen.extend(pairs) or [0.9, 0.1] + [0.1] * n, None), q)
-        self.assertIn("STATE NOW", seen[2][2])
+        self.assertTrue(seen[2][2].startswith("STATE NOW"))                 # first: the model sees 600 characters
+        long = dict(p, next="x" * 5000)
+        q2 = {"items": [long, {"id": "P2", "status": "done"}]}
+        seen.clear()
+        CL.judge([long], lambda pairs: (seen.extend(pairs) or [0.9, 0.1] + [0.1] * n, None), q2)
+        self.assertIn("no longer waits on the owner", seen[2][2][:600])     # survives generate.decide's next_len cut
+        import split as SP
+        self.assertEqual(set(CL.HOLD_TYPES), set(SP.NOT_NOW))
+        bare = dict(p, id="Q9", blocked_by=[], runs=[])
+        self.assertEqual(CL.key(bare, {"items": [bare]}), CL.key(bare))     # held but nothing to show: no re-judge
         free = {"id": "A1", "title": "t", "next": "n", "status": "open", "work_types": {"build": 0.9}, "runs": [{"outcome": "x"}]}
         self.assertEqual(CL.key(free, {"items": [free]}), CL.key(free))  # an item not held keeps its text-only key
         self.assertEqual(CL.state({"id": "K1", "runs": []}, {"items": [{"id": "C", "split_from": "K1", "status": "done",
