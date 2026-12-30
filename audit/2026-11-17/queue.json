@@ -111438,7 +111438,7 @@
    "id": "K671",
    "title": "propose.py: write a packet-pilot record per proposal when given a pilot_dir",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K86",
    "generated_at": "2026-12-30T14:33:13Z",
@@ -111620,6 +111620,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The correct value is invented as 1 if valid else 0 rather than taken from the dev-items-right count already computed for the scored result, which the item explicitly forbids, and valid is re-derived from the reply string instead of reused from scoring."
+     ],
+     "at": "2026-12-30T16:23:36Z",
+     "worker": "tier-claude-haiku-5-5-run52790605814",
+     "result": "tier (claude-haiku-5-5): PR #1017 not merged: files a person merges, or not the item's own: runner/proposals/propose.py, runner/proposals/test_proposals.py; model verdict: reject; model: The `correct` value is invented as `1 if valid else 0` rather than taken from the dev-items-right count already computed for the scored result, which the item explicitly forbids, and `valid` is re-derived from the reply string instead of reused from scoring.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
