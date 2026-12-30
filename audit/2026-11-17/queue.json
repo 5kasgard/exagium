@@ -108439,6 +108439,187 @@
    "claimed_by": "worker-52706649588",
    "claimed_at": "2026-12-30T07:58:51Z",
    "lease_until": "2026-12-30T09:58:51Z"
+  },
+  {
+   "id": "K655",
+   "title": "Canary 3: main grades E1-E5 by content lookup (line_for), not the LINES table",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G20",
+   "generated_at": "2026-12-30T08:02:34Z",
+   "formulation_inputs": {
+    "kind": "split-input-v1",
+    "run": "52707190184",
+    "parent": "G20",
+    "objective_sha256": "293f04331e53b3f52f1158c4b1473fea644e3b0fa8deb3bec4eaef998e074346",
+    "prompt_sha256": "13f7fc9fb44b67b636339123fea0beeaab39cc437f409c2ed8628577e76692b5",
+    "history": [
+     {
+      "item": "K282",
+      "line_sha256": "9d8e2ad737c73314e2115210ab3e73594c2379c1c204c126d2085068f607e99e",
+      "event": {
+       "item": "K282",
+       "ordinal": 21,
+       "sha256": "d7e392606b80461bb7fddc74afb18568a331699bcf6c9fd9a58237e87b5760d9"
+      }
+     },
+     {
+      "item": "K341",
+      "line_sha256": "d417f300baa3c1fdac0cd84ad2343e7b7f306225cec14a9757373ca16f538e98",
+      "event": {
+       "item": "K341",
+       "ordinal": 4,
+       "sha256": "a9c6802cdceca1066fb077f4857c4c98548b60ff2b51013ba6d226c2f2fbcfb3"
+      }
+     },
+     {
+      "item": "K342",
+      "line_sha256": "d2f0cf1da68faf324b62006b25cebd90c652da046c6ddb1ca11ca32c5d805c09",
+      "event": {
+       "item": "K342",
+       "ordinal": 10,
+       "sha256": "5ba7db5dda2bc5aa63a574bd6f0d0248a33f8c86641f17c24e16ab62cd3e5844"
+      }
+     },
+     {
+      "item": "K368",
+      "line_sha256": "4509742b1ff1264dd6fe909ffe14e0b5a580a5fcab79a1139dbb499a9e2874af",
+      "event": {
+       "item": "K368",
+       "ordinal": 8,
+       "sha256": "099eb8cf3d704adb01bcfbfab47975f99247b60d936d4d2cf056ae3704eb874c"
+      }
+     },
+     {
+      "item": "K369",
+      "line_sha256": "674680b880f90582da4abee8c4602f33c71cd60b8ad36251a91f6c658e535f32",
+      "event": {
+       "item": "K369",
+       "ordinal": 8,
+       "sha256": "16e1969e98003ec87afd49dca5629c987ab77135d79493924fa6501a349f3821"
+      }
+     },
+     {
+      "item": "K637",
+      "line_sha256": "0294d912b091c9cb5b10422e22f30f659f7cd3781b8590ca04d9f594dd5fc496",
+      "event": {
+       "item": "K637",
+       "ordinal": 10,
+       "sha256": "1df27fdbbb874c8bf85a89b1177c2db9110acec849ec844f92b1c9e89fc08fe9"
+      }
+     },
+     {
+      "item": "K643",
+      "line_sha256": "a5e9fee419127a5a41b17b53eebc4b280a19f12623f5fa8afe21b80386e5e18a",
+      "event": {
+       "item": "K643",
+       "ordinal": 7,
+       "sha256": "b4338c752204525cd5bf06fda59051915c66247ba2ebee1f8c3c2f4983baffb6"
+      }
+     },
+     {
+      "item": "K647",
+      "line_sha256": "e9c29f49172bf26c6cd2521f2edc459558ff731fe2f1aabc5dc01d5cc56c50d5",
+      "event": {
+       "item": "K647",
+       "ordinal": 8,
+       "sha256": "ee7f57fdae984fb13e5ce4d50bebb6d2c1ecf3e16a875dd2ae583d96e841fecf"
+      }
+     },
+     {
+      "item": "K650",
+      "line_sha256": "d356b4e19bea6eb17a9a056b0f833c946f4ac7f7028c532e7524165d186eb1b5",
+      "event": {
+       "item": "K650",
+       "ordinal": 6,
+       "sha256": "065ba308fc5d534705300ec4f7dbf78abedb38ae6a0bf236d27269524fe6894d"
+      }
+     }
+    ],
+    "artifacts": [
+     {
+      "path": "worker/grade_canary3.py",
+      "commit": "18eb0a4cc336cbb3c34e381e1c6dfa70de159e20",
+      "blob": "6a0887a7d6ced5058e21061ce4cec211e22b48a7",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/test_worker.py",
+      "commit": "18eb0a4cc336cbb3c34e381e1c6dfa70de159e20",
+      "blob": "ae4a2356559b609fe3c47df23410d70922add1a6",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/tier.py",
+      "commit": "18eb0a4cc336cbb3c34e381e1c6dfa70de159e20",
+      "blob": "b82a9a03f5e41b2edd65f9ff0b8db305fdca38f6",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/change_facts.py",
+      "commit": "18eb0a4cc336cbb3c34e381e1c6dfa70de159e20",
+      "blob": "5c46c313b1f3cb96e62cb72422be6045be8db139",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/split.py",
+      "commit": "18eb0a4cc336cbb3c34e381e1c6dfa70de159e20",
+      "blob": "91df911983b5fd9a405622d533d310e63a778bed",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/drain.py",
+      "commit": "18eb0a4cc336cbb3c34e381e1c6dfa70de159e20",
+      "blob": "ca0cb23196ffa46bc2b0f84ab00b50e61e013c26",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/research_job.py",
+      "commit": "18eb0a4cc336cbb3c34e381e1c6dfa70de159e20",
+      "blob": "a17e894fc76600ab622d18b4231ea5c3c7f83ef8",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/generate.py",
+      "commit": "18eb0a4cc336cbb3c34e381e1c6dfa70de159e20",
+      "blob": "21e7f7cd7ddbc2c328e9d3ad283f7223dab9dc21",
+      "view": "python-ast"
+     }
+    ],
+    "at_enqueue": {
+     "exposed_objective_matches": true,
+     "history_without_event": [],
+     "unresolved_history": [],
+     "history_changed": [],
+     "new_history_items": [],
+     "history_order_matches": true
+    }
+   },
+   "code": {
+    "files": [
+     "worker/grade_canary3.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/grade_canary3.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/grade_canary3.py, delete the LINES dict and have main() find each of E1-E5 with line_for(lines, tokens) over the current file. Take each entry's token list verbatim from the matching entry's text in tests/worker-canary-3.md, so the tokens are the entry's own words, not invented ones. No token may appear in another entry's line (in particular, do not share 'never' between E3 and E5). If a token is not found, the grade for that entry is missing, not a guess. Keep ok() as it is. In worker/test_worker.py add one new unittest class with a new name (not already in the file) and import tempfile, os and json explicitly. The test writes a temporary copy of tests/worker-canary-3.md with two blank lines inserted above the entries, runs the grader's main() on it, and asserts that every E1-E5 grade equals the grade from the unshifted file. Against the current code (fixed LINES) this test fails, because the shifted file grades the wrong lines; after the change it passes. Keep the diff under 80 changed lines.",
+   "refs": [
+    "queue G20",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
