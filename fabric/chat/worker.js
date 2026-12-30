@@ -5,6 +5,7 @@
 // Keys are Worker secrets, set by .github/workflows/chat-deploy.yml from the repo's secrets; the browser never sees them.
 import PAGE from "./page.html";
 import DASH from "./dash.html";   // the Forge dashboard (fabric/dash): owner-only like the chat
+import SYSTEM_VIEW from "../dash/system_view.html";   // the system view (fabric/dash/system_view.py), hourly pinned snapshot
 import CONSOLE from "./console.html";   // the owner's home page: every part of the system, its health, links (2026-11-26)
 // Live health probes for the console: unauthenticated, so each part's healthy answer is its refusal or its page.
 const PROBES = {
@@ -15,6 +16,7 @@ const PROBES = {
   "Dashboard data": ["https://raw.githubusercontent.com/5kasgard/exagium/fabric-data/dash.json", "GET", [200]],
 };
 const DASH_DATA = "https://raw.githubusercontent.com/5kasgard/exagium/fabric-data/dash.json";
+const SYSTEM_DATA = "https://raw.githubusercontent.com/5kasgard/exagium/fabric-data/system.json";
 
 const CONNECTOR = "https://connector.exagium.xyz/mcp";
 // provider -> OpenAI-compatible base URL and the secret holding its key
@@ -128,6 +130,8 @@ export default {
       return new Response(PAGE, { headers: { "content-type": "text/html; charset=utf-8" } });
     if (url.pathname === "/dash" && request.method === "GET")
       return new Response(DASH, { headers: { "content-type": "text/html; charset=utf-8" } });
+    if (url.pathname === "/dash/system" && request.method === "GET")
+      return new Response(SYSTEM_VIEW, { headers: { "content-type": "text/html; charset=utf-8" } });
     if (url.pathname === "/console" && request.method === "GET")
       return new Response(CONSOLE, { headers: { "content-type": "text/html; charset=utf-8" } });
     if (url.pathname === "/api/health") {
@@ -144,6 +148,11 @@ export default {
     if (url.pathname === "/api/dash") {
       const r = await fetch(DASH_DATA, { cf: { cacheTtl: 120 } });
       return new Response(r.ok ? r.body : JSON.stringify({ error: `dash.json: HTTP ${r.status}` }),
+        { status: r.ok ? 200 : 502, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+    }
+    if (url.pathname === "/api/system") {   // written beside dash.json by dash-snapshot.yml; says itself if it is not current
+      const r = await fetch(SYSTEM_DATA, { cf: { cacheTtl: 120 } });
+      return new Response(r.ok ? r.body : JSON.stringify({ error: `system.json: HTTP ${r.status}` }),
         { status: r.ok ? 200 : 502, headers: { "content-type": "application/json", "cache-control": "no-store" } });
     }
     if (url.pathname === "/api/models") return Response.json({ models: MODELS, allow_paid: env.ALLOW_PAID === "true" });

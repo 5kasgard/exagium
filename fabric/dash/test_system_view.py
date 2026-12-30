@@ -95,6 +95,53 @@ class ViewTests(unittest.TestCase):
                 V.read(local)
             self.assertEqual(git(local, "status", "--porcelain"), "")
 
+    def test_pinned_view_names_every_source_and_keeps_last_good(self):
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp, "r")
+            repo.mkdir()
+            git(repo, "init", "-b", "main")
+            git(repo, "config", "user.name", "fixture")
+            git(repo, "config", "user.email", "fixture@example.test")
+            def put(path, text, msg):
+                f = repo / path
+                f.parent.mkdir(parents=True, exist_ok=True)
+                f.write_text(text)
+                git(repo, "add", ".")
+                git(repo, "commit", "-m", msg)
+                return git(repo, "rev-parse", "HEAD")
+            run = {"at": "2099-01-01T00:00:00Z", "worker": "worker-77", "from": "open", "outcome": "claim", "to": "in progress"}
+            queue = put(V.G.QUEUE, json.dumps({"items": [{"id": "A", "status": "in progress", "runs": [run]}]}), "queue")
+            ledger = put(V.LEDGER, json.dumps({"run": "worker-77", "item": "A", "usage": {"total_tokens": 5}}) + "\n", "ledger")
+            later = put(V.G.QUEUE, json.dumps({"items": []}), "later queue")   # pinning, not the newest commit
+            out = Path(temp, "system.json")
+            V.write_pinned(repo, queue, later, ledger, out)
+            d = json.loads(out.read_text())
+            src = d["source"]
+            self.assertEqual((src["status"], src["commit"]), ("current", queue))
+            self.assertEqual(src["pins"]["queue"]["commit"], queue)
+            self.assertEqual(src["pins"]["code"]["commit"], later)
+            self.assertEqual(src["pins"]["ledger"]["commit"], ledger)
+            self.assertIn("missing", src["pins"]["findings"])         # no register at that commit: said, not filled in
+            self.assertEqual(d["status_counts"], {"in progress": 1})
+            self.assertEqual(d["checks"]["model_calls"]["ledger_rows"], 1)
+            self.assertTrue(d["checks"]["model_calls"]["attribution"].startswith("partial"))
+            self.assertTrue(d["checks"]["conformance"] and d["checks"]["outward"])
+            self.assertNotIn("model calls", src["not_covered"])
+            no_ledger = V.pinned(repo, queue, later, None)
+            self.assertIn("missing", no_ledger["source"]["pins"]["ledger"])
+            self.assertIn("model calls", no_ledger["source"]["not_covered"])
+            self.assertNotIn("model_calls", no_ledger["checks"])
+            msg = V.write_pinned(repo, "0" * 40, later, ledger, out)   # a source that cannot be read
+            kept = json.loads(out.read_text())
+            self.assertIn("FAILED", msg)
+            self.assertEqual(kept["source"]["status"], "last good, not current")
+            self.assertEqual((kept["source"]["commit"], kept["source"]["read_at"]), (queue, src["read_at"]))
+            self.assertTrue(kept["source"]["error"])
+            fresh = Path(temp, "none.json")
+            V.write_pinned(repo, "0" * 40, later, ledger, fresh)
+            self.assertNotIn("nodes", json.loads(fresh.read_text()))   # nothing good to keep: an error, never a view
+            self.assertIn("error", json.loads(fresh.read_text()))
+
 
 if __name__ == "__main__":
     unittest.main()

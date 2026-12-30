@@ -26,7 +26,7 @@ th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-a
 <div id="coverage"></div><div id="error" role="alert"></div>
 <div class="stats" id="stats"></div>
 <nav aria-label="Representation">
-<button data-view="graph" class="active">Relationships</button><button data-view="lanes">Work by status</button><button data-view="matrix">Transition matrix</button><button data-view="events">Event history</button>
+<button data-view="graph" class="active">Relationships</button><button data-view="lanes">Work by status</button><button data-view="matrix">Transition matrix</button><button data-view="events">Event history</button><button data-view="checks" hidden>Checks</button>
 </nav>
 <div class="toolbar"><label>Focus / filter <input id="query" placeholder="Item ID, title, or file"></label><label>Relationship <select id="relation"><option value="">All</option></select></label></div>
 <div id="hint"></div><section id="view" aria-live="polite"></section>
@@ -57,13 +57,19 @@ $('hint').textContent='Counts of recorded from → to transitions for matching i
 const states=[...new Set(events.flatMap(e=>[e.from,e.to]).filter(Boolean))].sort();const counts=new Map();let missing=0;
 for(const e of events){if(!e.from||!e.to){missing++;continue}const k=JSON.stringify([e.from,e.to]);counts.set(k,(counts.get(k)||0)+1)}
 out.append(make('p',missing+' runs lack one or both transition endpoints. Excluded from matrix.','muted'));out.append(table(states.map(a=>[a,...states.map(b=>counts.get(JSON.stringify([a,b]))||0)]),['From / To',...states],true))
+}else if(view==='checks'){
+const c=data.checks||{},w=c.window||{};$('hint').textContent='Read from the pinned commits above. Rule and outward counts are recorded outcomes, not verified results. Model-call rows are partly associated with items, never exact ownership or cost.';
+for(const [k,t] of [['conformance','Moves checked against the transition rules (last '+w.days+' days)'],['outward','Outward work by planned paths (last '+w.days+' days)']])if(c[k]){const p=make('div',undefined,'panel');p.append(make('h2',t));c[k].forEach(l=>p.append(make('p',l)));out.append(p)}
+const m=c.model_calls;if(m){const p=make('div',undefined,'panel');p.append(make('h2','Model calls ('+m.window+')'),make('p',m.attribution,'muted'));p.append(table([['Ledger rows',m.ledger_rows],['Associated with one item',m.associated_rows],['Shared by several items',m.shared_rows],['Unmatched',m.unmatched_rows],...Object.entries(m.unmatched_by_reason||{}).map(([k,v])=>['  unmatched: '+k.replace(/_/g,' '),v]),['Usage not recorded',m.usage_unknown_rows],['Duplicate rows',m.duplicate_rows],['Coverage (associated / all rows)',m.coverage],['Associated rows per recorded non-drained done item',m.associated_rows_per_recorded_non_drained_done_item]],['Count','Value']));out.append(p)}
 }else{
 $('hint').textContent='Recorded run timestamps, newest first. Ordinal preserves source order within an item even if timestamps disagree.';
 const sorted=events.slice().sort((a,b)=>String(b.at||'').localeCompare(String(a.at||''))||b.ordinal-a.ordinal);out.append(make('p',sorted.length+' recorded events; newest 200 shown. Filter to inspect an item.','muted'));
 out.append(table(sorted.slice(0,200).map(e=>[e.at,itemButton(by.get(e.item),'record #'+(e.ordinal+1)),e.actor,e.from,e.to,e.outcome,e.reason]),['Time (recorded)','Item','Actor','From','To','Outcome','Reason']))
 }}
-async function refresh(){const b=$('refresh');b.disabled=true;$('error').textContent='';$('source').textContent='Reading source…';try{const r=await fetch('/api/system',{cache:'no-store'}),d=await r.json();if(!r.ok)throw Error(d.error||r.status);data=d;by=new Map(d.nodes.map(n=>[n.id,n]));
-$('source').textContent=d.source.mode+' · '+d.source.commit.slice(0,12)+' · commit '+d.source.commit_at+' · read '+d.source.read_at;
+async function refresh(){const b=$('refresh');b.disabled=true;$('error').textContent='';$('source').textContent='Reading source…';try{const r=await fetch('/api/system',{cache:'no-store'}),d=await r.json();if(!r.ok||!d.nodes)throw Error(d.error||r.status);data=d;by=new Map(d.nodes.map(n=>[n.id,n]));
+const pins=d.source.pins;$('source').textContent=d.source.mode+' · '+(pins?Object.entries(pins).map(([k,v])=>k+' '+(v.commit?v.commit.slice(0,12)+' ('+v.age_hours+' h old at read)':'missing: '+v.missing)).join(' · '):d.source.commit.slice(0,12)+' · commit '+d.source.commit_at)+' · read '+d.source.read_at;
+if(d.source.status&&d.source.status!=='current')$('error').textContent=d.source.status+': the last build failed at '+d.source.failed_at+' ('+d.source.error+'). Shown as it was at '+d.source.read_at+'.';
+document.querySelector('[data-view="checks"]').hidden=!d.checks;$('refresh').textContent=pins?'Reload snapshot':'Refresh from source';
 $('coverage').textContent='Coverage: '+d.source.coverage.join(', ')+'. Not covered: '+d.source.not_covered.join(', ')+'.';
 $('stats').replaceChildren(...[[d.nodes.filter(n=>n.kind==='item'&&n.state==='present').length,'items'],[d.edges.filter(e=>!e.weak).length,'recorded links'],[d.edges.filter(e=>e.weak).length,'weak links'],[d.events.length,'recorded runs'],[d.nodes.filter(n=>n.state==='unresolved').length,'unresolved references']].map(([v,k])=>{const x=make('div',undefined,'stat');x.append(make('strong',v),make('span',k));return x}));
 const old=$('relation').value;$('relation').replaceChildren(new Option('All',''),...[...new Set(d.edges.map(e=>e.relation))].sort().map(k=>new Option(k,k)));$('relation').value=[...$('relation').options].some(o=>o.value===old)?old:'';

@@ -3,9 +3,9 @@ import { readFileSync, writeFileSync, unlinkSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
-writeFileSync(join(here, ".test_worker.mjs"), readFileSync(join(here, "worker.js"), "utf8").replace('import PAGE from "./page.html";', 'const PAGE = "";').replace('import DASH from "./dash.html";', 'const DASH = "";').replace('import CONSOLE from "./console.html";', 'const CONSOLE = "";'));
+writeFileSync(join(here, ".test_worker.mjs"), readFileSync(join(here, "worker.js"), "utf8").replace('import PAGE from "./page.html";', 'const PAGE = "";').replace('import DASH from "./dash.html";', 'const DASH = "";').replace('import SYSTEM_VIEW from "../dash/system_view.html";', 'const SYSTEM_VIEW = "";').replace('import CONSOLE from "./console.html";', 'const CONSOLE = "";'));
 process.on("exit", () => { try { unlinkSync(join(here, ".test_worker.mjs")); } catch {} });
-const { verifyAccess, chat } = await import("./.test_worker.mjs");
+const { verifyAccess, chat, default: worker } = await import("./.test_worker.mjs");
 const assert=(c,m)=>{if(!c){console.log("FAIL",m);process.exitCode=1}else console.log("ok",m)};
 const enc=o=>Buffer.from(JSON.stringify(o)).toString("base64url");
 const kp=await crypto.subtle.generateKey({name:"RSASSA-PKCS1-v1_5",modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:"SHA-256"},true,["sign","verify"]);
@@ -47,3 +47,12 @@ assert((await chat({GROQ_API_KEY:"k"},{model:"groq:openai/gpt-oss-120b",messages
 const fz=async()=>({ok:false,status:502,json:async()=>({})});
 let threw=false;try{await chat({GROQ_API_KEY:"k"},{model:"groq:openai/gpt-oss-120b",messages:[]},fz)}catch(e){threw=e.message.includes("connector HTTP 502")}
 assert(threw,"connector down -> clear error, not empty tools");
+// the system view: page and data are owner-only like /dash; data comes from fabric-data/system.json, a fetch failure is a 502 that says so
+{const real=globalThis.fetch;let sys={ok:true,status:200,body:'{"nodes":[]}'};const seen=[];
+ globalThis.fetch=async(u)=>{seen.push(String(u));return String(u).includes("cloudflareaccess")?{json:async()=>({keys:[jwk]})}:sys};
+ const tok=await mk({aud:["aud1"],email:"o@x.com",exp}),get=(p,h={"cf-access-jwt-assertion":tok})=>worker.fetch(new Request("https://c"+p,{headers:h}),env);
+ assert((await get("/api/system",{})).status===403,"system data refused without owner login");
+ const ok=await get("/api/system");assert(ok.status===200&&(await ok.text())==='{"nodes":[]}'&&seen.some(u=>u.endsWith("fabric-data/system.json")),"system data proxied from fabric-data");
+ sys={ok:false,status:404,body:null};const bad=await get("/api/system");assert(bad.status===502&&(await bad.json()).error.includes("system.json: HTTP 404"),"missing system.json -> 502 that says so");
+ const page=await get("/dash/system");assert(page.status===200&&page.headers.get("content-type").startsWith("text/html"),"system view page served");
+ globalThis.fetch=real;}
