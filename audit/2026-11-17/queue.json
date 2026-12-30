@@ -113684,6 +113684,117 @@
    "value": "medium",
    "blocked_by": [],
    "batch": "B3"
+  },
+  {
+   "id": "K683",
+   "title": "transfer/decide.py: exit 3 on unexpected failure, with a test that drives main()",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G12",
+   "generated_at": "2026-12-30T20:34:42Z",
+   "formulation_inputs": {
+    "kind": "split-input-v1",
+    "run": "52834146278",
+    "parent": "G12",
+    "objective_sha256": "c5e2829f8da33a21bb8ce2a38e160544da58be1c8188c764f16400aced452217",
+    "prompt_sha256": "f3bbdf83525f2e1bbc061f8299715c21f03fc42441964290d58c1246b5d306a3",
+    "history": [
+     {
+      "item": "K281",
+      "line_sha256": "e66bfd30b477a72e36006f59468b82f115422264b961246dc0eb2f267fb2ad29",
+      "event": {
+       "item": "K281",
+       "ordinal": 6,
+       "sha256": "bbf2f54282f075f51e537ff7f9ba2f9c2ac2c5c0bb118f1387b2e90cf312f980"
+      }
+     }
+    ],
+    "artifacts": [
+     {
+      "path": "transfer/decide.py",
+      "commit": "0f802daf2191e7caefba25ebae7d1a9bb26d54d6",
+      "blob": "e1749ecc16f4f6913b63f4f49c0d3ff34c5808b7",
+      "view": "python-ast"
+     },
+     {
+      "path": "transfer/test_fetch.py",
+      "commit": "0f802daf2191e7caefba25ebae7d1a9bb26d54d6",
+      "blob": "caba816c660a1e25be3b6caa40e73066f2d06486",
+      "view": "python-ast"
+     },
+     {
+      "path": "router/bench3/decide.py",
+      "commit": "0f802daf2191e7caefba25ebae7d1a9bb26d54d6",
+      "blob": "4bdce3f1fcd6a8d5ca69f9dec1ac066adac11b2b",
+      "view": "python-ast"
+     },
+     {
+      "path": "transfer/meter.py",
+      "commit": "0f802daf2191e7caefba25ebae7d1a9bb26d54d6",
+      "blob": "5a9798be30586f8b8efe462c0508296da7eb7e01",
+      "view": "python-ast"
+     },
+     {
+      "path": "router/bench4/decide.py",
+      "commit": "0f802daf2191e7caefba25ebae7d1a9bb26d54d6",
+      "blob": "b7dcc22e10d52b3c2d55db7f6cc3be0f1957ca91",
+      "view": "python-ast"
+     },
+     {
+      "path": "router/bench4/meter.py",
+      "commit": "0f802daf2191e7caefba25ebae7d1a9bb26d54d6",
+      "blob": "c90ed592901f2ce1322e69bca586671814d02155",
+      "view": "python-ast"
+     },
+     {
+      "path": "router/bench5/decide.py",
+      "commit": "0f802daf2191e7caefba25ebae7d1a9bb26d54d6",
+      "blob": "c1e2642f38e9e86a5ffab1368cac6d721d6144f4",
+      "view": "python-ast"
+     },
+     {
+      "path": "runner/results/2026-11-19-p3-step1/decide.py",
+      "commit": "0f802daf2191e7caefba25ebae7d1a9bb26d54d6",
+      "blob": "e7689bfcd00578811f28ec68c4263e619f449509",
+      "view": "python-ast"
+     }
+    ],
+    "at_enqueue": {
+     "exposed_objective_matches": true,
+     "history_without_event": [],
+     "unresolved_history": [],
+     "history_changed": [],
+     "new_history_items": [],
+     "history_order_matches": true
+    }
+   },
+   "code": {
+    "files": [
+     "transfer/decide.py"
+    ],
+    "test": "transfer/test_fetch.py",
+    "context": [
+     "transfer/meter.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "transfer/decide.py",
+    "transfer/test_fetch.py"
+   ],
+   "next": "Read main() in transfer/decide.py and the except/sys.exit(3) handling in transfer/meter.py main(). Wrap decide.py main()'s body so an unexpected Exception calls sys.exit(3), while the existing exit 0 (done) and exit 1 (input problems, verdict invalid) paths stay unchanged. In transfer/test_fetch.py, add a test (in the existing test class style) that runs main() with a stub for a callable that main() itself calls (confirm by reading main() that it calls it; do not guess names), makes that stub raise RuntimeError, and asserts SystemExit with code 3. Before the fix this test must fail (it should see the exception propagate or a code other than 3); after the fix it must pass. Also confirm the existing tests in transfer/test_fetch.py still pass. Change nothing else.",
+   "refs": [
+    "queue G12",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
