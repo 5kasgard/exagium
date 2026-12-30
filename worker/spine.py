@@ -178,8 +178,8 @@ def audit(queue, calls, repo=None, db=None, now=None, recent_since=None, slots_m
                 for k in sorted(wt):
                     if k not in classify.TYPES:
                         unknown_work_types.append([iid, k])
-                top = max(wt.items(), key=lambda kv: kv[1])[0]
-                if wt.get(top, 0) >= 0.5 and top in split.NOT_NOW and L.get(iid, {}).get("lane") == "splitter":
+                top = split.top_type(dict(it, work_types=wt))   # an unbacked NOT_NOW label is set aside, as the splitter does (#1037)
+                if top in split.NOT_NOW and L.get(iid, {}).get("lane") == "splitter":
                     not_now_in_splitter.append(iid)
         if st == "waiting on the owner" and L.get(iid, {}).get("lane") == "orphan":
             owner_wait_orphans.append(iid)

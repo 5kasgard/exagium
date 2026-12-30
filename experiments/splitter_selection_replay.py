@@ -98,7 +98,7 @@ def reasons_all(q, t):
         if not leaf and (Q.job_type(i) or i.get("experiment")):
             continue   # a direct worker job or a run, never a goal
         wt = i.get("work_types")
-        if not leaf and wt and max(wt.items(), key=lambda kv: kv[1])[0] in SP.NOT_NOW:
+        if not leaf and wt and _held(SP, i):
             rs.add("not_now")
         elif not leaf and not SP.splittable(i):
             rs.add("type")
@@ -249,3 +249,13 @@ def rule(r):
     if any(reached.values()):
         return {"verdict": "holds", "why": f"a never-asked goal not held by open children reaches a slot that made a real ask: {say}"}
     return {"verdict": "fails", "why": f"no never-asked goal free of open children reaches a slot that made a real ask: {say}"}
+
+
+def _held(SP, i):
+    """A NOT_NOW label that keeps the goal out, as split.py decides it: split.top_type() where it exists (#1037: an
+    unbacked label is set aside), else the raw top type."""
+    if hasattr(SP, "top_type"):
+        top = SP.top_type(i)
+        return top is None or top in SP.NOT_NOW
+    wt = i.get("work_types") or {}
+    return max(wt.items(), key=lambda kv: kv[1])[0] in SP.NOT_NOW

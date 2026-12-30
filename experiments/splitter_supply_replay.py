@@ -85,7 +85,7 @@ def reasons(q, gid, now, cooldown_days=COOLDOWN_DAYS):
     if not leaf and (Q.job_type(i) or i.get("experiment")):
         out.add("direct")
     wt = i.get("work_types")
-    if not leaf and wt and max(wt.items(), key=lambda kv: kv[1])[0] in SP.NOT_NOW:
+    if not leaf and wt and _held(SP, i):
         out.add("not_now")
     elif not leaf and not SP.splittable(i):
         out.add("type")
@@ -173,3 +173,13 @@ def rule(r):
     if len(gaining) >= MIN_GAINING:
         return {"verdict": "holds", "why": f"supply limited by splitter eligibility: {say}"}
     return {"verdict": "fails", "why": f"drop the eligibility explanation for this cohort: {say}"}
+
+
+def _held(SP, i):
+    """A NOT_NOW label that keeps the goal out, as split.py decides it: split.top_type() where it exists (#1037: an
+    unbacked label is set aside), else the raw top type."""
+    if hasattr(SP, "top_type"):
+        top = SP.top_type(i)
+        return top is None or top in SP.NOT_NOW
+    wt = i.get("work_types") or {}
+    return max(wt.items(), key=lambda kv: kv[1])[0] in SP.NOT_NOW
