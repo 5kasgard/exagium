@@ -1,0 +1,12 @@
+FAILED: prop-52688447723-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 275, in <module>
+    main()
+  File "/w/train.py", line 120, in main
+    pooled, logits = forward(xb)
+                     ^^^^^^^^^^^
+  File "/w/train.py", line 91, in forward
+    if val > max_val:
+       ^^^^^^^^^^^^^
+ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()
+
