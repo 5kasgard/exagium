@@ -108618,7 +108618,7 @@
    "id": "K655",
    "title": "Canary 3: main grades E1-E5 by content lookup (line_for), not the LINES table",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-30T08:02:34Z",
@@ -108883,6 +108883,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-30T12:40:10Z",
+     "worker": "tier-claude-haiku-5-5-run52751638262",
+     "result": "tier: failed after its retry, parked for a smaller split; last: worker/test_worker.py rc 1: test_two_blank_lines_above_entries_grades_the_same: IndexError: list index out of range",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
