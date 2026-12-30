@@ -108549,7 +108549,7 @@
    "id": "K655",
    "title": "Canary 3: main grades E1-E5 by content lookup (line_for), not the LINES table",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-30T08:02:34Z",
@@ -108741,16 +108741,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52712958754",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52712958754",
+     "edits": 0,
+     "kind": "rejected",
+     "why": [
+      "reviewer: reject: The patch calls undefined line_for and uses invented token lists, so it won’t correctly locate entries and will break the grader."
+     ],
+     "worker": "worker-52712958754",
+     "at": "2026-12-30T08:53:06Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.992
    },
    "work_types_key": "d52c05fe712883da",
-   "work_types_at": "2026-12-30T08:02:44Z",
-   "claimed_by": "worker-52712958754",
-   "claimed_at": "2026-12-30T08:36:27Z",
-   "lease_until": "2026-12-30T10:36:27Z"
+   "work_types_at": "2026-12-30T08:02:44Z"
   }
  ],
  "batches": [
