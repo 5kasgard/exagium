@@ -1,0 +1,9 @@
+FAILED: prop-52732619734-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 92, in <module>
+    main()
+  File "/w/train.py", line 59, in main
+    m *= 0.9; m += 0.1 * gr
+              ^^^^^^^^^^^^^
+ValueError: non-broadcastable output operand with shape () doesn't match the broadcast shape (1,)
+
