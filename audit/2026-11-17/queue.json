@@ -105389,7 +105389,7 @@
    "id": "K644",
    "title": "Digest: count moves and lease expiries from run records, not commit subjects (facts, regex removed, one new test)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-30T00:57:42Z",
@@ -105702,6 +105702,14 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-30T02:37:05Z",
+     "worker": "worker-52663987783",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -105709,7 +105717,10 @@
     "analysis": 0.521
    },
    "work_types_key": "152cfc9be9c764a2",
-   "work_types_at": "2026-12-30T00:57:59Z"
+   "work_types_at": "2026-12-30T00:57:59Z",
+   "claimed_by": "worker-52663987783",
+   "claimed_at": "2026-12-30T02:37:05Z",
+   "lease_until": "2026-12-30T04:37:05Z"
   },
   {
    "id": "R251",
