@@ -1,7 +1,8 @@
 """Agreement between a run's own telemetry (run_one.Telemetry) and the outside measurement of the same run (run_outside.measure).
 agree() is a pure function; no experiment is run from here (K559)."""
-from statistics import median
+import json
 import os
+from statistics import median
 import run_outside
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -12,6 +13,37 @@ PLAN = ("Per run: the self-report's run()-only CPU must be at most the outside p
         "wrapper overhead is not below 1% of 180 s (1.8 s); holds otherwise.")
 SELF_KEYS = ("wall_s", "self_cpu_user_s", "self_cpu_system_s")   # run_one.Telemetry.FIELDS, checked in test_experiments.py
 OUT_KEYS = ("wall_s", "user_s", "sys_s")                        # run_outside.measure()
+
+
+def self_report(out_dir):
+    """K656: the record run_one.py main() writes beside verdict.json (its "telemetry" key) as
+    {"cpu_s": run()-only user+system CPU, "wall_s": wall}. A missing file, unparseable JSON,
+    absent or non-numeric field gives None with a reason in a sibling "why"; never 0. Pure."""
+    path = os.path.join(out_dir, "verdict.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            rec = json.load(f)
+    except OSError as e:
+        return {"cpu_s": None, "why": f"no verdict.json in {out_dir}: {type(e).__name__}",
+                "wall_s": None}
+    except ValueError as e:
+        return {"cpu_s": None, "why": f"verdict.json unparseable: {type(e).__name__}",
+                "wall_s": None}
+    if not isinstance(rec, dict) or not isinstance(rec.get("telemetry"), dict):
+        return {"cpu_s": None, "why": "verdict.json carries no telemetry record", "wall_s": None}
+    t = rec["telemetry"]
+    out = {}
+    for k, fields in (("cpu_s", ("self_cpu_user_s", "self_cpu_system_s")), ("wall_s", ("wall_s",))):
+        vals, whys = [], []
+        for f in fields:
+            if _num(t.get(f)):
+                vals.append(t[f])
+            else:
+                whys.append(f"{f} unreadable: {t.get(f)!r}")
+        out[k] = round(sum(vals), 6) if len(vals) == len(fields) else None
+        if whys:
+            out["why"] = "; ".join(whys)
+    return out
 
 
 def _num(x):

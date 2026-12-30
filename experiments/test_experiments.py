@@ -3370,6 +3370,38 @@ class OutsideCompare(unittest.TestCase):
         self.assertEqual(jm["agree_share"], 0.0)
         self.assertEqual(jm["missing"]["self"], {})
 
+    def test_self_report_reads_verdict_json(self):
+        import outside_compare as m
+        with tempfile.TemporaryDirectory() as out:
+            rec = {"verdict": {"verdict": "holds"}, "telemetry": {
+                "wall_s": 1.5, "self_cpu_user_s": 0.4, "self_cpu_system_s": 0.1,
+                "waited_children_cpu_user_s": None, "waited_children_cpu_system_s": None,
+                "unavailable": {}}}
+            open(os.path.join(out, "verdict.json"), "w").write(json.dumps(rec))
+            r = m.self_report(out)
+            self.assertEqual(r, {"cpu_s": 0.5, "wall_s": 1.5})
+            self.assertNotIn("why", r)
+
+    def test_self_report_missing_file_gives_none_with_reason(self):
+        import outside_compare as m
+        with tempfile.TemporaryDirectory() as out:
+            r = m.self_report(out)
+            self.assertIsNone(r["cpu_s"])
+            self.assertIsNone(r["wall_s"])
+            self.assertIsInstance(r["why"], str)
+        with tempfile.TemporaryDirectory() as out:
+            open(os.path.join(out, "verdict.json"), "w").write("{not json")
+            r = m.self_report(out)
+            self.assertIsNone(r["wall_s"])
+            self.assertIn("why", r)
+        with tempfile.TemporaryDirectory() as out:
+            open(os.path.join(out, "verdict.json"), "w").write(json.dumps(
+                {"telemetry": {"wall_s": 1.0, "self_cpu_user_s": None, "self_cpu_system_s": None}}))
+            r = m.self_report(out)
+            self.assertIsNone(r["cpu_s"])
+            self.assertEqual(r["wall_s"], 1.0)
+            self.assertIn("why", r)
+
     def test_observer_arms(self):
         import outside_compare as m
         bare = ["python3", "-I", "-c", "import subprocess,sys\nsubprocess.run([sys.executable,'-I','-c','pass'])"]
