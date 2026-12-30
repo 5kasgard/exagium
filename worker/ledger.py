@@ -130,9 +130,24 @@ def day_path(wt):
 
 
 def push(wt, paths, msg):
+    """Commit and push; on a failed push the local commit is undone, so the next try starts from the remote's state.
+    Before 2026-12-30 a failed push left the commit in place: if the retry's fetch also failed (GitHub unreachable),
+    record() found its own unpushed mark, took it for a replay and returned 0 with the usage never pushed, and reserve()
+    booked the same reservation twice (backtest of 2026-12-29, blind test g041; still so on 9cab27b).
+    The undo touches only this commit and `paths` (soft reset, then those paths back to the old HEAD), so unstaged and
+    untracked edits elsewhere survive the undo itself (GPT's review of #983). That is not isolation: the commit takes
+    anything already staged, and sync() at the start of each try resets tracked files to the remote when its fetch
+    succeeds. Invariant: the ledger worktree is a clean one of its own (every workflow gives it one).
+    It does not make a reservation exactly-once: if the remote took the push but the reply was lost, a later fetch shows
+    the commit and a retry books again; that needs an id per operation."""
+    base = git(wt, "rev-parse", "HEAD").stdout.strip()
     git(wt, "add", *paths)
     git(wt, "-c", "user.name=exagium-worker", "-c", "user.email=worker@exagium.invalid", "commit", "-qm", msg)
-    return git(wt, "push", "-q", "origin", f"HEAD:{BRANCH}", check=False).returncode == 0
+    if git(wt, "push", "-q", "origin", f"HEAD:{BRANCH}", check=False).returncode == 0:
+        return True
+    git(wt, "reset", "-q", "--soft", base)
+    git(wt, "restore", f"--source={base}", "--staged", "--worktree", "--", *paths)
+    return False
 
 
 def load(p):

@@ -16,7 +16,7 @@ it: "accept" -> open, "reject" -> parked. Steps:
 Caps: MAX_PER_DAY generated items per UTC day. Nothing here runs model text; the queue changes go through
 queue_ops' compare-and-push and render.py's transition check.
 """
-import datetime as dt, json, os, re, sys, time, urllib.request
+import datetime as dt, json, math, os, re, sys, time, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 import importlib.util
@@ -129,6 +129,16 @@ ASK_RESEARCH = ("Pair {k}: would published research that answers its QUESTION di
                 "Off-topic, too vague to search, or about something the item does not need: no.")
 
 
+def noul(resp, key):
+    """The number a Decisions reply gives for `key`, or None if the reply, its answers or that entry has another shape
+    (same rule as research_job.noul; GPT's review of #983: {"answers": [1]} raised AttributeError)."""
+    answers = resp.get("answers") if isinstance(resp, dict) else None
+    entry = answers.get(key) if isinstance(answers, dict) else None
+    p = entry.get("noul") if isinstance(entry, dict) else None
+    ok = isinstance(p, (int, float)) and not isinstance(p, bool) and math.isfinite(p) and 0 <= p <= 1   # json reads NaN
+    return p if ok else None   # json reads NaN
+
+
 def decide(pairs, calls, ask=ASK_RESEARCH, label="QUESTION", next_len=600):
     """One Decisions API request: one yes/no question per (candidate, item title, item next) pair. Returns p per pair."""
     state = "\n\n".join(f"PAIR {k}:\n{label}: {qq}\nITEM: {t}\nNEXT STEP: {nx[:next_len]}" for k, (qq, t, nx) in enumerate(pairs))
@@ -142,12 +152,22 @@ def decide(pairs, calls, ask=ASK_RESEARCH, label="QUESTION", next_len=600):
             resp, st = json.loads(r.read()), r.status
     except Exception as e:
         resp, st = {"error": str(e)[:200]}, getattr(e, "code", 0)
-    calls.append({"t": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "engine": "openrouter", "model": DECIDER,
-                  "ok": st == 200, "status": st, "latency_s": round(time.time() - t0, 2), "usage": resp.get("usage") or {}})
-    ps = [((resp.get("answers") or {}).get(f"p{k}") or {}).get("noul") for k in range(len(pairs))] if st == 200 else []
-    if st != 200 or any(not isinstance(p, (int, float)) for p in ps):
-        return None, f"status {st}: {str(resp.get('error', 'missing answers'))[:150]}"
-    return ps, None
+    if not isinstance(resp, dict):
+        resp = {"error": f"reply body is a JSON {type(resp).__name__}, not an object"}
+    ps = [noul(resp, f"p{k}") for k in range(len(pairs))]
+    why = (f"status {st}: {str(resp.get('error', 'no error text'))[:150]}" if st != 200 or "error" in resp
+           else f"{sum(p is None for p in ps)} of {len(ps)} answers missing" if any(p is None for p in ps)
+           else None)
+    # one rule for the row and the result here: ok is True exactly when decide() returns the answers (a well-formed reply);
+    # the known-answer controls are checked by the callers (gate_outcomes, classify, split), which may still discard it.
+    # The real status stays for spend.
+    rec = {"t": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "engine": "openrouter", "model": DECIDER,
+           "ok": why is None, "status": st, "latency_s": round(time.time() - t0, 2),
+           "usage": (resp.get("usage") if isinstance(resp.get("usage"), dict) else None) or {}}
+    if why:
+        rec["error"] = why[:200]
+    calls.append(rec)
+    return (None, why) if why else (ps, None)
 
 
 def controls():

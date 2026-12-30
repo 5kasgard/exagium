@@ -471,6 +471,61 @@ class CompatCallSchema(unittest.TestCase):
         self.assertEqual(seen, [])
 
 
+class NonObjectReplyBodies(unittest.TestCase):
+    """Backtest 2026-12-29 (blind tests g000, g005, g008, g036, g048): a 200 whose body is a JSON list or null was read with
+    .get and raised AttributeError in the caller; it must come back as a failed call with the reason on record."""
+
+    class _Resp:
+        def __init__(self, body, ctype="application/json"):
+            self.status, self._b, self.headers = 200, body.encode(), {"Content-Type": ctype}
+        def read(self):
+            return self._b
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+
+    def test_compat_call_list_or_null_body(self):
+        for body in ("[]", "null", '{"choices": ["x"]}', '{"choices": [{"message": null}]}'):
+            with mock.patch.object(engines.urllib.request, "urlopen", lambda *a, **k: self._Resp(body)), \
+                    mock.patch.dict(os.environ, {"NVIDIA_API_KEY": "k"}):
+                r = engines.compat_call("nvidia", "m", "hi")
+            self.assertFalse(r["ok"], body)
+            self.assertIsNone(r["text"], body)
+
+    def test_send_turns_a_list_body_into_an_error_record(self):
+        with mock.patch.object(engines.urllib.request, "urlopen", lambda *a, **k: self._Resp("[1, 2]")):
+            st, j = engines._send(engines.urllib.request.Request("https://example.invalid"))
+        self.assertIn("not an object", j["_error"])
+
+    def test_paid_retry_that_fails_is_not_an_answer(self):
+        # g008: an empty paid reply, then a failed retry, was recorded as ok=True with no error
+        replies = iter([(200, {"choices": [{"message": {"content": ""}}], "provider": "P", "usage": {}}),
+                        (0, {"_error": "TimeoutError: timed out"})])
+        with mock.patch.object(engines, "_post", lambda *a, **k: next(replies)), \
+                mock.patch.object(engines, "paid_slot", lambda pool: True), \
+                mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "k"}):
+            r = engines.call("openrouter", "some/paid-model", "hi", allow_paid=True)
+        self.assertFalse(r["ok"])
+        self.assertIn("timed out", r["error"])
+
+    def test_call_text_that_is_not_a_string_is_not_an_answer(self):
+        # agent review of #983: openrouter and cloudflare text, and gemini content, were not type-checked in call()
+        cases = [("openrouter", "m:free", {"choices": [{"message": {"content": ["a", "b"]}}]}),
+                 ("cloudflare", "@cf/m", {"success": True, "result": {"response": 7}}),
+                 ("gemini", "models/m", {"candidates": [{"content": ["x"]}]})]
+        env = {"OPENROUTER_API_KEY": "key-or-1", "CLOUDFLARE_ACCOUNT_ID": "acct-cf-1", "CLOUDFLARE_API_TOKEN": "tok-cf-1", "GEMINI_API_KEY": "key-gm-1"}
+        for engine, model, body in cases:
+            with mock.patch.object(engines, "_post", lambda *a, **k: (200, body)), mock.patch.dict(os.environ, env), \
+                    mock.patch.object(engines, "paid_guard", lambda *a: None), mock.patch.object(engines, "log_usage", lambda r: r):
+                r = engines.call(engine, model, "hi")
+            if engine == "gemini":   # no parts: an empty answer, not a crash
+                self.assertEqual(r["text"], "", engine)
+            else:
+                self.assertFalse(r["ok"], engine)
+                self.assertIn("not a string", r["error"], engine)
+
+
 class CompatCallOpenRouter(unittest.TestCase):
     """The proposer's second model (2026-12-24): OpenRouter through the same call as the other free hosts, for its free models only."""
 

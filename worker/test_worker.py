@@ -409,6 +409,187 @@ class Research(unittest.TestCase):
             self.assertNotIn(bad, t)
 
 
+class ResearchFaultsBacktest(unittest.TestCase):
+    """Faults the blind fault-injection and known-answer tests of the 2026-12-29 backtest found still on main 9cab27b."""
+
+    class _Resp:
+        status = 200
+        def __init__(self, body):
+            self._b = body
+        def read(self):
+            return self._b
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+
+    def _post(self, fault):
+        def urlopen(*a, **k):
+            if isinstance(fault, BaseException):
+                raise fault
+            return self._Resp(fault)
+        with unittest.mock.patch.object(R.urllib.request, "urlopen", urlopen):
+            return R.post_json(R.urllib.request.Request("https://example.invalid", data=b"{}"))
+
+    def test_transport_faults_are_recorded_not_raised(self):
+        # g004/g009/g058/g059: only URLError, TimeoutError and ValueError were caught, so a reset or a cut body ended the job
+        import http.client
+        for fault in (ConnectionResetError("reset"), http.client.RemoteDisconnected("closed"),
+                      http.client.IncompleteRead(b"{"), TimeoutError("slow"), b"[]", b"null"):
+            resp, st = self._post(fault)
+            self.assertIsInstance(resp, dict, fault)
+            self.assertIn("error", resp, fault)
+
+    def test_decide_claims_and_relevance_survive_a_reset(self):
+        import http.client
+        def urlopen(*a, **k):
+            raise http.client.RemoteDisconnected("closed")
+        claims = [{"claim": "c", "quote": "q"}]
+        with unittest.mock.patch.object(R.urllib.request, "urlopen", urlopen), \
+                unittest.mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "k"}):
+            calls = []
+            self.assertIsNone(R.decide_claims("q", claims, calls)["keep"])
+            self.assertIsNone(R.relevance("q", [{"title": "t", "abstract": "a"}], calls))
+        self.assertTrue(calls and not any(c["ok"] for c in calls))
+
+    def test_call_records_say_ok_only_for_a_usable_reply(self):
+        # GPT's review of #983: a 200 with a list or null body was logged ok=True; {"answers": [1]} raised AttributeError
+        claims, pool = [{"claim": "c", "quote": "q"}], [{"title": "t", "abstract": "a"}]
+        bad = [b"[]", b"null", b'{"answers": [1]}', b'{"answers": {"c0": 5, "s0": 5}}',
+               b'{"answers": {"c0": {"noul": "0.9"}, "s0": {"noul": true}}}', b'{"error": "rate limited"}',
+               b'{"answers": {"c0": {"noul": NaN}, "s0": {"noul": NaN}, "s1": {"noul": NaN}, "s2": {"noul": NaN}}}',
+               b'{"error": "partial", "answers": {"c0": {"noul": 0.9}, "s0": {"noul": 0.9}, "s1": {"noul": 0.0}, "s2": {"noul": 0.5}}}',
+               b'{"answers": {"c0": {"noul": 1.7}, "s0": {"noul": 0.9}, "s1": {"noul": -0.2}, "s2": {"noul": 0.5}}, "results": []}',
+               # GPT's second pass: controls failing, an empty or partial results list, and an error next to complete
+               # results were logged ok=True although the caller rejected the reply
+               b'{"answers": {"c0": {"noul": 0.9e9}, "s0": {"noul": 0.1}, "s1": {"noul": 0.0}, "s2": {"noul": 0.5}},'
+               b' "results": [{"index": 5, "relevance_score": 0.5}]}',
+               b'{"error": "partial", "results": [{"index": 0, "relevance_score": 0.5}]}']
+
+        def run(body):
+            calls = []
+            with unittest.mock.patch.object(R.urllib.request, "urlopen", lambda *a, **k: self._Resp(body)), \
+                    unittest.mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "k"}):
+                out = (R.decide_claims("q", claims, calls)["keep"], R.relevance("q", pool, calls),
+                       R._rerank("q", pool, calls)[0])
+            return out, [c["ok"] for c in calls], calls
+        for body in bad:
+            out, oks, calls = run(body)
+            self.assertEqual(out, (None, None, None), body)
+            self.assertEqual(oks, [False, False, False], body)
+            self.assertEqual([c["status"] for c in calls], [200] * 3, body)   # the real status stays, for spend
+        good = json.dumps({"answers": {"c0": {"noul": 0.9}, "s0": {"noul": 0.9}, "s1": {"noul": 0.0}, "s2": {"noul": 0.5}},
+                           "results": [{"index": 0, "relevance_score": 0.5}], "usage": {"cost": 0}}).encode()
+        out, oks, _ = run(good)
+        self.assertEqual(out, ([0], [0.5], [0.5]))
+        self.assertEqual(oks, [True, True, True])
+
+    def test_all_sources_down_is_an_outage_not_no_claims(self):
+        # g004: every source API failed and the card read "no claims", as if the literature held none
+        with tempfile.TemporaryDirectory() as d:
+            repo, out = os.path.join(d, "repo"), os.path.join(d, "out")
+            os.makedirs(repo); os.makedirs(out)
+            item = {"id": "R900", "touches": ["research/cards/R900.md"], "research": {"question": "q?", "queries": ["q"]}}
+            log = [{"api": "openalex", "query": "q", "error": "URLError: down"},
+                   {"api": "arxiv", "query": "q", "error": "TimeoutError: slow"}]
+            json.dump({"item": item, "sources": [], "log": log, "pool": []}, open(os.path.join(out, "search.json"), "w"))
+            asked = []
+
+            def reader(slot, prompt, ask, parse, **kw):   # a working reader: on main it was asked about nothing, found nothing
+                asked.append(slot)
+                return {"claims": [], "open_questions": []}, {"ok": True}, 1
+            with unittest.mock.patch.object(R.slots, "run", reader):
+                R._read(out, json.load(open(os.path.join(out, "search.json"))), "q?", [], lambda *a, **k: None)
+            R.card(repo, out)
+            res = json.load(open(os.path.join(out, "result.json")))
+        self.assertEqual(asked, [])   # no reader call on no sources
+        self.assertEqual(res["result"], "outage")
+        self.assertIsNone(R.search_outage(log + [{"api": "crossref", "query": "q", "n": 0}]))   # one source answered: a real "none"
+        self.assertIsNone(R.search_outage([{"api": "x", "query": "q", "skipped": "no key"}]))
+
+    def test_card_keeps_the_checker_indexes_in_place(self):
+        # g061: card() re-verified the list as a whole and indexed the survivors, so when the re-check dropped claim 0,
+        # keep=[1] published claim 2 (rejected) and lost claim 1 (kept)
+        src = [{"sid": "S1", "kind": "paper", "via": "openalex", "title": "T", "year": 2025, "url": "https://example.org/a",
+                "abstract": "Model A reaches 91 points on the benchmark. Model B reaches 87 points on the same benchmark."}]
+        c = lambda claim, quote: {"source": "S1", "claim": claim, "quote": quote, "evidence": "measured", "kind": "result"}
+        kept = [c("Model A reaches 93 points", "Model A reaches 91 points on the benchmark"),   # fails the re-check (93)
+                c("Model A reaches 91 points", "Model A reaches 91 points on the benchmark"),   # the checker kept this one
+                c("Model B reaches 87 points", "Model B reaches 87 points on the same benchmark")]   # the checker rejected it
+        with tempfile.TemporaryDirectory() as d:
+            repo, out = os.path.join(d, "repo"), os.path.join(d, "out")
+            os.makedirs(repo); os.makedirs(out)
+            item = {"id": "R901", "touches": ["research/cards/R901.md"], "research": {"question": "q?"}}
+            json.dump({"item": item, "sources": src, "log": []}, open(os.path.join(out, "search.json"), "w"))
+            json.dump({"reading": {"claims": kept}, "script_kept": kept, "script_dropped": [], "model_fail": [],
+                       "check": {"keep": [1], "grades": {}}}, open(os.path.join(out, "read.json"), "w"))
+            R.card(repo, out)
+            text = open(os.path.join(repo, "research/cards/R901.md")).read()
+        self.assertIn("Model A reaches 91 points", text)
+        self.assertNotIn("Model B reaches 87 points", text)
+
+
+class LedgerPushFailure(unittest.TestCase):
+    """Backtest 2026-12-29 (blind test g041): with GitHub unreachable, record() returned 0 and the usage never reached the
+    ledger, because the failed push left a local commit that the retry read back as "already recorded"."""
+
+    def _git(self, *a, cwd=None):
+        import subprocess
+        return subprocess.run(["git", *a], cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
+
+    def _ledger(self, d):
+        """A ledger worktree pushed to a bare remote, then the remote moved away (GitHub unreachable). Returns (wt, base)."""
+        import shutil
+        remote, wt = os.path.join(d, "remote.git"), os.path.join(d, "wt")
+        self._git("init", "-q", "--bare", remote)
+        self._git("init", "-q", wt)
+        self._git("checkout", "-q", "-b", L.BRANCH, cwd=wt)
+        os.makedirs(os.path.join(wt, "ledger"))
+        open(os.path.join(wt, "ledger", "calls.jsonl"), "w").write("")
+        open(os.path.join(wt, "notes.txt"), "w").write("base\n")
+        self._git("add", "-A", cwd=wt)
+        self._git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "init", cwd=wt)
+        self._git("remote", "add", "origin", remote, cwd=wt)
+        self._git("push", "-q", "origin", f"HEAD:{L.BRANCH}", cwd=wt)
+        base = self._git("rev-parse", "HEAD", cwd=wt)
+        shutil.move(remote, remote + ".gone")   # every fetch and push fails from here
+        # edits that are not the ledger's (GPT's review of #983): the rollback must leave them alone
+        open(os.path.join(wt, "notes.txt"), "a").write("someone else's edit\n")
+        open(os.path.join(wt, "scratch.txt"), "w").write("untracked\n")
+        return wt, base
+
+    def _others_intact(self, wt):
+        self.assertEqual(open(os.path.join(wt, "notes.txt")).read(), "base\nsomeone else's edit\n")
+        self.assertTrue(os.path.exists(os.path.join(wt, "scratch.txt")))
+
+    def test_record_does_not_report_success_when_nothing_was_pushed(self):
+        import unittest.mock as M
+        with tempfile.TemporaryDirectory() as d:
+            wt, base = self._ledger(d)
+            calls = os.path.join(d, "calls.jsonl")
+            open(calls, "w").write(json.dumps({"engine": "groq", "status": 200, "usage": {"requests": 1}}) + "\n")
+            with M.patch.object(L, "TRIES", 3):
+                rc = L.record(wt, "run-77", calls)
+                self.assertNotEqual(rc, 0)
+                self.assertEqual(self._git("rev-parse", "HEAD", cwd=wt), base)   # no stray local commit for the next try to trust
+                self.assertNotEqual(L.record(wt, "run-77", calls), 0)   # the retry still knows nothing reached the ledger
+            self.assertEqual(open(os.path.join(wt, "ledger", "calls.jsonl")).read(), "")
+            self._others_intact(wt)
+
+    def test_reserve_retry_does_not_book_twice_locally(self):
+        # g041's other half: reserve() after a failed push saw its own unpushed booking and added another on top
+        import unittest.mock as M
+        with tempfile.TemporaryDirectory() as d:
+            wt, base = self._ledger(d)
+            with M.patch.object(L, "TRIES", 2):
+                self.assertNotEqual(L.reserve(wt, "run-78", "groq:3"), 0)
+                self.assertNotEqual(L.reserve(wt, "run-78", "groq:3"), 0)
+            self.assertEqual(self._git("rev-parse", "HEAD", cwd=wt), base)
+            p = L.day_path(wt)
+            self.assertFalse(os.path.exists(p) and (L.load(p).get("groq") or {}).get("reserved"))   # nothing booked locally
+            self._others_intact(wt)
+
+
 class TierRetryCode(unittest.TestCase):
     def retried(self, last):
         import tier
@@ -1020,6 +1201,41 @@ class Generate(unittest.TestCase):
                                    ["How strong are tuned gradient-boosted decision trees against MLPs on tabular data?"]))
         self.assertFalse(G.near_dup("How reliable are LLM judges?", ["What limits CPU inference of TabPFN?"]))
         self.assertEqual(G.next_rid({"items": [{"id": "R9"}, {"id": "R19"}, {"id": "P5"}]}), 20)
+
+    def test_decide_survives_a_reply_body_that_is_not_an_object(self):
+        # agent review of #983: the same fault as research_job's (g000): a 200 with a JSON list or null raised AttributeError
+        import generate as G
+
+        class Resp:
+            status = 200
+            def __init__(self, b): self.b = b
+            def read(self): return self.b
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+        for body in (b"[]", b"null", b"[1, 2]"):
+            calls = []
+            with unittest.mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "k"}), \
+                    unittest.mock.patch("urllib.request.urlopen", lambda *a, **k: Resp(body)):
+                ps, why = G.decide([("q", "t", "n")], calls)
+            self.assertIsNone(ps, body)
+            self.assertIn("not an object", why, body)
+            self.assertEqual(calls[0]["usage"], {})
+            self.assertFalse(calls[0]["ok"], body)
+        with unittest.mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "k"}), \
+                unittest.mock.patch("urllib.request.urlopen", lambda *a, **k: Resp(b'{"answers": [1]}')):
+            calls = []
+            self.assertIsNone(G.decide([("q", "t", "n")], calls)[0])
+            self.assertFalse(calls[0]["ok"])
+        # GPT's second pass: one rule for the row and the result (an error next to complete answers; p outside [0, 1])
+        for body, ok in ((b'{"error": "partial", "answers": {"p0": {"noul": 0.5}}}', False),
+                         (b'{"error": null, "answers": {"p0": {"noul": 0.5}}}', False),   # an error field at all
+                         (b'{"answers": {"p0": {"noul": 2}}}', False), (b'{"answers": {"p0": {"noul": 0.5}}}', True)):
+            calls = []
+            with unittest.mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "k"}), \
+                    unittest.mock.patch("urllib.request.urlopen", lambda *a, **k: Resp(body)):
+                ps, why = G.decide([("q", "t", "n")], calls)
+            self.assertEqual((ps is not None, calls[0]["ok"]), (ok, ok), body)
+            self.assertEqual(calls[0]["status"], 200)
 
     def test_gate_controls(self):
         import generate as G
