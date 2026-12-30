@@ -11,6 +11,698 @@ def item(i, status, **k):
                  "filed_at": "2026-11-20T00:00:00Z"}, **k)
 
 
+class NativeResultFeedback(unittest.TestCase):
+    """Independently vary identity, outcome and data; no provider or queue mutation."""
+    def fixture(self, verdict="holds", data=None):
+        import json
+        import result_evidence as E
+        actor = "experiment-run1234"
+        folder = "experiments/probe/1234"
+        row = {"worker": actor, "outcome": "invalid" if verdict == "invalid" else "verdict",
+               "from": "scheduled", "to": "escalated" if verdict == "invalid" else "done",
+               "result": f"experiment probe: {verdict}: a recorded verdict "
+                         f"(https://github.com/5kasgard/exagium/actions/runs/1234; router-runs {folder})"}
+        child = dict(id="K1", title="Experiment", status=row["to"], split_from="P1",
+                     experiment={"name": "probe"}, runs=[row])
+        q = {"items": [dict(id="P1", title="Parent", next="Investigate"), child]}
+        record = dict(name="probe", file="experiments/probe.py", verdict=dict(verdict=verdict, why="a recorded verdict"))
+        blobs = {folder + "/verdict.json": json.dumps(record).encode(),
+                 folder + "/result.json": json.dumps({"new_observation": [2, 4]} if data is None else data).encode()}
+        return E, q, child, E.latest(child), blobs
+
+    def test_exact_event_and_arbitrary_json(self):
+        for data in ({"records": [3, 4], "nested": {"a": True}}, [1, 2], "text", 7):
+            with self.subTest(data=data):
+                E, q, child, ref, blobs = self.fixture(data=data)
+                obs = E.observe(q, ref, "a" * 40, lambda c, p: blobs.get(p))
+                self.assertEqual(obs["status"], "recorded")
+                self.assertEqual(obs["data"], data)
+                self.assertEqual(obs["event"], ref)
+                self.assertEqual(obs["result_sha256"], E.sha(blobs[obs["folder"] + "/result.json"]))
+                self.assertEqual(obs["commit"], "a" * 40)
+                child["runs"].append({"outcome": "note", "result": "Later note"})
+                self.assertEqual(E.latest(child), ref)
+
+    def test_malformed_or_ambiguous_event_never_reads_artifact(self):
+        import copy
+        for change in (lambda q, i: i["experiment"].update(name="../probe"),
+                       lambda q, i: i["runs"][0].update(worker="experiment-run999"),
+                       lambda q, i: i["runs"][0].update(to="open"),
+                       lambda q, i: i["runs"][0].update(result="not a recorded link"),
+                       lambda q, i: i["runs"].append(copy.deepcopy(i["runs"][0])),
+                       lambda q, i: q["items"].append(copy.deepcopy(i))):
+            E, q, child, ref, _ = self.fixture()
+            change(q, child)
+            ref = E.latest(child) or ref
+            read = mock.Mock(side_effect=AssertionError("unsafe read"))
+            self.assertEqual(E.observe(q, ref, "a" * 40, read)["status"], "unresolved")
+            read.assert_not_called()
+        E, q, child, ref, _ = self.fixture()
+        child["runs"][0]["result"] += " changed"
+        self.assertEqual(E.observe(q, ref, "a" * 40, mock.Mock())["status"], "unresolved")
+
+    def test_missing_and_invalid_are_not_measured_success(self):
+        E, q, child, ref, blobs = self.fixture()
+        del blobs["experiments/probe/1234/result.json"]
+        obs = E.observe(q, ref, "a" * 40, lambda c, p: blobs.get(p))
+        self.assertEqual(obs["status"], "unavailable")
+        self.assertNotIn("data", obs)
+        E, q, child, ref, blobs = self.fixture("invalid")
+        del blobs["experiments/probe/1234/result.json"]
+        obs = E.observe(q, ref, "a" * 40, lambda c, p: blobs.get(p))
+        self.assertEqual(obs["status"], "recorded_invalid")
+        self.assertIn("invalid", E.projection(obs))
+        self.assertNotIn("data", obs)
+
+    def test_verdict_and_json_must_match(self):
+        import json
+        E, q, child, ref, blobs = self.fixture()
+        for broken in ({"name": "other", "file": "experiments/probe.py", "verdict": {"verdict": "holds"}},
+                       {"name": "probe", "file": "experiments/probe.py", "verdict": {"verdict": "fails"}},
+                       {"name": "probe", "file": "experiments/probe.py", "verdict": {"verdict": "holds", "why": "different reason"}}):
+            blobs["experiments/probe/1234/verdict.json"] = json.dumps(broken).encode()
+            self.assertEqual(E.observe(q, ref, "a" * 40, lambda c, p: blobs.get(p))["status"], "incompatible")
+        E, q, child, ref, blobs = self.fixture()
+        for raw in (b"{not json", b'{"x":1,"x":2}', b'{"x":1e999}', b"x" * (E.MAX_ARTIFACT + 1)):
+            blobs["experiments/probe/1234/result.json"] = raw
+            self.assertEqual(E.observe(q, ref, "a" * 40, lambda c, p: blobs.get(p))["status"], "incompatible")
+
+    def test_history_preserves_reason_and_later_note(self):
+        import split as SP
+        E, q, child, ref, blobs = self.fixture(data={"huge": "x" * 2000})
+        obs = E.observe(q, ref, "a" * 40, lambda c, p: blobs.get(p))
+        line = SP.outcome_line(child, obs)
+        self.assertIn("a recorded verdict", line)
+        self.assertIn("run 1234", line)
+        child["runs"].append({"outcome": "note", "result": "newer diagnosis"})
+        self.assertIn("newer diagnosis", SP.outcome_line(child, obs))
+        self.assertNotIn("huge", SP.outcome_line(child, obs))
+
+    def test_projection_budget_and_no_fetch_for_unrelated_parent(self):
+        import json
+        E, q, child, ref, blobs = self.fixture(data={"small": 2, "big": "x" * 2000})
+        pin = mock.Mock(return_value="a" * 40)
+        def reader(repo, commit, path):
+            return blobs.get(path)
+        self.assertEqual(E.for_parents(q, {"P2"}, "repo", True, pin=pin, reader=reader), {})
+        pin.assert_not_called()
+        obs = E.for_parents(q, {"P1"}, "repo", True, pin=pin, reader=reader)["K1"]
+        pin.assert_called_once_with("repo", True)
+        shown = E.projection(obs)
+        self.assertLessEqual(len(shown), E.HISTORY_CHARS)
+        self.assertEqual(json.loads(shown.split("index:", 1)[1]), {"keys": ["small", "big"], "count": 2})
+        self.assertEqual(obs["data"]["big"], "x" * 2000)
+        self.assertLessEqual(len(E.projection(obs, 12)), 12)
+
+    def test_remote_reads_exact_ref_and_blob_no_whole_fetch(self):
+        import base64, hashlib, json
+        E, q, child, ref, blobs = self.fixture()
+        commit = "a" * 40
+        def gh(args, cwd=None, capture_output=None, timeout=None):
+            self.assertGreater(timeout, 0)
+            self.assertEqual(args[:4], ["gh", "api", "--method", "GET"])
+            endpoint = args[4]
+            if endpoint.endswith("git/ref/heads/router-runs"):
+                value = {"object": {"sha": commit}}
+            else:
+                path, pinned = endpoint.split("/contents/")[1].split("?ref=")
+                self.assertEqual(pinned, commit)
+                raw = blobs[path]
+                obj = b"blob " + str(len(raw)).encode() + b"\0" + raw
+                value = {"type": "file", "path": path, "size": len(raw),
+                         "sha": hashlib.sha1(obj).hexdigest(), "encoding": "base64",
+                         "content": base64.b64encode(raw).decode()}
+            return subprocess.CompletedProcess(args, 0, json.dumps(value).encode(), b"")
+        with mock.patch.object(E.subprocess, "run", side_effect=gh) as call:
+            obs = E.for_parents(q, {"P1"}, ".", refresh=True)["K1"]
+            self.assertEqual(obs["status"], "recorded")
+            self.assertEqual(call.call_count, 3)
+        with mock.patch.object(E.subprocess, "run", side_effect=subprocess.TimeoutExpired("gh", 1)):
+            obs = E.for_parents(q, {"P1"}, ".", refresh=True)["K1"]
+            self.assertEqual(obs["status"], "unavailable")
+
+    def test_native_git_snapshot_pinned_not_worktree(self):
+        import pathlib, tempfile
+        E, q, child, ref, blobs = self.fixture()
+        with tempfile.TemporaryDirectory() as d:
+            def git(*args):
+                return subprocess.run(["git", "-C", d, *args], check=True, capture_output=True, text=True).stdout.strip()
+            git("init", "-q")
+            git("config", "user.name", "test")
+            git("config", "user.email", "test@example.invalid")
+            for path, raw in blobs.items():
+                p = pathlib.Path(d, path)
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_bytes(raw)
+            git("add", "."); git("commit", "-qm", "fixture")
+            commit = git("rev-parse", "HEAD")
+            git("update-ref", E.RESULT_REF, commit)
+            pathlib.Path(d, "experiments/probe/1234/result.json").write_text('{"changed":true}')
+            self.assertEqual(E.snapshot(d), commit)
+            obs = E.observe(q, ref, commit, lambda c, p: E.git_read(d, c, p))
+            self.assertEqual(obs["data"], {"new_observation": [2, 4]})
+
+    def test_native_split_uses_observation_without_extra_model_call(self):
+        import functools, tempfile, json
+        import split as SP
+        import repo_index as RI
+        E, q, child, ref, blobs = self.fixture()
+        ask = mock.Mock(return_value='{"subitems":[]}')
+        actual = functools.partial(E.for_parents, pin=lambda repo, refresh: "a" * 40,
+                                   reader=lambda repo, commit, path: blobs.get(path))
+        with tempfile.TemporaryDirectory() as out, \
+                mock.patch.object(SP, "regate", return_value=[]), \
+                mock.patch.object(SP.Q, "sync"), mock.patch.object(SP.Q, "load", return_value=q), \
+                mock.patch.object(SP, "repo_files", return_value=({}, [])), mock.patch.object(RI, "build", return_value=[]), \
+                mock.patch.object(SP, "candidates", return_value=[q["items"][0]]), \
+                mock.patch.object(SP, "mark_tried"), mock.patch.object(SP.E, "for_parents", side_effect=actual) as read:
+            self.assertEqual(SP.run("wt", "repo", out, ask=ask, decide_fn=mock.Mock()), 0)
+            ask.assert_called_once()
+            self.assertIn('holds data:{"new_observation":[2,4]}', ask.call_args.args[0])
+            read.assert_called_once()
+            with open(os.path.join(out, "split.json")) as f:
+                log = json.load(f)
+            record = next(x["observation"] for x in log if "experiment_context" in x)
+            self.assertEqual(record["event"], ref)
+            self.assertNotIn("data", record)
+        self.assertIn("a recorded verdict", SP.outcome_line(child))
+        self.assertNotIn("new_observation", SP.outcome_line(child))
+
+
+class OpenArtifactDiscovery(unittest.TestCase):
+    def fixture(self):
+        import pathlib, tempfile
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        root = pathlib.Path(d.name)
+        def git(*args):
+            return subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True, text=True).stdout.strip()
+        git("init", "-q"); git("config", "user.name", "test"); git("config", "user.email", "test@example.invalid")
+        files = {
+            "worker/example.py": b'"""Existing mechanism."""\ndef a(): return 1\n',
+            "new_medium/dynamic.qform": b"\x00\xff",
+            "new_medium/dynamic.qform.extra": b"not the exact path",
+            ".github/workflows/control.yml": b"protected workflow",
+        }
+        for path, raw in files.items():
+            p = root / path
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(raw)
+        (root / "new_medium" / "pointer").symlink_to("/do/not/read")
+        git("add", "."); git("commit", "-qm", "fixture")
+        return root, git
+
+    def test_all_tracked_artifacts_and_exact_identity(self):
+        import repo_index as RI
+        root, git = self.fixture()
+        (root / "new_medium" / "untracked").write_text("not tracked")
+        inv = RI.artifact_inventory(root)
+        self.assertEqual(inv["commit"], git("rev-parse", "HEAD"))
+        rows = {m["path"]: m for m in RI.observations(inv, RI.build(root))}
+        self.assertEqual(rows["new_medium/dynamic.qform"]["view"], "metadata-only")
+        self.assertEqual(rows["new_medium/dynamic.qform"]["artifact"]["bytes"], 2)
+        self.assertEqual(rows["new_medium/pointer"]["artifact"]["mode"], "120000")
+        self.assertNotIn("new_medium/untracked", rows)
+        self.assertEqual(rows["worker/example.py"]["view"], "python-ast")
+        self.assertEqual(rows["worker/example.py"]["blob"], git("rev-parse", "HEAD:worker/example.py"))
+        # Never attach an uncommitted AST to pinned bytes.
+        (root / "worker" / "example.py").write_text("def different(): return 2\n")
+        rows = {m["path"]: m for m in RI.observations(inv, RI.build(root))}
+        self.assertEqual(rows["worker/example.py"]["view"], "metadata-only")
+
+    def test_pinned_test_import_identity_and_ambiguity(self):
+        import repo_index as RI
+        root, git = self.fixture()
+        test = root / "worker/test_example.py"
+        test.write_text("import example\n")
+        git("add", "."); git("commit", "-qm", "test import")
+        def row():
+            inv = RI.artifact_inventory(root)
+            rows = RI.observations(inv, RI.build(root))
+            return next(r for r in rows if r["path"] == "worker/example.py")
+        clean = row()
+        self.assertEqual(clean["test_imports"], [{"path": "worker/test_example.py", "reference": "example", "kind": "bare"}])
+        self.assertIn('"worker/test_example.py" (bare)', RI.show_context([clean]))
+        self.assertIn("matched pinned AST subset", RI.show_context([clean]))
+        test.write_text("import worker.example\n")
+        changed = row()
+        self.assertEqual(changed["tested_by"], [])
+        self.assertEqual(changed["test_imports"], [])
+        test.write_text("import example\n")
+        (root / "worker/example").mkdir()
+        (root / "worker/example/__init__.py").write_text("def b(): pass\n")
+        # An untracked package with the same lexical identity does not alter pinned ambiguity.
+        self.assertEqual(row()["test_imports"], clean["test_imports"])
+        git("add", "."); git("commit", "-qm", "tracked ambiguity")
+        self.assertEqual(row()["test_imports"][0]["kind"], "bare-ambiguous")
+
+    def test_new_form_discovered_without_new_format_enum(self):
+        import repo_index as RI
+        root, git = self.fixture()
+        p = root / "new_medium" / "future.unknown"
+        p.write_bytes(b"\x99\x00")
+        git("add", "."); git("commit", "-qm", "new form")
+        inv = RI.artifact_inventory(root)
+        mods = RI.build(root)
+        selected = RI.context_rank(mods, inv, "investigate new_medium/future.unknown", k=1)
+        self.assertEqual(selected[0]["path"], "new_medium/future.unknown")
+        self.assertFalse(RI.exact_path("new_medium/dynamic.qform", "new_medium/dynamic.qform.extra"))
+        self.assertIn("metadata only", RI.show_context(selected))
+        # Caller-authorised observation can introduce a search vocabulary;
+        # it is not required and must not change inventory membership.
+        def projector(a):
+            return "strange unique spectral transformation" if a["path"] == "new_medium/future.unknown" else None
+        selected = RI.context_rank(mods, inv, "spectral transformation", k=1, projectors=(projector,))
+        self.assertEqual(selected[0]["path"], "new_medium/future.unknown")
+        self.assertIn("caller query terms", RI.show_context(selected))
+        self.assertEqual(len(RI.observations(inv, mods)), len(inv["artifacts"]))
+
+    def test_native_split_and_coder_can_observe_but_not_edit_guard(self):
+        import json, tempfile
+        import repo_index as RI
+        import split as SP
+        import code_job as CJ
+        root, _ = self.fixture()
+        title = "Investigate .github/workflows/control.yml and new_medium/dynamic.qform"
+        parent = dict(id="P1", title=title, next="Determine existing capabilities")
+        q = {"items": [parent]}
+        ask = mock.Mock(return_value='{"subitems":[]}')
+        with tempfile.TemporaryDirectory() as out, \
+                mock.patch.object(SP, "regate", return_value=[]), \
+                mock.patch.object(SP.Q, "sync"), mock.patch.object(SP.Q, "load", return_value=q), \
+                mock.patch.object(SP, "candidates", return_value=[parent]), \
+                mock.patch.object(SP, "mark_tried"):
+            self.assertEqual(SP.run("wt", str(root), out, ask=ask, decide_fn=mock.Mock()), 0)
+        ask.assert_called_once()
+        prompt = ask.call_args.args[0]
+        self.assertIn("new_medium/dynamic.qform", prompt)
+        self.assertIn("read-only, not edit permission", prompt)
+        self.assertIn(".github/workflows/control.yml", prompt)
+        self.assertIn("metadata only", prompt)
+        self.assertFalse(CJ.allowed(".github/workflows/control.yml"))
+        self.assertNotIn(".github/workflows/control.yml", SP.repo_files(str(root))[0])
+        self.assertIn("new_medium/dynamic.qform", CJ.related(str(root), parent, set()))
+        # No new semantically loaded text from unknown artifacts.
+        self.assertNotIn("protected workflow", CJ.related(str(root), parent, set()))
+
+    def test_git_unavailable_legacy_view_and_no_untrusted_read(self):
+        import repo_index as RI
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            self.assertIsNone(RI.artifact_inventory(d))
+        root, _ = self.fixture()
+        mods = RI.build(root)
+        self.assertEqual(RI.context_rank(mods, None, "existing mechanism", k=1), RI.rank(mods, "existing mechanism", 1))
+        # The tracked symlink is observed only as an object, not dereferenced.
+        inv = RI.artifact_inventory(root)
+        row = RI.context_rank(mods, inv, "new_medium/pointer", k=1)[0]
+        self.assertEqual(row["artifact"]["mode"], "120000")
+
+
+    def test_explicit_paths_are_not_ambiguous_text(self):
+        import repo_index as RI
+        root, git = self.fixture()
+        for name in ("foo", "foo bar"):
+            (root / name).write_text(name)
+        git("add", "."); git("commit", "-qm", "overlapping paths")
+        inv = RI.artifact_inventory(root)
+        query, explicit = RI.context_query({"title": "Observe", "touches": ["foo bar"]}, inv)
+        self.assertEqual(RI.context_rank(RI.build(root), inv, query, k=1, explicit=explicit)[0]["path"], "foo bar")
+
+
+    def test_pinned_import_proxy_ignores_untracked_and_dirty_tests(self):
+        import repo_index as RI
+        root, git = self.fixture()
+        (root / "worker" / "test_untracked.py").write_text("import example\n")
+        inv = RI.artifact_inventory(root)
+        obs = next(m for m in RI.observations(inv, RI.build(root)) if m["path"] == "worker/example.py")
+        self.assertEqual(obs["tested_by"], [])
+        p = root / "worker" / "test_tracked.py"
+        p.write_text("import example\n")
+        git("add", "worker/test_tracked.py"); git("commit", "-qm", "tracked test")
+        inv = RI.artifact_inventory(root)
+        obs = next(m for m in RI.observations(inv, RI.build(root)) if m["path"] == "worker/example.py")
+        self.assertEqual(obs["tested_by"], ["worker/test_tracked.py"])
+        p.write_text("import example\n# dirty")
+        obs = next(m for m in RI.observations(inv, RI.build(root)) if m["path"] == "worker/example.py")
+        self.assertEqual(obs["tested_by"], [])
+
+    def test_replaced_git_object_does_not_change_pinned_inventory(self):
+        import repo_index as RI
+        root, git = self.fixture()
+        before = git("rev-parse", "HEAD")
+        (root / "new_medium" / "extra.new").write_text("new")
+        git("add", "."); git("commit", "-qm", "extra")
+        head = git("rev-parse", "HEAD")
+        git("replace", head, before)
+        inv = RI.artifact_inventory(root)
+        self.assertEqual(inv["commit"], head)
+        self.assertIn("new_medium/extra.new", {x["path"] for x in inv["artifacts"]})
+
+    def test_ambiguous_metadata_does_not_replace_legacy_ast(self):
+        import repo_index as RI
+        root, git = self.fixture()
+        (root / "worker" / "example.py").write_text('"""synthesis validation experiments."""\ndef a(): return 1\n')
+        (root / "worker" / "other.py").write_text('"""unrelated paint."""\ndef paint(): return 0\n')
+        for i in range(12):
+            d = root / "results" / str(i)
+            d.mkdir(parents=True)
+            (d / "result.json").write_text("{}")
+        git("add", "."); git("commit", "-qm", "ambiguous metadata")
+        inv, mods = RI.artifact_inventory(root), RI.build(root)
+        query = "Measure synthesis validation experiments and report result.json"
+        self.assertEqual(RI.context_rank(mods, inv, query, k=1)[0]["path"], "worker/example.py")
+        # Mixed rank remains available as a caller choice; no claim it is universally better.
+        mixed = RI.context_rank(mods, inv, query, k=8, ranker=RI.rank)
+        self.assertTrue(all(m["path"].endswith("result.json") for m in mixed))
+        self.assertFalse(RI.exact_path("a", "a@b"))
+        self.assertEqual(RI.context_rank(mods, inv, query, k=1,
+                                        ranker=lambda rows, q, k: [{"path": "invented"}]), [])
+        def changing(rows, q, k):
+            rows[0]["artifact"]["blob"] = "fabricated"
+            return [rows[0]]
+        chosen = RI.context_rank(mods, inv, query, k=1, ranker=changing)[0]
+        self.assertNotEqual(chosen["artifact"]["blob"], "fabricated")
+
+
+class FormulationInputs(unittest.TestCase):
+    fixture = OpenArtifactDiscovery.fixture
+    def test_refusal_source_is_original_event_not_cleanup(self):
+        import split as SP
+        failed = {"id": "K1", "title": "Repair interface", "status": "done",
+                  "runs": [{"worker": "tier-x", "outcome": "resplit",
+                            "result": "tier: did not merge", "why": ["wrong arity"]},
+                           {"worker": "drain-script-run1", "outcome": "decide_done",
+                            "result": "closed by rule: failed sub-item"}]}
+        with mock.patch.object(SP.CJ, "refusal", side_effect=lambda r: "wrong arity" if r["outcome"] == "resplit" else None):
+            line, ref = SP.outcome_observation(failed)
+        self.assertIn("refused for: wrong arity", line)
+        self.assertEqual(ref["ordinal"], 0)
+        self.assertEqual(SP.G.resolve_event({"items": [failed]}, ref), failed["runs"][0])
+        self.assertEqual(SP.outcome_observation({"id": "K2", "title": "Unknown", "status": "open"})[1], None)
+
+    def test_native_proposal_records_actual_inputs_and_staleness(self):
+        import hashlib, json, tempfile
+        import split as SP
+        root, git = self.fixture()
+        (root / "worker" / "test_example.py").write_text("import example\n")
+        git("add", "."); git("commit", "-qm", "test")
+        parent = {"id": "P1", "title": "Observe new_medium/dynamic.qform", "next": "Original objective", "value": "high"}
+        kid = {"id": "K1", "title": "Prior result", "status": "done", "split_from": "P1",
+               "runs": [{"outcome": "done", "worker": "worker-1", "result": "observed prior"}]}
+        unknown = {"id": "K2", "title": "No source event", "status": "parked", "split_from": "P1"}
+        q = {"items": [parent, kid, unknown]}
+        seen = []
+        def ask(prompt):
+            seen.append(prompt)
+            parent["next"] = "Revised after ask"
+            kid["runs"][0]["result"] = "changed after ask"
+            sub = {"title": "Measure example mechanism", "files": ["worker/example.py"],
+                   "test": "worker/test_example.py", "next": "Measure the existing mechanism without editing the guard."}
+            return json.dumps({"subitems": [sub, dict(sub, title="Measure another property")]})
+        with tempfile.TemporaryDirectory() as out, \
+                mock.patch.object(SP, "regate", return_value=[]), \
+                mock.patch.object(SP.Q, "sync"), mock.patch.object(SP.Q, "load", return_value=q), \
+                mock.patch.object(SP, "candidates", return_value=[parent]), \
+                mock.patch.object(SP, "mark_tried"), mock.patch.object(SP.Q, "save"), \
+                mock.patch.object(SP.Q, "commit_push", return_value=True), \
+                mock.patch.object(SP.G, "move_all", return_value=[]) as move, \
+                mock.patch.object(SP.G, "move_derived", return_value=[]):
+            self.assertEqual(SP.run("wt", str(root), out, ask=ask, decide_fn=lambda _: ([1.0, 0.0, 1.0, 1.0], None)), 0)
+        self.assertEqual(len(seen), 1)
+        self.assertIn("observed prior", seen[0])
+        self.assertIn("Original objective", seen[0])
+        proposal = q["items"][-1]
+        self.assertEqual(proposal["id"], "K4")
+        self.assertNotIn("formulation_inputs", proposal)
+        self.assertEqual(SP.resolve_formulation_inputs(proposal, q), q["items"][-2]["formulation_inputs"])
+        move.assert_called_once()
+        m = SP.resolve_formulation_inputs(proposal, q)
+        self.assertEqual(m["prompt_sha256"], hashlib.sha256(seen[0].encode()).hexdigest())
+        self.assertEqual(m["at_enqueue"], {"exposed_objective_matches": False, "history_without_event": [1], "unresolved_history": [0],
+                                           "history_changed": [0], "new_history_items": [], "history_order_matches": True})
+        self.assertEqual(m["history"][0]["event"]["ordinal"], 0)
+        self.assertIsNone(m["history"][1]["event"])
+        self.assertIn({"path": "new_medium/dynamic.qform", "commit": git("rev-parse", "HEAD"),
+                       "blob": git("rev-parse", "HEAD:new_medium/dynamic.qform"), "view": "metadata-only"}, m["artifacts"])
+        self.assertEqual(proposal["code"]["files"], ["worker/example.py"])
+        q["items"][-2]["formulation_inputs"]["prompt_sha256"] = "tampered"
+        self.assertIsNone(SP.resolve_formulation_inputs(proposal, q))
+
+    def test_newer_outcomes_are_changes_even_if_old_event_resolves(self):
+        import split as SP
+        parent = {"id": "P1", "title": "Objective"}
+        kid = {"id": "K1", "title": "Earlier outcome", "status": "open", "split_from": "P1",
+               "runs": [{"result": "old"}]}
+        m = SP.formulation_inputs(parent, [(kid["id"], *SP.outcome_observation(kid))], [], "prompt")
+        kid["runs"].append({"result": "new"})
+        new = {"id": "K2", "title": "New sibling", "status": "open", "split_from": "P1"}
+        c = SP.formulation_snapshot_check(m, {"items": [parent, kid, new]})
+        self.assertEqual(c["unresolved_history"], [])
+        self.assertEqual(c["history_changed"], [0])
+        self.assertEqual(c["new_history_items"], ["K2"])
+        self.assertFalse(c["history_order_matches"])
+
+    def test_non_utf8_path_is_losslessly_serializable(self):
+        import json
+        import split as SP
+        parent = {"id": "P1", "title": "Objective"}
+        path = os.fsdecode(b"raw-\xff.bin")
+        m = SP.formulation_inputs(parent, [], [{"path": path, "artifact": {"commit": "c", "blob": "b"},
+                                                   "view": "metadata-only"}], "prompt")
+        restored = json.loads(json.dumps(m, ensure_ascii=False).encode("utf-8"))
+        self.assertEqual(bytes.fromhex(restored["artifacts"][0]["path_bytes_hex"]), b"raw-\xff.bin")
+
+    def test_unpinned_and_empty_observations(self):
+        import split as SP
+        parent = {"id": "P1", "title": "An objective"}
+        m = SP.formulation_inputs(parent, [], [{"path": "worker/x.py"}], "prompt")
+        self.assertEqual(m["artifacts"], [{"path": "worker/x.py", "commit": None, "blob": None, "view": "unpinned"}])
+        self.assertEqual(SP.formulation_snapshot_check(m, {"items": [parent]}),
+                         {"exposed_objective_matches": True, "history_without_event": [], "unresolved_history": [],
+                          "history_changed": [], "new_history_items": [], "history_order_matches": True})
+
+
+class NativeLoopIntegration(unittest.TestCase):
+    """Compose all four draft mechanisms using exact Git objects, fixture decisions and queue transport."""
+    def fixture(self, verdict="holds", missing=False, later_note=False):
+        import json
+        import split as SP
+        root, git = OpenArtifactDiscovery.fixture(self)
+        _, q, child, _, blobs = NativeResultFeedback.fixture(self, verdict=verdict)
+        parent = q["items"][0]
+        parent.update(title="Investigate new_medium/dynamic.qform", next="Investigate the recorded computation.", status="open",
+                      kind="build", blocked_by=[], touches=["worker/example.py"], value="high")
+        (root / "worker/test_example.py").write_text("import example\n")
+        for path, raw in blobs.items():
+            if missing and path.endswith("result.json"):
+                continue
+            p = root / path
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(raw)
+        git("add", "."); git("commit", "-qm", "pinned evidence and source")
+        git("update-ref", SP.E.RESULT_REF, git("rev-parse", "HEAD"))
+        if later_note:
+            child["runs"].append(dict(worker="audit", outcome="note", result="newer diagnosis"))
+        return SP, q, parent, child, root, git, blobs
+
+    def split_call(self, SP, q, parent, root, raw, after_ask=None, native_candidates=False):
+        import contextlib
+        import json
+        import tempfile
+        seen, gates = [], []
+        def ask(prompt):
+            seen.append(prompt)
+            if after_ask:
+                after_ask()
+            return json.dumps({"subitems": raw})
+        def decide(pairs):
+            gates.append(pairs)
+            return [.99, .01] + [.95] * (len(pairs) - 2), None
+        with tempfile.TemporaryDirectory() as out, \
+                (contextlib.nullcontext() if native_candidates else mock.patch.object(SP, "candidates", return_value=[parent])), \
+                mock.patch.object(SP.Q, "sync"), mock.patch.object(SP.Q, "load", return_value=q), \
+                mock.patch.object(SP.Q, "save"), mock.patch.object(SP.Q, "commit_push", return_value=True), \
+                mock.patch("sys.stdout"):
+            self.assertEqual(SP.run("fixture", str(root), out, ask=ask, decide_fn=decide), 0)
+        self.assertEqual(len(seen), 1)
+        return seen[0], gates
+
+    def regate(self, SP, q, decide):
+        with mock.patch.object(SP.Q, "sync"), mock.patch.object(SP.Q, "load", return_value=q), \
+                mock.patch.object(SP.Q, "save"), mock.patch.object(SP.Q, "commit_push", return_value=True), \
+                mock.patch("sys.stdout"):
+            return SP.regate("fixture", decide, [])
+
+    @staticmethod
+    def linked():
+        common = dict(test="worker/test_example.py", next="Implement the indicated operation with a concrete test.")
+        return [dict(common, key="use", requires=["build"], title="Use the newly constructed mechanism",
+                     files=["worker/example.py"], context=["worker/new_probe.py"]),
+                dict(common, key="build", requires=[], title="Build the requested computation primitive",
+                     files=["worker/new_probe.py"], new=["worker/new_probe.py"])]
+
+    def test_observation_formulation_prerequisites_and_claim(self):
+        import hashlib
+        SP, q, parent, child, root, git, blobs = self.fixture()
+        raw = self.linked()
+        prompt, gates = self.split_call(SP, q, parent, root, raw)
+        dep, producer = q["items"][-2:]
+        self.assertEqual(len(gates), 1)
+        self.assertEqual(len(gates[0]), 3)  # two controls and producer, not dependent
+        self.assertEqual((dep["status"], producer["status"]), ("proposed", "open"))
+        self.assertEqual(dep["requires_success"], [producer["id"]])
+        self.assertEqual(dep["code"]["required_context"], ["worker/new_probe.py"])
+        self.assertIn('holds data:{"new_observation":[2,4]}', prompt)
+        self.assertIn("new_medium/dynamic.qform", prompt)
+        m = SP.resolve_formulation_inputs(producer, q)
+        self.assertEqual(m, SP.resolve_formulation_inputs(dep, q))
+        self.assertTrue(m["at_enqueue"]["exposed_objective_matches"])
+        self.assertEqual(m["at_enqueue"]["history_changed"], [])
+        self.assertEqual(m["at_enqueue"]["unresolved_experiment_observations"], [])
+        self.assertEqual(m["prompt_sha256"], SP.text_digest(prompt))
+        h = m["history"][0]
+        self.assertEqual(h["experiment"]["commit"], git("rev-parse", SP.E.RESULT_REF))
+        self.assertEqual(h["experiment"]["result_sha256"],
+                         hashlib.sha256(blobs["experiments/probe/1234/result.json"]).hexdigest())
+        self.assertEqual(h["experiment"]["event"], h["event"])
+        self.assertNotIn("data", h["experiment"])
+        self.assertIn({"path": "new_medium/dynamic.qform", "commit": git("rev-parse", "HEAD"),
+                       "blob": git("rev-parse", "HEAD:new_medium/dynamic.qform"), "view": "metadata-only"}, m["artifacts"])
+        self.assertEqual(self.regate(SP, q, mock.Mock(side_effect=AssertionError("premature gate"))), [])
+        SP.Q.event(producer, "worker-fixture", "claim", "open", "in progress", "claim")
+        SP.Q.event(producer, "worker-fixture", "merged", "in progress", "done", "merged PR fixture")
+        producer["status"] = "done"
+        def stale_gate(_):
+            producer["runs"][-1]["result"] = "changed after gate's read"
+            return [.99, .01, .95], None
+        self.assertEqual(self.regate(SP, q, stale_gate), [])
+        self.assertEqual(dep["status"], "proposed")
+        self.assertEqual(self.regate(SP, q, lambda _: ([.99, .01, .95], None)), [(dep["id"], "accept")])
+        self.assertEqual([i["id"] for i in SP.Q.ready(q, SP.Q.now())], [dep["id"]])
+        # review of #981 (2026-12-29): a later bookkeeping close of an already merged producer does not
+        # undo the merge, so the accepted child stays ready; only an explicit rule failure revokes it
+        SP.Q.event(producer, "drain-script-runfixture", "decide_done", "done", "done", "administrative closure")
+        self.assertEqual([i["id"] for i in SP.Q.ready(q, SP.Q.now())], [dep["id"]])
+        SP.Q.event(producer, "drain-script-runfixture", "decide_done", "done", "done", "closed by rule: not success")
+        self.assertEqual(SP.Q.ready(q, SP.Q.now()), [])
+        self.assertEqual(SP.resolve_formulation_inputs(producer, q), m)
+
+    def test_next_native_formulation_consumes_new_paired_experiment_result(self):
+        import json
+        SP, q, parent, prior, root, git, blobs = self.fixture()
+        (root / "experiments/existing.py").write_text("def run(): return {}\n")
+        (root / "experiments/test_experiments.py").write_text("import unittest\n")
+        git("add", "."); git("commit", "-qm", "experiment source context")
+        raw = self.linked()
+        raw[0].update(files=["experiments/next_probe.py"], new=["experiments/next_probe.py"],
+                      test="experiments/test_experiments.py", experiment="next_probe")
+        self.split_call(SP, q, parent, root, raw)
+        dep, run, producer = q["items"][-3:]
+        self.assertEqual([i["status"] for i in (dep, run, producer)], ["proposed", "proposed", "open"])
+        def complete(item):
+            SP.Q.event(item, "worker-fixture", "claim", "open", "in progress", "claim")
+            SP.Q.event(item, "worker-fixture", "merged", "in progress", "done", "merged PR fixture")
+            item["status"] = "done"
+        complete(producer)
+        self.assertEqual(self.regate(SP, q, lambda _: ([.99, .01, .95], None)), [(dep["id"], "accept")])
+        self.assertEqual(self.regate(SP, q, mock.Mock(side_effect=AssertionError("no extra inference for paired gate"))),
+                         [(run["id"], "accept")])
+        self.assertEqual(run["blocked_by"], [dep["id"]])
+        self.assertNotIn(parent, SP.candidates(q))
+        complete(dep)
+        # Simulate the existing experiment recorder, not execution of generated code.
+        folder = "experiments/next_probe/5678"
+        path = root / folder
+        path.mkdir(parents=True)
+        result = {"measured_feedback": 17}
+        (path / "result.json").write_text(json.dumps(result))
+        (path / "verdict.json").write_text(json.dumps({"name": "next_probe", "file": "experiments/next_probe.py",
+                                                       "verdict": {"verdict": "holds", "why": "new fixture result"}}))
+        git("add", "."); git("commit", "-qm", "fixture experiment observation")
+        git("update-ref", SP.E.RESULT_REF, git("rev-parse", "HEAD"))
+        SP.Q.event(run, "experiment-dispatch", "dispatch", "open", "scheduled", "dispatch fixture")
+        SP.Q.event(run, "experiment-run5678", "verdict", "scheduled", "done",
+                   f"experiment next_probe: holds: new fixture result (https://github.com/5kasgard/exagium/actions/runs/5678; router-runs {folder})")
+        run["status"] = "done"
+        self.assertIn(parent, SP.candidates(q))
+        legacy = dict(title="Measure next property from the new result", files=["worker/example.py"],
+                      test="worker/test_example.py", next="Investigate the next property using the recorded outcome.")
+        second, gates = self.split_call(SP, q, parent, root, [legacy], native_candidates=True)
+        self.assertIn('holds data:{"new_observation":[2,4]}', second)
+        self.assertIn('holds data:{"measured_feedback":17}', second)
+        self.assertEqual(len(gates), 1)
+        self.assertEqual(q["items"][-1]["status"], "open")
+        m = SP.resolve_formulation_inputs(q["items"][-1], q)
+        shown = {h["item"]: h["experiment"]["run_id"] for h in m["history"] if "experiment" in h}
+        self.assertEqual(shown, {prior["id"]: "1234", run["id"]: "5678"})
+        self.assertEqual(m["at_enqueue"]["history_changed"], [])
+
+    def test_older_experiment_identity_changes_while_latest_diagnostic_is_unchanged(self):
+        SP, q, parent, child, root, git, _ = self.fixture(later_note=True)
+        def mutate():
+            child["runs"][0]["result"] = child["runs"][0]["result"].replace("a recorded verdict", "new verdict")
+        prompt, _ = self.split_call(SP, q, parent, root, self.linked(), mutate)
+        self.assertIn("newer diagnosis", prompt)
+        self.assertNotIn("new_observation", prompt)
+        m = SP.resolve_formulation_inputs(q["items"][-1], q)
+        self.assertEqual(m["history"][0]["event"]["ordinal"], 1)
+        self.assertEqual(m["history"][0]["experiment"]["event"]["ordinal"], 0)
+        self.assertEqual(m["at_enqueue"]["unresolved_history"], [])
+        self.assertEqual(m["at_enqueue"]["unresolved_experiment_observations"], [0])
+        self.assertEqual(m["at_enqueue"]["history_changed"], [0])
+
+    def test_observation_locator_scope_can_change_without_event_mutation(self):
+        import copy
+        for change in ("name", "duplicate owner"):
+            with self.subTest(change=change):
+                SP, q, parent, child, root, _, _ = self.fixture()
+                def mutate():
+                    if change == "name":
+                        child["experiment"]["name"] = "other"
+                    else:
+                        duplicate = copy.deepcopy(child)
+                        duplicate.update(id="K99", split_from="P99")
+                        q["items"].append(duplicate)
+                self.split_call(SP, q, parent, root, self.linked(), mutate)
+                m = SP.resolve_formulation_inputs(q["items"][-1], q)
+                h = m["history"][0]
+                self.assertIsNotNone(SP.G.resolve_event(q, h["event"]))
+                self.assertIsNone(SP.E.locator(q, h["experiment"]["event"]))
+                self.assertEqual(m["at_enqueue"]["unresolved_history"], [])
+                self.assertEqual(m["at_enqueue"]["unresolved_experiment_observations"], [0])
+                self.assertEqual(m["at_enqueue"]["history_changed"], [0])
+
+    def test_already_unresolved_locator_is_explicit_not_success(self):
+        SP, q, parent, child, root, _, _ = self.fixture()
+        child["experiment"]["name"] = "other"
+        prompt, _ = self.split_call(SP, q, parent, root, self.linked())
+        self.assertIn("unresolved", prompt)
+        self.assertNotIn("data:{", prompt)
+        m = SP.resolve_formulation_inputs(q["items"][-1], q)
+        self.assertEqual(m["history"][0]["experiment"]["status"], "unresolved")
+        self.assertEqual(m["at_enqueue"]["unresolved_experiment_observations"], [0])
+        self.assertEqual(m["at_enqueue"]["history_changed"], [])
+        child["experiment"]["name"] = "probe"
+        restored = SP.formulation_snapshot_check(m, {"items": [parent, child]})
+        self.assertEqual(restored["history_changed"], [0])
+        self.assertEqual(restored["unresolved_experiment_observations"], [])
+
+    def test_missing_and_invalid_experiment_context_is_not_success(self):
+        for verdict, missing, expected in [("holds", True, "unavailable"), ("invalid", False, "recorded_invalid")]:
+            with self.subTest(verdict=verdict, missing=missing):
+                SP, q, parent, child, root, _, _ = self.fixture(verdict=verdict, missing=missing)
+                prompt, gates = self.split_call(SP, q, parent, root, self.linked())
+                self.assertIn(expected, prompt)
+                self.assertNotIn("data:{", prompt)
+                m = SP.resolve_formulation_inputs(q["items"][-1], q)
+                self.assertEqual(m["history"][0]["experiment"]["status"], expected)
+                self.assertEqual(m["at_enqueue"]["history_changed"], [])
+                dep, producer = q["items"][-2:]
+                self.assertEqual((dep["status"], producer["status"]), ("proposed", "open"))
+                self.assertEqual(self.regate(SP, q, mock.Mock(side_effect=AssertionError("no success evidence"))), [])
+
+
 class Lanes(unittest.TestCase):
     def test_every_state_has_a_lane(self):
         """No status may fall through to 'unknown': a new state must get a consumer before it can hold items."""
@@ -513,3 +1205,433 @@ class Drain(unittest.TestCase):
             r = subprocess.run([sys.executable, "-I", os.path.join(here, "drain.py"), wt, "--apply"], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr[-600:])
             self.assertEqual(json.loads(r.stdout)["closes"], 0)
+
+
+class NativeOwnerFeedback(unittest.TestCase):
+    """Real P13 recorded data, disposable Git checkout and fixture decisions."""
+
+    def fixture(self, missing=False):
+        import copy, hashlib, json, pathlib, shutil, subprocess, tempfile
+        import split as SP
+        root_src = pathlib.Path(__file__).resolve().parents[1]
+        source = root_src / "experiments/native_observation_replan"
+        d = json.loads((source / "recorded.json").read_bytes())
+        q = copy.deepcopy(d["queue"])
+        parent = next(i for i in q["items"] if i["id"] == "P13")
+        td = tempfile.TemporaryDirectory()
+        self.addCleanup(td.cleanup)
+        root = pathlib.Path(td.name)
+        for path in [*json.loads((source / "result.json").read_bytes())["untested"],
+                     "worker/test_provenance.py", "worker/test_worker.py", "worker/test_spine.py",
+                     "experiments/tool_gap_scan.py", "experiments/test_experiments.py"]:
+            dst = root / path
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(root_src / path, dst)
+        folder = root / "experiments/tool_gap_scan/52327277082"
+        folder.mkdir(parents=True)
+        for filename in ("result.json", "verdict.json"):
+            raw = (source / filename).read_bytes()
+            self.assertEqual(hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest(),
+                             d["blobs"][filename.split(".")[0]])
+            if not (missing and filename == "result.json"):
+                (folder / filename).write_bytes(raw)
+        def git(*args):
+            return subprocess.check_output(["git", "-C", str(root), *args], text=True, stderr=subprocess.DEVNULL).strip()
+        git("init", "-q"); git("config", "user.email", "test@example.invalid")
+        git("config", "user.name", "test"); git("add", "."); git("commit", "-qm", "pinned recorded inputs")
+        git("update-ref", SP.E.RESULT_REF, git("rev-parse", "HEAD"))
+        return SP, q, parent, root, d
+
+    def run_split(self, SP, q, root, response, mutate=None, after_enqueue=None, outage=False):
+        import json, tempfile
+        seen, gates = [], []
+        def ask(prompt):
+            seen.append(prompt)
+            if mutate:
+                mutate()
+            return json.dumps(response)
+        def decide(pairs):
+            gates.append(pairs)
+            if outage:
+                return None, "fixture outage"
+            return [.99, .01] + [.95] * (len(pairs) - 2), None
+        def push(wt, message):
+            if after_enqueue and " proposed from " in message:
+                after_enqueue()
+            return True
+        with tempfile.TemporaryDirectory() as out, \
+                mock.patch.object(SP.Q, "sync"), mock.patch.object(SP.Q, "load", return_value=q), \
+                mock.patch.object(SP.Q, "save"), mock.patch.object(SP.Q, "commit_push", side_effect=push), \
+                mock.patch("sys.stdout"):
+            self.assertEqual(SP.run("fixture", str(root), out, ask=ask, decide_fn=decide), 0)
+            with open(os.path.join(out, "split.json")) as f:
+                logs = json.load(f)
+        return seen, gates, logs
+
+    @staticmethod
+    def proposal():
+        return {"title": "Investigate the claimed lexical test-reference gap",
+                "next": "Compare the independently observed test references to the reported gap.",
+                "files": ["experiments/tool_gap_scan.py"], "test": "experiments/test_experiments.py"}
+
+    @mock.patch.dict(os.environ, {"EXAGIUM_INVESTIGATIONS": "1"})
+    def test_investigation_native_retention_and_reuse(self):
+        """Fixture transport, real native scope selection, pinned git blob reads and CAS logic."""
+        import copy, json
+        import repo_index as RI
+        SP, q, parent, root, _ = self.fixture()
+        observation = SP.E.for_parents(q, {"P13"}, str(root))["K590"]
+        # The fixture uses a local checkout, not the original historical revision.
+        # Bind this synthetic observation to the actual fixture commit; the
+        # separate historical replay checks the original source and result blobs.
+        observation["reported_source"]["file_commit"] = RI.artifact_inventory(root)["commit"]
+        before = copy.deepcopy([i for i in q["items"] if i["id"] != "P13"])
+        with mock.patch.object(SP.E, "for_parents", return_value={"K590": observation}):
+            seen, _, log = self.run_split(SP, q, root, {"subitems": []})
+        self.assertIn("INDEPENDENT SCOPED INVESTIGATION", seen[0])
+        first = parent["investigation_records"][0]
+        self.assertEqual((first["status"], first["method"]), ("verified", "formulate"))
+        self.assertTrue(any(row.get("retained") for row in log))
+        self.assertEqual(parent["status"], "open")
+        self.assertEqual([i for i in q["items"] if i["id"] != "P13"], before)
+        # Reload stored data, derive another scope, and check retained selection.
+        parent["investigation_records"] = json.loads(json.dumps(parent["investigation_records"]))
+        second, reason = SP.investigate_observation(parent, [observation], RI.build(root), root)
+        self.assertEqual((reason, second["method"]), ("investigated", "reuse"))
+        self.assertNotEqual(first["question"]["id"], second["question"]["id"])
+        with mock.patch.object(SP.Q, "sync"), mock.patch.object(SP.Q, "load", return_value=q), \
+                mock.patch.object(SP.Q, "save"), mock.patch.object(SP.Q, "commit_push", return_value=True):
+            self.assertTrue(SP.retain_investigation("fixture", parent, second))
+            self.assertTrue(SP.retain_investigation("fixture", parent, second))
+            self.assertEqual(len(parent["investigation_records"]), 2)
+            old = copy.deepcopy(parent)
+            parent["next"] += " changed"
+            self.assertFalse(SP.retain_investigation("fixture", old, second))
+        child = next(i for i in q["items"] if i["id"] == "K590")
+        child["runs"][-1]["result"] += " changed"
+        with mock.patch.object(SP.Q, "sync"), mock.patch.object(SP.Q, "load", return_value=q), \
+                mock.patch.object(SP.Q, "save") as save:
+            self.assertFalse(SP.retain_investigation("fixture", parent, second))
+            save.assert_not_called()
+
+    @mock.patch.dict(os.environ, {"EXAGIUM_INVESTIGATIONS": "1"})
+    def test_investigation_removed_before_enqueue_withholds_proposal(self):
+        import repo_index as RI
+        SP, q, parent, root, _ = self.fixture()
+        observation = SP.E.for_parents(q, {"P13"}, str(root))["K590"]
+        observation["reported_source"]["file_commit"] = RI.artifact_inventory(root)["commit"]
+        before = len(q["items"])
+        def remove():
+            parent["investigation_records"] = []
+        with mock.patch.object(SP.E, "for_parents", return_value={"K590": observation}):
+            seen, _, logs = self.run_split(SP, q, root, {"subitems": [self.proposal()]}, mutate=remove)
+        self.assertIn("INDEPENDENT SCOPED INVESTIGATION", seen[0])
+        self.assertEqual(len(q["items"]), before)
+        self.assertTrue(any(row.get("gate") == "retained investigation changed before enqueue" for row in logs))
+
+    def test_investigation_unresolved_scope_does_not_starve_other_scope(self):
+        import subprocess
+        import repo_index as RI
+        SP, q, parent, root, _ = self.fixture()
+        (root / "worker/test_aaa.py").write_text("import admission_probe\n")
+        subprocess.run(["git", "-C", str(root), "add", "worker/test_aaa.py"], check=True)
+        subprocess.run(["git", "-C", str(root), "commit", "-qm", "incompatible bare import"], check=True)
+        observation = SP.E.for_parents(q, {"P13"}, str(root))["K590"]
+        observation["reported_source"]["file_commit"] = RI.artifact_inventory(root)["commit"]
+        mods = RI.build(root)
+        first, _ = SP.investigate_observation(parent, [observation], mods, root)
+        self.assertEqual(first["status"], "unresolved")
+        self.assertEqual(first["question"]["spec"]["tests"], ["worker/test_aaa.py"])
+        parent["investigation_records"] = [first]
+        next_report, _ = SP.investigate_observation(parent, [observation], mods, root)
+        self.assertEqual(next_report["status"], "verified")
+        self.assertNotEqual(first["question"]["id"], next_report["question"]["id"])
+        # Damaged records must not be used to suppress or reuse a question.
+        parent["investigation_records"][0]["status"] = "verified"
+        repaired, _ = SP.investigate_observation(parent, [observation], mods, root)
+        self.assertEqual(repaired["question"]["id"], first["question"]["id"])
+        self.assertEqual(repaired["status"], "unresolved")
+
+    def test_cutoff_persists_through_abstention_and_retry(self):
+        import copy
+        for abstain in (True, False):
+            SP, q, parent, root, _ = self.fixture()
+            child = next(i for i in q["items"] if i["id"] == "K590")
+            baseline = child["runs"][-1]["at"]
+            parent["split_tried"] = baseline
+            later = copy.deepcopy(child)
+            later["id"] = "K999"
+            ev = later["runs"][-1]
+            ev.update(worker="experiment-run999999", at="2026-12-28T16:00:00Z",
+                      result=ev["result"].replace("52327277082", "999999"))
+            q["items"].append(later)
+            feedback = SP.owner_feedback(q, parent)
+            self.assertEqual([r["item"] for r in feedback["events"]], ["K999"])
+            with mock.patch.object(SP.Q, "sync"), mock.patch.object(SP.Q, "load", return_value=q), \
+                    mock.patch.object(SP.Q, "save"), mock.patch.object(SP.Q, "commit_push", return_value=True):
+                SP.mark_tried("fixture", {"P13"}, {"P13": feedback}, {"P13"} if abstain else ())
+            self.assertEqual(parent["feedback_legacy_cutoff"], baseline)
+            self.assertIsNone(SP.owner_feedback(q, parent))
+
+    def test_missing_result_cools_down_and_held_rounds_stop(self):
+        SP, q, parent, root, _ = self.fixture(missing=True)
+        self.run_split(SP, q, root, {"subitems": []})
+        self.assertNotIn(parent, SP.candidates(q))
+        self.assertNotIn("feedback_rounds", parent)
+        SP, q, parent, root, _ = self.fixture()
+        for _ in range(SP.HOLD_ROUNDS):
+            seen, _, _ = self.run_split(SP, q, root, None)
+            self.assertEqual(len(seen), 1)
+            parent["owner_feedback_retry"][0]["at"] = "2025-01-01T00:00:00Z"
+        self.assertEqual(self.run_split(SP, q, root, None)[0], [])
+
+    def test_reader_default_off_and_optional_fault(self):
+        for flag in ("0", "1"):
+            SP, q, parent, root, _ = self.fixture()
+            with mock.patch.dict(os.environ, {"EXAGIUM_INVESTIGATIONS": flag}), \
+                    mock.patch.object(SP, "investigate_observation", side_effect=RuntimeError("fixture")) as reader:
+                seen, _, _ = self.run_split(SP, q, root, {"subitems": []})
+            self.assertEqual(reader.call_count, int(flag))
+            self.assertNotIn("investigation_records", parent)
+            self.assertNotIn("SCOPED INVESTIGATION", seen[0])
+
+    def test_depth_one_historical_scope_is_unavailable(self):
+        import pathlib, tempfile, repo_index as RI
+        SP, q, parent, root, _ = self.fixture()
+        obs = SP.E.for_parents(q, {"P13"}, str(root))["K590"]
+        prior = RI.artifact_inventory(root)["commit"]
+        (root / "later").write_text("later")
+        subprocess.run(["git", "-C", str(root), "add", "later"], check=True)
+        subprocess.run(["git", "-C", str(root), "commit", "-qm", "later"], check=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            shallow = pathlib.Path(tmp) / "shallow"
+            subprocess.run(["git", "clone", "-q", "--depth=1", root.as_uri(), str(shallow)], check=True)
+            self.assertTrue((shallow / ".git/shallow").exists())
+            modules = RI.build(shallow)
+            for commit in (obs["reported_source"]["file_commit"], prior):
+                obs["reported_source"]["file_commit"] = commit
+                self.assertEqual(SP.investigate_observation(parent, [obs], modules, shallow),
+                                 (None, "pinned_source_unavailable"))
+            self.assertNotIn("investigation_records", parent)
+            self.assertNotEqual(subprocess.run(["git", "-C", str(shallow), "cat-file", "-e", prior],
+                                              capture_output=True).returncode, 0)
+
+    def test_record_limit_preserves_existing_evidence(self):
+        import investigation as I, repo_index as RI
+        SP, q, parent, root, _ = self.fixture()
+        obs = SP.E.for_parents(q, {"P13"}, str(root))["K590"]
+        parent["investigation_records"] = [I.seal({"fixture": i}) for i in range(SP.RECORD_LIMIT)]
+        self.assertEqual(SP.investigate_observation(parent, [obs], RI.build(root), root),
+                         (None, "retention_capacity"))
+        report = I.seal({"question": {"spec": {"evidence": {"event": obs["event"]}}}})
+        with mock.patch.object(SP.Q, "sync"), mock.patch.object(SP.Q, "load", return_value=q), \
+                mock.patch.object(SP.Q, "save") as save:
+            self.assertFalse(SP.retain_investigation("fixture", parent, report))
+            save.assert_not_called()
+
+    def test_hold_note_does_not_replenish_rounds(self):
+        SP, q, parent, root, _ = self.fixture()
+        feedback = SP.owner_feedback(q, parent)
+        parent["feedback_rounds"] = {"holds": SP.hold_key(feedback)}
+        self.assertFalse(SP.round_available(parent, feedback))
+        parent["feedback_rounds"]["count"] = SP.HOLD_ROUNDS
+        held = next(i for i in q["items"] if i["id"] == "K591")
+        SP.Q.event(held, "owner", "note", held["status"], held["status"], "no scope change")
+        fresh = SP.owner_feedback(q, parent)
+        self.assertNotEqual(feedback, fresh)
+        self.assertFalse(SP.round_available(parent, fresh))
+
+    def test_no_live_held_round_by_default(self):
+        import tempfile, types
+        SP, q, parent, root, _ = self.fixture()
+        engine = mock.Mock(side_effect=AssertionError("no paid request"))
+        with tempfile.TemporaryDirectory() as out, mock.patch.dict(os.environ, {"EXAGIUM_HELD_FEEDBACK": "0"}), \
+                mock.patch.dict(sys.modules, {"engines": types.SimpleNamespace(anthropic_call=engine)}), \
+                mock.patch.object(SP.Q, "sync"), mock.patch.object(SP.Q, "load", return_value=q), \
+                mock.patch.object(SP.Q, "save") as save, mock.patch.object(SP.E, "remote_snapshot",
+                    side_effect=AssertionError("no held-parent retrieval")), mock.patch("sys.stdout"):
+            self.assertEqual(SP.run("fixture", str(root), out, decide_fn=engine), 0)
+            engine.assert_not_called()
+            save.assert_not_called()
+
+    def test_history_projection_bounded(self):
+        import split as SP
+        rows = [(str(i), "line", None) for i in range(SP.HISTORY_ROWS + 7)]
+        m = SP.formulation_inputs({"id":"P", "title":"goal"}, rows, [], "prompt")
+        self.assertEqual(m["omitted_history_count"], 7)
+        self.assertEqual([r["item"] for r in m["history"]], [i for i, _, _ in rows[7:]])
+
+    def test_actual_p13_native_formulation(self):
+        import copy, json
+        SP, q, parent, root, d = self.fixture()
+        self.assertEqual(d["owners"], ["K590"])
+        before = copy.deepcopy([i for i in q["items"] if i["status"] == "waiting on the owner"])
+        with mock.patch.object(SP, "owner_feedback", return_value=None):
+            self.assertNotIn(parent, SP.candidates(q))
+        self.assertIn(parent, SP.candidates(q))
+        feedback = SP.owner_feedback(q, parent)
+        self.assertEqual([ref["item"] for ref in feedback["events"]], ["K590"])
+        seen, gates, _ = self.run_split(SP, q, root, {"subitems": [self.proposal()]})
+        self.assertEqual(len(seen), 1)
+        self.assertEqual(len(gates), 1)
+        self.assertIn("OWNER-HELD SIBLINGS REMAIN UNCHANGED", seen[0])
+        observed = q["items"][-1]
+        self.assertEqual(observed["status"], "open")
+        manifest = SP.resolve_formulation_inputs(observed, q)
+        self.assertEqual(manifest["owner_feedback"], feedback)
+        refs = manifest["result_path_references"]
+        expected = json.loads((root / "experiments/tool_gap_scan/52327277082/result.json").read_bytes())["untested"]
+        self.assertEqual([r["path"] for r in refs], expected)
+        self.assertEqual(manifest["result_path_candidates"], len(expected))
+        self.assertTrue(all(r["sources"][0]["event"]["item"] == "K590" for r in refs))
+        self.assertIn("test import refs (matched pinned AST subset; syntactic, not coverage)", seen[0])
+        self.assertEqual(before, [i for i in q["items"] if i["status"] == "waiting on the owner"])
+        self.assertEqual(parent["status"], "open")
+        observed["status"] = "done"
+        self.assertNotIn(parent, SP.candidates(q))  # same result already offered, even after this job ends
+
+    def test_overlap_and_closure_are_not_granted(self):
+        for response in ({"achieved": True, "why": "all work done", "subitems": []},
+                         {"subitems": [dict(self.proposal(), test="worker/test_worker.py")]}):
+            with self.subTest(response=response):
+                SP, q, parent, root, _ = self.fixture()
+                n = len(q["items"])
+                seen, gates, logs = self.run_split(SP, q, root, response)
+                self.assertEqual(len(seen), 1)
+                self.assertFalse(gates)
+                self.assertEqual(len(q["items"]), n)
+                self.assertEqual(parent["status"], "open")
+                self.assertNotIn(parent, SP.candidates(q))
+
+    def test_changed_hold_or_result_before_enqueue(self):
+        for change in ("hold", "result"):
+            with self.subTest(change=change):
+                SP, q, parent, root, _ = self.fixture()
+                n = len(q["items"])
+                def mutate():
+                    if change == "hold":
+                        next(i for i in q["items"] if i["id"] == "K591")["touches"].append("experiments/")
+                    else:
+                        next(i for i in q["items"] if i["id"] == "K590")["runs"][-1]["result"] += " changed"
+                seen, gates, logs = self.run_split(SP, q, root, {"subitems": [self.proposal()]}, mutate)
+                self.assertEqual(len(seen), 1)
+                self.assertEqual(len(q["items"]), n)
+                self.assertTrue(any(l.get("gate") == "owner-held feedback changed before enqueue" for l in logs))
+
+    def test_missing_observation_or_unknown_hold_scope(self):
+        SP, q, parent, root, _ = self.fixture(missing=True)
+        seen, gates, _ = self.run_split(SP, q, root, {"subitems": [self.proposal()]})
+        self.assertEqual((seen, gates), ([], []))
+        next(i for i in q["items"] if i["id"] == "K591")["touches"] = []
+        self.assertNotIn(parent, SP.candidates(q))
+
+    def test_reference_selection_is_data_conditioned_not_text_or_permission(self):
+        import result_evidence as E
+        inv = {"artifacts": [{"path": p} for p in ("obj/a", "obj/b", "obj/c")]}
+        rec = {"status": "recorded", "event": {"item": "r"}, "commit": "c", "result_sha256": "s",
+               "data": {"x": [{"unknown": "obj/a"}, "not obj/b", "../obj/c"], "obj/b": 4}}
+        obs = {"r": rec, "bad": dict(rec, status="incompatible", data=["obj/c"])}
+        self.assertEqual(list(E.tracked_references(obs, inv, ["r", "bad"])), ["obj/a", "obj/b"])
+        self.assertEqual(E.tracked_references(obs, None, ["r"]), {})
+
+
+    def test_held_scope_cannot_omit_declared_test(self):
+        SP, q, parent, root, _ = self.fixture()
+        held = next(i for i in q["items"] if i["id"] == "K591")
+        held["touches"].remove(held["code"]["test"])
+        self.assertFalse(SP.Q.covered(held))
+        self.assertNotIn(parent, SP.candidates(q))
+        held["code"].pop("test")
+        self.assertTrue(SP.Q.covered(held))  # inadequate for proving a held code scope
+        self.assertNotIn(parent, SP.candidates(q))
+
+    def test_new_result_arriving_during_abstention_is_not_consumed(self):
+        import datetime
+        SP, q, parent, root, _ = self.fixture()
+        old = SP.owner_feedback(q, parent)
+        child = next(i for i in q["items"] if i["id"] == "K590")
+        def mutate():
+            result = child["runs"][-1]["result"].replace("52327277082", "9999999")
+            SP.Q.event(child, "experiment-run9999999", "verdict", "scheduled", "done", result,
+                       SP.Q.now() - datetime.timedelta(seconds=1))
+        seen, gates, _ = self.run_split(SP, q, root, {"subitems": []}, mutate)
+        self.assertEqual(len(seen), 1)
+        self.assertFalse(gates)
+        self.assertNotIn("owner_feedback_attempts", parent)
+        self.assertIn(parent, SP.candidates(q))
+        self.assertNotEqual(SP.owner_feedback(q, parent)["events"], old["events"])
+
+    def test_new_hold_after_enqueue_before_gate(self):
+        SP, q, parent, root, _ = self.fixture()
+        held = next(i for i in q["items"] if i["id"] == "K591")
+        def mutate():
+            held["touches"].append("experiments/")
+        self.run_split(SP, q, root, {"subitems": [self.proposal()]}, after_enqueue=mutate)
+        job = q["items"][-1]
+        self.assertEqual(job["status"], "proposed")
+        self.assertIsNone(SP.gate_context(q, job))
+        self.assertEqual(held["status"], "waiting on the owner")
+
+    def test_stale_result_rejected_at_later_regate(self):
+        SP, q, parent, root, _ = self.fixture()
+        self.run_split(SP, q, root, {"subitems": [self.proposal()]}, outage=True)
+        job = q["items"][-1]
+        self.assertEqual(job["status"], "proposed")
+        child = next(i for i in q["items"] if i["id"] == "K590")
+        child["runs"][-1]["result"] += " modified"
+        with mock.patch.object(SP.Q, "sync"), mock.patch.object(SP.Q, "load", return_value=q), \
+                mock.patch.object(SP.Q, "save"), mock.patch.object(SP.Q, "commit_push", return_value=True), \
+                mock.patch("sys.stdout"):
+            self.assertEqual(SP.regate("fixture", mock.Mock(side_effect=AssertionError("stale gate")), []), [])
+        self.assertEqual(job["status"], "proposed")
+
+    def test_claim_rechecks_source_scope_parent_authority_and_manifest(self):
+        import copy
+        SP, q, parent, root, _ = self.fixture()
+        self.run_split(SP, q, root, {"subitems": [self.proposal()]})
+        jid = q["items"][-1]["id"]
+        self.assertIn(jid, [i["id"] for i in SP.Q.ready(q, SP.Q.now())])
+        mutations = (
+            lambda rows: next(i for i in rows if i["id"] == "K590")["runs"][-1].update(result="changed"),
+            lambda rows: next(i for i in rows if i["id"] == "K591")["touches"].append("experiments/"),
+            lambda rows: next(i for i in rows if i["id"] == "P13").update(needs="the owner"),
+            lambda rows: next(i for i in rows if i["id"] == "P13")["work_types"].update(held=1.0),
+            lambda rows: next(i for i in rows if i["id"] == jid)["formulation_inputs"].pop("owner_feedback"),
+            lambda rows: [next(i for i in rows if i["id"] == jid).pop(k) for k in ("owner_feedback", "owner_feedback_required")],
+        )
+        for change in mutations:
+            bad = copy.deepcopy(q)
+            change(bad["items"])
+            self.assertNotIn(jid, [i["id"] for i in SP.Q.ready(bad, SP.Q.now())])
+
+
+    def test_explicit_objective_paths_remain_first_and_budget_clips_observed_refs(self):
+        SP, q, parent, root, _ = self.fixture()
+        parent["touches"] = ["experiments/tool_gap_scan.py", "worker/test_provenance.py"]
+        self.run_split(SP, q, root, {"subitems": [self.proposal()]})
+        manifest = SP.resolve_formulation_inputs(q["items"][-1], q)
+        self.assertEqual([p["path"] for p in manifest["artifacts"][:2]], parent["touches"])
+        self.assertEqual(len(manifest["artifacts"]), 8)
+        self.assertEqual(manifest["result_path_candidates"], 7)
+        self.assertEqual(len(manifest["result_path_references"]), 6)
+
+    def test_unusable_reply_retries_existing_cooldown_not_permanent_abstention(self):
+        import datetime
+        SP, q, parent, root, _ = self.fixture()
+        ref = SP.owner_feedback(q, parent)["events"][0]
+        seen, gates, _ = self.run_split(SP, q, root, None)
+        self.assertEqual(len(seen), 1)
+        self.assertFalse(gates)
+        self.assertEqual(parent["owner_feedback_attempts"], [])
+        self.assertEqual(parent["owner_feedback_retry"][0]["event"], ref)
+        self.assertNotIn(parent, SP.candidates(q))
+        parent["owner_feedback_retry"][0]["at"] = SP.Q.iso(SP.Q.now() - datetime.timedelta(days=SP.RETRY_DAYS + 1))
+        self.assertIn(parent, SP.candidates(q))
+
+
+    def test_legacy_attempt_is_not_assumed_unseen(self):
+        SP, q, parent, root, _ = self.fixture()
+        parent["split_tried"] = SP.Q.iso(SP.Q.now())
+        self.assertNotIn(parent, SP.candidates(q))
+        parent["owner_feedback_attempts"] = []
+        self.assertNotIn(parent, SP.candidates(q))  # missing original cutoff is ambiguous

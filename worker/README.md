@@ -79,3 +79,30 @@ the `worker-runs` branch (`ledger/`, `digest/`).
 a failed push counted as done; unchecked model text could land on main; a failing item burnt budget hourly), all fixed;
 gpt-oss-120b (router-runs `reviews/44290632002`): 3 of 8 points held (neuron cap not projected, false double claims
 after a lease expiry, a lenient pointer check; the first two fixed), 5 rejected with reasons in the queue's P8 notes.
+
+
+**Evidence-conditioned generated decisions.** `generate.move_derived` resolves exact queue-event references and recomputes the trusted relation on each compare-and-push retry. `split.paired_gate` uses it for generated code/run siblings at creation and regate; it records inherited evidence instead of inventing a model score. Missing or incompatible histories abstain. See `experiments/relationship_evidence/RESULT.md` for retrospective limitations; this does not change dispatcher readiness or imply autonomous relation synthesis.
+
+
+**Proposal-local linked code steps (default prompt, optional declarations).** Split proposals can declare local keys and successful-closure prerequisites. `plan_links` validates and materializes those relations through the existing split/queue path; dependent model gates wait for coherent recorded merge evidence and claim rechecks the recorded references. Required future producer context is checked before the coder sees a prompt. Missing declarations are not inferred; neither task success nor general relationship synthesis has been established. See `experiments/native_plan_prerequisites/RESULT.md`, including post-admission recovery limitations.
+
+**Experiment observations (remote reads enabled in live splitting):** `result_evidence.py` resolves recorded experiment events to data at a pinned `router-runs` snapshot, retaining exact event/result digests. The splitter uses bounded observation history but preserves invalid/unavailable and newer diagnostic messages. It neither validates measurement truth nor changes the admission/closure gates. See `experiments/native_result_feedback/PLAN.md` and `RESULT.md` for scope and historical replay.
+
+## Proposed open artifact discovery (2026-12-29)
+
+The native splitter and coder proposal can observe pinned tracked artifacts beyond Python/editable paths via `repo_index.artifact_inventory` and `context_rank`. The existing AST view remains available; metadata for unknown forms does not imply semantic understanding or edit permission. Caller-authorised projections and alternate rankers are supported, not dynamically executed from artifacts. The proposed default prioritises explicit tracked relationships and preserves legacy AST relevance when possible. The [predeclared replay and results](../experiments/open_artifact_discovery/RESULT.md) show a coverage gain and a masked lexical regression for indiscriminate mixing; no task utility is established. This is a proposal pending CI and keyed-code approval, not a deployed change.
+
+The [formulation exposure follow-up](../experiments/open_artifact_discovery/FORMULATION_RESULT.md) associates the selected pinned artifact observations and exact displayed history-event references with proposed code items, hashes the supplied prompt and exposed objective, and checks for changes at enqueue. Siblings share the record by content-addressed reference. This documents inputs offered, not causal influence, prompt replay, or authority; it is likewise not yet deployed.
+
+**Integrated draft only:** [native loop integration replay](../experiments/native_loop_integration/RESULT.md) combines the overlapping experimental views, local plan links and recorded experiment feedback. Two-iteration fixture and 75 targeted tests pass after resolving two independent-review findings. No live execution or task utility, and no keyed merge/deploy approved.
+
+**Observation-directed independent investigation (draft follow-up to native-loop integration).** The splitter can use exact tracked path references in pinned substantive experiment results for discovery within its existing context allowance. A new experiment observation may support one independent formulation when all active siblings await owner decisions and their real code/doc/research write scopes are known and disjoint; the parent and owner holds are not closed. Exact attempted event refs prevent duplicate no-work retries; unusable replies use the existing cooldown. Gate and claim recheck the parent route/objective, source and scope evidence. Withheld stale proposed/open work is surfaced, not silently retired; a governed stale-result disposal path remains open. See [actual P13 replay and boundaries](../experiments/native_observation_replan/RESULT.md). This is not live autonomy or independent tool-evaluation closure.
+
+
+## Feedback recovery draft
+
+The splitter requests prerequisite declarations by default. When a coherent manual settlement closes a producer without merge evidence, a dependent proposal is parked once its other prerequisites settle. Its parent may be reconsidered subject to the existing selector. This leaves the producer's technical outcome unproven.
+
+Two switches default off. EXAGIUM_HELD_FEEDBACK=1 permits new live formulation rounds around pending owner decisions. Each attempt reserves a round through a queue commit before a paid request. An outage or crash may consume a round. Existing proposal gates and claim checks continue separately. EXAGIUM_INVESTIGATIONS=1 allows the splitter to load the native reader, add scoped observations to its prompt and write retained results to the queue. A shallow checkout may lack the historical files. The reader abstains without fetching history. Enabling this switch would bring the state-session code into a keyed job and requires review.
+
+See [recovery checks and remaining gaps](../experiments/native_loop_integration/RECOVERY.md). Both switches leave the existing live observation reads and ordinary splitter calls unchanged.

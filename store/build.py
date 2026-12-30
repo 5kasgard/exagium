@@ -981,7 +981,13 @@ def ingest_actors(db, repo, worker_runs_ref=None, pilot_ref=None):
     lw_status = "degraded" if tg_72["total_pairs"] > 0 else "ok"
     lw_detail = {
         "calls_total": len(calls),
-        "joined_calls": fm["joined_calls"],
+        "joined_calls": fm["joined_calls"],   # attributed only; with shared and unmatched it sums to calls_total
+        "shared_calls": fm["shared_calls"],
+        "unmatched_calls": fm["unmatched_calls"],
+        "usage_unknown_calls": fm["usage_unknown_calls"],
+        "attribution": fm["attribution"],   # the value counts associated ledger rows per finished item: not ownership, not a cost bound
+        "unmatched_by_reason": fm["unmatched_by_reason"],
+        "duplicate_rows": fm["duplicate_rows"],
         "finished_items": fm["finished_items"],
         "drained_items": fm["drained_items"],
         "raw_done_items": fm["raw_done_items"],

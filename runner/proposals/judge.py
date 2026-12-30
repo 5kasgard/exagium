@@ -22,6 +22,24 @@ def paired(a, b):
     return m, sd / math.sqrt(n)
 
 
+def clustered_se(diffs, writers):
+    """mean and SE of the per-item differences when items are grouped by writer: each writer's sum of deviations from the
+    mean is one cluster, with the G/(G-1) small-sample correction. Same mean and SE convention as paired(). None with fewer
+    than 2 writers."""
+    if len(diffs) != len(writers) or not diffs:
+        raise ValueError(f"clustered lists differ in length ({len(diffs)} vs {len(writers)})")
+    n = len(diffs)
+    m = sum(diffs) / n
+    sums = {}
+    for d, w in zip(diffs, writers):
+        sums[w] = sums.get(w, 0.0) + (d - m)
+    g = len(sums)
+    if g < 2:
+        return None
+    v = g / (g - 1) * sum(s * s for s in sums.values()) / (n * n)
+    return m, math.sqrt(v)
+
+
 def wilson(k, n, z=1.96):
     if n == 0:
         return 0.0, 1.0

@@ -16,7 +16,7 @@ it: "accept" -> open, "reject" -> parked. Steps:
 Caps: MAX_PER_DAY generated items per UTC day. Nothing here runs model text; the queue changes go through
 queue_ops' compare-and-push and render.py's transition check.
 """
-import datetime as dt, json, os, re, sys, time, urllib.request
+import datetime as dt, json, math, os, re, sys, time, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 import importlib.util
@@ -129,6 +129,16 @@ ASK_RESEARCH = ("Pair {k}: would published research that answers its QUESTION di
                 "Off-topic, too vague to search, or about something the item does not need: no.")
 
 
+def noul(resp, key):
+    """The number a Decisions reply gives for `key`, or None if the reply, its answers or that entry has another shape
+    (same rule as research_job.noul; GPT's review of #983: {"answers": [1]} raised AttributeError)."""
+    answers = resp.get("answers") if isinstance(resp, dict) else None
+    entry = answers.get(key) if isinstance(answers, dict) else None
+    p = entry.get("noul") if isinstance(entry, dict) else None
+    ok = isinstance(p, (int, float)) and not isinstance(p, bool) and math.isfinite(p) and 0 <= p <= 1   # json reads NaN
+    return p if ok else None   # json reads NaN
+
+
 def decide(pairs, calls, ask=ASK_RESEARCH, label="QUESTION", next_len=600):
     """One Decisions API request: one yes/no question per (candidate, item title, item next) pair. Returns p per pair."""
     state = "\n\n".join(f"PAIR {k}:\n{label}: {qq}\nITEM: {t}\nNEXT STEP: {nx[:next_len]}" for k, (qq, t, nx) in enumerate(pairs))
@@ -142,12 +152,22 @@ def decide(pairs, calls, ask=ASK_RESEARCH, label="QUESTION", next_len=600):
             resp, st = json.loads(r.read()), r.status
     except Exception as e:
         resp, st = {"error": str(e)[:200]}, getattr(e, "code", 0)
-    calls.append({"t": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "engine": "openrouter", "model": DECIDER,
-                  "ok": st == 200, "status": st, "latency_s": round(time.time() - t0, 2), "usage": resp.get("usage") or {}})
-    ps = [((resp.get("answers") or {}).get(f"p{k}") or {}).get("noul") for k in range(len(pairs))] if st == 200 else []
-    if st != 200 or any(not isinstance(p, (int, float)) for p in ps):
-        return None, f"status {st}: {str(resp.get('error', 'missing answers'))[:150]}"
-    return ps, None
+    if not isinstance(resp, dict):
+        resp = {"error": f"reply body is a JSON {type(resp).__name__}, not an object"}
+    ps = [noul(resp, f"p{k}") for k in range(len(pairs))]
+    why = (f"status {st}: {str(resp.get('error', 'no error text'))[:150]}" if st != 200 or "error" in resp
+           else f"{sum(p is None for p in ps)} of {len(ps)} answers missing" if any(p is None for p in ps)
+           else None)
+    # one rule for the row and the result here: ok is True exactly when decide() returns the answers (a well-formed reply);
+    # the known-answer controls are checked by the callers (gate_outcomes, classify, split), which may still discard it.
+    # The real status stays for spend.
+    rec = {"t": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "engine": "openrouter", "model": DECIDER,
+           "ok": why is None, "status": st, "latency_s": round(time.time() - t0, 2),
+           "usage": (resp.get("usage") if isinstance(resp.get("usage"), dict) else None) or {}}
+    if why:
+        rec["error"] = why[:200]
+    calls.append(rec)
+    return (None, why) if why else (ps, None)
 
 
 def controls():
@@ -180,25 +200,66 @@ def _actor():
     return f"generator-run{os.environ.get('GITHUB_RUN_ID', 'local')}"
 
 
-def move_all(wt, ids, outcomes, ps):
+# Preserve the existing interface; queue_ops owns the event record carrier.
+event_ref = Q.event_ref
+resolve_event = Q.resolve_event
+
+
+def move_derived(wt, ids, derive):
+    """Trusted caller supplies a pure relation (q, item) -> (outcome, reason, refs) or None.
+    Re-evaluate after every sync; an unresolved source or ambiguous target cannot advance.
+    This is a queue decision operation, not authority to execute submitted code."""
+    def decision(q, i, _k):
+        candidate = derive(q, i)
+        if not isinstance(candidate, (list, tuple)) or len(candidate) != 3:
+            return None
+        outcome, reason, refs = candidate
+        if (outcome not in ("accept", "reject") or not isinstance(reason, str) or not reason.strip()
+                or not isinstance(refs, (list, tuple)) or not refs):
+            return None
+        if any(resolve_event(q, ref) is None or ref["item"] == i["id"] for ref in refs):
+            return None
+        if len({(ref["item"], ref["ordinal"]) for ref in refs}) != len(refs):
+            return None
+        return outcome, "derived decision: " + reason, {"derived_from": list(refs)}
+    return _move_decisions(wt, ids, decision)
+
+
+def move_all(wt, ids, outcomes, ps, precondition=None):
+    def decision(q, i, k):
+        extra = precondition(q, i) if precondition is not None else {}
+        if extra is None:
+            return None
+        refs = extra.get("prerequisite_evidence", [])
+        if any(resolve_event(q, ref) is None or ref["item"] == i["id"] for ref in refs):
+            return None
+        return outcomes[k], f"decision model p={ps[k + 2]:.3f}; controls {ps[0]:.3f}/{ps[1]:.3f}", extra
+    return _move_decisions(wt, ids, decision)
+
+
+def _move_decisions(wt, ids, decision):
     moved = []
     for k, rid in enumerate(ids):
         for _ in range(Q.TRIES):
             Q.sync(wt)
             q = Q.load(wt)
-            i = next(x for x in q["items"] if x["id"] == rid)
-            if i["status"] != "proposed":
+            matches = [x for x in q["items"] if x.get("id") == rid]
+            if len(matches) != 1 or matches[0]["status"] != "proposed":
                 break
+            i = matches[0]
+            verdict = decision(q, i, k)
+            if verdict is None:
+                break
+            outcome, reason, extra = verdict
             old = i["status"]
-            new = T.next_status(old, outcomes[k])
+            new = T.next_status(old, outcome)
             i["status"] = new
-            if i.get("experiment") and not i.get("touches"):   # run items born with touches [] (K71): render.py refused opening
-                i["touches"] = [run_touches(i["experiment"]["name"])]   # them, and every split run crashed (2026-11-25 idle logs)
-            Q.event(i, _actor(), outcomes[k], old, new,
-                    f"decision model p={ps[k + 2]:.3f}; controls {ps[0]:.3f}/{ps[1]:.3f}")
+            if i.get("experiment") and not i.get("touches"):   # K71: render.py refused opening run items with no touches
+                i["touches"] = [run_touches(i["experiment"]["name"])]
+            Q.event(i, _actor(), outcome, old, new, reason, **extra)
             Q.save(wt, q)
-            if Q.commit_push(wt, f"generator gate: {rid} {outcomes[k]} -> {i['status']}"):
-                moved.append((rid, outcomes[k]))
+            if Q.commit_push(wt, f"generator gate: {rid} {outcome} -> {i['status']}"):
+                moved.append((rid, outcome))
                 break
     return moved
 
