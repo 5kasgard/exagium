@@ -1,5 +1,5 @@
 """Splitter supply replay (GPT #345, Claude #353, 2026-12-30): do the splitter's eligibility rules keep outside goals from
-being asked at all? Model-free, read-only replay of the queue branch; one rule relaxed at a time.
+being asked? Model-free, read-only replay of the queue branch; one rule relaxed at a time.
 
 What a relaxation shows is an upper bound on supply: whether a goal would have been asked, never the child a model would
 have written. Children are observable only where a real ask happened; those are reported beside it.
@@ -43,7 +43,7 @@ PLAN = ("Rule revised after a draft run on 2026-12-30, before any recorded run (
         "type together ('combined'). A gain is a goal-day the relaxation makes askable that was not; hard reasons are never "
         "lifted, and P16 (owner-held) is reported apart. Rule: invalid with fewer than 10 readable snapshots or fewer than "
         "8 non-owner goals present. holds if 'combined' makes at least 1 non-owner goal askable that the splitter never "
-        "asked in the window: its eligibility rules keep goals from being asked at all, and the next test is real asks of "
+        "asked in the window: its eligibility rules keep goals from being asked in the window, and the next test is real asks of "
         "those goals (paid, owner decision). fails otherwise: drop the splitter-eligibility explanation for this cohort "
         "(GPT #345). Upper bound only: a relaxation shows a goal would be asked, not that a viable child follows.")
 
