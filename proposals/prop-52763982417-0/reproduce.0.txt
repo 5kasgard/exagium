@@ -1,0 +1,9 @@
+FAILED: prop-52763982417-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 112, in <module>
+    main()
+  File "/w/train.py", line 86, in main
+    gW_conv = gh.transpose(0,2,1) @ col + L2 * W_conv  # (F, K)  -- wait, shape mismatch
+              ^^^^^^^^^^^^^^^^^^^
+ValueError: axes don't match array
+
