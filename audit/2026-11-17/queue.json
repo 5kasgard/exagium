@@ -113870,7 +113870,7 @@
    "id": "K683",
    "title": "transfer/decide.py: exit 3 on unexpected failure, with a test that drives main()",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2026-12-30T20:34:42Z",
@@ -114053,16 +114053,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52840734704",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52840734704",
+     "edits": 0,
+     "kind": "rejected",
+     "why": [
+      "reviewer: reject: The added test incorrectly expects a RuntimeError before the fix, causing it to fail after implementing the required exit‑3 behavior; it should only assert SystemExit 3, so the change does not meet the item requirements."
+     ],
+     "worker": "worker-52840734704",
+     "at": "2026-12-30T21:29:19Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.989
    },
    "work_types_key": "d7304910136dfd55",
-   "work_types_at": "2026-12-30T20:34:54Z",
-   "claimed_by": "worker-52840734704",
-   "claimed_at": "2026-12-30T21:12:48Z",
-   "lease_until": "2026-12-30T23:12:48Z"
+   "work_types_at": "2026-12-30T20:34:54Z"
   },
   {
    "id": "K684",
