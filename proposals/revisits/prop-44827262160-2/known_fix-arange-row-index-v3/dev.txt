@@ -1,0 +1,8 @@
+FAILED: prop-44827262160-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 114, in <module>
+    main()
+  File "/w/train.py", line 93, in main
+    grad_U += L2 * U
+ValueError: operands could not be broadcast together with shapes (120,65) (65,120) (120,65) 
+

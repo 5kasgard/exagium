@@ -1,0 +1,24 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 52,
+  "col": 36,
+  "insert": "[:, None]",
+  "sha256_before": "e1836dcf96d6f3470848d9f717fdec67fa377bacc64f2bc1479e2a0fd7edfa23",
+  "sha256_after": "e98a5cec7fe62b941e2c6c54eac6eb1d6f5a82d9ef0c626a0c5d26ef76b356c7",
+  "before": "w_batch = w[np.arange(d), xb.T]          # (d, b)",
+  "after": "w_batch = w[np.arange(d)[:, None], xb.T]          # (d, b)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 53,
+  "col": 36,
+  "insert": "[:, None]",
+  "sha256_before": "e98a5cec7fe62b941e2c6c54eac6eb1d6f5a82d9ef0c626a0c5d26ef76b356c7",
+  "sha256_after": "012d907c9a2bd05ed72de9b35c7a7a1c597fe5e4e5093c82605926fb3dc0010f",
+  "before": "v_batch = v[np.arange(d), xb.T]          # (d, b, k)",
+  "after": "v_batch = v[np.arange(d)[:, None], xb.T]          # (d, b, k)"
+ }
+]

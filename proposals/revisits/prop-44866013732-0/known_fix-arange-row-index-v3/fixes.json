@@ -1,0 +1,35 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 146,
+  "col": 46,
+  "insert": "[:, None]",
+  "sha256_before": "63f46af17f421965c271ff9de5c7866306f6861b4273fede1819e7b74187fbbf",
+  "sha256_after": "e91aad0d1afbc7c2046ba9686f9e2f25bdc3184a23e56f6af913ea95697bb6bc",
+  "before": "X_train_trans = map_table[np.arange(d), X_train.T].T",
+  "after": "X_train_trans = map_table[np.arange(d)[:, None], X_train.T].T"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 148,
+  "col": 45,
+  "insert": "[:, None]",
+  "sha256_before": "e91aad0d1afbc7c2046ba9686f9e2f25bdc3184a23e56f6af913ea95697bb6bc",
+  "sha256_after": "b06b8ca9fa9d25d9ccedeb12eaa8be3f09207883d2dc7d8e4e18dc0de3f50f3f",
+  "before": "X_tune_trans = map_table[np.arange(d), X_tune.T].T",
+  "after": "X_tune_trans = map_table[np.arange(d)[:, None], X_tune.T].T"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 166,
+  "col": 36,
+  "insert": "[:, None]",
+  "sha256_before": "b06b8ca9fa9d25d9ccedeb12eaa8be3f09207883d2dc7d8e4e18dc0de3f50f3f",
+  "sha256_after": "aec6626c7ac6ed0adbcea6ed92bb241692c37982a622b21832faf6084668ca84",
+  "before": "X_trans = map_table[np.arange(d), X.T].T",
+  "after": "X_trans = map_table[np.arange(d)[:, None], X.T].T"
+ }
+]

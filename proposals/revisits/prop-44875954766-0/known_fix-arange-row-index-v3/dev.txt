@@ -1,0 +1,12 @@
+FAILED: prop-44875954766-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 174, in <module>
+    main()
+  File "/w/train.py", line 148, in main
+    w0, w, v = train_fm(X_train, y_train, k, lr, l2, epochs, rng)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 67, in train_fm
+    gv_batch = grad_logit[:, None] * (sum_v - v_batch.transpose(1, 0, 2))  # (b, d, k) -> transpose to (d, b, k)
+                                      ~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (64,8) (64,14,8) 
+

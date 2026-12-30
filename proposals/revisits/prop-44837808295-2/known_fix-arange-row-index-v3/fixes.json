@@ -1,0 +1,24 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 52,
+  "col": 41,
+  "insert": "[:, None]",
+  "sha256_before": "c07d1c18341ef78bedd3974e57decdc0a71a1ab8409e82dfa964d987494363fc",
+  "sha256_after": "bc0a0dd25641004bbcd87aee980aaef5963330a3cd5d0df653abf2e1297b98ef",
+  "before": "emb_lookup = emb[np.arange(d), xb.T].transpose(1, 0, 2)  # (bsz, d, E)",
+  "after": "emb_lookup = emb[np.arange(d)[:, None], xb.T].transpose(1, 0, 2)  # (bsz, d, E)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 83,
+  "col": 34,
+  "insert": "[:, None]",
+  "sha256_before": "bc0a0dd25641004bbcd87aee980aaef5963330a3cd5d0df653abf2e1297b98ef",
+  "sha256_after": "8be341793e503026b61a3e8534b9aff2126893eee358fbffd426f50ff53f231c",
+  "before": "emb_val = emb[np.arange(d), X_val.T].transpose(1, 0, 2)",
+  "after": "emb_val = emb[np.arange(d)[:, None], X_val.T].transpose(1, 0, 2)"
+ }
+]
