@@ -111361,6 +111361,458 @@
    },
    "work_types_key": "9690195d54942e0a",
    "work_types_at": "2026-12-30T13:01:02Z"
+  },
+  {
+   "id": "K671",
+   "title": "propose.py: write a packet-pilot record per proposal when given a pilot_dir",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K86",
+   "generated_at": "2026-12-30T14:33:13Z",
+   "formulation_inputs": {
+    "kind": "split-input-v1",
+    "run": "52770186238",
+    "parent": "K86",
+    "objective_sha256": "7c8d17fb5f269d06ef1c3351090c021545aac4b5738c615f1f11a453ee51334f",
+    "prompt_sha256": "9e00faae425477941999fd3f99d08e4d65431e7c25c5119b37d1ccf49c993303",
+    "history": [
+     {
+      "item": "K90",
+      "line_sha256": "7f5c4e9ce6507464795882ac17e1fe439a892883022ca17bc1fcd703af738779",
+      "event": {
+       "item": "K90",
+       "ordinal": 6,
+       "sha256": "3f2b9514a36ef38bea3a96aebfa36728c22a46fb7a75b159ff8a613f801031a7"
+      }
+     },
+     {
+      "item": "K667",
+      "line_sha256": "cfc5518e225cbe19b9018078721bb9f2c7940d14aa93f7a676d43279c98675b0",
+      "event": {
+       "item": "K667",
+       "ordinal": 8,
+       "sha256": "37dbc79ace298f11f40422954de5e1c430982fa328851cdd2dbe0455f3fe3004"
+      }
+     }
+    ],
+    "artifacts": [
+     {
+      "path": ".github/workflows/propose.yml",
+      "commit": "06edd8b0b4740ff2b5750227d5c4f263a8f4ce46",
+      "blob": "862b4a33a167d3bfeaa3284be074b3261d4c59d7",
+      "view": "metadata-only"
+     },
+     {
+      "path": "experiments/packet_pilot.py",
+      "commit": "06edd8b0b4740ff2b5750227d5c4f263a8f4ce46",
+      "blob": "f372768ed5f42d03b36922cb632713d8a0758038",
+      "view": "python-ast"
+     },
+     {
+      "path": "runner/proposals/test_proposals.py",
+      "commit": "06edd8b0b4740ff2b5750227d5c4f263a8f4ce46",
+      "blob": "d9f3b3f6c0746eef7f0e958c0ab709bb53824233",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/test_worker.py",
+      "commit": "06edd8b0b4740ff2b5750227d5c4f263a8f4ce46",
+      "blob": "ae4a2356559b609fe3c47df23410d70922add1a6",
+      "view": "python-ast"
+     },
+     {
+      "path": "runner/proposals/judge.py",
+      "commit": "06edd8b0b4740ff2b5750227d5c4f263a8f4ce46",
+      "blob": "99ad31f18c57f3162eb2756701fe6aa00318d3cb",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/tier.py",
+      "commit": "06edd8b0b4740ff2b5750227d5c4f263a8f4ce46",
+      "blob": "b82a9a03f5e41b2edd65f9ff0b8db305fdca38f6",
+      "view": "python-ast"
+     },
+     {
+      "path": "runner/proposals/recover.py",
+      "commit": "06edd8b0b4740ff2b5750227d5c4f263a8f4ce46",
+      "blob": "7da92b07ed9d3cf0ada5641720225ee5b755074a",
+      "view": "python-ast"
+     },
+     {
+      "path": "router/engines.py",
+      "commit": "06edd8b0b4740ff2b5750227d5c4f263a8f4ce46",
+      "blob": "c4d381d195adbee31ab902644c44007edc40b44c",
+      "view": "python-ast"
+     }
+    ],
+    "at_enqueue": {
+     "exposed_objective_matches": true,
+     "history_without_event": [],
+     "unresolved_history": [],
+     "history_changed": [],
+     "new_history_items": [],
+     "history_order_matches": true
+    }
+   },
+   "code": {
+    "files": [
+     "runner/proposals/propose.py"
+    ],
+    "test": "runner/proposals/test_proposals.py",
+    "context": [
+     "experiments/packet_pilot.py",
+     "runner/proposals/judge.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "runner/proposals/propose.py",
+    "runner/proposals/test_proposals.py"
+   ],
+   "next": "Add a keyword argument pilot_dir=None to the scoring path in propose.py. When it is None, write nothing, so the existing TestProposeArm tests never touch runner/results/packet-pilot. When it is set, write one JSON record per proposal to <pilot_dir>/<run_id>.json with exactly the keys arm (the arm string), valid (bool), calls (int, the model calls made for that proposal), and correct (int, dev items right, 0 when invalid). Use the same per-proposal values already computed for the scored result, and do not invent new scoring. Add one test in test_proposals.py that calls the scoring path with pilot_dir set to a tempfile.TemporaryDirectory and checks that the file exists, parses, has those four keys with the right types, and that experiments.packet_pilot.row_problem returns None for the record. The packet build step and the propose.yml arm input are not part of this sub-item: the workflow file needs a person to merge it, so they stay for the owner.",
+   "refs": [
+    "queue K86",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K672",
+   "title": "Digest: count moves and lease expiries from run records (helper and test)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G7",
+   "generated_at": "2026-12-30T14:33:13Z",
+   "formulation_inputs": {
+    "kind": "split-input-v1",
+    "run": "52770186238",
+    "parent": "G7",
+    "objective_sha256": "a558f5b0152be327f0093ea699a1f1a885d629222db30d0d24e4a0d1ca5fce5a",
+    "prompt_sha256": "291fdeabcc0de9e13a1c56ee7006524112d14e35ff5f14a816e60c27b3bc8306",
+    "history": [
+     {
+      "item": "K579",
+      "line_sha256": "817014a17e92407a836f9c95495ec7f9ab53c9786eeef7b91854d615082bf95a",
+      "event": {
+       "item": "K579",
+       "ordinal": 6,
+       "sha256": "1d60f35baf005ee8c75b8f510ff11bc5bf7625197fbfb9591b7cd899017834e7"
+      }
+     },
+     {
+      "item": "K580",
+      "line_sha256": "9b8a98e83f953ee90ecf2cf298ca2d42b288f17eeeb01d9f457586549e8920c3",
+      "event": {
+       "item": "K580",
+       "ordinal": 7,
+       "sha256": "769a0f479c46e5f76fae82f9e96b205cb8e16b07f6c01eab97785c564c761739"
+      }
+     },
+     {
+      "item": "K593",
+      "line_sha256": "6fdceb9df5b7bee6582136d84d7d8e2ac32a2163ebcbc90f1dc95e4d3acf647e",
+      "event": {
+       "item": "K593",
+       "ordinal": 6,
+       "sha256": "bd3a3941ba7a52d0e831df7229c0876cac4d02c8b1e9d9d5e51ce2d5228e0fa8"
+      }
+     },
+     {
+      "item": "K594",
+      "line_sha256": "0aaea7e67d6a84cca0034b9819f94ebe35834b521a62c83e8910bcba455bc92c",
+      "event": {
+       "item": "K594",
+       "ordinal": 7,
+       "sha256": "1e4bf982d51eb34f65c36f3f37a67958530f59658261d647f125a1e3cf0bf33f"
+      }
+     },
+     {
+      "item": "K600",
+      "line_sha256": "9b869e7f253e780fce480eb256e829b9ed96d0ff70412376ae610c816fdf271c",
+      "event": {
+       "item": "K600",
+       "ordinal": 6,
+       "sha256": "1b7987a8aad69fc4c9e8283b992bebef2fbc6509d1a600850c9fc1cc58054a6d"
+      }
+     },
+     {
+      "item": "K601",
+      "line_sha256": "d2de7090dc3a83396656539fec25f6642b84ba0d18ba10a584dc1ba8a3994bca",
+      "event": {
+       "item": "K601",
+       "ordinal": 5,
+       "sha256": "e5759300e90657ca830f21d47b2d0ca51336a4356a3afe5795bc19356bb4c424"
+      }
+     },
+     {
+      "item": "K612",
+      "line_sha256": "7fb6a8126c967d5d74023bdf055d17c608e3d4164e8deedc327ff0aa332da253",
+      "event": {
+       "item": "K612",
+       "ordinal": 8,
+       "sha256": "1f962a7e5d310be50b93f8ad321de99238acf22321a83bb8674cc4e7f224c37e"
+      }
+     },
+     {
+      "item": "K613",
+      "line_sha256": "1bece253c0338cceb2716117f96585b90f54da769e60db499e0806890fe54476",
+      "event": {
+       "item": "K613",
+       "ordinal": 6,
+       "sha256": "33f81df58f8a18e12b60ef226b773d863cc881175f0f3197646ecf2662e81eb0"
+      }
+     },
+     {
+      "item": "K620",
+      "line_sha256": "474687844fb6c3241e1b40830e5d84f2194d76b78c4a76ee2467b0a1f0e2f0ba",
+      "event": {
+       "item": "K620",
+       "ordinal": 6,
+       "sha256": "c6ad3f184438d0c038a2ff86307a8b8a96ac186b3ef6fbc11be4f66187d3af7c"
+      }
+     },
+     {
+      "item": "K621",
+      "line_sha256": "c6d0beb16c0f8131361acb61dede39baf2e70bc6a155e34059849cc88b1ef956",
+      "event": {
+       "item": "K621",
+       "ordinal": 6,
+       "sha256": "24dd853095e8de59967b2b3cdc786e2c34dbe451b39b01b2bbd474117574da91"
+      }
+     },
+     {
+      "item": "K628",
+      "line_sha256": "0f2f40101bab9c43881f497b5e06d976bbc9d94c3f8d0c4441e377e2c0cc1a68",
+      "event": {
+       "item": "K628",
+       "ordinal": 6,
+       "sha256": "50106bf1b822bd12170ab389d5855d5c601efdea27b8b874a04c6bed554c274f"
+      }
+     },
+     {
+      "item": "K629",
+      "line_sha256": "b669eb9f5acd61f353b25061444cd7d24b876a894ace791f4b623a1d93d4bd14",
+      "event": {
+       "item": "K629",
+       "ordinal": 5,
+       "sha256": "e7706b3a1d54ce61fa8629b44c82c377ea7c828522bd79535d97cf2802342f86"
+      }
+     },
+     {
+      "item": "K632",
+      "line_sha256": "59b4d5cf023b84705d938fb5a393a9bd4f53bc2eec08ddc8205399be947c0bbb",
+      "event": {
+       "item": "K632",
+       "ordinal": 6,
+       "sha256": "58b156df1c3c0d89386fecc08df8be5073d561cf535db5b072e6e0630b3b1956"
+      }
+     },
+     {
+      "item": "K633",
+      "line_sha256": "c9a3fc589c233730ed672afaa462d782afb70840195489a16ee756e559afbe09",
+      "event": {
+       "item": "K633",
+       "ordinal": 10,
+       "sha256": "cf4f87b51d45412b4f919060aebcd59867358e0c62ab93de5f1fbeb30bf70dff"
+      }
+     },
+     {
+      "item": "K644",
+      "line_sha256": "1543eb0e40a5337e06641399acac1034c9d1143ad0a3bfaa510b7c1b8bbf5954",
+      "event": {
+       "item": "K644",
+       "ordinal": 8,
+       "sha256": "a7a46a0874a5c6bf8c739bba46aa3208e0f7d4cbc645c4dbfa8019783c4df06b"
+      }
+     },
+     {
+      "item": "K648",
+      "line_sha256": "f2cb40c479d4932fff87acf0b642fbab1c069698d0bf9da70abd1f41f5bcd2ea",
+      "event": {
+       "item": "K648",
+       "ordinal": 6,
+       "sha256": "b12323eb0a981f5bbfc3ea7795c2dd2f827f3fdfb4d01c3982b51e673dc40471"
+      }
+     },
+     {
+      "item": "K649",
+      "line_sha256": "c0cbc3e48a038cc30d10589607aa11512dea0e68e191ee06332e8499c80d4583",
+      "event": {
+       "item": "K649",
+       "ordinal": 1,
+       "sha256": "cb946830909215f020b94b11cb3f3d4a455cb915b9f0613c4d04255e7be49b48"
+      }
+     },
+     {
+      "item": "K652",
+      "line_sha256": "ff0bb146d59cda45fffd67a5507d01f29655ab8061558fb0b95895e0e394548c",
+      "event": {
+       "item": "K652",
+       "ordinal": 8,
+       "sha256": "81a8dfbce0ef63e0e1cab90aff39b47e81747456784ac49224af047381ff89e5"
+      }
+     },
+     {
+      "item": "K653",
+      "line_sha256": "3f963fb7277dd3974f43009e08f21834dee82c3a5a222987467470ff43de2300",
+      "event": {
+       "item": "K653",
+       "ordinal": 1,
+       "sha256": "f2627aee4bc2eecc02c5b051ff567f2f840f00957389286997d1266b108a83d4"
+      }
+     },
+     {
+      "item": "K659",
+      "line_sha256": "f0f961a56a7c82c2e69b29b013c33a59804cf6a792c3f34909df651cf9e90537",
+      "event": {
+       "item": "K659",
+       "ordinal": 5,
+       "sha256": "d3fce3bd49cad76297893c126d4adbfd9061663b57fc36fe10a2ef36dd2e7d6d"
+      }
+     }
+    ],
+    "omitted_history_count": 15,
+    "omitted_history_sha256": "591ad40a172e73242668c9a216442c5cdbb7f6d3600b2fea8568c174b0040920",
+    "artifacts": [
+     {
+      "path": "worker/digest.py",
+      "commit": "06edd8b0b4740ff2b5750227d5c4f263a8f4ce46",
+      "blob": "615b39c301ef674f37e60d759c6361b55a99b4c5",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/test_worker.py",
+      "commit": "06edd8b0b4740ff2b5750227d5c4f263a8f4ce46",
+      "blob": "ae4a2356559b609fe3c47df23410d70922add1a6",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/tier.py",
+      "commit": "06edd8b0b4740ff2b5750227d5c4f263a8f4ce46",
+      "blob": "b82a9a03f5e41b2edd65f9ff0b8db305fdca38f6",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/split.py",
+      "commit": "06edd8b0b4740ff2b5750227d5c4f263a8f4ce46",
+      "blob": "91df911983b5fd9a405622d533d310e63a778bed",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/change_facts.py",
+      "commit": "06edd8b0b4740ff2b5750227d5c4f263a8f4ce46",
+      "blob": "5c46c313b1f3cb96e62cb72422be6045be8db139",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/research_job.py",
+      "commit": "06edd8b0b4740ff2b5750227d5c4f263a8f4ce46",
+      "blob": "a17e894fc76600ab622d18b4231ea5c3c7f83ef8",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/diagnose.py",
+      "commit": "06edd8b0b4740ff2b5750227d5c4f263a8f4ce46",
+      "blob": "fd50b9622e20cdad7a6b0715046d66340048c274",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/generate.py",
+      "commit": "06edd8b0b4740ff2b5750227d5c4f263a8f4ce46",
+      "blob": "21e7f7cd7ddbc2c328e9d3ad283f7223dab9dc21",
+      "view": "python-ast"
+     }
+    ],
+    "at_enqueue": {
+     "exposed_objective_matches": true,
+     "history_without_event": [],
+     "unresolved_history": [],
+     "history_changed": [],
+     "new_history_items": [],
+     "omitted_history_unchecked": 15,
+     "history_order_matches": false
+    }
+   },
+   "code": {
+    "files": [
+     "worker/digest.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "runner/run.py",
+     "runner/records.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/digest.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Before writing code, read runner/run.py and runner/records.py and copy the exact key names, outcome values and timestamp format that the run-record writer uses for a queue move and for a lease expiry. Do not infer them from digest.py or from other readers. Add a function in worker/digest.py, moves_and_expiries(runs, since), that returns (moves, lease_expiries) counted from those records with a timestamp at or after `since`. Add one test in class Digest in worker/test_worker.py. Build one move record and one lease-expiry record inside `since`, and one move record before `since`. Assert exactly (1, 1). The test must fail on the current code, where the function does not exist. Change nothing else in facts().",
+   "refs": [
+    "queue G7",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K673",
+   "title": "Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G7",
+   "generated_at": "2026-12-30T14:33:13Z",
+   "formulation_inputs_ref": {
+    "item": "K672",
+    "sha256": "78e63fcf257f637334ce91d039f449db1075b8219a18ea2fe12715cacc79616a"
+   },
+   "code": {
+    "files": [
+     "worker/digest.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "runner/run.py",
+     "runner/records.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/digest.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/digest.py facts(), replace the move and lease-expiry counts that come from parsing commit subjects with moves_and_expiries(runs, since). Remove the regex that reads moves from subjects. Keep the 'Commits on main' line as it is. In worker/test_worker.py, update the existing test in class Digest that counted moves from commit subjects so that it builds run records instead, using the same key names as runner/run.py, and checks the counts that facts() now prints. Keep the test from the previous step in class Digest, and make sure the whole Digest class passes with python3 -m unittest worker/test_worker.py.",
+   "refs": [
+    "queue G7",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [
+    "K672"
+   ],
+   "requires_success": [
+    "K672"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
