@@ -110929,7 +110929,7 @@
    "id": "K668",
    "title": "Read the child's own run() self-report from its out dir (pure, no subprocess) in outside_compare.py",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-30T13:00:54Z",
@@ -111274,6 +111274,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff's file name (verdict.json), the 'telemetry' key, and the field names are not shown to match run_one.py, which the item required rather than guessing, and tel.get('unavailable', {}) raises AttributeError if that field is null."
+     ],
+     "at": "2026-12-30T14:58:55Z",
+     "worker": "tier-claude-haiku-5-5-run52775234416",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #1015 not merged: model verdict: reject; model: The diff's file name (verdict.json), the 'telemetry' key, and the field names are not shown to match run_one.py, which the item required rather than guessing, and `tel.get('unavailable', {})` raises AttributeError if that field is null.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ]
   },
