@@ -1,0 +1,24 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 62,
+  "col": 42,
+  "insert": "[:, None]",
+  "sha256_before": "b6ed2d2d8893ab94c4d555ab797ef6fa7b0f350a5a0e9dd144b9d2fb616ca575",
+  "sha256_after": "bc4e50e0c4cee9efa89c0e55f6cfece375882c13a85eecd1e851479a685f7f27",
+  "before": "lin_vals = linear[np.arange(d), xb.T].T   # (b, d) via advanced indexing",
+  "after": "lin_vals = linear[np.arange(d)[:, None], xb.T].T   # (b, d) via advanced indexing"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 66,
+  "col": 41,
+  "insert": "[:, None]",
+  "sha256_before": "bc4e50e0c4cee9efa89c0e55f6cfece375882c13a85eecd1e851479a685f7f27",
+  "sha256_after": "7e17014e0f73903b4770159578de5222bba72b90f69bf22edd1ba3a11dd3ac70",
+  "before": "emb_vals = embed[np.arange(d), xb.T]      # (d, b, k) -> transpose to (b, d, k)",
+  "after": "emb_vals = embed[np.arange(d)[:, None], xb.T]      # (d, b, k) -> transpose to (b, d, k)"
+ }
+]
