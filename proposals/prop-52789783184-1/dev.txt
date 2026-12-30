@@ -1,0 +1,9 @@
+FAILED: prop-52789783184-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 172, in <module>
+    main()
+  File "/w/train.py", line 114, in main
+    g_h1[b, l] = g_h2[b, l] @ w2.reshape(K2, -1) @ window.reshape(-1, K1).T  # wrong
+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 16 is different from 48)
+

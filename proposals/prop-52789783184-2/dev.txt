@@ -1,0 +1,12 @@
+FAILED: prop-52789783184-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 145, in <module>
+    main()
+  File "/w/train.py", line 77, in main
+    logits, h = forward(xb)
+                ^^^^^^^^^^^
+  File "/w/train.py", line 57, in forward
+    h = np.einsum('bdk,fk->bdf', xpad[:, :d+K-1].reshape(B, d, K), Wc) + bc
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: cannot reshape array of size 4224 into shape (64,64,3)
+
