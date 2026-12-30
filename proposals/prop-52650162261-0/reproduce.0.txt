@@ -1,0 +1,6 @@
+FAILED: prop-52650162261-0 on anomaly: train.py exited 1:
+  File "/w/train.py", line 47
+    conv_w = (rng.normal(0, math.sqrt(2.0 / fan_in), (NUM_FILTERS, 1, KERNEL_SIZE)).astype(np.float32)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+SyntaxError: invalid syntax. Perhaps you forgot a comma?
+
