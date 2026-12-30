@@ -113243,7 +113243,7 @@
    "id": "K680",
    "title": "Digest: add moves_from_runs(runs, since) that reads moves and lease expiries from run records",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-30T16:26:07Z",
@@ -113590,6 +113590,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The item says to add one method test_moves_from_runs to the existing class Digest, but the diff creates a new class DigestMovesFromRuns instead, which the spec explicitly forbids."
+     ],
+     "at": "2026-12-30T20:50:55Z",
+     "worker": "tier-claude-haiku-5-5-run52837184463",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #1023 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The item says to add one method test_moves_from_runs to the existing class Digest, but the diff creates a new class DigestMovesFromRuns instead, which the spec explicitly forbids.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
