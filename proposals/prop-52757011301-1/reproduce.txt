@@ -1,0 +1,11 @@
+FAILED: prop-52757011301-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 145, in <module>
+    main()
+  File "/w/train.py", line 94, in main
+    logits, conv_out, pooled = forward_batch(xb)
+                               ^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 70, in forward_batch
+    conv_out[:, f, idx:] += xb[:, :-idx] * conv_w[f, k]
+ValueError: operands could not be broadcast together with shapes (64,64) (64,0) (64,64) 
+
