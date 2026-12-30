@@ -1,5 +1,8 @@
 # Working on exagium (for any agent or person)
 
+Read [AIM.md](AIM.md) before starting work: a proposed interpretation of Exagium's aims and how to assess
+disagreements. It grants no authority. The owner's boundaries and the rules below govern.
+
 ## Before claiming anything
 - Every number points to its evidence: a file, a run ID, or a ledger entry. If there is none, the claim is a hypothesis and is labelled as one.
 - Say on which task, host and data split a result holds. Results on one task are not results about AI in general.
