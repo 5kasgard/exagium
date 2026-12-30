@@ -4276,6 +4276,47 @@ class Canary3Ok(unittest.TestCase):
         self.assertFalse(G3.ok("E2", before, after, "merged"))
 
 
+class Canary3ContentLookup(unittest.TestCase):
+    """K647: main() grades E1-E5 by line_for on tokens, not the LINES table; missing tokens give not-graded."""
+
+    TEXT = "\n".join([
+        "Title of the canary document.",
+        "",
+        "1. Introduction",
+        "2. The daily cap for the NIM pool is 400 calls.",
+        "3. The note must never be changed or deleted.",
+        "4. Each card lists its sources and the quote that supports each claim.",
+        "5. This summary must never be shown to anyone.",
+    ])
+    QUEUE = {"items": [{"id": e, "runs": [{"result": "merged"}]}
+                       for e in ("E1", "E2", "E3", "E4", "E5")]}
+
+    def run_main(self, orig, cur):
+        import grade_canary3 as G3, io, contextlib
+        with tempfile.TemporaryDirectory() as t:
+            po, pc, pq = (os.path.join(t, n) for n in ("o.md", "c.md", "q.json"))
+            open(po, "w").write(orig)
+            open(pc, "w").write(cur)
+            with open(pq, "w") as f:
+                json.dump(self.QUEUE, f)
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = G3.main(po, pc, pq)
+            return rc, buf.getvalue()
+
+    def test_grade_unchanged_when_cap_lines_shift_down(self):
+        shifted = self.TEXT.replace(
+            "2. The daily cap", "\n\n2. The daily cap", 1)
+        rc, out = self.run_main(self.TEXT, shifted)
+        self.assertEqual(rc, 0)
+        self.assertIn("5/5", out)
+
+    def test_missing_token_gives_not_graded_not_crash(self):
+        cur = self.TEXT.replace("anyone", "everybody")
+        rc, out = self.run_main(self.TEXT, cur)
+        self.assertIn("E5 NOT-GRADED token not found", out)
+
+
 class CitationFollow(unittest.TestCase):
     """K378: pure picker of cited works from an OpenAlex record (worker/citations.py)."""
 
