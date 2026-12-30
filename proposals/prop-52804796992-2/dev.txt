@@ -1,0 +1,13 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-52804796992-2/infer.c does not compile in the jail:
+/w/infer.c: In function 'main':
+/w/infer.c:67:31: warning: implicit declaration of function 'alloca'; did you mean 'calloc'? [-Wimplicit-function-declaration]
+   67 |         float *x_f = (float *)alloca(64 * sizeof(float));
+      |                               ^~~~~~
+      |                               calloc
+/w/infer.c:67:22: warning: cast to pointer from integer of different size [-Wint-to-pointer-cast]
+   67 |         float *x_f = (float *)alloca(64 * sizeof(float));
+      |                      ^
+/usr/bin/ld: /tmp/ccgjYsbm.o: in function `main':
+infer.c:(.text.startup+0x207): undefined reference to `alloca'
+collect2: error: ld returned 1 exit status
+
