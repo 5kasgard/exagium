@@ -108444,7 +108444,7 @@
    "id": "K655",
    "title": "Canary 3: main grades E1-E5 by content lookup (line_for), not the LINES table",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-30T08:02:34Z",
@@ -108619,7 +108619,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-30T08:02:37Z",
+     "worker": "generator-run52707190184",
+     "result": "decision model p=0.636; controls 0.996/0.003",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
