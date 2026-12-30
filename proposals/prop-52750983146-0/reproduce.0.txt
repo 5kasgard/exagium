@@ -1,0 +1,15 @@
+FAILED: prop-52750983146-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 122, in <module>
+    main()
+  File "/w/train.py", line 106, in main
+    pred, *_ = fit_predict(X[:cut], y[:cut], X[cut:], P)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 88, in fit_predict
+    Cm = kmeans(Xs, P, rng)
+         ^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 38, in kmeans
+    centers.append(X[rng.searchsorted(np.cumsum(d2), rng.random() * tot)].copy())
+                     ^^^^^^^^^^^^^^^^
+AttributeError: 'numpy.random._generator.Generator' object has no attribute 'searchsorted'
+

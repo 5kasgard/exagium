@@ -1,0 +1,9 @@
+FAILED: prop-52750983146-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 115, in <module>
+    main()
+  File "/w/train.py", line 97, in main
+    acc = ((margin > cut).astype(np.int64) == y[:nt]).mean()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: operands could not be broadcast together with shapes (3200,2) (3200,) 
+
