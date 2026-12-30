@@ -107104,6 +107104,38 @@
    },
    "work_types_key": "eec5edd679a83494",
    "work_types_at": "2026-12-30T04:07:00Z"
+  },
+  {
+   "id": "R254",
+   "title": "What record keys, outcome values, and timestamp formats do open-source worker/runner systems conventionally use to represent move events and lease expirations i",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K648",
+   "generated_at": "2026-12-30T05:46:30Z",
+   "research": {
+    "question": "What record keys, outcome values, and timestamp formats do open-source worker/runner systems conventionally use to represent move events and lease expirations in persisted run records?",
+    "queries": [
+     "open source worker run record schema lease expiry timestamp",
+     "task runner run record outcome values move event fields GitHub",
+     "Python runner records.py run record keys timestamp format",
+     "distributed worker lease expiration event record design Stack Overflow"
+    ]
+   },
+   "touches": [
+    "research/cards/R254.md"
+   ],
+   "refs": [
+    "queue K648",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K648. Why: Published conventions for run-record schemas will determine which field names and timestamp formats to expect when inspecting runner/records.py and runner/run.py.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
