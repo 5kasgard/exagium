@@ -112405,7 +112405,7 @@
    "id": "K676",
    "title": "pick: paid OpenRouter is refused unless reserved (test that fails before the fix)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "G4",
    "generated_at": "2026-12-30T16:03:35Z",
@@ -112628,16 +112628,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52792242748",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52792242748",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "router/test_pick.py rc 1: test_paid_openrouter_needs_reservation: AssertionError: 0 != 2"
+     ],
+     "worker": "worker-52792242748",
+     "at": "2026-12-30T16:48:49Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
     "code_change": 0.991
    },
    "work_types_key": "5a91708993add8fd",
-   "work_types_at": "2026-12-30T16:12:15Z",
-   "claimed_by": "worker-52792242748",
-   "claimed_at": "2026-12-30T16:32:52Z",
-   "lease_until": "2026-12-30T18:32:52Z"
+   "work_types_at": "2026-12-30T16:12:15Z"
   },
   {
    "id": "R256",
