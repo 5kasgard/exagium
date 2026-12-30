@@ -105405,7 +105405,7 @@
    "id": "K644",
    "title": "Digest: count moves and lease expiries from run records, not commit subjects (facts, regex removed, one new test)",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-30T00:57:42Z",
@@ -105781,6 +105781,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff hard-codes the writer's outcome string and key names ('merged', 'lost_lease', Q.iso) without showing they were copied from runner/run.py as Step 1 requires, and the subject-regression test never calls facts() or the subject path, so it does not test what the item asks; the old subject-counting test is also left in place rather than updated."
+     ],
+     "at": "2026-12-30T03:36:53Z",
+     "worker": "tier-claude-haiku-5-5-run52672213504",
+     "result": "tier (claude-haiku-5-5): PR #991 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff hard-codes the writer's outcome string and key names ('merged', 'lost_lease', Q.iso) without showing they were copied from runner/run.py as Step 1 requires, and the subject-regression test never calls facts() or the subject path, so it does not test what the item asks; the old subject-counting test is also left in place rather than updated.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
