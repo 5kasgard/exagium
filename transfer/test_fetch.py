@@ -233,6 +233,22 @@ class CPInC(unittest.TestCase):
         self.assertGreater(log["cp512"]["train_accuracy"], log["cp32"]["train_accuracy"])
 
 
+class DecideMain(unittest.TestCase):
+    """K683: an unexpected failure in decide's main exits 3 (exit 0/1 paths unchanged)."""
+
+    def test_unexpected_failure_exits_3(self):
+        import decide
+        r = dict(task="t", eval_y_b64="", artifacts={}, problems=[], host={})
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "r.json")
+            with open(p, "w") as f:
+                json.dump(r, f)
+            with mock.patch.object(decide, "task_summary", side_effect=RuntimeError("boom")), \
+                    mock.patch.object(sys, "argv", ["decide.py", p]), self.assertRaises(SystemExit) as cm:
+                decide.main()
+        self.assertEqual(cm.exception.code, 3)
+
+
 class DecideCP(unittest.TestCase):
     """PLAN.md, step 2: cp512 against the better of linear and mlp16, by accuracy first and then by instructions."""
 
