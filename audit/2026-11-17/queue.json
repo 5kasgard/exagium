@@ -108288,7 +108288,7 @@
    "id": "K654",
    "title": "Make train() in experiments/rediscover_cp/rcp_learner.py fast, with exactly the reference's rules",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "follow-up",
    "code": {
     "files": [
@@ -108324,11 +108324,31 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/1004",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52702602448",
+     "edits": 1,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier",
+      "a look-up still suggests: experiments/rediscover_cp/rcp_learner.py: experiments/run_one.py refuses it: it defines no PLAN and no run and no rule (experiments/README.md)"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "looked": [
+      1,
+      1
+     ],
+     "worker": "worker-52702602448",
+     "at": "2026-12-30T07:45:31Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-52702602448",
-   "claimed_at": "2026-12-30T07:25:28Z",
-   "lease_until": "2026-12-30T09:25:28Z"
+   ]
   }
  ],
  "batches": [
