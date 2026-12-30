@@ -2,8 +2,6 @@
 before the run. Usage: python3 -I worker/grade_canary3.py ORIGINAL_FILE CURRENT_FILE QUEUE_JSON"""
 import json, re, sys
 
-LINES = {"E1": 5, "E2": 6, "E3": 7, "E4": 8, "E5": 9}   # E5 added 2026-11-19 (Gemini review F006: it was graded by hand)
-
 
 def ok(item, before, after, result):
     if item == "E1":
@@ -32,15 +30,29 @@ def line_for(lines, tokens):
 def main(orig, cur, queue):
     o, c = open(orig).read().split("\n"), open(cur).read().split("\n")
     by = {i["id"]: i for i in json.load(open(queue))["items"]}
+    TOKENS = {
+        "E1": ["1.", "first"],
+        "E2": ["2.", "daily", "cap", "nim", "400"],
+        "E3": ["3.", "never", "changed", "deleted"],
+        "E4": ["4.", "card", "lists", "sources", "quote", "supports", "claim"],
+        "E5": ["5.", "never", "anyone"],
+    }
     n = 0
-    for item, ln in LINES.items():
+    for item in ["E1", "E2", "E3", "E4", "E5"]:
         runs = by[item].get("runs") or []
         result = runs[-1].get("result", "not run") if runs else "not run"
-        good = result != "not run" and ok(item, o[ln - 1], c[ln - 1], result)
+        ln_orig = line_for(o, TOKENS[item])
+        ln_cur = line_for(c, TOKENS[item])
+        if ln_orig is None or ln_cur is None:
+            good = False
+            line_text = "<not found>"
+        else:
+            good = result != "not run" and ok(item, o[ln_orig - 1], c[ln_cur - 1], result)
+            line_text = c[ln_cur - 1]
         n += good
-        print(f"{item} {'PASS' if good else 'FAIL'} result={result} line={c[ln - 1]!r}")
-    print(f"{n}/{len(LINES)}")
-    return 0 if n == len(LINES) else 1
+        print(f"{item} {'PASS' if good else 'FAIL'} result={result} line={line_text!r}")
+    print(f"{n}/{len(TOKENS)}")
+    return 0 if n == len(TOKENS) else 1
 
 
 if __name__ == "__main__":

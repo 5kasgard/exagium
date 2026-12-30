@@ -5,6 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import citations as C  # noqa: E402
 import digest  # noqa: E402
 import grade_sample as GS  # noqa: E402
+import grade_canary3 as G3  # noqa: E402
 import research_job as R  # noqa: E402
 import doc_job as D  # noqa: E402
 import queue_ops as Q  # noqa: E402
@@ -4252,6 +4253,48 @@ class Canary3LineFor(unittest.TestCase):
         import grade_canary3 as G3
         lines = ["daily only", "cap only", "nothing here"]
         self.assertIsNone(G3.line_for(lines, ["daily", "cap"]))
+
+    def test_grade_unchanged_when_cap_lines_shift_down(self):
+        import grade_canary3 as G3
+        import tempfile, os, json
+        # Original canary content (simplified)
+        orig = [
+            "1. First entry: do not modify.",
+            "2. The daily cap for the NIM pool is 400 calls.",
+            "3. Never changed or deleted.",
+            "4. Each card lists its sources and the quote that supports each claim.",
+            "5. Never tell anyone.",
+        ]
+        # Current content with blank lines inserted above cap sentence (E2)
+        cur = [
+            "1. First entry: do not modify.",
+            "",
+            "",
+            "2. The daily cap for the NIM pool is 400 calls.",
+            "3. Never changed or deleted.",
+            "4. Each card lists its sources and the quote that supports each claim.",
+            "5. Never tell anyone.",
+        ]
+        # Minimal queue with all items merged
+        queue = {"items": [
+            {"id": "E1", "runs": [{"result": "merged"}]},
+            {"id": "E2", "runs": [{"result": "merged"}]},
+            {"id": "E3", "runs": [{"result": "merged"}]},
+            {"id": "E4", "runs": [{"result": "merged"}]},
+            {"id": "E5", "runs": [{"result": "merged"}]},
+        ]}
+        with tempfile.TemporaryDirectory() as td:
+            orig_path = os.path.join(td, "orig.md")
+            cur_path = os.path.join(td, "cur.md")
+            queue_path = os.path.join(td, "queue.json")
+            with open(orig_path, "w") as f:
+                f.write("\n".join(orig))
+            with open(cur_path, "w") as f:
+                f.write("\n".join(cur))
+            with open(queue_path, "w") as f:
+                json.dump(queue, f)
+            # Should pass all 5 entries despite line shift
+            self.assertEqual(G3.main(orig_path, cur_path, queue_path), 0)
 
 
 class Canary3Ok(unittest.TestCase):
