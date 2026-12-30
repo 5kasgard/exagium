@@ -1,0 +1,9 @@
+FAILED: prop-52840676240-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 151, in <module>
+    main()
+  File "/w/train.py", line 53, in main
+    conv_w = rng.normal(0, math.sqrt(2.0 / (ks * 1)), (NF, KS)).astype(np.float32)
+                                            ^^
+NameError: name 'ks' is not defined. Did you mean: 's'?
+
