@@ -106466,7 +106466,7 @@
    "id": "K647",
    "title": "Canary 3: main grades E1-E5 by content lookup (line_for), not the LINES table",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-30T04:06:50Z",
@@ -106677,11 +106677,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52683307095",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52683307095",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "worker/test_worker.py rc 1: test_missing_token_gives_not_graded_not_crash: AssertionError: '4/4' not found in \"E1 PASS result=merged line='1. Introduction' nE2 PASS result=merged line='2. The daily cap for the NIM pool is 400 calls.' nE3 NOT-GRADED token not found (orig_line=None, cur_line=None) nE4"
+     ],
+     "worker": "worker-52683307095",
+     "at": "2026-12-30T05:16:00Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
-   ],
-   "claimed_by": "worker-52683307095",
-   "claimed_at": "2026-12-30T05:07:35Z",
-   "lease_until": "2026-12-30T07:07:35Z"
+   ]
   },
   {
    "id": "K648",
