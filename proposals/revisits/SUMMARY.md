@@ -4,6 +4,6 @@ Each row is a class of failure and the change that may undo it. The original rec
 
 | class | key | revisited | now valid | beats linear | on the front |
 |---|---|---|---|---|---|
-| repair | known_fix-arange-row-index-v3 | 72 | 51 | 16 | 0 |
+| repair | known_fix-arange-row-index-v3 | 84 | 60 | 18 | 0 |
 
-Waiting to be revisited: 388. Picks whose score job left no result: 0 (each tried again once).
+Waiting to be revisited: 376. Picks whose score job left no result: 0 (each tried again once).

@@ -1,0 +1,13 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 48,
+  "col": 53,
+  "insert": "[:, None]",
+  "sha256_before": "0d7f37675568a4d4033e6c37e1d9e1d1c79099a31c8db6f5cba062d36b2145ee",
+  "sha256_after": "ba59915f71f4c22930cac1b06757a218c6a657ee63617f53dd8d0055a7f1d7df",
+  "before": "scores = log_prior + np.sum(log_cond[np.arange(d), X.T, :], axis=0).T  # (n, C)",
+  "after": "scores = log_prior + np.sum(log_cond[np.arange(d)[:, None], X.T, :], axis=0).T  # (n, C)"
+ }
+]
