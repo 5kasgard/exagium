@@ -1,0 +1,9 @@
+FAILED: prop-52863146401-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 113, in <module>
+    main()
+  File "/w/train.py", line 89, in main
+    grad_W_conv = np.einsum('bij,bif->jf', x_win, grad_relu) + L2 * W_conv  # (F, 5)
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (5,8) (8,5) 
+
