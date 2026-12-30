@@ -110585,7 +110585,7 @@
    "id": "K667",
    "title": "propose.py: write packet-pilot record per proposal to a tmp-safe path",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "K86",
    "generated_at": "2026-12-30T11:03:32Z",
@@ -110769,16 +110769,31 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/1013",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52752500228",
+     "edits": 3,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-52752500228",
+     "at": "2026-12-30T13:05:55Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.995
    },
    "work_types_key": "83583d21eb75f041",
-   "work_types_at": "2026-12-30T11:30:10Z",
-   "claimed_by": "worker-52752500228",
-   "claimed_at": "2026-12-30T12:49:35Z",
-   "lease_until": "2026-12-30T14:49:35Z"
+   "work_types_at": "2026-12-30T11:30:10Z"
   },
   {
    "id": "K668",
