@@ -114403,7 +114403,7 @@
    "id": "K686",
    "title": "Run experiment splitter_selection_replay: would lifting the splitter's type or busy rule change what it picks at its real run times? (GPT #363, #365)",
    "kind": "test",
-   "status": "scheduled",
+   "status": "done",
    "origin": "follow-up",
    "filed_at": "2026-12-30T22:02:39Z",
    "experiment": {
@@ -114439,6 +114439,14 @@
      "outcome": "dispatch",
      "from": "open",
      "to": "scheduled"
+    },
+    {
+     "at": "2026-12-30T22:14:17Z",
+     "worker": "experiment-run52850519612",
+     "result": "experiment splitter_selection_replay: holds: a never-asked goal not held by open children reaches a slot that made a real ask: type_off: P28 in 126 asked slots; busy_off: none; both: P28 in 72 asked slots; replay matches 292 of 356 observed asks in 200 asked slots (172 of 173 from Dec 24, after the 2026-12-23 rule change) (https://github.com/5kasgard/exagium/actions/runs/52850519612; router-runs experiments/splitter_selection_replay/52850519612)",
+     "outcome": "verdict",
+     "from": "scheduled",
+     "to": "done"
     }
    ]
   }
