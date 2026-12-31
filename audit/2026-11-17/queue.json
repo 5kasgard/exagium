@@ -120414,6 +120414,310 @@
    },
    "work_types_key": "839565f465e00395",
    "work_types_at": "2026-12-31T16:02:07Z"
+  },
+  {
+   "id": "K717",
+   "title": "Skip candidates whose body is true on no row of B in rcp_learner.train(), when the reference can never pick them",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K688",
+   "generated_at": "2026-12-31T16:46:27Z",
+   "formulation_inputs": {
+    "kind": "split-input-v1",
+    "run": "53001806277",
+    "parent": "K688",
+    "objective_sha256": "997561abb73259b27bf2f9e713fabbc40d686afa76dd1c247dcb07e0532e0940",
+    "prompt_sha256": "a44f8c27cfabdb8865a4b17768e745c6d24c01dcbfe7be37a0a422d4915bb236",
+    "history": [
+     {
+      "item": "K694",
+      "line_sha256": "25e00654aac494f6735e2ca2168ab90c6c237ba35acee1b4a07615ee5de5a3f4",
+      "event": {
+       "item": "K694",
+       "ordinal": 1,
+       "sha256": "ea6245b4ed0d1db4cd80bd25ecdb82a94ae2ea5ceeeca8bcebac66f74e9103d8"
+      }
+     },
+     {
+      "item": "K695",
+      "line_sha256": "6cf5c2f1f5df67c51936d17936d18c71db8c14eebcfff471621dad98d3e0c3ae",
+      "event": {
+       "item": "K695",
+       "ordinal": 1,
+       "sha256": "660bac33c7fb393038ee0d9dd997a89121af665dc4505b85b0ece9ff4f365794"
+      }
+     },
+     {
+      "item": "K702",
+      "line_sha256": "60de11bdd12cdca313aac7b19fc08c54ee4f318bc9fe4b80d014631dc6461b8a",
+      "event": {
+       "item": "K702",
+       "ordinal": 1,
+       "sha256": "0835a13b9aca6a86779bbcf1030311909741813ceae951ca46730c74fa57caf3"
+      }
+     },
+     {
+      "item": "K704",
+      "line_sha256": "beae7348bdab56c61621ecfaf052c22ac2a1b951e269273ef16b6cf0a10fae8c",
+      "event": {
+       "item": "K704",
+       "ordinal": 5,
+       "sha256": "6dae7f94458717af9ea87a2ce566803b27c17cb191372cc38c90037e13f9db88"
+      }
+     },
+     {
+      "item": "K709",
+      "line_sha256": "82d95de32e7c6e7b0721f8eaff4f99b4925a05ea0052601355b51d9d668048fa",
+      "event": {
+       "item": "K709",
+       "ordinal": 9,
+       "sha256": "db3fe513a5ecc62c5047e4a659e01980f687adb3d63f1638c8b45acc9ddb9f17"
+      }
+     }
+    ],
+    "artifacts": [
+     {
+      "path": "experiments/rediscover_cp/rcp_learner.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "7fd9c2bf7ae9d836b0cfeb3d00b06fa96c31324b",
+      "view": "python-ast"
+     },
+     {
+      "path": "experiments/rediscover_cp/test_rcp_learner.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "e2dd36db32f278ecf2a6b1b334969526075e2fc2",
+      "view": "python-ast"
+     },
+     {
+      "path": "experiments/rediscover_cp/rcp_reference.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "ad6bc76287772e868c81301172c06d9635c4d08f",
+      "view": "python-ast"
+     },
+     {
+      "path": "experiments/rediscover_cp/rcp_tables.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "cd307a08cc68b197d0cd0dff43d06e4f44d638d4",
+      "view": "python-ast"
+     },
+     {
+      "path": "transfer/families.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "9fcaf8976fb0d1c0ea902ee648585fdb5ce778e5",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/test_worker.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "35ae2c2ef48ae3f49c695a89d87be76930d9114a",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/tier.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "e66811c2e46755a1148ff98d33d8c7bbc6b9c01c",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/digest.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "615b39c301ef674f37e60d759c6361b55a99b4c5",
+      "view": "python-ast"
+     }
+    ],
+    "at_enqueue": {
+     "exposed_objective_matches": true,
+     "history_without_event": [],
+     "unresolved_history": [],
+     "history_changed": [],
+     "new_history_items": [],
+     "history_order_matches": true
+    }
+   },
+   "code": {
+    "files": [
+     "experiments/rediscover_cp/rcp_learner.py"
+    ],
+    "test": "experiments/rediscover_cp/test_rcp_learner.py",
+    "context": [
+     "experiments/rediscover_cp/rcp_reference.py",
+     "experiments/rediscover_cp/rcp_tables.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "experiments/rediscover_cp/rcp_learner.py",
+    "experiments/rediscover_cp/test_rcp_learner.py"
+   ],
+   "next": "In train() in experiments/rediscover_cp/rcp_learner.py, before scoring, compute for each candidate [one or two bits] whether its body is true on at least one row of B (a read-only check, never writing into B or y). Skip candidates whose body is true on no row only if rcp_reference.py shows that such a candidate cannot change any prediction and cannot be chosen by the reference's rule or tie-break (for example, because the reference only adds a rule when its gain is positive). Keep the order of the remaining candidates, so the reference's tie-break is unchanged. Done when experiments/rediscover_cp/test_rcp_learner.py passes unchanged, including SameRules.test_small_tables, SameRules.test_two_bits_together and SameRules.test_inputs_unchanged, and the full-size case still runs without a timeout.",
+   "refs": [
+    "queue K688",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K718",
+   "title": "transfer/decide.py: main() exits 3 on an unexpected exception, with a test beside MeterTimeout.test_main_timeout_exits_3",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G12",
+   "generated_at": "2026-12-31T16:46:27Z",
+   "formulation_inputs": {
+    "kind": "split-input-v1",
+    "run": "53001806277",
+    "parent": "G12",
+    "objective_sha256": "c5e2829f8da33a21bb8ce2a38e160544da58be1c8188c764f16400aced452217",
+    "prompt_sha256": "6edf0d628e3cf2f3ecae4e9c553818dcad91414f905edc0cad707d704c56ec51",
+    "history": [
+     {
+      "item": "K281",
+      "line_sha256": "e66bfd30b477a72e36006f59468b82f115422264b961246dc0eb2f267fb2ad29",
+      "event": {
+       "item": "K281",
+       "ordinal": 6,
+       "sha256": "bbf2f54282f075f51e537ff7f9ba2f9c2ac2c5c0bb118f1387b2e90cf312f980"
+      }
+     },
+     {
+      "item": "K683",
+      "line_sha256": "e198a91b02f809a1ee9b76f732f9339e51a4618ca5b6f4ada277e620290f39ed",
+      "event": {
+       "item": "K683",
+       "ordinal": 7,
+       "sha256": "fc8919088a01a4c6363d077865f15245f167540a6e2f3c962ff74f5c7c356d2c"
+      }
+     },
+     {
+      "item": "K692",
+      "line_sha256": "3bb40efeeba4048068c27d1a261c79795e8bcc094168ee1eb4963d8aa26abbe1",
+      "event": {
+       "item": "K692",
+       "ordinal": 6,
+       "sha256": "0000551d2fd8d45c2055ab1664da67cbd538243bcfb22123fb050543396184ae"
+      }
+     },
+     {
+      "item": "K698",
+      "line_sha256": "1481138c04a41de30fc853657e537bba0fbae153cdd661737894c9b816b30677",
+      "event": {
+       "item": "K698",
+       "ordinal": 8,
+       "sha256": "7396fe44554a316ea8bd38693f51c56c54312acbc1909a89491fc109e6e1ded8"
+      }
+     },
+     {
+      "item": "K705",
+      "line_sha256": "61705a422e0cec704ef59c5ddbbe97d853722e3a8c1475a86b34af63a6220d80",
+      "event": {
+       "item": "K705",
+       "ordinal": 6,
+       "sha256": "9bffc9339c9b39e6537c6e84a45f3f981ae54fb2dac12629b4b400e2b15c1768"
+      }
+     },
+     {
+      "item": "K710",
+      "line_sha256": "3c53e8a3eb0fbd99a93cecbbb9f9932042bef1c3185ab471426d9054932a741f",
+      "event": {
+       "item": "K710",
+       "ordinal": 7,
+       "sha256": "1597829c815db884dda7ce425500f83d7ab69d6bc921a2b23b45c6903151a0c9"
+      }
+     }
+    ],
+    "artifacts": [
+     {
+      "path": "transfer/decide.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "e1749ecc16f4f6913b63f4f49c0d3ff34c5808b7",
+      "view": "python-ast"
+     },
+     {
+      "path": "transfer/test_fetch.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "caba816c660a1e25be3b6caa40e73066f2d06486",
+      "view": "python-ast"
+     },
+     {
+      "path": "router/bench3/decide.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "4bdce3f1fcd6a8d5ca69f9dec1ac066adac11b2b",
+      "view": "python-ast"
+     },
+     {
+      "path": "transfer/meter.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "5a9798be30586f8b8efe462c0508296da7eb7e01",
+      "view": "python-ast"
+     },
+     {
+      "path": "router/bench4/decide.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "b7dcc22e10d52b3c2d55db7f6cc3be0f1957ca91",
+      "view": "python-ast"
+     },
+     {
+      "path": "router/bench4/meter.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "c90ed592901f2ce1322e69bca586671814d02155",
+      "view": "python-ast"
+     },
+     {
+      "path": "router/bench5/decide.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "c1e2642f38e9e86a5ffab1368cac6d721d6144f4",
+      "view": "python-ast"
+     },
+     {
+      "path": "runner/results/2026-11-19-p3-step1/decide.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "e7689bfcd00578811f28ec68c4263e619f449509",
+      "view": "python-ast"
+     }
+    ],
+    "at_enqueue": {
+     "exposed_objective_matches": true,
+     "history_without_event": [],
+     "unresolved_history": [],
+     "history_changed": [],
+     "new_history_items": [],
+     "history_order_matches": true
+    }
+   },
+   "code": {
+    "files": [
+     "transfer/decide.py"
+    ],
+    "test": "transfer/test_fetch.py",
+    "context": [
+     "transfer/meter.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "transfer/decide.py",
+    "transfer/test_fetch.py"
+   ],
+   "next": "In transfer/decide.py, wrap the existing body of main() in try/except Exception, and in the except branch print the error to stderr and call sys.exit(3), copying the exit pattern of meter.py's main(). Keep the body in main() itself: no new function, no decorator, and do not move any code. Leave the 0/1 exit paths unchanged; SystemExit is not an Exception, so they still pass through. Before writing the test, read main() and pick a call it makes (grep for the names it calls; do not assume any name exists). In transfer/test_fetch.py, add a test next to MeterTimeout.test_main_timeout_exits_3, e.g. test_main_unexpected_error_exits_3. It patches that called function to raise RuntimeError, runs decide.main() under assertRaises(SystemExit), and asserts exc.code == 3. It must not expect RuntimeError to escape. The test fails on the current code, where RuntimeError propagates instead of SystemExit, and passes after the fix.",
+   "refs": [
+    "queue G12",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
