@@ -115518,7 +115518,7 @@
    "id": "K692",
    "title": "decide.py: exit 3 when main() hits an unexpected exception, with a test that drives main()",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2026-12-31T02:53:39Z",
@@ -115704,6 +115704,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff never shows that decide.py's main() actually calls task_summary, which the item required verifying by reading the file, and the test would fail with AttributeError rather than the intended RuntimeError path if the name is wrong; the refactor into _decide() also goes beyond the item's instruction to wrap main()'s body."
+     ],
+     "at": "2026-12-31T05:03:30Z",
+     "worker": "tier-claude-haiku-5-5-run52905498525",
+     "result": "tier (claude-haiku-5-5): PR #1043 not merged: files a person merges, or not the item's own: transfer/decide.py, transfer/test_fetch.py; model verdict: reject; model: The diff never shows that decide.py's main() actually calls task_summary, which the item required verifying by reading the file, and the test would fail with AttributeError rather than the intended RuntimeError path if the name is wrong; the refactor into _decide() also goes beyond the item's instruction to wrap main()'s body.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
