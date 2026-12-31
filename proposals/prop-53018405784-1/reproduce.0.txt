@@ -1,0 +1,9 @@
+FAILED: prop-53018405784-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 120, in <module>
+    main()
+  File "/w/train.py", line 99, in main
+    g_conv_w[f, k] = (xp[:, k:k+L, 0] * g_h[:, f]).sum() + L2 * conv_w[f, k]
+                      ~~~~~~~~~~~~~~~~^~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (32,64) (32,) 
+

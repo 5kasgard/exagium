@@ -1,0 +1,12 @@
+FAILED: prop-53018405784-2 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 185, in <module>
+    main()
+  File "/w/train.py", line 118, in main
+    scores = fm_forward(xb, w0, W, V, means, stds)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 34, in fm_forward
+    v = V[:, f, c]  # (d,)
+        ~^^^^^^^^^
+IndexError: index 8 is out of bounds for axis 1 with size 8
+
