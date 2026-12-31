@@ -114779,7 +114779,7 @@
    "id": "K688",
    "title": "Make train() in experiments/rediscover_cp/rcp_learner.py fast, with exactly the reference's rules (free models only)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "follow-up",
    "code": {
     "files": [
@@ -114878,16 +114878,34 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52897756219",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52897756219",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "experiments/rediscover_cp/test_rcp_learner.py rc 1: test_two_bits_together: TypeError: numpy boolean subtract, the - operator, is not supported, use the bitwise_xor, the ^ operator, or the logical_xor function instead.",
+      "experiments/test_experiments.py rc 1: test_two_bits_together: TypeError: numpy boolean subtract, the - operator, is not supported, use the bitwise_xor, the ^ operator, or the logical_xor function instead."
+     ],
+     "looked": [
+      1,
+      1
+     ],
+     "worker": "worker-52897756219",
+     "at": "2026-12-31T04:14:35Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
     "code_change": 0.991
    },
    "work_types_key": "4c48eb5e2478ed66",
-   "work_types_at": "2026-12-31T00:24:06Z",
-   "claimed_by": "worker-52897756219",
-   "claimed_at": "2026-12-31T04:02:39Z",
-   "lease_until": "2026-12-31T06:02:39Z"
+   "work_types_at": "2026-12-31T00:24:06Z"
   },
   {
    "id": "R258",
