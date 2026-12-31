@@ -114750,7 +114750,7 @@
    "id": "R258",
    "title": "Which published greedy rule-induction methods reproduce a reference learner's exact rule order and tie-breaking using a one-pass or incremental scorer without m",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K685",
    "generated_at": "2026-12-31T02:53:00Z",
@@ -114776,7 +114776,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-31T02:53:02Z",
+     "worker": "generator-run52888703006",
+     "result": "decision model p=0.414; controls 0.965/0.003",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
