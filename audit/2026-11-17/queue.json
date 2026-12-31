@@ -118173,7 +118173,7 @@
    "id": "K706",
    "title": "Read the child's own run() self-report from its out dir (pure, no subprocess) in outside_compare.py",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-31T08:11:58Z",
@@ -118488,6 +118488,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff guesses the verdict.json path, the telemetry nesting, and the unavailable-field keys instead of matching what run_one.py actually writes, as the item required, and it returns a 'reasons' dict rather than the specified per-value reason strings."
+     ],
+     "at": "2026-12-31T11:21:59Z",
+     "worker": "tier-claude-haiku-5-5-run52955262635",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #1051 not merged: model verdict: reject; model: The diff guesses the verdict.json path, the telemetry nesting, and the unavailable-field keys instead of matching what run_one.py actually writes, as the item required, and it returns a 'reasons' dict rather than the specified per-value reason strings.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
