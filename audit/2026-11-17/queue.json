@@ -121494,6 +121494,202 @@
    "claimed_by": "worker-53031518469",
    "claimed_at": "2026-12-31T20:19:53Z",
    "lease_until": "2026-12-31T22:19:53Z"
+  },
+  {
+   "id": "K720",
+   "title": "Cache the current rules' predictions and score each candidate only on rows its body covers",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K688",
+   "generated_at": "2026-12-31T20:22:39Z",
+   "formulation_inputs": {
+    "kind": "split-input-v1",
+    "run": "53032150817",
+    "parent": "K688",
+    "objective_sha256": "997561abb73259b27bf2f9e713fabbc40d686afa76dd1c247dcb07e0532e0940",
+    "prompt_sha256": "638a3b05f3981bc29537234226d2bb8b05115c099e5a0ffc1606a03f4dea893b",
+    "history": [
+     {
+      "item": "K694",
+      "line_sha256": "25e00654aac494f6735e2ca2168ab90c6c237ba35acee1b4a07615ee5de5a3f4",
+      "event": {
+       "item": "K694",
+       "ordinal": 1,
+       "sha256": "ea6245b4ed0d1db4cd80bd25ecdb82a94ae2ea5ceeeca8bcebac66f74e9103d8"
+      }
+     },
+     {
+      "item": "K695",
+      "line_sha256": "6cf5c2f1f5df67c51936d17936d18c71db8c14eebcfff471621dad98d3e0c3ae",
+      "event": {
+       "item": "K695",
+       "ordinal": 1,
+       "sha256": "660bac33c7fb393038ee0d9dd997a89121af665dc4505b85b0ece9ff4f365794"
+      }
+     },
+     {
+      "item": "K702",
+      "line_sha256": "60de11bdd12cdca313aac7b19fc08c54ee4f318bc9fe4b80d014631dc6461b8a",
+      "event": {
+       "item": "K702",
+       "ordinal": 1,
+       "sha256": "0835a13b9aca6a86779bbcf1030311909741813ceae951ca46730c74fa57caf3"
+      }
+     },
+     {
+      "item": "K704",
+      "line_sha256": "beae7348bdab56c61621ecfaf052c22ac2a1b951e269273ef16b6cf0a10fae8c",
+      "event": {
+       "item": "K704",
+       "ordinal": 5,
+       "sha256": "6dae7f94458717af9ea87a2ce566803b27c17cb191372cc38c90037e13f9db88"
+      }
+     },
+     {
+      "item": "K709",
+      "line_sha256": "82d95de32e7c6e7b0721f8eaff4f99b4925a05ea0052601355b51d9d668048fa",
+      "event": {
+       "item": "K709",
+       "ordinal": 9,
+       "sha256": "db3fe513a5ecc62c5047e4a659e01980f687adb3d63f1638c8b45acc9ddb9f17"
+      }
+     },
+     {
+      "item": "K717",
+      "line_sha256": "bf43733e83c53dab1a7775be6ed92f66b4d76818196cb513a8b06bc98c307688",
+      "event": {
+       "item": "K717",
+       "ordinal": 8,
+       "sha256": "a5ae20e30e0be4a7960c72b219f42451cd8b6f91750d9f2e329eebe38f185f6f"
+      }
+     }
+    ],
+    "artifacts": [
+     {
+      "path": "experiments/rediscover_cp/rcp_learner.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "7fd9c2bf7ae9d836b0cfeb3d00b06fa96c31324b",
+      "view": "python-ast"
+     },
+     {
+      "path": "experiments/rediscover_cp/test_rcp_learner.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "e2dd36db32f278ecf2a6b1b334969526075e2fc2",
+      "view": "python-ast"
+     },
+     {
+      "path": "experiments/rediscover_cp/rcp_reference.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "ad6bc76287772e868c81301172c06d9635c4d08f",
+      "view": "python-ast"
+     },
+     {
+      "path": "experiments/rediscover_cp/rcp_tables.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "cd307a08cc68b197d0cd0dff43d06e4f44d638d4",
+      "view": "python-ast"
+     },
+     {
+      "path": "transfer/families.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "9fcaf8976fb0d1c0ea902ee648585fdb5ce778e5",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/test_worker.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "35ae2c2ef48ae3f49c695a89d87be76930d9114a",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/tier.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "e66811c2e46755a1148ff98d33d8c7bbc6b9c01c",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/digest.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "615b39c301ef674f37e60d759c6361b55a99b4c5",
+      "view": "python-ast"
+     }
+    ],
+    "at_enqueue": {
+     "exposed_objective_matches": true,
+     "history_without_event": [],
+     "unresolved_history": [],
+     "history_changed": [],
+     "new_history_items": [],
+     "history_order_matches": true
+    }
+   },
+   "code": {
+    "files": [
+     "experiments/rediscover_cp/rcp_learner.py"
+    ],
+    "test": "experiments/rediscover_cp/test_rcp_learner.py",
+    "context": [
+     "experiments/rediscover_cp/rcp_reference.py",
+     "experiments/rediscover_cp/rcp_tables.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "experiments/rediscover_cp/rcp_learner.py",
+    "experiments/rediscover_cp/test_rcp_learner.py"
+   ],
+   "next": "In train(), keep one array holding the current prediction for every row (the reference's predict(rules, C, default, B) output for the rules chosen so far), updated once after each added rule. For each candidate, in the same order candidates(nb, C) yields them, compute its accuracy change from that array by recomputing predictions only on rows where the candidate's body holds, using the reference's rule that the lowest true class wins and default applies otherwise. Keep the reference's choice exactly: replace the best only on a strictly greater score, so equal candidates keep the earlier one. Do not write into B or y. Done when SameRules.test_small_tables, SameRules.test_two_bits_together and SameRules.test_inputs_unchanged pass unchanged in experiments/rediscover_cp/test_rcp_learner.py.",
+   "refs": [
+    "queue K688",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K721",
+   "title": "Stop the greedy loop at the reference's stopping point without re-scoring finished candidates",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K688",
+   "generated_at": "2026-12-31T20:22:39Z",
+   "formulation_inputs_ref": {
+    "item": "K720",
+    "sha256": "21126d7de714104aee745b098df04e0a807d0df858b6a9b40ec5345fc25dcc9f"
+   },
+   "code": {
+    "files": [
+     "experiments/rediscover_cp/rcp_learner.py"
+    ],
+    "test": "experiments/rediscover_cp/test_rcp_learner.py",
+    "context": [
+     "experiments/rediscover_cp/rcp_reference.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "experiments/rediscover_cp/rcp_learner.py",
+    "experiments/rediscover_cp/test_rcp_learner.py"
+   ],
+   "next": "In train(), read the reference's stopping rule (the rule count h and the condition under which the loop ends when no candidate improves) and make the learner stop at exactly the same step. Drop a candidate from the scoring pool once it has been chosen, and skip the rest of a step as soon as the reference's stop condition is met. The rules returned must be the same, in the same order, as rcp_reference.train() gives. Done when SameRules.test_small_tables and SameRules.test_two_bits_together pass unchanged, and Fast.test_full_size_within_limit finishes within 60 seconds in experiments/rediscover_cp/test_rcp_learner.py.",
+   "refs": [
+    "queue K688",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
