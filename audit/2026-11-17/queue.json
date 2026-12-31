@@ -114484,7 +114484,7 @@
    "id": "K685",
    "title": "Make train() use the one-pass scorer and keep the reference's rules and order",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "K654",
    "generated_at": "2026-12-30T21:08:44Z",
@@ -114635,16 +114635,35 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52895224782",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52895224782",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "experiments/rediscover_cp/test_rcp_learner.py rc 1: test_two_bits_together: ValueError: operands could not be broadcast together with shapes (200,) (200,2)",
+      "experiments/test_experiments.py rc 1: test_two_bits_together: ValueError: operands could not be broadcast together with shapes (200,) (200,2)"
+     ],
+     "looked": [
+      1,
+      1
+     ],
+     "worker": "worker-52895224782",
+     "at": "2026-12-31T03:58:53Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "67b63cca6f299d14",
-   "work_types_at": "2026-12-30T21:08:58Z",
-   "claimed_by": "worker-52895224782",
-   "claimed_at": "2026-12-31T03:40:57Z",
-   "lease_until": "2026-12-31T05:40:57Z"
+   "work_types_at": "2026-12-30T21:08:58Z"
   },
   {
    "id": "K686",
