@@ -118011,7 +118011,7 @@
    "id": "K705",
    "title": "transfer/decide.py: main() exits 3 on an unexpected exception, with a test in test_fetch.py beside MeterTimeout.test_main_timeout_exits_3",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2026-12-31T07:36:45Z",
@@ -118220,6 +118220,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff adds a new exit3 decorator and applies it to main() instead of wrapping main()'s body in try/except as the item specifies, and the decorator drops functools.wraps, which changes main()'s name and metadata. The test also misses the item's required placement next to MeterTimeout.test_main_timeout_exits_3, and that placement is not confirmed."
+     ],
+     "at": "2026-12-31T12:04:53Z",
+     "worker": "tier-claude-haiku-5-5-run52961112403",
+     "result": "tier (claude-haiku-5-5): PR #1053 not merged: files a person merges, or not the item's own: transfer/decide.py, transfer/test_fetch.py; model verdict: reject; model: The diff adds a new exit3 decorator and applies it to main() instead of wrapping main()'s body in try/except as the item specifies, and the decorator drops functools.wraps, which changes main()'s name and metadata. The test also misses the item's required placement next to MeterTimeout.test_main_timeout_exits_3, and that placement is not confirmed.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ]
   },
