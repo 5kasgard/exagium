@@ -1,0 +1,9 @@
+FAILED: prop-53040190612-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 136, in <module>
+    main()
+  File "/w/train.py", line 110, in main
+    x_pad = np.pad(xb, ((0,0), (pad, pad)), mode='constant')
+                                ^^^
+NameError: name 'pad' is not defined
+
