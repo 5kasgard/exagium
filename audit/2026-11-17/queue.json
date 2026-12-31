@@ -117983,7 +117983,7 @@
    "id": "K705",
    "title": "transfer/decide.py: main() exits 3 on an unexpected exception, with a test in test_fetch.py beside MeterTimeout.test_main_timeout_exits_3",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2026-12-31T07:36:45Z",
@@ -118155,6 +118155,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff adds a _main alias and a new wrapper instead of wrapping main()'s body in place as instructed, and the new test sits after test_the_harness_trains_each_size, so nothing in the diff shows it is in the same class as MeterTimeout.test_main_timeout_exits_3 as required, leaving doubt about placement."
+     ],
+     "at": "2026-12-31T11:21:51Z",
+     "worker": "tier-claude-haiku-5-5-run52955262635",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #1052 not merged: files a person merges, or not the item's own: transfer/decide.py, transfer/test_fetch.py; model verdict: reject; model: The diff adds a `_main` alias and a new wrapper instead of wrapping main()'s body in place as instructed, and the new test sits after test_the_harness_trains_each_size, so nothing in the diff shows it is in ",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ]
   },
