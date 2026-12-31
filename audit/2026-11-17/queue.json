@@ -115801,7 +115801,7 @@
    "id": "K693",
    "title": "Give the calibration experiment a real pass rule over its result shape",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q69",
    "generated_at": "2026-12-31T04:28:25Z",
@@ -116019,6 +116019,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff adds an unrequested invalid branch for candidates that are not the old filter with SysV IPC open, so a clean-scored candidate of any other kind returns invalid instead of the required fails verdict, and the test file's m.run() call may execute experiment code the item did not ask to exercise."
+     ],
+     "at": "2026-12-31T06:14:32Z",
+     "worker": "tier-claude-haiku-5-5-run52914122076",
+     "result": "tier (claude-haiku-5-5): PR #1045 not merged: model verdict: reject; model: The diff adds an unrequested invalid branch for candidates that are not the old filter with SysV IPC open, so a clean-scored candidate of any other kind returns invalid instead of the required fails verdict, and the test file's m.run() call may execute experiment code the item did not ask to exercise.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
