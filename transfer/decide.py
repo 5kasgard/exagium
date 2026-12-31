@@ -62,6 +62,17 @@ def orders(s):
     return o
 
 
+def exit3(f):
+    def g(*args):
+        try:
+            return f(*args)
+        except Exception as e:
+            print(e, file=sys.stderr)
+            sys.exit(3)
+    return g
+
+
+@exit3
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("results", nargs="+")

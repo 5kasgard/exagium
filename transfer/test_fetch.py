@@ -65,6 +65,18 @@ class MeterTimeout(unittest.TestCase):
         with mock.patch.object(meter, "TIMEOUT_S", 0.2), self.assertRaises(subprocess.TimeoutExpired):
             self.sleep(30)
 
+    def test_main_unexpected_exception_exits_3(self):
+        import decide
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "r.json")
+            with open(p, "w") as f:
+                json.dump(dict(task="t", problems=[], eval_y_b64="", artifacts={}), f)
+            with mock.patch.object(sys, "argv", ["decide.py", p]), \
+                    mock.patch.object(decide, "task_summary", side_effect=RuntimeError("boom")), \
+                    self.assertRaises(SystemExit) as cm:
+                decide.main()
+        self.assertEqual(cm.exception.code, 3)
+
     def test_the_wait_does_not_poll(self):
         """With a timeout, Popen.wait and subprocess.run look, sleep 1, 2, 4, ... ms and look again: every time lands on one of those steps
         (2026-11-20 to 2026-12-25). Not measured here: a shared test machine is too noisy."""
