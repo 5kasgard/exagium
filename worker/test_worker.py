@@ -2481,6 +2481,22 @@ class Classify(unittest.TestCase):
             CL.run(d, d, max_items=6, decide_fn=decide)
             self.assertEqual(keep(), before)                                      # failed controls: answers kept
             self.assertEqual(store["q"]["items"][0]["work_types_shadow"]["long_state"]["calls"], 2)   # the call is counted
+        # GPT #379: the state moves between judging and saving: the answer keeps the key of what was judged, so it is stale
+        q3 = {"items": [dict(q["items"][0], work_types_shadow={}), q["items"][1]]}
+        loads = {"n": 0}
+        def load3(wt):
+            loads["n"] += 1
+            if loads["n"] == 2:                                                   # the re-read before saving
+                q3["items"].append({"id": "C9", "split_from": "H1", "status": "open", "title": "c", "next": ""})
+            return json.loads(json.dumps(q3))
+        fail[0] = False
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(Q, "sync"), mock.patch.object(Q, "load", load3), \
+                mock.patch.object(Q, "save", lambda wt, new: q3.update(new)), mock.patch.object(Q, "commit_push", return_value=True), \
+                mock.patch.object(CL, "shadow_todo", lambda qq, k: [(qq["items"][0], "long_state")][:k]):
+            CL.run(d, d, max_items=3, decide_fn=decide)
+        e = q3["items"][0]["work_types_shadow"]["long_state"]
+        self.assertEqual(e["model"], CL.G.DECIDER)
+        self.assertNotEqual(e["key"], CL.shadow_key(q3["items"][0], q3, "long_state"))   # stale: read again later
         # the real request body: generate.decide formats NEXT STEP from the arm text with run()'s next_len, uncut
         import generate as G
         body = {}

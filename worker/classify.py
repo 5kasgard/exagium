@@ -138,6 +138,7 @@ def run(wt, out, max_items=12, decide_fn=None):
     try:
         Q.sync(wt)
         q0 = Q.load(wt)
+        rev0 = (Q.git(wt, "rev-parse", "--short=10", "HEAD", check=False).stdout or "").strip() or None   # queue the arms read
         items = todo(q0, max_items)
         got, shadow, used = {}, {}, 0
         for s in range(0, len(items), PER_CALL):
@@ -157,7 +158,8 @@ def run(wt, out, max_items=12, decide_fn=None):
             if r:
                 shadow.setdefault(i["id"], {})[arm] = {"types": {t: p for t, p in sorted(r[i["id"]].items(), key=lambda kv: -kv[1])
                                                                  if p >= 0.2},
-                                                       "key": shadow_key(i, q0, arm), "at": Q.iso(Q.now()), "calls": calls_n}
+                                                       "key": shadow_key(i, q0, arm), "at": Q.iso(Q.now()), "calls": calls_n,
+                                                       "model": G.DECIDER, "rev": rev0}
             else:     # no answer or failed controls: the earlier answer, if any, stays as it was; only the count moves
                 shadow.setdefault(i["id"], {})[arm] = dict(prev, calls=calls_n)
         if not got and not shadow:

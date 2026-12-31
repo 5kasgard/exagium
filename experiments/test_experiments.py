@@ -3592,29 +3592,46 @@ class SplitterHoldReplay(unittest.TestCase):
         self.assertEqual(m.rule(dict(quiet, slots=1666))["verdict"], "fails")
 
     def test_hold_label_shadow(self):
-        import hold_label_shadow as m
-        exp = {"items": {"H1": {"disposition": "hold", "owner_hold": True}, "R1": {"disposition": "release"},
-                         "R2": {"disposition": "release"}, "A1": {"disposition": "ambiguous"}}}
-        arm = lambda t: {"types": t}
+        import hold_label_shadow as m, classify as CL
+        exp = {"items": {"H1": {"disposition": "hold", "owner_hold": True}, "H2": {"disposition": "hold"},
+                         "R1": {"disposition": "release"}, "R2": {"disposition": "release"}, "A1": {"disposition": "ambiguous"}}}
         rel, hold = {"build": 0.8}, {"held": 0.9}
-        q = {"items": [
-            {"id": "H1", "status": "open", "work_types_shadow": {"short": arm(hold), "long": arm(hold), "long_state": arm(hold)}},
-            {"id": "R1", "status": "open", "work_types_shadow": {"short": arm(hold), "long": arm(rel), "long_state": arm(rel)}},
-            {"id": "R2", "status": "open", "work_types_shadow": {"short": arm(hold), "long": arm(hold), "long_state": arm(rel)}},
-            {"id": "A1", "status": "open", "work_types_shadow": {"short": arm(rel)}}]}
-        r = m.run(q, exp)
-        self.assertEqual(r["covered"], 3)
+        def item(gid, arms):
+            i = {"id": gid, "title": "t", "next": "n " + gid, "status": "open", "work_types": {"held": 0.9}}
+            i["work_types_shadow"] = {a: {"types": t} for a, t in arms.items()}
+            return i
+        def build(spec):
+            q = {"items": [item(g, arms) for g, arms in spec.items()]}
+            for i in q["items"]:
+                for a, e in i["work_types_shadow"].items():
+                    e["key"] = CL.shadow_key(i, q, a)
+            return q
+        full = {"H1": {"short": hold, "long": hold, "long_state": hold}, "H2": {"short": hold, "long": hold, "long_state": hold},
+                "R1": {"short": hold, "long": rel, "long_state": rel}, "R2": {"short": hold, "long": hold, "long_state": rel},
+                "A1": {"short": rel}}
+        r = m.run(build(full), exp)
         self.assertEqual(r["arms"]["long_state"]["recovered"], ["R1", "R2"])
+        self.assertEqual(r["pairs"]["short->long"], {"gains": ["R1"]})
+        self.assertEqual(r["pairs"]["long->long_state"], {"gains": ["R2"]})
         self.assertEqual(r["arms"]["short"]["ambiguous_released"], ["A1"])
-        self.assertEqual(r["arms"]["long"]["missing"], ["A1"])
-        self.assertEqual(m.rule(r)["verdict"], "invalid")                    # 3 covered < 18: pending
-        self.assertTrue(m.rule(r)["why"].startswith("pending: "))
-        self.assertEqual(m.rule(dict(r, covered=18))["verdict"], "holds")
-        q["items"][0]["work_types_shadow"]["long_state"] = arm(rel)         # the owner's hold released
-        self.assertEqual(m.rule(dict(m.run(q, exp), covered=18))["verdict"], "fails")
-        q["items"][0]["work_types_shadow"]["long_state"] = arm(hold)
-        q["items"][2]["work_types_shadow"]["long_state"] = arm(hold)        # only one recovered
-        self.assertEqual(m.rule(dict(m.run(q, exp), covered=18))["verdict"], "fails")
+        self.assertEqual(m.rule(r)["verdict"], "holds")                       # ambiguous A1 incomplete: does not block
+        # GPT #379 counterexample: an owner hold never observed cannot be passed over
+        r = m.run(build(dict(full, H1={"short": hold})), exp)
+        self.assertEqual(m.rule(r)["verdict"], "invalid")
+        self.assertIn("H1", m.rule(r)["why"])
+        # a partial triple with an unsafe long_state release fails at once
+        r = m.run(build(dict(full, H2={"long_state": rel})), exp)
+        self.assertEqual(m.rule(r)["verdict"], "fails")
+        # an answer kept from before an input change is stale, so unknown
+        q = build(full)
+        q["items"][0]["next"] = "changed"
+        r = m.run(q, exp)
+        self.assertEqual(r["arms"]["long_state"]["unknown"], ["A1", "H1"])
+        self.assertEqual(m.rule(r)["verdict"], "invalid")
+        # only one release recovered by long_state: safe but not enough
+        r = m.run(build(dict(full, R2={"short": hold, "long": hold, "long_state": hold})), exp)
+        self.assertEqual(m.rule(r)["verdict"], "fails")
+        self.assertEqual(r["pairs"]["long->long_state"], {})
         frozen = json.load(open(m.EXPECTED))
         self.assertEqual(len(frozen["items"]), 22)
         self.assertEqual(sorted(k for k, v in frozen["items"].items() if v.get("owner_hold")), ["P14", "P15", "P17", "P18"])

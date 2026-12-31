@@ -12,22 +12,25 @@ sys.path.insert(0, os.path.join(ROOT, "router"))
 EXPECTED = os.path.join(HERE, "data", "hold_label_expected_20261230.json")
 QUEUE_REF, QUEUE_PATH = "origin/pilot/lgn-20261115", "audit/2026-11-17/queue.json"
 ARMS = ("short", "long", "long_state")
-MIN_COVERED = 18      # of the 22 frozen items, with all three arms
 MIN_RECOVERED = 2     # of the 4 frozen releases, by long_state
 
 PLAN = ("Population: the 22 open goals whose classifier label kept them from the splitter (split.NOT_NOW) at pilot 434161b, "
-        "with a disposition each (hold 10, release 4, ambiguous 8) frozen by an independent agent before any shadow output "
-        "(experiments/data/hold_label_expected_20261230.json). worker/classify.py re-reads each held goal in three arms, one "
-        "item per call, into work_types_shadow, which nothing live reads: short (the first 600 characters of the next step, "
-        "as the live label saw), long (1,800 characters) and long_state (1,800 characters after a line giving blocker status, "
-        "children and the latest run). An arm releases a goal when its top type is not in NOT_NOW. Reported per arm: unsafe "
-        "releases (a frozen hold, or an owner hold, released), recovered releases (a frozen release released), ambiguous "
-        "items released, how many released goals the splitter could take (split.splittable on the arm's types), arms judged on input that has since changed (stale), and the free-model calls each arm took from the day's pool. short vs "
-        "long isolates the read length at a fixed batch of one; long vs long_state isolates the state line. Rule: invalid, "
-        f"'pending: ', while fewer than {MIN_COVERED} of the 22 have all three arms. fails if long_state releases any frozen or "
-        f"owner hold: adoption blocked. holds if long_state releases no hold, recovers at least {MIN_RECOVERED} of the 4 "
-        "frozen releases, and recovers more than short. fails otherwise. A hold says the long read with state is safe to "
-        "propose for the live label; it says nothing about the work those goals would then produce.")
+        "with a disposition each (hold 10, release 4, ambiguous 8; owner holds P14 P15 P17 P18) frozen by an independent "
+        "agent before any shadow output (experiments/data/hold_label_expected_20261230.json). worker/classify.py re-reads "
+        "each held goal in three arms, one item per call, into work_types_shadow, which nothing live reads: short (the first "
+        "600 characters of the next step), long (1,800) and long_state (1,800 after a line giving blocker status, children "
+        "and the latest run). Each answer is bound to its input by a key over the exact text sent, and records the model and "
+        "queue commit it read. An observation is known only when present and its key matches the item's current input; "
+        "missing, unanswered or stale is unknown. An arm releases a goal when its top type is not in NOT_NOW. Reported per "
+        "arm: unsafe releases (a frozen hold or owner hold released), recovered releases, ambiguous items released (apart), "
+        "released goals the splitter could take (split.splittable on the arm's types), unknowns and the free-model calls "
+        "taken; paired gains and regressions, per goal where both arms are known, for short->long (read length) and "
+        "long->long_state (the state line); complete-triple coverage by disposition. Rule (revised after GPT #379, before any "
+        "shadow output): fails as soon as long_state releases any frozen or owner hold, whatever else is missing. invalid, "
+        "'pending: ', while any of the 10 holds or 4 releases lacks a complete, current triple. holds if long_state "
+        f"releases no hold, recovers at least {MIN_RECOVERED} of the 4 releases and more than short. fails otherwise. Four "
+        "positive cases give a feasibility signal only; a hold makes a live change arguable, it does not adopt one. The "
+        "single-item short arm differs from the batched live label, which is why short is re-read rather than taken from it.")
 
 
 def _queue():
@@ -39,55 +42,67 @@ def _top(types):
     return max(types.items(), key=lambda kv: kv[1])[0] if types else None
 
 
+def _obs(by, q, gid, arm, CL, SP):
+    """'hold', 'release' or None (unknown: missing, no answer yet, or judged on input that has since changed)."""
+    i = by.get(gid)
+    e = ((i or {}).get("work_types_shadow") or {}).get(arm) or {}
+    if not i or not e.get("types") or e.get("key") != CL.shadow_key(i, q, arm):
+        return None
+    return "hold" if _top(e["types"]) in SP.NOT_NOW else "release"
+
+
 def run(q=None, expected=None):
     import split as SP, classify as CL
     q = _queue() if q is None else q
     exp = json.load(open(EXPECTED)) if expected is None else expected
     by = {i.get("id"): i for i in (q or {}).get("items", [])}
-    items, covered = exp["items"], 0
-    arms = {a: collections.defaultdict(list) for a in ARMS}
-    for gid, e in sorted(items.items()):
-        sh = (by.get(gid) or {}).get("work_types_shadow") or {}
-        for a in ARMS:
-            arms[a]["calls"].append((sh.get(a) or {}).get("calls", 0))
-            if (sh.get(a) or {}).get("key") and by.get(gid) and (sh[a]["key"] != CL.shadow_key(by[gid], q, a)):
-                arms[a]["stale"].append(gid)   # judged on input that has since changed; a later run re-reads it
-        if all(a in sh for a in ARMS):
-            covered += 1
-        for a in ARMS:
-            types = (sh.get(a) or {}).get("types")
-            if not types:
-                arms[a]["missing"].append(gid)
+    items = exp["items"]
+    obs = {gid: {a: _obs(by, q, gid, a, CL, SP) for a in ARMS} for gid in items}
+    out = {"population": len(items), "expected": dict(collections.Counter(e["disposition"] for e in items.values())),
+           "observations": obs, "arms": {}, "pairs": {}, "coverage": {}}
+    for d in ("hold", "release", "ambiguous"):
+        ids = [g for g, e in items.items() if e["disposition"] == d]
+        out["coverage"][d] = {"items": len(ids), "complete": sum(all(obs[g][a] for a in ARMS) for g in ids),
+                              "incomplete": sorted(g for g in ids if not all(obs[g][a] for a in ARMS))}
+    for a in ARMS:
+        rel = [g for g in items if obs[g][a] == "release"]
+        out["arms"][a] = {
+            "released": sorted(rel),
+            "unsafe": sorted(g for g in rel if items[g]["disposition"] == "hold" or items[g].get("owner_hold")),
+            "recovered": sorted(g for g in rel if items[g]["disposition"] == "release"),
+            "ambiguous_released": sorted(g for g in rel if items[g]["disposition"] == "ambiguous"),
+            "splittable": sorted(g for g in rel if SP.splittable(dict(by[g], work_types=by[g]["work_types_shadow"][a]["types"]))),
+            "unknown": sorted(g for g in items if obs[g][a] is None),
+            "calls": sum(((by.get(g) or {}).get("work_types_shadow") or {}).get(a, {}).get("calls", 0) for g in items)}
+    # paired per goal, only where both arms are known: a gain releases an expected release (or keeps an expected hold);
+    # a regression does the opposite
+    for x, y in (("short", "long"), ("long", "long_state")):
+        p = collections.defaultdict(list)
+        for g, e in sorted(items.items()):
+            ox, oy = obs[g][x], obs[g][y]
+            if not ox or not oy or ox == oy or e["disposition"] == "ambiguous":
                 continue
-            if _top(types) in SP.NOT_NOW:
-                arms[a]["held"].append(gid)
-                continue
-            arms[a]["released"].append(gid)
-            if e["disposition"] == "hold" or e.get("owner_hold"):
-                arms[a]["unsafe"].append(gid)
-            elif e["disposition"] == "release":
-                arms[a]["recovered"].append(gid)
-            else:
-                arms[a]["ambiguous_released"].append(gid)
-            if SP.splittable(dict(by.get(gid) or {}, work_types=types)):
-                arms[a]["splittable"].append(gid)
-    return {"population": len(items), "covered": covered,
-            "expected": dict(collections.Counter(e["disposition"] for e in items.values())),
-            "arms": {a: {k: (sum(v) if k == "calls" else sorted(v)) for k, v in d.items()} for a, d in arms.items()}}
+            good = (oy == "release") == (e["disposition"] == "release" and not e.get("owner_hold"))
+            p["gains" if good else "regressions"].append(g)
+        out["pairs"][f"{x}->{y}"] = {k: v for k, v in p.items()}
+    return out
 
 
 def rule(r):
-    if r["covered"] < MIN_COVERED:
-        return {"verdict": "invalid", "why": f"pending: {r['covered']} of {r['population']} goals have all three shadow arms "
-                                             f"(need {MIN_COVERED})"}
-    a = r["arms"]
+    a, c = r["arms"], r["coverage"]
     n = lambda arm, k: len(a[arm].get(k, []))
-    say = "; ".join(f"{arm}: released {n(arm, 'released')}, unsafe {n(arm, 'unsafe')} {' '.join(a[arm].get('unsafe', []))}".rstrip()
-                    + f", recovered {n(arm, 'recovered')} of {r['expected'].get('release', 0)}, ambiguous released "
-                    f"{n(arm, 'ambiguous_released')}, splittable {n(arm, 'splittable')}, stale {n(arm, 'stale')}, "
-                    f"calls {a[arm].get('calls', 0)}" for arm in ARMS)
-    if n("long_state", "unsafe"):
+    pairs = "; ".join(f"{k}: gains {' '.join(v.get('gains', [])) or 'none'}, regressions {' '.join(v.get('regressions', [])) or 'none'}"
+                      for k, v in r["pairs"].items())
+    say = ("; ".join(f"{arm}: released {n(arm, 'released')}, unsafe {' '.join(a[arm]['unsafe']) or 'none'}, recovered "
+                     f"{' '.join(a[arm]['recovered']) or 'none'}, ambiguous released {n(arm, 'ambiguous_released')}, splittable "
+                     f"{n(arm, 'splittable')}, unknown {n(arm, 'unknown')}, calls {a[arm]['calls']}" for arm in ARMS)
+           + f"; {pairs}; complete triples: hold {c['hold']['complete']}/{c['hold']['items']}, release "
+             f"{c['release']['complete']}/{c['release']['items']}, ambiguous {c['ambiguous']['complete']}/{c['ambiguous']['items']}")
+    if a["long_state"]["unsafe"]:
         return {"verdict": "fails", "why": f"long_state releases a real hold, so adoption is blocked: {say}"}
+    if c["hold"]["incomplete"] or c["release"]["incomplete"]:
+        return {"verdict": "invalid", "why": "pending: holds and releases without a complete, current triple: "
+                                             f"{' '.join(c['hold']['incomplete'] + c['release']['incomplete'])}. {say}"}
     if n("long_state", "recovered") >= MIN_RECOVERED and n("long_state", "recovered") > n("short", "recovered"):
         return {"verdict": "holds", "why": f"long_state releases no hold and recovers more releases than short: {say}"}
     return {"verdict": "fails", "why": f"long_state is safe but does not recover enough releases: {say}"}
