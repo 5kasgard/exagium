@@ -8,6 +8,7 @@ import os, signal, sys, time, unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 try:
+    import numpy as np
     import rcp_learner as learner
     import rcp_reference as reference
     from rcp_tables import table
@@ -39,6 +40,31 @@ class SameRules(unittest.TestCase):
         B0, y0 = B.copy(), y.copy()
         learner.train(B, y, 3)
         self.assertTrue((B == B0).all() and (y == y0).all())
+
+
+@unittest.skipIf(learner is None, "numpy")
+class Scorer(unittest.TestCase):
+    def test_scorer_matches_reference_scan(self):
+        # _score_all must pick exactly the candidate the reference's scan picks, round after round.
+        nb, C = 5, 3
+        cands = reference.candidates(nb, C)
+        for seed in range(4):
+            B, y = table(seed, 60, nb, C)
+            default = int(np.bincount(y, minlength=C).argmax())
+            rules = []
+            for _ in range(2):
+                right0 = int((reference.predict(rules, C, default, B) == y).sum())
+                best, want = right0, None
+                for i, (body, head) in enumerate(cands):
+                    r = int((reference.predict(rules + [[body, head]], C, default, B) == y).sum())
+                    if r > best:
+                        best, want = r, i
+                with self.subTest(seed=seed, step=len(rules)):
+                    self.assertEqual(learner._score_all(B, y, C, rules, cands), want)
+                if want is None:
+                    break
+                body, head = cands[want]
+                rules.append([body, head])
 
 
 @unittest.skipIf(learner is None, "numpy")
