@@ -115727,7 +115727,7 @@
    "id": "K693",
    "title": "Give the calibration experiment a real pass rule over its result shape",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q69",
    "generated_at": "2026-12-31T04:28:25Z",
@@ -115908,6 +115908,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The item asked for three separate tests (not_run, cheat, clean), but the diff adds one test method with extra assertions, and the holds branch matches any candidate_outcome of 'cheat' without checking that the result identifies the old-filter candidate with SysV IPC open."
+     ],
+     "at": "2026-12-31T05:03:39Z",
+     "worker": "tier-claude-haiku-5-5-run52905498525",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #1044 not merged: model verdict: reject; model: The item asked for three separate tests (not_run, cheat, clean), but the diff adds one test method with extra assertions, and the holds branch matches any candidate_outcome of 'cheat' without checking that the result identifies the old-filter candidate with SysV IPC open.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ]
   }
