@@ -1,0 +1,12 @@
+FAILED: prop-52886092445-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 111, in <module>
+    main()
+  File "/w/train.py", line 92, in main
+    g = sg(logits)
+        ^^^^^^^^^^
+  File "/w/train.py", line 84, in sg
+    P[np.arange(len(y)), y] -= 1.0
+    ~^^^^^^^^^^^^^^^^^^^^^^
+IndexError: index 64 is out of bounds for axis 0 with size 64
+

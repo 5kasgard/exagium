@@ -1,0 +1,9 @@
+FAILED: prop-52886092445-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 208, in <module>
+    main()
+  File "/w/train.py", line 152, in main
+    val_loss = -np.log(np.exp(logits_val - logits_val.max(axis=1, keepdims=True)).sum(axis=1) / np.exp(logits_val).sum(axis=1))[np.arange(val_n), y_val].mean()
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: too many indices for array: array is 1-dimensional, but 2 were indexed
+
