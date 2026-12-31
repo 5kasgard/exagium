@@ -1,0 +1,9 @@
+FAILED: prop-52905141363-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 125, in <module>
+    main()
+  File "/w/train.py", line 103, in main
+    g_W_conv[k] = (xu[:, :, k].T @ g_conv[:, :, k]).sum(axis=0)  # (H,)
+    ~~~~~~~~^^^
+ValueError: could not broadcast input array from shape (64,) into shape (8,)
+
