@@ -116626,7 +116626,7 @@
    "id": "K698",
    "title": "transfer/decide.py: main() exits 3 on an unexpected exception, with a test that drives main()",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2026-12-31T05:27:24Z",
@@ -116841,6 +116841,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff moves main()'s body into a new run() function instead of wrapping main()'s body in try/except as the item asks, and the test is added in a new DecideMain class rather than next to MeterTimeout.test_main_timeout_exits_3, so it goes beyond what was requested."
+     ],
+     "at": "2026-12-31T07:30:04Z",
+     "worker": "tier-claude-haiku-5-5-run52923714862",
+     "result": "tier (claude-haiku-5-5): PR #1046 not merged: files a person merges, or not the item's own: transfer/decide.py, transfer/test_fetch.py; model verdict: reject; model: The diff moves main()'s body into a new run() function instead of wrapping main()'s body in try/except as the item asks, and the test is added in a new DecideMain class rather than next to MeterTimeout.test_main_timeout_exits_3, so it goes beyond what was requested.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
