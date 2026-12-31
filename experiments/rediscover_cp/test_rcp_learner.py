@@ -34,6 +34,12 @@ class SameRules(unittest.TestCase):
         self.assertEqual(rules, reference.train(B, y, 2))
         self.assertEqual(len(rules[0][0]), 2)
 
+    def test_empty_bodies(self):
+        B, y = table(9, 150, 6, 3)
+        B[:, 2] = False
+        B[:, 4] &= ~B[:, 1]
+        self.assertEqual(learner.train(B.copy(), y.copy(), 3), reference.train(B, y, 3))
+
     def test_inputs_unchanged(self):
         B, y = table(3, 80, 5, 3)
         B0, y0 = B.copy(), y.copy()
