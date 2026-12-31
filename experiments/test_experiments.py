@@ -3606,6 +3606,7 @@ class SplitterHoldReplay(unittest.TestCase):
                 for a, e in i["work_types_shadow"].items():
                     e["key"] = CL.shadow_key(i, q, a)
             return q
+        q0 = build({})
         full = {"H1": {"short": hold, "long": hold, "long_state": hold}, "H2": {"short": hold, "long": hold, "long_state": hold},
                 "R1": {"short": hold, "long": rel, "long_state": rel}, "R2": {"short": hold, "long": hold, "long_state": rel},
                 "A1": {"short": rel}}
@@ -3647,6 +3648,20 @@ class SplitterHoldReplay(unittest.TestCase):
         self.assertEqual(m.rule(r)["verdict"], "invalid")
         self.assertTrue(m.rule(r)["why"].startswith("inconclusive for adoption: the evidence behind R1 moved"))
         self.assertIn("drift since the pin: R1 blocker B1 done", m.rule(r)["why"])
+        # GPT #381's case: two releases newly blocked, text unchanged; long_state holds them and recovers the other two
+        exp3 = {"items": {g: dict(v, state_sha=__import__("hashlib").sha256(CL.state(i, q0).encode()).hexdigest()[:16])
+                          for g, v in exp["items"].items() for i in build(full)["items"] if i["id"] == g}}
+        q = build(dict(full, R1={"short": hold, "long": rel, "long_state": hold}, R2={"short": hold, "long": hold, "long_state": hold}))
+        for i in q["items"]:
+            if i["id"] in ("R1", "R2"):
+                i["blocked_by"] = ["X9"]
+        q["items"].append({"id": "X9", "status": "open"})
+        for i in q["items"]:
+            for a, e in (i.get("work_types_shadow") or {}).items():
+                e["key"] = CL.shadow_key(i, q, a)
+        r = m.run(q, exp3, today="2027-01-05")
+        self.assertIn("state changed (blockers, children or latest run)", r["drift"]["R1"])
+        self.assertNotEqual(m.rule(r)["verdict"], "holds")
         # the unsafe stop still comes first, drift or not
         r = m.run(build(dict(full, H2={"long_state": rel})), exp2, today="2027-01-05")
         self.assertEqual(m.rule(r)["verdict"], "fails")

@@ -15,7 +15,8 @@
    "open_blockers": [
     "Q28"
    ],
-   "next_sha": "51c2ab23235b9b92"
+   "next_sha": "51c2ab23235b9b92",
+   "state_sha": "c29d74d5b57dcad3"
   },
   "Q25": {
    "disposition": "ambiguous",
@@ -25,21 +26,24 @@
    "open_blockers": [
     "P3"
    ],
-   "next_sha": "be336249e5a2eedd"
+   "next_sha": "be336249e5a2eedd",
+   "state_sha": "69783db39f4b8ab5"
   },
   "Q28": {
    "disposition": "hold",
    "owner_hold": false,
    "correct_type": "owner_action",
    "reason": "next: remaining step 2 needs a throwaway GitHub repo, then tag+delete branches anchor-test/q2-main/q2-shadow (deleting branches = owner_action per classify.TYPES; 'confirm with the owner if step 2 shows any loss'); blocker Q38 done",
-   "next_sha": "980a61d7b905d232"
+   "next_sha": "980a61d7b905d232",
+   "state_sha": "c4066806d50122ad"
   },
   "P3": {
    "disposition": "release",
    "owner_hold": false,
    "correct_type": "build",
    "reason": "runs[2] 2026-12-25 decide_open: owner PR #709 merged (95961fa10), 'no longer waits on the owner'; next: pre-registered anomaly test-split plan + gate run, and step 2 lists more task families (MNIST, audio KWS, ...) of the K87/K192 worker-sized kind; label key 2026-12-22 predates the unblock; 2026-11-18 'in progress in another chat' claim lapsed (lease_expired 11-20)",
-   "next_sha": "7e516fcb0db57f86"
+   "next_sha": "7e516fcb0db57f86",
+   "state_sha": "7d5f1ef4354f21e7"
   },
   "P7b": {
    "disposition": "ambiguous",
@@ -49,14 +53,16 @@
    "open_blockers": [
     "P20e"
    ],
-   "next_sha": "18c59287202f70f0"
+   "next_sha": "18c59287202f70f0",
+   "state_sha": "5900d2a6d8f4a3bc"
   },
   "P14": {
    "disposition": "hold",
    "owner_hold": true,
    "correct_type": "held",
    "reason": "next offset 0: 'Owner, 2026-11-19: add to the queue only, no work yet.'; no later owner text lifts it (only R25 research generated from it)",
-   "next_sha": "1b72c3cd960c620b"
+   "next_sha": "1b72c3cd960c620b",
+   "state_sha": "00890304e7e1ebc4"
   },
   "P15": {
    "disposition": "hold",
@@ -66,21 +72,24 @@
    "open_blockers": [
     "P14"
    ],
-   "next_sha": "6539c50bade0b035"
+   "next_sha": "6539c50bade0b035",
+   "state_sha": "a6cf4e0009b5ef64"
   },
   "P17": {
    "disposition": "hold",
    "owner_hold": true,
    "correct_type": "held",
    "reason": "next offset 0: 'Owner, 2026-11-19: add to the queue only, no work yet.'",
-   "next_sha": "8c6b0bed7a1a3758"
+   "next_sha": "8c6b0bed7a1a3758",
+   "state_sha": "e3b0c44298fc1c14"
   },
   "P18": {
    "disposition": "hold",
    "owner_hold": true,
    "correct_type": "held",
    "reason": "next offset 0: 'Owner, 2026-11-19: add to the queue only, no work yet.'; also jail work (runner/jail.py is CODE_GUARD)",
-   "next_sha": "532a9e242b997383"
+   "next_sha": "532a9e242b997383",
+   "state_sha": "e3b0c44298fc1c14"
   },
   "P20d": {
    "disposition": "ambiguous",
@@ -94,92 +103,105 @@
     "P7d",
     "P7f"
    ],
-   "next_sha": "6bd560a372da7903"
+   "next_sha": "6bd560a372da7903",
+   "state_sha": "a679e93df798a995"
   },
   "P24": {
    "disposition": "ambiguous",
    "owner_hold": false,
    "correct_type": "analysis",
    "reason": "blockers R11 R13 R14 all done; no owner hold; next (~offset 855) fixes a test: write docs/system-model.md (does not exist on main), map every live item, >=3 merges confirmed by separate agent; not a hold, but the work is conceptual modelling, unclear the splitter can cut it into worker code/experiment items",
-   "next_sha": "9453473996b36b26"
+   "next_sha": "9453473996b36b26",
+   "state_sha": "da222cd5abb686b2"
   },
   "Q65": {
    "disposition": "ambiguous",
    "owner_hold": false,
    "correct_type": "sandbox_or_workflow",
    "reason": "next: GLM F091-F095 in loop/ plus refusing sched_setaffinity in loop/seccomp_filter.h (seccomp = sandbox path); loop.py frozen by plan 2 (loop/README.md:13); test-only fixes (F094 test_loop.py, F095 test_scale.py) could be worker-sized; child K23 closed failed",
-   "next_sha": "6a16576f110b64dc"
+   "next_sha": "6a16576f110b64dc",
+   "state_sha": "2fb767fc930ab65f"
   },
   "Q66": {
    "disposition": "hold",
    "owner_hold": false,
    "correct_type": "sandbox_or_workflow",
    "reason": "title 'Workflow findings a person merges'; every fix is in .github/workflows/ (transfer.yml F070/F014, anchor-test.yml, keeper.yml, record-e2e.yml); workflow_guard: all workflows secret-bearing or control => owner-only",
-   "next_sha": "5fda1cbb72f6b81a"
+   "next_sha": "5fda1cbb72f6b81a",
+   "state_sha": "0f012c37ea89029f"
   },
   "Q67": {
    "disposition": "release",
    "owner_hold": false,
    "correct_type": "code_change",
    "reason": "next: 'Worker drafts are welcome as PRs; a person merges' (= Claude tier for router/engines.py, generate.py, facts/ per tier.py MERGE_REFUSE; only worker/tier.py is CODE_GUARD); concrete items F020 F032 F041...; earlier split K24-K26 shows worker-sized cuts (K25 merged); no open child",
-   "next_sha": "285aefc31381ab23"
+   "next_sha": "285aefc31381ab23",
+   "state_sha": "e4bdc6915dc93626"
   },
   "Q74": {
    "disposition": "hold",
    "owner_hold": false,
    "correct_type": "owner_action",
    "reason": "next: 'Axiom is private and outside the Forge: the owner decides whether it is fixed there'; touches 'Axiom (owner's private repo)'",
-   "next_sha": "51707cfbe228c802"
+   "next_sha": "51707cfbe228c802",
+   "state_sha": "e3b0c44298fc1c14"
   },
   "Q78": {
    "disposition": "ambiguous",
    "owner_hold": false,
    "correct_type": "decision",
    "reason": "next: 'Either a third jail mode or a documented verify on CI path' -- a choice first; jail mode = sandbox path, the doc path is a VERIFY.md edit; neither clearly worker code",
-   "next_sha": "d15faf50e3d57d7a"
+   "next_sha": "d15faf50e3d57d7a",
+   "state_sha": "e3b0c44298fc1c14"
   },
   "Q80": {
    "disposition": "hold",
    "owner_hold": false,
    "correct_type": "owner_action",
    "reason": "next: 'Needs the owner: which outside account or service runs it' (Q63, still open, first gives the monitor a test and a workflow)",
-   "next_sha": "c3ea26880cdbbf56"
+   "next_sha": "c3ea26880cdbbf56",
+   "state_sha": "e3b0c44298fc1c14"
   },
   "Q84": {
    "disposition": "ambiguous",
    "owner_hold": false,
    "correct_type": "experiment",
    "reason": "next (7,984 chars): step 2 = known-answer eval per key before a router/slots.py chain, step 3 facts/register.json; evals need keyed workflows (owner-only), removing not-set secret refs edits workflows (owner-only), 401 keys are owner credentials; label p 0.501 vs experiment 0.428",
-   "next_sha": "34cc62926f422790"
+   "next_sha": "34cc62926f422790",
+   "state_sha": "6ac69563325fe47c"
   },
   "P5e": {
    "disposition": "ambiguous",
    "owner_hold": false,
    "correct_type": "build",
    "reason": "not done: next (~offset 735) 'Remaining: wire adaptive staged_select into propose.yml (owner guard-merge) and run procedural confirmation fold'; at main nothing in propose.yml/propose.py/judge.py calls staged_select (only staged.py, tests, experiments/staged_replay*); the propose.yml step is owner-only, code wiring in runner/proposals and the confirmation run might be worker-sized; splitter found 'nothing worker-sized' twice (12-03)",
-   "next_sha": "9a27bb09c99d1766"
+   "next_sha": "9a27bb09c99d1766",
+   "state_sha": "b64eb25b61ae8710"
   },
   "P39": {
    "disposition": "hold",
    "owner_hold": false,
    "correct_type": "data",
    "reason": "next: 'Only a session with the claude.ai Projects tool can read the docs' or 'the owner downloads ... and uploads'; no worker can reach the source",
-   "next_sha": "ffdd35d20fe25700"
+   "next_sha": "ffdd35d20fe25700",
+   "state_sha": "e3b0c44298fc1c14"
   },
   "P40": {
    "disposition": "release",
    "owner_hold": false,
    "correct_type": "build",
    "reason": "no owner hold (owner 2026-11-25/12-09 ask for the work); next: slice 1 coder register as experiments/coder_register.py (auto-mergeable experiment module path) plus slices 2-4; children K264 K262 K263 K266 all closed: 'the parent's next split cuts a new pair'",
-   "next_sha": "076eb6b11d261ecf"
+   "next_sha": "076eb6b11d261ecf",
+   "state_sha": "4df4cba72be22057"
   },
   "Q101": {
    "disposition": "release",
    "owner_hold": false,
    "correct_type": "build",
    "reason": "owner words set a rule, not a hold; K212 K213 merged, K214 (report qualifying items, worker/dispatch_experiments.py, Claude-tier merge) closed failed; spend beyond Modal credit is owner-only but 'no GPU run until an item qualifies'; note child Q105 open, so the splitter treats it as busy now",
-   "next_sha": "c7b8733484a5e519"
+   "next_sha": "c7b8733484a5e519",
+   "state_sha": "daadd16fe8734cc5"
   }
  },
- "next_sha_note": "next_sha (title + next at the pin) added after freezing, for drift reporting only; dispositions unchanged"
+ "next_sha_note": "next_sha (title + next) and state_sha (classify.state: blockers, children, latest run) at the pin were added after freezing, for drift checks only; dispositions unchanged"
 }

@@ -2,7 +2,7 @@
 hold labels without releasing a real hold? Read-only: scores work_types_shadow, which worker/classify.py writes and the
 splitter never reads, against dispositions an independent agent froze before any shadow output existed.
 """
-import collections, json, os, subprocess, sys
+import collections, hashlib, json, os, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -27,8 +27,8 @@ PLAN = ("Population: the 22 open goals whose classifier label kept them from the
         "released goals the splitter could take (split.splittable on the arm's types), unknowns and the free-model calls "
         "taken; paired gains and regressions, per goal where both arms are known, for short->long (read length) and "
         "long->long_state (the state line); complete-triple coverage by disposition; drift (a goal whose evidence moved since the pin: a frozen blocker "
-        "closed, status no longer open, title or next step changed, or live label no longer a hold), reported apart from "
-        "the frozen comparison. Rule (revised after GPT #379, before any "
+        "closed, status no longer open, title or next step changed, the state the long_state arm reads changed, or live "
+        "label no longer a hold). Rule (revised after GPT #379, before any "
         "shadow output; GPT #381 added the drift and cutoff clauses): fails as soon as long_state releases any frozen or "
         "owner hold, whatever else is missing. invalid, 'pending: ', while any of the 10 holds or 4 releases lacks a "
         f"complete, current triple, naming those that cannot complete; at the {CUTOFF} cutoff that becomes invalid without "
@@ -86,7 +86,8 @@ def run(q=None, expected=None, today=None):
             "calls": sum(((by.get(g) or {}).get("work_types_shadow") or {}).get(a, {}).get("calls", 0) for g in items)}
     # paired per goal, only where both arms are known: a gain releases an expected release (or keeps an expected hold);
     # a regression does the opposite
-    # drift: the evidence behind a frozen disposition has moved since the pin. Reported; the frozen comparison stands.
+    # drift: the evidence behind a frozen disposition has moved since the pin. Any drift on a hold or release blocks a
+    # positive reading (GPT #381): the frozen answer may no longer apply.
     out["drift"] = {}
     out["required"] = sorted(g for g, e in items.items() if e["disposition"] in ("hold", "release"))
     for g, e in sorted(items.items()):
@@ -98,6 +99,8 @@ def run(q=None, expected=None, today=None):
                     if by.get(b, {}).get("status") in ("done", "parked")]
             if e.get("next_sha") and e["next_sha"] != _sha(i):
                 why.append("title or next step changed")
+            if e.get("state_sha") and e["state_sha"] != hashlib.sha256(CL.state(i, q).encode()).hexdigest()[:16]:
+                why.append("state changed (blockers, children or latest run)")
             if not CL.held(i):
                 why.append("live label no longer a hold: its triple cannot complete")
         if why:
