@@ -31155,7 +31155,7 @@
    "title": "Finding G2-F132 in transfer/meter.py: TimeoutExpired not caught; exit 1 not 3",
    "kind": "fix",
    "severity": "minor",
-   "status": "parked",
+   "status": "done",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -31296,6 +31296,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-31T18:28:38Z",
+     "worker": "split-53016720049",
+     "result": "achieved by its sub-items (verified: K454); splitter: K454 did the whole NEXT STEP. Its PR #771 merged to main as be789f325 with transfer/meter.py changed to catch TimeoutExpired and exit 3, and the item's test file transfer/test_fetch.py passes. That file already holds the MeterTimeout tests the step asks for: test_a_run_that_hangs_is_stopped, test_ma; decision model p=0.924, controls 0.992/0.004/0.005 (yes/no/partly)",
+     "outcome": "achieved",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "split_tried": "2026-12-24T17:33:35Z"
