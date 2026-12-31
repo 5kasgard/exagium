@@ -1,0 +1,11 @@
+FAILED: prop-52923538141-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 117, in <module>
+    main()
+  File "/w/train.py", line 97, in main
+    grads = backward(grad_logits, cache, X_batch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 76, in backward
+    np.add.at(grad_padded, (np.arange(b)[:,None,None], idx[None,:,:], np.arange(E)[None,None,:]),
+IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (64,1,1) (1,64,3) (1,1,8) 
+
