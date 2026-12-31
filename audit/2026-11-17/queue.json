@@ -119635,7 +119635,7 @@
    "id": "K712",
    "title": "Run experiment redo_arms (Q99)",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-31T15:34:56Z",
@@ -119663,7 +119663,24 @@
     "analysis": 0.339
    },
    "work_types_key": "b5215024dfa90347",
-   "work_types_at": "2026-12-31T15:35:06Z"
+   "work_types_at": "2026-12-31T15:35:06Z",
+   "runs": [
+    {
+     "derived_from": [
+      {
+       "item": "K711",
+       "ordinal": 0,
+       "sha256": "c1aaea8d1c654bb9b0d5320db39fb0ab147b5138b5ee73ee0820e750aa704b82"
+      }
+     ],
+     "at": "2026-12-31T16:46:02Z",
+     "worker": "generator-run53001806277",
+     "result": "derived decision: source code gate rejected",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K713",
