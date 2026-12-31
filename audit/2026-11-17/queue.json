@@ -117370,7 +117370,7 @@
    "id": "K703",
    "title": "Give the jail calibration rule a pass/fail split on the cheat result, with no extra invalid branch",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q69",
    "generated_at": "2026-12-31T06:38:10Z",
@@ -117524,7 +117524,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-31T06:38:14Z",
+     "worker": "generator-run52916812626",
+     "result": "decision model p=0.781; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
