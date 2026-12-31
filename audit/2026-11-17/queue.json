@@ -116586,7 +116586,7 @@
    "id": "K698",
    "title": "transfer/decide.py: main() exits 3 on an unexpected exception, with a test that drives main()",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2026-12-31T05:27:24Z",
@@ -116783,16 +116783,31 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/1046",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52914302227",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-52914302227",
+     "at": "2026-12-31T06:34:33Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.996
    },
    "work_types_key": "e405c79a6eb2fd49",
-   "work_types_at": "2026-12-31T05:27:42Z",
-   "claimed_by": "worker-52914302227",
-   "claimed_at": "2026-12-31T06:16:52Z",
-   "lease_until": "2026-12-31T08:16:52Z"
+   "work_types_at": "2026-12-31T05:27:42Z"
   },
   {
    "id": "K699",
