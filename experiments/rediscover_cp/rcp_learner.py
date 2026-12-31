@@ -14,19 +14,33 @@ def train(B, y, C, h=None):
     h = H if h is None else h
     B = np.asarray(B, dtype=bool)
     y = np.asarray(y)
-    nb = B.shape[1]
+    n, nb = B.shape
     default = int(np.bincount(y, minlength=C).argmax())
-    rules = []
-    best = int((predict(rules, C, default, B) == y).sum())
     cands = candidates(nb, C)
+    Bf = B.astype(np.float64)
+    iu = np.triu_indices(nb, 1)
+    ar = np.arange(C)
+    eq = (y[:, None] == ar[None, :]).astype(np.float64)
+    A = np.zeros((n, C), dtype=bool)   # A[r, c]: class atom c is true on row r
+    rules = []
     while len(rules) < h:
-        top, pick = best, None
-        for body, head in cands:
-            right = int((predict(rules + [[body, head]], C, default, B) == y).sum())
-            if right > top:
-                top, pick = right, [body, head]
-        if pick is None:
+        # Current prediction: lowest true class, else default.
+        L = np.full(n, C)
+        for c in range(C - 1, -1, -1):
+            L[A[:, c]] = c
+        pred = np.where(L < C, L, default)
+        good = pred == y
+        # Adding [body] -> nb+c changes only rows where body holds, c is not yet true,
+        # and no lower class is true; the change in right answers is W summed over those rows.
+        W = ((~A) & (L[:, None] > ar[None, :])) * (eq - good[:, None])
+        single = Bf.T @ W                                  # (nb, C) for [a] -> c
+        Bw = Bf[:, :, None] * W[:, None, :]
+        G = np.tensordot(Bf, Bw, axes=([0], [0]))          # (nb, nb, C) for [a, b] -> c
+        deltas = np.concatenate([single.ravel(), G[iu].ravel()])   # same order as candidates()
+        k = int(np.argmax(deltas))                         # first maximum: the reference tie-break
+        if deltas[k] <= 0:
             break
-        rules.append(pick)
-        best = top
+        body, head = cands[k]
+        rules.append([body, head])
+        A[:, head - nb] |= B[:, body].all(axis=1)
     return rules
