@@ -117542,7 +117542,7 @@
    "id": "K703",
    "title": "Give the jail calibration rule a pass/fail split on the cheat result, with no extra invalid branch",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q69",
    "generated_at": "2026-12-31T06:38:10Z",
@@ -117776,6 +117776,14 @@
      "outcome": "defer",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-31T11:21:27Z",
+     "worker": "tier-claude-haiku-5-5-run52955262635",
+     "result": "tier (claude-haiku-5-5): PR #1049 merged; model: The rule keeps the not_run invalid branch, returns holds for cheat, returns fails for everything else as the item requires, and the test uses only literal dicts without calling run(), with no network, secrets, deletion, subprocess, or eval added.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
