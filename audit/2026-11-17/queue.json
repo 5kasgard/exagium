@@ -118212,7 +118212,7 @@
    "id": "K706",
    "title": "Read the child's own run() self-report from its out dir (pure, no subprocess) in outside_compare.py",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-31T08:11:58Z",
@@ -118546,16 +118546,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52957589487",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52957589487",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "experiments/test_experiments.py rc 1: test_reads_what_run_one_wrote: AssertionError: 1 != 0"
+     ],
+     "worker": "worker-52957589487",
+     "at": "2026-12-31T11:58:49Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
     "code_change": 0.992
    },
    "work_types_key": "e5a3aeacef5d00ba",
-   "work_types_at": "2026-12-31T08:12:12Z",
-   "claimed_by": "worker-52957589487",
-   "claimed_at": "2026-12-31T11:43:52Z",
-   "lease_until": "2026-12-31T13:43:52Z"
+   "work_types_at": "2026-12-31T08:12:12Z"
   },
   {
    "id": "K707",
