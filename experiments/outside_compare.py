@@ -18,6 +18,41 @@ def _num(x):
     return isinstance(x, (int, float)) and not isinstance(x, bool) and x == x and x >= 0
 
 
+def self_report(out_dir):
+    """Pure reader of the run()-only wall_s and CPU fields from the verdict file run_one.py main() writes in out_dir.
+    Returns null (None) for any field it cannot read, with a reason in "reasons"; never 0."""
+    import json
+    import os
+    path = os.path.join(out_dir, "verdict.json")
+
+    def make_result(reason):
+        return {k: None for k in SELF_KEYS} | {"reasons": {k: reason for k in SELF_KEYS}}
+
+    try:
+        with open(path) as f:
+            data = json.load(f)
+    except FileNotFoundError:
+        return make_result("missing verdict.json")
+    except (OSError, ValueError) as e:
+        return make_result(f"unreadable verdict.json: {type(e).__name__}")
+
+    if not isinstance(data, dict) or not isinstance(data.get("telemetry"), dict):
+        return make_result("no telemetry object in verdict.json")
+
+    t = data["telemetry"]
+    unavailable = t.get("unavailable") or {}
+    result = {}
+    reasons = {}
+    for k in SELF_KEYS:
+        v = t.get(k)
+        if _num(v):
+            result[k] = v
+        else:
+            result[k] = None
+            reasons[k] = unavailable.get(k) or f"missing {k}"
+    return {**result, "reasons": reasons}
+
+
 def agree(self_rec, outside_rec, overhead_s):
     """(True | False | None, reason). None, never 0, when a reading is missing."""
     for name, rec, keys in (("self-report", self_rec, SELF_KEYS), ("outside", outside_rec, OUT_KEYS)):

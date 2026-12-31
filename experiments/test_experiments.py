@@ -6,6 +6,7 @@ sys.path.insert(0, HERE)
 import run_one  # noqa: E402
 import aim_kinds  # noqa: E402
 import proposer_stall  # noqa: E402
+import outside_compare  # noqa: E402
 
 
 class ToolGapScan(unittest.TestCase):
@@ -57,6 +58,39 @@ class DistillCEmitAgree(unittest.TestCase):
             m.agree([1, 2], [1])
         with self.assertRaises(ValueError):
             m.agree([], [])
+
+
+class OutsideCompareSelfReport(unittest.TestCase):
+    def test_self_report_reads_telemetry_fields(self):
+        with tempfile.TemporaryDirectory() as td:
+            # Keys copied from run_one.py Telemetry.FIELDS for run()-only scope
+            verdict = {
+                "telemetry": {
+                    "version": 1,
+                    "scope": "run() only",
+                    "run": "returned",
+                    "wall_s": 1.234,
+                    "self_cpu_user_s": 0.5,
+                    "self_cpu_system_s": 0.1,
+                    "waited_children_cpu_user_s": 0.0,
+                    "waited_children_cpu_system_s": 0.0,
+                    "unavailable": {}
+                }
+            }
+            with open(os.path.join(td, "verdict.json"), "w") as f:
+                json.dump(verdict, f)
+            result = outside_compare.self_report(td)
+            self.assertEqual(result["wall_s"], 1.234)
+            self.assertEqual(result["self_cpu_user_s"], 0.5)
+            self.assertEqual(result["self_cpu_system_s"], 0.1)
+            self.assertEqual(result["reasons"], {})
+
+    def test_self_report_missing_file_returns_null_with_reason(self):
+        with tempfile.TemporaryDirectory() as td:
+            result = outside_compare.self_report(td)
+            for k in outside_compare.SELF_KEYS:
+                self.assertIsNone(result[k])
+                self.assertEqual(result["reasons"][k], "missing verdict.json")
 
 
 class Contract(unittest.TestCase):
