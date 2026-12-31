@@ -79,7 +79,8 @@
    "worker-52897783680": "1063e6c61d90b8973e69e607e082dae0f71da42dbd086ffd4fe6b199234ab9fb",
    "worker-52898257976": "817021467f129e6941da6bf29feefea6e9f841e078f213347908e8deb28efb4e",
    "worker-52900714107": "7ddec9216516217a9dfeb2f29bf88f2fddb9977e2d36d1ecaf6bf24d129459ff",
-   "worker-52903975187": "bd177380716a60601fc5a23ec7e092d7fcbcee00279a3b410a09edc5e6a54860"
+   "worker-52903975187": "bd177380716a60601fc5a23ec7e092d7fcbcee00279a3b410a09edc5e6a54860",
+   "worker-52905505122": "d26409681d7250828b65aa97363ad86bafd5bed2670cd7dd2793b94eb1708df0"
   }
  },
  "anthropic": {
@@ -103,12 +104,8 @@
   "calls": 36,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-52905505122": 3
-  },
-  "pending_usd": {
-   "worker-52905505122": 0.03
-  },
+  "pending_calls": {},
+  "pending_usd": {},
   "reserved": 175,
   "runs": [
    "split-52869548497",
@@ -161,16 +158,14 @@
  "groq": {
   "by_dept": {
    "worker": {
-    "calls": 17,
+    "calls": 18,
     "neurons": 0.0
    }
   },
-  "calls": 17,
+  "calls": 18,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-52905505122": 1
-  },
+  "pending_calls": {},
   "reserved": 13,
   "runs": [
    "worker-52884628356",
@@ -187,7 +182,7 @@
    "worker-52903975187",
    "worker-52905505122"
   ],
-  "tokens": 36353
+  "tokens": 38039
  },
  "nvidia": {
   "by_dept": {
@@ -196,16 +191,15 @@
     "neurons": 0.0
    },
    "worker": {
-    "calls": 52,
+    "calls": 54,
     "neurons": 0.0
    }
   },
-  "calls": 138,
+  "calls": 140,
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "propose-52907690460": 3,
-   "worker-52905505122": 2
+   "propose-52907690460": 3
   },
   "reserved": 113,
   "runs": [
@@ -352,12 +346,8 @@
   "calls": 2,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-52905505122": 3
-  },
-  "pending_usd": {
-   "worker-52905505122": 0.024
-  },
+  "pending_calls": {},
+  "pending_usd": {},
   "reserved": 33,
   "runs": [
    "worker-52884628356",
