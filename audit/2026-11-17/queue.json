@@ -120597,7 +120597,7 @@
    "id": "K717",
    "title": "Skip candidates whose body is true on no row of B in rcp_learner.train(), when the reference can never pick them",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K688",
    "generated_at": "2026-12-31T16:46:27Z",
@@ -120849,6 +120849,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff replaces train() with a different vectorized gain algorithm instead of adding the requested empty-body check and skip, and it adds a new test to test_rcp_learner.py, which the item did not ask for and which breaks the 'changes nothing else' requirement."
+     ],
+     "at": "2026-12-31T20:10:55Z",
+     "worker": "tier-claude-haiku-5-5-run53030892400",
+     "result": "tier (claude-haiku-5-5): PR #1057 not merged: files a person merges, or not the item's own: experiments/rediscover_cp/rcp_learner.py, experiments/rediscover_cp/test_rcp_learner.py; model verdict: reject; model: The diff replaces train() with a different vectorized gain algorithm instead of adding the requested empty-body check and skip, and it adds a new test to test_rcp_learner.py, which the item did not ask for and which breaks the 'changes nothing else' requirement.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ]
   },
