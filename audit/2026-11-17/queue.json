@@ -115508,7 +115508,7 @@
    "id": "K691",
    "title": "Run experiment outside_compare (Q105)",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-31T02:53:39Z",
@@ -115537,7 +115537,24 @@
     "analysis": 0.265
    },
    "work_types_key": "fc2851faf5570773",
-   "work_types_at": "2026-12-31T02:54:02Z"
+   "work_types_at": "2026-12-31T02:54:02Z",
+   "runs": [
+    {
+     "derived_from": [
+      {
+       "item": "K690",
+       "ordinal": 0,
+       "sha256": "c99a9e7f6cc88e328d1b50071b302a5730c504aebf41f452d61fd3f90399984a"
+      }
+     ],
+     "at": "2026-12-31T05:26:40Z",
+     "worker": "generator-run52908204221",
+     "result": "derived decision: source code gate rejected",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K692",
