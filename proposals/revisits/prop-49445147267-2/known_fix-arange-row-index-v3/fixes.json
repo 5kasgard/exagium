@@ -1,0 +1,13 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 72,
+  "col": 44,
+  "insert": "[:, None]",
+  "sha256_before": "a86a16f1403e544697f6284d03f10731747f66bf6fc9eecacef3ecc1f7fc4c72",
+  "sha256_after": "06407549b060b9e46c2818de5e9c2eeb6572d8518da71abc4cfa8240bbe330ee",
+  "before": "z_cat = cat_emb[np.arange(n_cat), xb[:, cat_idx].T].transpose(1, 0, 2).reshape(bs, -1)  # [bs, n_cat*E]",
+  "after": "z_cat = cat_emb[np.arange(n_cat)[:, None], xb[:, cat_idx].T].transpose(1, 0, 2).reshape(bs, -1)  # [bs, n_cat*E]"
+ }
+]
