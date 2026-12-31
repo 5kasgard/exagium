@@ -117796,7 +117796,7 @@
    "id": "K704",
    "title": "Precompute a firing matrix for candidate bodies in rcp_learner.train(), keeping the reference's tie-break",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "K688",
    "generated_at": "2026-12-31T07:36:45Z",
@@ -117984,11 +117984,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52956620385",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52956620385",
+     "edits": 0,
+     "kind": "rejected",
+     "why": [
+      "reviewer: reject: The incremental prediction logic overrides earlier rule predictions based on class index, breaking the reference's rule-order tie‑break and likely causing SameRules tests to fail"
+     ],
+     "looked": [
+      1,
+      1
+     ],
+     "worker": "worker-52956620385",
+     "at": "2026-12-31T11:49:14Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
-   ],
-   "claimed_by": "worker-52956620385",
-   "claimed_at": "2026-12-31T11:32:12Z",
-   "lease_until": "2026-12-31T13:32:12Z"
+   ]
   },
   {
    "id": "K705",
