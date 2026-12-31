@@ -120160,7 +120160,7 @@
    "id": "K715",
    "title": "Make redo_arms.run() and rule() return a verdict from recorded outcomes, per the fixed Q99 rule",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-31T16:01:57Z",
@@ -120518,6 +120518,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-31T20:10:58Z",
+     "worker": "tier-claude-haiku-5-5-run53030892400",
+     "result": "tier: failed after its retry, parked for a smaller split; last: reviewer: reject: run() was not updated to return the required 'items' dict, so the new rule and tests will fail",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ]
   },
