@@ -116864,7 +116864,7 @@
    "id": "K699",
    "title": "Read the child's own run() self-report from its out dir (pure, no subprocess) in outside_compare.py",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-31T06:14:55Z",
@@ -117177,6 +117177,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-31T07:30:18Z",
+     "worker": "tier-claude-haiku-5-5-run52923714862",
+     "result": "tier: one retry, told why: reviewer: reject: The added self_report() does not populate the 'unavailable' entry for present fields as the test expects, causing test_self_report_valid to fail.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
