@@ -1,0 +1,9 @@
+FAILED: prop-52879574926-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 140, in <module>
+    main()
+  File "/w/train.py", line 60, in main
+    Zb = ((np.arange(256, dtype=np.float32) - mu[None, :]) / sd[None, :]).astype(np.float32)  # (256, d)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (256,) (1,64) 
+
