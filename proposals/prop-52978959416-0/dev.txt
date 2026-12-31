@@ -1,0 +1,30 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-52978959416-0/infer.c does not compile in the jail:
+/w/infer.c: In function 'compute_features':
+/w/infer.c:71:10: warning: type defaults to 'int' in declaration of 'autocorr' [-Wimplicit-int]
+   71 |     auto autocorr = [&](int lag) -> float {
+      |          ^~~~~~~~
+/w/infer.c:71:21: error: expected expression before '[' token
+   71 |     auto autocorr = [&](int lag) -> float {
+      |                     ^
+/w/infer.c:71:37: error: expected identifier before 'float'
+   71 |     auto autocorr = [&](int lag) -> float {
+      |                                     ^~~~~
+/w/infer.c:77:17: error: called object 'autocorr' is not a function or function pointer
+   77 |     float ac1 = autocorr(1);
+      |                 ^~~~~~~~
+/w/infer.c:71:10: note: declared here
+   71 |     auto autocorr = [&](int lag) -> float {
+      |          ^~~~~~~~
+/w/infer.c:78:17: error: called object 'autocorr' is not a function or function pointer
+   78 |     float ac2 = autocorr(2);
+      |                 ^~~~~~~~
+/w/infer.c:71:10: note: declared here
+   71 |     auto autocorr = [&](int lag) -> float {
+      |          ^~~~~~~~
+/w/infer.c:79:17: error: called object 'autocorr' is not a function or function pointer
+   79 |     float ac4 = autocorr(4);
+      |                 ^~~~~~~~
+/w/infer.c:71:10: note: declared here
+   71 |     auto autocorr = [&](int lag) -> float {
+      |          ^~~~~~~~
+
