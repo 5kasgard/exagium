@@ -120093,7 +120093,7 @@
    "id": "K714",
    "title": "outside_compare.run(n) pairs each outside record with the child's own self-report via self_record",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-31T15:34:56Z",
@@ -120137,7 +120137,24 @@
     "code_change": 0.995
    },
    "work_types_key": "9715e079242b90c9",
-   "work_types_at": "2026-12-31T15:35:06Z"
+   "work_types_at": "2026-12-31T15:35:06Z",
+   "runs": [
+    {
+     "derived_from": [
+      {
+       "item": "K713",
+       "ordinal": 6,
+       "sha256": "9cb956454a0fe3efc6e9553c1c74934b12ca70cd2e40c2b103c5b009d617fa3a"
+      }
+     ],
+     "at": "2026-12-31T19:53:59Z",
+     "worker": "generator-run53028411442",
+     "result": "derived decision: declared successful-closure prerequisite failed",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K715",
