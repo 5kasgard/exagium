@@ -1,0 +1,12 @@
+FAILED: prop-49685205057-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 201, in <module>
+    main()
+  File "/w/train.py", line 186, in main
+    grads = backward(dlogits, cache, p, xb)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 122, in backward
+    dW2 = h.T @ dffn_out
+          ~~~~^~~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 16 is different from 64)
+

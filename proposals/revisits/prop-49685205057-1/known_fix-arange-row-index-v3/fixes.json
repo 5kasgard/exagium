@@ -1,0 +1,13 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 87,
+  "col": 31,
+  "insert": "[:, None]",
+  "sha256_before": "4e3440fe28e110a639d4fb0580648d432aac73eb92e8f71cb1cd9953aead0c09",
+  "sha256_after": "309df262c9033d4721358ef14295a0993871b692da3ae9ecc22cb9f3159ccb0e",
+  "before": "emb = p['tok'][np.arange(d), X.T].transpose(1,0,2)  # (B, d, D)",
+  "after": "emb = p['tok'][np.arange(d)[:, None], X.T].transpose(1,0,2)  # (B, d, D)"
+ }
+]

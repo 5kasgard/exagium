@@ -1,0 +1,13 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 43,
+  "col": 31,
+  "insert": "[:, None]",
+  "sha256_before": "8cfc05463dd16771cf8825c89241c5901b6964c33cd5319fcedc5656a9694209",
+  "sha256_after": "d1117e8555e645338e9cc596254e279ceeff0f50892accfe28abaae3548ac574",
+  "before": "X = norm_table[np.arange(d), X_bytes.T].T  # (n, d)",
+  "after": "X = norm_table[np.arange(d)[:, None], X_bytes.T].T  # (n, d)"
+ }
+]

@@ -1,0 +1,18 @@
+FAILED: prop-50444036273-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 206, in <module>
+    main()
+  File "/w/train.py", line 158, in main
+    acc, params = train_config(X_tr, y_tr, X_val, y_val, cfg, seed)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 109, in train_config
+    loss, gw0, gW, gE = loss_and_grad(Xb, yb, w0, W_lin, Emb, K, L2)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 64, in loss_and_grad
+    logits, emb_vals, _ = forward_batch(X_batch, w0, W_lin, Emb, K)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 50, in forward_batch
+    lin_vals = W_lin[np.arange(d), X_batch.T].T  # (B, d)
+               ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (14,) (14,256) 
+
