@@ -1,0 +1,12 @@
+FAILED: prop-52969839481-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 200, in <module>
+    main()
+  File "/w/train.py", line 170, in main
+    grad_x, grad_dense_w, grad_dense_b = dense_bwd(grad, acts[-2], dense_w)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 93, in dense_bwd
+    grad_w = grad.T @ x
+             ~~~~~~~^~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 32 is different from 64)
+
