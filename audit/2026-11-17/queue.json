@@ -116143,7 +116143,7 @@
    "id": "K695",
    "title": "Make forward chaining incremental across greedy steps in rcp_learner.train()",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K688",
    "generated_at": "2026-12-31T05:27:24Z",
@@ -116187,7 +116187,24 @@
     "code_change": 0.983
    },
    "work_types_key": "b499b1e331717108",
-   "work_types_at": "2026-12-31T05:27:42Z"
+   "work_types_at": "2026-12-31T05:27:42Z",
+   "runs": [
+    {
+     "derived_from": [
+      {
+       "item": "K694",
+       "ordinal": 0,
+       "sha256": "7272695f9e99035ddc634255f7e437fe3c0e93e47736e37c821bc07b75ad081f"
+      }
+     ],
+     "at": "2026-12-31T06:14:22Z",
+     "worker": "generator-run52913874716",
+     "result": "derived decision: declared successful-closure prerequisite failed",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K696",
