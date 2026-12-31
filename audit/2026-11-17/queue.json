@@ -115439,7 +115439,7 @@
    "id": "K690",
    "title": "Paired runs of the calibration no-op: outside record and self-report, with the rule on the pairs",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-31T02:53:39Z",
@@ -115485,7 +115485,24 @@
     "experiment": 0.89
    },
    "work_types_key": "3dfbdfe9b6b6dced",
-   "work_types_at": "2026-12-31T02:54:02Z"
+   "work_types_at": "2026-12-31T02:54:02Z",
+   "runs": [
+    {
+     "derived_from": [
+      {
+       "item": "K689",
+       "ordinal": 8,
+       "sha256": "63950ddb19a1354f1ae6e897e60754394f0c7fff9b6edf507be87216355064dd"
+      }
+     ],
+     "at": "2026-12-31T05:26:37Z",
+     "worker": "generator-run52908204221",
+     "result": "derived decision: declared successful-closure prerequisite failed",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K691",
