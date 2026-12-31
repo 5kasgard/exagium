@@ -117310,7 +117310,7 @@
    "id": "K701",
    "title": "outside_compare gets its experiment verdict on the paired runs",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-31T06:14:55Z",
@@ -117356,7 +117356,24 @@
     "analysis": 0.245
    },
    "work_types_key": "20b13b443c06c9bf",
-   "work_types_at": "2026-12-31T06:38:24Z"
+   "work_types_at": "2026-12-31T06:38:24Z",
+   "runs": [
+    {
+     "derived_from": [
+      {
+       "item": "K700",
+       "ordinal": 0,
+       "sha256": "6449fd1b679046c24bcbac9c6dc7188e032653532c10184cbd00ee283e8fa0e0"
+      }
+     ],
+     "at": "2026-12-31T08:11:24Z",
+     "worker": "generator-run52928742697",
+     "result": "derived decision: declared successful-closure prerequisite failed",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K702",
