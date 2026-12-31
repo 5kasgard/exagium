@@ -1,0 +1,12 @@
+FAILED: prop-52883479467-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 154, in <module>
+    main()
+  File "/w/train.py", line 97, in main
+    Z = extract_features(X)
+        ^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 29, in extract_features
+    feats.append(x.ptp(axis=1, keepdims=True))   # 4: peak-to-peak
+                 ^^^^^
+AttributeError: 'numpy.ndarray' object has no attribute 'ptp'
+
