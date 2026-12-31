@@ -1,0 +1,26 @@
+{
+ "name": "prop-53029585150-0",
+ "task": "anomaly",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "extracted": true,
+ "extract": "extracted",
+ "reproduced": false,
+ "valid": false,
+ "beats_linear": false,
+ "arm": "control",
+ "assignment": {
+  "arm": "control",
+  "history_sha256": "aa1aa8639a612bd63f55046b89d46f5700a2ee74b0af7b908615484e433e3d87",
+  "policy": "history-trial 2026-12-25"
+ },
+ "attempts": [
+  {
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "status": 200,
+   "latency_s": 72.95,
+   "usage": null
+  }
+ ],
+ "n_attempts": 1,
+ "failed_why": "FAILED: prop-53029585150-0 on anomaly: train.py exited 1:"
+}
