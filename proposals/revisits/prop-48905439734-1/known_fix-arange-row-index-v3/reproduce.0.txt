@@ -1,0 +1,14 @@
+FAILED: prop-48905439734-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 142, in <module>
+    main()
+  File "/w/train.py", line 119, in main
+    train_split(emb, W1, b1, W2, b2, X_tr, y_tr, lr, MAX_EPOCHS, BATCH, rng)
+  File "/w/train.py", line 75, in train_split
+    logits, h, x = forward(emb, W1, b1, W2, b2, xb)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 45, in forward
+    x = emb[np.arange(d), X_idx.T].transpose(1,0,2).reshape(n, -1)  # (n, d*D)
+        ~~~^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (16,) (16,128) 
+

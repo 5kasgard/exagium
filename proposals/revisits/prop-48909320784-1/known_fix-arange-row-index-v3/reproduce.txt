@@ -1,0 +1,15 @@
+FAILED: prop-48909320784-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 238, in <module>
+    main()
+  File "/w/train.py", line 197, in main
+    params = train_model(X_train, y_train, d, C, hp["E"], hp["H"], hp["lr"], hp["L2"],
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 144, in train_model
+    grads = loss_and_grad(logits, yb, hidden, flat, hidden_pre, W2, emb, xb, L2)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 84, in loss_and_grad
+    probs[np.arange(N), y] -= 1.0
+    ~~~~~^^^^^^^^^^^^^^^^^
+IndexError: index 65 is out of bounds for axis 1 with size 65
+
