@@ -121520,7 +121520,7 @@
    "id": "K720",
    "title": "Cache the current rules' predictions and score each candidate only on rows its body covers",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "K688",
    "generated_at": "2026-12-31T20:22:39Z",
@@ -121688,16 +121688,36 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/1059",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/53034007638",
+     "edits": 1,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier",
+      "a look-up still suggests: experiments/rediscover_cp/rcp_learner.py: experiments/run_one.py refuses it: it defines no PLAN and no run and no rule (experiments/README.md)"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "looked": [
+      1,
+      1
+     ],
+     "worker": "worker-53034007638",
+     "at": "2026-12-31T20:49:15Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "13584f4526e1a8ab",
-   "work_types_at": "2026-12-31T20:22:55Z",
-   "claimed_by": "worker-53034007638",
-   "claimed_at": "2026-12-31T20:35:11Z",
-   "lease_until": "2026-12-31T22:35:11Z"
+   "work_types_at": "2026-12-31T20:22:55Z"
   },
   {
    "id": "K721",
