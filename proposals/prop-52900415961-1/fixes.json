@@ -1,0 +1,13 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 39,
+  "col": 25,
+  "insert": "[:, None]",
+  "sha256_before": "9638aacafd4e02313bb1f9c099f3503d23450a0563d71075484a68b5a7763b53",
+  "sha256_after": "5ec3342eb815033056b8c89fe5c24c3a8eded32b1da29be08830ee34f6be5f56",
+  "before": "Xn = lut[np.arange(d), X.T].T  # (n, d)",
+  "after": "Xn = lut[np.arange(d)[:, None], X.T].T  # (n, d)"
+ }
+]
