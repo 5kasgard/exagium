@@ -1,0 +1,24 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 57,
+  "col": 53,
+  "insert": "[:, None]",
+  "sha256_before": "c7f4a1c30718846eb73eb4961d77ce3ccaa14e1cd019144ec313b4feeb28c692",
+  "sha256_after": "27694b374428a2b2b618a20dc570d24bb23aba7b8e5a5dd2b09a1c0e5ad2a00e",
+  "before": "linear = bias + np.sum(W_lin[np.arange(d), x_batch.T], axis=0)",
+  "after": "linear = bias + np.sum(W_lin[np.arange(d)[:, None], x_batch.T], axis=0)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 24,
+  "col": 45,
+  "insert": "[:, None]",
+  "sha256_before": "27694b374428a2b2b618a20dc570d24bb23aba7b8e5a5dd2b09a1c0e5ad2a00e",
+  "sha256_after": "b1dcf5570a676439bf9bf24c697a7a0fbdb665e4c7d434f742117d808d505407",
+  "before": "linear = bias + np.sum(W_lin[np.arange(d), X.T], axis=0)",
+  "after": "linear = bias + np.sum(W_lin[np.arange(d)[:, None], X.T], axis=0)"
+ }
+]

@@ -1,0 +1,24 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 63,
+  "col": 46,
+  "insert": "[:, None]",
+  "sha256_before": "a6864d3b9b02eb8499e162997c122d2aa36c5689e9278057017cbff515d0c9c8",
+  "sha256_after": "0f11543f764a1d5a4286ef117e9ebe30f89e0e6d1084d9db998381769e936c3b",
+  "before": "sum_w = w0 + np.sum(w[np.arange(d), xb.T], axis=0)  # shape (bsz,)",
+  "after": "sum_w = w0 + np.sum(w[np.arange(d)[:, None], xb.T], axis=0)  # shape (bsz,)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 121,
+  "col": 38,
+  "insert": "[:, None]",
+  "sha256_before": "0f11543f764a1d5a4286ef117e9ebe30f89e0e6d1084d9db998381769e936c3b",
+  "sha256_after": "2aef26c49fd4f2b4ee9d811124ea5a45160055ea7f857ccc5add27fa3423f91e",
+  "before": "sum_w = w0 + np.sum(w[np.arange(d), X.T], axis=0)",
+  "after": "sum_w = w0 + np.sum(w[np.arange(d)[:, None], X.T], axis=0)"
+ }
+]

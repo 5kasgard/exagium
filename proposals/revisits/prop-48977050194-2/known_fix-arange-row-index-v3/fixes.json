@@ -1,0 +1,24 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 72,
+  "col": 38,
+  "insert": "[:, None]",
+  "sha256_before": "15c7829685f81daf74b446ae0f2b21f504a1a39eb2a03648157b19bcbcf881fc",
+  "sha256_after": "45545ff7efb1ef45e564e1a1531a7245ea7225c018cb54ffd3983cc3f2c267fd",
+  "before": "emb = Emb[np.arange(n_cat), z_cat.T].transpose(1, 0, 2).reshape(len(idx), -1)  # (B, n_cat*E_cat)",
+  "after": "emb = Emb[np.arange(n_cat)[:, None], z_cat.T].transpose(1, 0, 2).reshape(len(idx), -1)  # (B, n_cat*E_cat)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 113,
+  "col": 30,
+  "insert": "[:, None]",
+  "sha256_before": "45545ff7efb1ef45e564e1a1531a7245ea7225c018cb54ffd3983cc3f2c267fd",
+  "sha256_after": "9713a904ca1398a6fde2a3a49a8beaae76287b2998a3765337317a83928c569f",
+  "before": "emb = Emb[np.arange(n_cat), Z_cat.T].transpose(1, 0, 2).reshape(n, -1)",
+  "after": "emb = Emb[np.arange(n_cat)[:, None], Z_cat.T].transpose(1, 0, 2).reshape(n, -1)"
+ }
+]

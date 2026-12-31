@@ -1,0 +1,9 @@
+FAILED: prop-48953643701-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 114, in <module>
+    main()
+  File "/w/train.py", line 62, in main
+    logit = lin + fm
+            ~~~~^~~~
+ValueError: operands could not be broadcast together with shapes (256,) (4,) 
+
