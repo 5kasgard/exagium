@@ -118728,7 +118728,7 @@
    "id": "K708",
    "title": "outside_compare gets its experiment verdict: run() uses paired(20) and rule() decides on the pairs",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-31T08:11:58Z",
@@ -118773,7 +118773,24 @@
     "experiment": 0.485
    },
    "work_types_key": "79a729bd50895772",
-   "work_types_at": "2026-12-31T08:12:12Z"
+   "work_types_at": "2026-12-31T08:12:12Z",
+   "runs": [
+    {
+     "derived_from": [
+      {
+       "item": "K707",
+       "ordinal": 0,
+       "sha256": "1144ad941d06c3e1ddd5cbd45757bf4d5c00da5b486a55fef9a39cbe0895d5ee"
+      }
+     ],
+     "at": "2026-12-31T15:34:28Z",
+     "worker": "generator-run52991098077",
+     "result": "derived decision: declared successful-closure prerequisite failed",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K709",
