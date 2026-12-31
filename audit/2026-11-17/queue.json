@@ -121866,7 +121866,7 @@
    "id": "K721",
    "title": "Stop the greedy loop at the reference's stopping point without re-scoring finished candidates",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "K688",
    "generated_at": "2026-12-31T20:22:39Z",
@@ -121967,6 +121967,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff replaces the whole search with a vectorized rewrite that assumes reference semantics (one-step rule effects, singles winning ties) that are not verified against rcp_reference.train(), does not explicitly read the reference's stopping rule as the item asks, and adds an unrequested test. Its equivalence and the 60-second runtime target are unproven."
+     ],
+     "at": "2026-12-31T22:38:23Z",
+     "worker": "tier-claude-haiku-5-5-run53049558489",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #1062 not merged: files a person merges, or not the item's own: experiments/rediscover_cp/rcp_learner.py, experiments/rediscover_cp/test_rcp_learner.py; model verdict: reject; model: The diff replaces the whole search with a vectorized rewrite that assumes reference semantics (one-step rule effects, singles winning ties) that are not verified ",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
