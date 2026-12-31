@@ -118820,7 +118820,7 @@
    "id": "K709",
    "title": "Score candidates in parallel chunks in rcp_learner.train(), reducing with the reference's tie-break",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K688",
    "generated_at": "2026-12-31T12:22:44Z",
@@ -119092,6 +119092,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-31T16:45:52Z",
+     "worker": "drain-script-run53001806277",
+     "result": "closed by rule: failed sub-item of K688 (parent live); last: tier: failed after its retry, parked for a smaller split; last: experiments/rediscover_cp/test_rcp_learner.py rc 1: test_full_size_within_limit: TimeoutError: train took over 60 s at full size",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -119104,7 +119112,7 @@
    "id": "K710",
    "title": "transfer/decide.py: main() exits 3 on an unexpected exception, with a test beside MeterTimeout.test_main_timeout_exits_3",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2026-12-31T12:22:44Z",
@@ -119342,6 +119350,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-31T16:45:52Z",
+     "worker": "drain-script-run53001806277",
+     "result": "closed by rule: failed sub-item of G12 (parent live); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The change moves the original main body into a new helper function, violating the requirement to wrap main() without moving its code into another function.",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
