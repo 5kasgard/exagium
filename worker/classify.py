@@ -96,7 +96,10 @@ def arm_text(i, q, arm):
 
 
 def shadow_key(i, q, arm):
-    return hashlib.sha256((i["title"] + "\n" + arm_text(i, q, arm) + "\n" + ",".join(TYPES)).encode()).hexdigest()[:16]
+    """Binds an answer to everything that made it: the exact text sent, the type questions, the ask, the known-answer
+    controls and the model. A change to any of them makes the answer stale (GPT #379)."""
+    frame = json.dumps([G.DECIDER, ASK, CONTROL, CONTROL_YES, CONTROL_NO, TYPES], sort_keys=True)
+    return hashlib.sha256((i["title"] + "\n" + arm_text(i, q, arm) + "\n" + frame).encode()).hexdigest()[:16]
 
 
 def shadow_todo(q, n):
@@ -161,7 +164,7 @@ def run(wt, out, max_items=12, decide_fn=None):
                                                        "key": shadow_key(i, q0, arm), "at": Q.iso(Q.now()), "calls": calls_n,
                                                        "model": G.DECIDER, "rev": rev0}
             else:     # no answer or failed controls: the earlier answer, if any, stays as it was; only the count moves
-                shadow.setdefault(i["id"], {})[arm] = dict(prev, calls=calls_n)
+                shadow.setdefault(i["id"], {})[arm] = {"failed_call": True}
         if not got and not shadow:
             print("classify: nothing judged"); return 0
         for _ in range(Q.TRIES):
@@ -172,7 +175,12 @@ def run(wt, out, max_items=12, decide_fn=None):
                     i["work_types"] = {t: p for t, p in sorted(got[i["id"]].items(), key=lambda kv: -kv[1]) if p >= 0.2}
                     i["work_types_key"], i["work_types_at"] = key(i), Q.iso(Q.now())
                 if i["id"] in shadow:
-                    i.setdefault("work_types_shadow", {}).update(shadow[i["id"]])
+                    cur = i.setdefault("work_types_shadow", {})
+                    for arm, e in shadow[i["id"]].items():
+                        if e.get("failed_call"):    # count it on what is there now; a concurrent answer is not undone
+                            cur[arm] = dict(cur.get(arm) or {}, calls=(cur.get(arm) or {}).get("calls", 0) + 1)
+                        else:
+                            cur[arm] = e
             Q.save(wt, q)
             names = sorted(got) + [f"{k} (shadow {','.join(v)})" for k, v in sorted(shadow.items())]
             if Q.commit_push(wt, f"classify: work types for {', '.join(names)}"):

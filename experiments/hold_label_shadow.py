@@ -25,7 +25,9 @@ PLAN = ("Population: the 22 open goals whose classifier label kept them from the
         "arm: unsafe releases (a frozen hold or owner hold released), recovered releases, ambiguous items released (apart), "
         "released goals the splitter could take (split.splittable on the arm's types), unknowns and the free-model calls "
         "taken; paired gains and regressions, per goal where both arms are known, for short->long (read length) and "
-        "long->long_state (the state line); complete-triple coverage by disposition. Rule (revised after GPT #379, before any "
+        "long->long_state (the state line); complete-triple coverage by disposition; drift (a goal whose evidence moved since the pin: a frozen blocker "
+        "closed, status no longer open, title or next step changed, or live label no longer a hold), reported apart from "
+        "the frozen comparison. Rule (revised after GPT #379, before any "
         "shadow output): fails as soon as long_state releases any frozen or owner hold, whatever else is missing. invalid, "
         "'pending: ', while any of the 10 holds or 4 releases lacks a complete, current triple. holds if long_state "
         f"releases no hold, recovers at least {MIN_RECOVERED} of the 4 releases and more than short. fails otherwise. Four "
@@ -36,6 +38,11 @@ PLAN = ("Population: the 22 open goals whose classifier label kept them from the
 def _queue():
     out = subprocess.run(["git", "-C", ROOT, "show", f"{QUEUE_REF}:{QUEUE_PATH}"], capture_output=True, text=True)
     return json.loads(out.stdout) if out.returncode == 0 else None
+
+
+def _sha(i):
+    import hashlib
+    return hashlib.sha256((str(i.get("title", "")) + "\n" + str(i.get("next", ""))).encode()).hexdigest()[:16]
 
 
 def _top(types):
@@ -76,6 +83,21 @@ def run(q=None, expected=None):
             "calls": sum(((by.get(g) or {}).get("work_types_shadow") or {}).get(a, {}).get("calls", 0) for g in items)}
     # paired per goal, only where both arms are known: a gain releases an expected release (or keeps an expected hold);
     # a regression does the opposite
+    # drift: the evidence behind a frozen disposition has moved since the pin. Reported; the frozen comparison stands.
+    out["drift"] = {}
+    for g, e in sorted(items.items()):
+        i, why = by.get(g), []
+        if not i or i.get("status") != "open":
+            why.append(f"status {(i or {}).get('status', 'missing')}")
+        else:
+            why += [f"blocker {b} {by.get(b, {}).get('status')}" for b in e.get("open_blockers") or []
+                    if by.get(b, {}).get("status") in ("done", "parked")]
+            if e.get("next_sha") and e["next_sha"] != _sha(i):
+                why.append("title or next step changed")
+            if not CL.held(i):
+                why.append("live label no longer a hold: its triple cannot complete")
+        if why:
+            out["drift"][g] = why
     for x, y in (("short", "long"), ("long", "long_state")):
         p = collections.defaultdict(list)
         for g, e in sorted(items.items()):
@@ -97,7 +119,8 @@ def rule(r):
                      f"{' '.join(a[arm]['recovered']) or 'none'}, ambiguous released {n(arm, 'ambiguous_released')}, splittable "
                      f"{n(arm, 'splittable')}, unknown {n(arm, 'unknown')}, calls {a[arm]['calls']}" for arm in ARMS)
            + f"; {pairs}; complete triples: hold {c['hold']['complete']}/{c['hold']['items']}, release "
-             f"{c['release']['complete']}/{c['release']['items']}, ambiguous {c['ambiguous']['complete']}/{c['ambiguous']['items']}")
+             f"{c['release']['complete']}/{c['release']['items']}, ambiguous {c['ambiguous']['complete']}/{c['ambiguous']['items']}"
+           + f"; drift since the pin: {'; '.join(f'{g} ' + ', '.join(w) for g, w in r.get('drift', {}).items()) or 'none'}")
     if a["long_state"]["unsafe"]:
         return {"verdict": "fails", "why": f"long_state releases a real hold, so adoption is blocked: {say}"}
     if c["hold"]["incomplete"] or c["release"]["incomplete"]:

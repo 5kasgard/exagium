@@ -1,5 +1,5 @@
 """Every experiment file keeps the contract (experiments/README.md), and the runner turns failures into 'invalid'."""
-import glob, json, os, sys, tempfile, unittest
+import collections, glob, json, os, sys, tempfile, unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -3635,6 +3635,16 @@ class SplitterHoldReplay(unittest.TestCase):
         frozen = json.load(open(m.EXPECTED))
         self.assertEqual(len(frozen["items"]), 22)
         self.assertEqual(sorted(k for k, v in frozen["items"].items() if v.get("owner_hold")), ["P14", "P15", "P17", "P18"])
+        self.assertEqual(collections.Counter(v["disposition"] for v in frozen["items"].values()),
+                         {"hold": 10, "release": 4, "ambiguous": 8})
+        # drift is reported, never folded into the verdict
+        exp2 = {"items": dict(exp["items"], R1={"disposition": "release", "open_blockers": ["B1"]})}
+        q = build(full)
+        q["items"].append({"id": "B1", "status": "done"})
+        r = m.run(q, exp2)
+        self.assertEqual(r["drift"], {"R1": ["blocker B1 done"]})
+        self.assertEqual(m.rule(r)["verdict"], "holds")
+        self.assertIn("drift since the pin: R1 blocker B1 done", m.rule(r)["why"])
 
     def test_fisher(self):
         import splitter_hold_replay as m
