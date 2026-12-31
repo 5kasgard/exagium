@@ -6,6 +6,7 @@ sys.path.insert(0, HERE)
 import run_one  # noqa: E402
 import aim_kinds  # noqa: E402
 import proposer_stall  # noqa: E402
+import outside_compare  # noqa: E402
 
 
 class ToolGapScan(unittest.TestCase):
@@ -3627,6 +3628,53 @@ class SplitterHoldReplay(unittest.TestCase):
         import splitter_hold_replay as m
         self.assertAlmostEqual(m.fisher_greater(3, 0, 0, 3), 0.05, places=4)   # 1 / C(6,3)
         self.assertEqual(m.fisher_greater(0, 3, 3, 0), 1.0)
+
+
+class OutsideCompareSelfRecord(unittest.TestCase):
+    def test_self_record_reads_telemetry(self):
+        # Fixture copied from run_one.Telemetry.stop() output format
+        with tempfile.TemporaryDirectory() as d:
+            verdict = {
+                "name": "test_exp",
+                "plan": "test plan",
+                "file": "experiments/test_exp.py",
+                "file_commit": "abc123 2026-01-01T00:00:00Z",
+                "content_sha256": "deadbeef",
+                "started": "2026-01-01T00:00:00Z",
+                "telemetry": {
+                    "version": 1,
+                    "scope": "run() only",
+                    "run": "returned",
+                    "wall_s": 0.123456,
+                    "self_cpu_user_s": 0.045678,
+                    "self_cpu_system_s": 0.012345,
+                    "waited_children_cpu_user_s": 0.0,
+                    "waited_children_cpu_system_s": 0.0,
+                    "unavailable": {
+                        "waited_children_cpu_user_s": "SIGCHLD is ignored: the kernel does not count children",
+                        "waited_children_cpu_system_s": "SIGCHLD is ignored: the kernel does not count children"
+                    }
+                },
+                "verdict": {"verdict": "holds", "why": "test"},
+                "finished": "2026-01-01T00:00:01Z"
+            }
+            with open(os.path.join(d, "verdict.json"), "w") as f:
+                json.dump(verdict, f)
+            rec = outside_compare.self_record(d)
+            self.assertEqual(rec["wall_s"], 0.123456)
+            self.assertEqual(rec["self_cpu_user_s"], 0.045678)
+            self.assertEqual(rec["self_cpu_system_s"], 0.012345)
+            self.assertIsNone(rec["reasons"]["wall_s"])
+            self.assertIsNone(rec["reasons"]["self_cpu_user_s"])
+            self.assertIsNone(rec["reasons"]["self_cpu_system_s"])
+
+    def test_self_record_missing_file_returns_null_with_reason(self):
+        with tempfile.TemporaryDirectory() as d:
+            # No verdict.json written
+            rec = outside_compare.self_record(d)
+            for k in ("wall_s", "self_cpu_user_s", "self_cpu_system_s"):
+                self.assertIsNone(rec[k])
+                self.assertEqual(rec["reasons"][k], "verdict.json not found")
 
 
 if __name__ == "__main__":

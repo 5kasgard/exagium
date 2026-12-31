@@ -1,6 +1,7 @@
 """Agreement between a run's own telemetry (run_one.Telemetry) and the outside measurement of the same run (run_outside.measure).
 agree() is a pure function; no experiment is run from here (K559)."""
 from statistics import median
+import json
 import os
 import run_outside
 
@@ -12,6 +13,34 @@ PLAN = ("Per run: the self-report's run()-only CPU must be at most the outside p
         "wrapper overhead is not below 1% of 180 s (1.8 s); holds otherwise.")
 SELF_KEYS = ("wall_s", "self_cpu_user_s", "self_cpu_system_s")   # run_one.Telemetry.FIELDS, checked in test_experiments.py
 OUT_KEYS = ("wall_s", "user_s", "sys_s")                        # run_outside.measure()
+
+
+def self_record(out_dir):
+    """Read the child's own run()-only telemetry from run_one.py's verdict.json.
+    Returns a dict with keys from SELF_KEYS and a 'reasons' dict mapping each key to its reason string when unavailable.
+    A field that is absent or not a number is returned as None with its reason (never 0, never a guessed default)."""
+    path = os.path.join(out_dir, "verdict.json")
+    if not os.path.isfile(path):
+        return {k: None for k in SELF_KEYS} | {"reasons": {k: "verdict.json not found" for k in SELF_KEYS}}
+    try:
+        with open(path, "r") as f:
+            verdict = json.load(f)
+    except (json.JSONDecodeError, OSError) as e:
+        return {k: None for k in SELF_KEYS} | {"reasons": {k: f"verdict.json unreadable: {e}" for k in SELF_KEYS}}
+    telemetry = verdict.get("telemetry") or {}
+    unavailable = telemetry.get("unavailable") or {}
+    result = {}
+    reasons = {}
+    for k in SELF_KEYS:
+        v = telemetry.get(k)
+        if isinstance(v, (int, float)) and not isinstance(v, bool) and v == v and v >= 0:
+            result[k] = v
+            reasons[k] = None
+        else:
+            result[k] = None
+            reasons[k] = unavailable.get(k) or "telemetry field absent or not a number"
+    result["reasons"] = reasons
+    return result
 
 
 def _num(x):
