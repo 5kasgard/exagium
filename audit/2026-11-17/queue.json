@@ -114150,7 +114150,7 @@
    "id": "K684",
    "title": "Add a vectorised one-step scorer to rcp_learner.py that matches the reference's choice",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K654",
    "generated_at": "2026-12-30T21:08:44Z",
@@ -114461,6 +114461,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The item says not to change train() yet, but the diff rewrites train() to call _score_all and drops the reference scan, and it also adds a new Scorer test class beyond the unchanged existing tests."
+     ],
+     "at": "2026-12-31T03:11:59Z",
+     "worker": "tier-claude-haiku-5-5-run52891847090",
+     "result": "tier (claude-haiku-5-5): PR #1039 not merged: files a person merges, or not the item's own: experiments/rediscover_cp/rcp_learner.py, experiments/rediscover_cp/test_rcp_learner.py; model verdict: reject; model: The item says not to change train() yet, but the diff rewrites train() to call _score_all and drops the reference scan, and it also adds a new Scorer test class beyond the unchanged existing tests.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
