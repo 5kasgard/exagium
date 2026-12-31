@@ -118751,7 +118751,7 @@
    "id": "K709",
    "title": "Score candidates in parallel chunks in rcp_learner.train(), reducing with the reference's tie-break",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "K688",
    "generated_at": "2026-12-31T12:22:44Z",
@@ -118884,7 +118884,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-31T12:36:45Z",
+     "worker": "generator-run52965301684",
+     "result": "decision model p=0.565; controls 0.995/0.003",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K710",
