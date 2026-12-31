@@ -1,0 +1,24 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 54,
+  "col": 37,
+  "insert": "[:, None]",
+  "sha256_before": "925638c4b7016cf5a48b9e0a17d3542a96eae44cd140cbeb66e53e87dff5778e",
+  "sha256_after": "a7e0240cb1c69a9db1da2d66d8a932fd29958981d9e3d05f52d760b416fdb7dd",
+  "before": "V_gather = V[np.arange(d), xb.T].transpose(1, 0, 2)",
+  "after": "V_gather = V[np.arange(d)[:, None], xb.T].transpose(1, 0, 2)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 56,
+  "col": 37,
+  "insert": "[:, None]",
+  "sha256_before": "a7e0240cb1c69a9db1da2d66d8a932fd29958981d9e3d05f52d760b416fdb7dd",
+  "sha256_after": "2a5cfb71562ac7bce2b36c54dd9c2f8a9493de6dd6f8b3f1d2355a2fe945d409",
+  "before": "W_gather = W[np.arange(d), xb.T].transpose(1, 0, 2)",
+  "after": "W_gather = W[np.arange(d)[:, None], xb.T].transpose(1, 0, 2)"
+ }
+]

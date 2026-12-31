@@ -1,0 +1,35 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 31,
+  "col": 28,
+  "insert": "[:, None]",
+  "sha256_before": "c066d40a7772f2779c8eaeeb82cf1e5f59ee0d5fcba188c3846a85e25e1eb09d",
+  "sha256_after": "b40158c8584c6c20fd5c519d1d3ac2f09f1d7bc14422ce4dc21815b2de7e7f64",
+  "before": "w_batch = w[np.arange(d), X.T].T  # (B, d)",
+  "after": "w_batch = w[np.arange(d)[:, None], X.T].T  # (B, d)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 34,
+  "col": 28,
+  "insert": "[:, None]",
+  "sha256_before": "b40158c8584c6c20fd5c519d1d3ac2f09f1d7bc14422ce4dc21815b2de7e7f64",
+  "sha256_after": "b8cb83f823836d1ba5d96171b432bd7bf0ff43795a03d709e9610aaedda477c2",
+  "before": "v_batch = v[np.arange(d), X.T].transpose(1, 0, 2)  # (B, d, k)",
+  "after": "v_batch = v[np.arange(d)[:, None], X.T].transpose(1, 0, 2)  # (B, d, k)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 53,
+  "col": 28,
+  "insert": "[:, None]",
+  "sha256_before": "b8cb83f823836d1ba5d96171b432bd7bf0ff43795a03d709e9610aaedda477c2",
+  "sha256_after": "d278762243a2d0c81b51c0735cfbc9f4dcf1197524022913beb50ee91299cbc0",
+  "before": "v_batch = v[np.arange(d), X.T].transpose(1, 0, 2)  # (B, d, k)",
+  "after": "v_batch = v[np.arange(d)[:, None], X.T].transpose(1, 0, 2)  # (B, d, k)"
+ }
+]

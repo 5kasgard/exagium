@@ -1,0 +1,24 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 55,
+  "col": 36,
+  "insert": "[:, None]",
+  "sha256_before": "812a6b1a448e98298fb232c58bef87a6cd74d52d99055d804539d62d54c8983c",
+  "sha256_after": "e1cb796ee5c9445f0b2b7df3731c72b6db1e66c64b764cabf2510e8518093e42",
+  "before": "W_batch = W[np.arange(d), xb.T].transpose(1, 0, 2)   # (B, d, C)",
+  "after": "W_batch = W[np.arange(d)[:, None], xb.T].transpose(1, 0, 2)   # (B, d, C)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 56,
+  "col": 36,
+  "insert": "[:, None]",
+  "sha256_before": "e1cb796ee5c9445f0b2b7df3731c72b6db1e66c64b764cabf2510e8518093e42",
+  "sha256_after": "a05bd05088512e9c2b490ec66c99a39a24a15a37bc6ef86d8feb5d48e5c676da",
+  "before": "V_batch = V[np.arange(d), xb.T].transpose(1, 0, 2)   # (B, d, K)",
+  "after": "V_batch = V[np.arange(d)[:, None], xb.T].transpose(1, 0, 2)   # (B, d, K)"
+ }
+]

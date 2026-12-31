@@ -1,0 +1,9 @@
+FAILED: prop-47336045930-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 126, in <module>
+    main()
+  File "/w/train.py", line 89, in main
+    np.add.at(grad_V, (np.arange(d)[:, None], xb[idx].T, np.zeros(K, dtype=int)), dV_gather.transpose(1, 0, 2))
+                                              ~~^^^^^
+IndexError: index 16523 is out of bounds for axis 0 with size 64
+

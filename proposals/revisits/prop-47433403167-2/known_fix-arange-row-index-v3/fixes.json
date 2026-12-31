@@ -1,0 +1,24 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 53,
+  "col": 42,
+  "insert": "[:, None]",
+  "sha256_before": "c02ea3c6ec2e80b84886b53151d8399e37444a7cb76ceec1cc38c459d13f48cc",
+  "sha256_after": "fdabaaf388153c1ea12ae6b20eabb69b8f0672c7c4f86dab46bf275bf744e649",
+  "before": "linear = np.sum(w[np.arange(d), xb.T], axis=0)  # (b,)",
+  "after": "linear = np.sum(w[np.arange(d)[:, None], xb.T], axis=0)  # (b,)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 54,
+  "col": 34,
+  "insert": "[:, None]",
+  "sha256_before": "fdabaaf388153c1ea12ae6b20eabb69b8f0672c7c4f86dab46bf275bf744e649",
+  "sha256_after": "9f803f4504b7f2e64a18b4d6b11c64f9927f647e33be85db2540c068ebb6ad05",
+  "before": "V_per = V[np.arange(d), xb.T]                   # (d, b, K)",
+  "after": "V_per = V[np.arange(d)[:, None], xb.T]                   # (d, b, K)"
+ }
+]
