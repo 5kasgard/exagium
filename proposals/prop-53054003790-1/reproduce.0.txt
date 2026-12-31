@@ -1,0 +1,9 @@
+FAILED: prop-53054003790-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 124, in <module>
+    main()
+  File "/w/train.py", line 93, in main
+    d_relu[relu == 0] = 0.0
+    ~~~~~~^^^^^^^^^^^
+ValueError: assignment destination is read-only
+
