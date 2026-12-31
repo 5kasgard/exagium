@@ -114916,7 +114916,7 @@
    "id": "K689",
    "title": "Pure reader of the child's own run() self-report from its out dir, in outside_compare.py",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-31T02:53:39Z",
@@ -115255,6 +115255,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: If verdict.json holds valid JSON that is not an object (such as a list or null), verdict.get raises AttributeError instead of returning null with a reason, and the diff does not show that the test keys were copied from run_one.py or that SELF_KEYS and _num exist."
+     ],
+     "at": "2026-12-31T04:00:16Z",
+     "worker": "tier-claude-haiku-5-5-run52897750903",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #1041 not merged: model verdict: reject; model: If verdict.json holds valid JSON that is not an object (such as a list or null), `verdict.get` raises AttributeError instead of returning null with a reason, and the diff does not show that the test keys were copied from run_one.py or that SELF_KEYS and _num exist.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
