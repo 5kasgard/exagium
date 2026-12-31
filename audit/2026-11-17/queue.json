@@ -119983,6 +119983,301 @@
    },
    "work_types_key": "9715e079242b90c9",
    "work_types_at": "2026-12-31T15:35:06Z"
+  },
+  {
+   "id": "K715",
+   "title": "Make redo_arms.run() and rule() return a verdict from recorded outcomes, per the fixed Q99 rule",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q99",
+   "generated_at": "2026-12-31T16:01:57Z",
+   "formulation_inputs": {
+    "kind": "split-input-v1",
+    "run": "52995182150",
+    "parent": "Q99",
+    "objective_sha256": "a1e4841c998fd5f15b6226bfc293366e6a6d1c7f558e992e123067a2ac75ea86",
+    "prompt_sha256": "b6768b92783c99ff658ddce8e0be23ab1f3626ba0fef356d3cd850909e67bad6",
+    "history": [
+     {
+      "item": "K215",
+      "line_sha256": "70639dfee08529000147f559cda4d90319dae2a63d0a4755af070a07fb7a3811",
+      "event": {
+       "item": "K215",
+       "ordinal": 7,
+       "sha256": "e8bb9a494370ea2c82c6c9bae9a798197243ca5e007b8ce586c698167621206f"
+      }
+     },
+     {
+      "item": "K216",
+      "line_sha256": "5879a19e2215cd9e4f597e70a839b47307db46b62f349766f2f155efd64d758b",
+      "event": {
+       "item": "K216",
+       "ordinal": 3,
+       "sha256": "23455dd91737f661c23ef040399f583710211d9af1ba9f0b93bf5254927c22bb"
+      }
+     },
+     {
+      "item": "K217",
+      "line_sha256": "0b6291138ab3b6d622b49b540767977968a52abc115d742283c72b9a9b1bc43f",
+      "event": {
+       "item": "K217",
+       "ordinal": 6,
+       "sha256": "81c52fe49c2783463389398632e4c2682eb39d9abc96940ff42de3c1b1b9de62"
+      },
+      "queue_line_sha256": "90f3d01bcdd58aedddf81fca7407b34d288172382cb3002492d59e2099ceeb9f",
+      "experiment": {
+       "event": {
+        "item": "K217",
+        "ordinal": 5,
+        "sha256": "02b0f66a02b6471006616ce6b0f5cf1c6e0b10ff78c22e3fb5d23137e2b0a011"
+       },
+       "name": "redo_arms",
+       "run_id": "51436311493",
+       "folder": "experiments/redo_arms/51436311493",
+       "verdict": "invalid",
+       "commit": "2e262e5afe76735bcb8ebbe11845d2f83c8111f0",
+       "verdict_sha256": "dfe44b777b8c5dbf178279058f4aa99366a1b25a6ddb8ef42717d626f1c9a67f",
+       "reported_source": {
+        "file": "experiments/redo_arms.py",
+        "file_commit": "13b5740bf2e9aa5ea4bf4af8485e7ed8d6ecc5bc",
+        "content_sha256": "2f8bc3d795735cc1ddecae63af71b36c3373d73205faeb374cdb34bb0762d797"
+       },
+       "status": "recorded_invalid"
+      }
+     },
+     {
+      "item": "K429",
+      "line_sha256": "d7e86a7d961b69d1f07208fef4ec6ea6e09bc9af1dc37f179a0dc1d0c0047ca5",
+      "event": {
+       "item": "K429",
+       "ordinal": 7,
+       "sha256": "3cedff017b085aa470bd3e2031ec6a343dc36ec92a057174d067a290747b4d75"
+      }
+     },
+     {
+      "item": "K430",
+      "line_sha256": "99e1f5d2c9405dee659ef4386285d0107e512e307229e502e0be741396e843fc",
+      "event": {
+       "item": "K430",
+       "ordinal": 1,
+       "sha256": "bd456ff5a5294fb7fcc4e2d60483cdd8f583c9e3c183220034806f99e3dc5ccb"
+      }
+     },
+     {
+      "item": "K436",
+      "line_sha256": "d7867bcef66ca38146aca6ff15c7309023b451477378e7d8327aff51c22df4a7",
+      "event": {
+       "item": "K436",
+       "ordinal": 1,
+       "sha256": "e6c684dcff0262ffbbceb11e232e7af2c48de8e59c2d097170dafc36fbb7f64c"
+      }
+     },
+     {
+      "item": "K437",
+      "line_sha256": "ca325f8d54278794306fae0bb82c08e771de44c1e47421e4a7288fb328740247",
+      "event": {
+       "item": "K437",
+       "ordinal": 9,
+       "sha256": "c85ede8500541c4ab251a9966ae0a91222499244434fe91d509e0a989e8abae5"
+      }
+     },
+     {
+      "item": "K447",
+      "line_sha256": "bcf1b91969d2288b4992fd01a0fb8eda61a151fa6ab31ba72fd3170a6cc42e31",
+      "event": {
+       "item": "K447",
+       "ordinal": 9,
+       "sha256": "eb3b128cb99a773c280d907713acb60a0cf206ef0a064252806c49a998c6e18e"
+      }
+     },
+     {
+      "item": "K448",
+      "line_sha256": "6823e41ea6c36abcc4f64dc9eccbcb119fcf4b664a16799fe64432daad75e743",
+      "event": {
+       "item": "K448",
+       "ordinal": 1,
+       "sha256": "92b7d390680b212c4cde4d167c9aba95c8b64839c1298becdfb1a281e8379dee"
+      }
+     },
+     {
+      "item": "K449",
+      "line_sha256": "71505fa14fe8f11c28f137849d157473fa5a12111e200d22c9342b2bed04f66f",
+      "event": {
+       "item": "K449",
+       "ordinal": 9,
+       "sha256": "a1bb41d8899571826f3dd0d3deeb6ac9c42fc5cf74a62ec625d95b7403ee58db"
+      }
+     },
+     {
+      "item": "K457",
+      "line_sha256": "a8776d3df749ed22b6ab98824ea794631d8c440dedbf67218fe9698c95b5c5a5",
+      "event": {
+       "item": "K457",
+       "ordinal": 1,
+       "sha256": "de0d15cb26f681c685917be569bd7a75dfd5c3eb5be34e8f74efb05d00a495f3"
+      }
+     },
+     {
+      "item": "K458",
+      "line_sha256": "6d85c9db4afbdb77f09bb3a2c2163fb7ea083f2e89167d44c3393211a12c36d6",
+      "event": {
+       "item": "K458",
+       "ordinal": 1,
+       "sha256": "de0d15cb26f681c685917be569bd7a75dfd5c3eb5be34e8f74efb05d00a495f3"
+      }
+     },
+     {
+      "item": "K462",
+      "line_sha256": "0bf4530faee0563787f32e95ed4193f5de5a6c8c76867480cde58e72725be0ab",
+      "event": {
+       "item": "K462",
+       "ordinal": 11,
+       "sha256": "034e2d1921692a2b0a94da0547aaad1578f4b4e94c788039e00e9717326bae45"
+      }
+     },
+     {
+      "item": "K463",
+      "line_sha256": "79333376257c0fbadf4f529c430cdb804634df2b8129a187943157c9209ac433",
+      "event": {
+       "item": "K463",
+       "ordinal": 11,
+       "sha256": "034e2d1921692a2b0a94da0547aaad1578f4b4e94c788039e00e9717326bae45"
+      }
+     },
+     {
+      "item": "K711",
+      "line_sha256": "f25cbb33c8f13e23f59f797eb0b748492e154d3b08afa31f8c1de3844dadc765",
+      "event": {
+       "item": "K711",
+       "ordinal": 0,
+       "sha256": "c1aaea8d1c654bb9b0d5320db39fb0ab147b5138b5ee73ee0820e750aa704b82"
+      }
+     },
+     {
+      "item": "K712",
+      "line_sha256": "11e35a2575c5369553f9071273e259fadaa36ac9e2810c164902a1be3ac6067c",
+      "event": null
+     }
+    ],
+    "artifacts": [
+     {
+      "path": "worker/tier.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "e66811c2e46755a1148ff98d33d8c7bbc6b9c01c",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/code_job.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "de271763d28d53dfc003feef03e14295df03c39a",
+      "view": "python-ast"
+     },
+     {
+      "path": "router/slots.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "d06a959142264dcca898a022720d15734086975d",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/test_worker.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "35ae2c2ef48ae3f49c695a89d87be76930d9114a",
+      "view": "python-ast"
+     },
+     {
+      "path": "router/engines.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "c4d381d195adbee31ab902644c44007edc40b44c",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/split.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "91df911983b5fd9a405622d533d310e63a778bed",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/change_facts.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "5c46c313b1f3cb96e62cb72422be6045be8db139",
+      "view": "python-ast"
+     },
+     {
+      "path": "runner/proposals/judge.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "99ad31f18c57f3162eb2756701fe6aa00318d3cb",
+      "view": "python-ast"
+     }
+    ],
+    "at_enqueue": {
+     "exposed_objective_matches": true,
+     "history_without_event": [
+      15
+     ],
+     "unresolved_history": [],
+     "history_changed": [],
+     "new_history_items": [],
+     "history_order_matches": true,
+     "unresolved_experiment_observations": []
+    }
+   },
+   "code": {
+    "files": [
+     "experiments/redo_arms.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/run_one.py",
+     "worker/backlog.py"
+    ],
+    "new": [],
+    "lane": "auto",
+    "experiment": "redo_arms"
+   },
+   "touches": [
+    "experiments/redo_arms.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In experiments/redo_arms.py, keep PLAN as the fixed Q99 rule (arm B adopted if it reaches final pass on at least 10 percentage points more of the 20 sampled items than arm A, at no more than 4x arm A's free calls; otherwise A is kept and the null recorded). run() must read only the fixed 20-item sample of items rejected 2026-11-26..12-10, already listed in the file, and report each item's recorded arm outcomes and call counts as a JSON-able dict. It must make no model calls, read no secrets and not select items dynamically. rule(result) returns {\"verdict\": \"holds\"|\"fails\"|\"invalid\", \"why\": \"...\"}: holds when B beats A by the margin at <=4x calls, fails when it does not, invalid when any sampled item lacks an outcome for either arm. In experiments/test_experiments.py, update test_rule so it builds result dicts in the exact shape run() returns and asserts holds for a clear B win, fails for a tie, and invalid for a missing outcome; add test_reads_the_fixed_sample asserting rule(run()) returns one of the three verdicts. Check that the test file's expected keys match what run() returns, so the test shows the file is right. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today.",
+   "refs": [
+    "queue Q99",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K716",
+   "title": "Run experiment redo_arms (Q99)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q99",
+   "generated_at": "2026-12-31T16:01:57Z",
+   "experiment": {
+    "name": "redo_arms"
+   },
+   "touches": [
+    "router-runs:experiments/redo_arms/"
+   ],
+   "next": "Runs experiments/redo_arms.py once K715 lands; its own rule decides.",
+   "refs": [
+    "queue K715",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K715"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
