@@ -1,0 +1,12 @@
+FAILED: prop-52892946811-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 88, in <module>
+    main()
+  File "/w/train.py", line 59, in main
+    F = feats(X)
+        ^^^^^^^^
+  File "/w/train.py", line 39, in feats
+    F[:, 0] = np.abs(d2 - med).max(axis=1) / (mad + 1e-3)
+    ~^^^^^^
+ValueError: could not broadcast input array from shape (4000,4000) into shape (4000,)
+
