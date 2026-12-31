@@ -115802,7 +115802,7 @@
    "id": "K693",
    "title": "Give the calibration experiment a real pass rule over its result shape",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q69",
    "generated_at": "2026-12-31T04:28:25Z",
@@ -116031,6 +116031,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-31T06:37:36Z",
+     "worker": "drain-script-run52916812626",
+     "result": "closed by rule: failed sub-item of Q69 (parent live); last: tier (claude-haiku-5-5): PR #1045 not merged: model verdict: reject; model: The diff adds an unrequested invalid branch for candidates that are not the old filter with SysV IPC open, so a clean-scored candidate of any other kind returns invalid instead of the required fails verdict, and the test file's m.run() call may execute experiment ",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -116043,7 +116051,7 @@
    "id": "K694",
    "title": "Vectorise candidate scoring in rcp_learner.train() with the reference's tie-break",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K688",
    "generated_at": "2026-12-31T05:27:24Z",
@@ -116148,6 +116156,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-31T06:37:36Z",
+     "worker": "drain-script-run52916812626",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.436; controls 0.994/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -116155,7 +116171,7 @@
    "id": "K695",
    "title": "Make forward chaining incremental across greedy steps in rcp_learner.train()",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K688",
    "generated_at": "2026-12-31T05:27:24Z",
@@ -116215,6 +116231,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-31T06:37:36Z",
+     "worker": "drain-script-run52916812626",
+     "result": "closed by rule: rejected at the generator gate; last: derived decision: declared successful-closure prerequisite failed",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -116222,7 +116246,7 @@
    "id": "K696",
    "title": "Pure reader of the child's own run() self-report, in outside_compare.py",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-31T05:27:24Z",
@@ -116511,6 +116535,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-31T06:37:36Z",
+     "worker": "drain-script-run52916812626",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.338; controls 0.994/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -116518,7 +116550,7 @@
    "id": "K697",
    "title": "run() collects 20 paired runs of the calibration no-op and gives the experiment verdict",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-31T05:27:24Z",
@@ -116579,6 +116611,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-31T06:37:36Z",
+     "worker": "drain-script-run52916812626",
+     "result": "closed by rule: rejected at the generator gate; last: derived decision: declared successful-closure prerequisite failed",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
