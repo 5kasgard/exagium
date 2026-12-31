@@ -1,0 +1,24 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 61,
+  "col": 37,
+  "insert": "[:, None]",
+  "sha256_before": "2e217dde737a328112d5b199c5b7481af2db7116d2630a1602dea5c109d269df",
+  "sha256_after": "ff540b17e0d9e54a8e26477eab9ba24c90cd044be2e6c631c35c150e9824e769",
+  "before": "V_gather = V[np.arange(d), xb.T].transpose(1, 0, 2)   # fancy indexing: V[j, xb[:,j], :]",
+  "after": "V_gather = V[np.arange(d)[:, None], xb.T].transpose(1, 0, 2)   # fancy indexing: V[j, xb[:,j], :]"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 63,
+  "col": 37,
+  "insert": "[:, None]",
+  "sha256_before": "ff540b17e0d9e54a8e26477eab9ba24c90cd044be2e6c631c35c150e9824e769",
+  "sha256_after": "5d2f49ea17002b2ee0c9e6f6b4baec78064e6d515793c3434f75127a16ae4ab1",
+  "before": "L_gather = L[np.arange(d), xb.T].transpose(1, 0, 2)",
+  "after": "L_gather = L[np.arange(d)[:, None], xb.T].transpose(1, 0, 2)"
+ }
+]

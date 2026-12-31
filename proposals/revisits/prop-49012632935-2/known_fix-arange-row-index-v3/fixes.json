@@ -1,0 +1,46 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 31,
+  "col": 31,
+  "insert": "[:, None]",
+  "sha256_before": "7da57600fb96cdcb58fa44251f0783a28842ab7f765038d37115d554af84d7af",
+  "sha256_after": "c327cb49b45834f8fb4557e379797fa194ef4af104b6b38f888f8c0996422819",
+  "before": "W_gathered = W[np.arange(d), X_batch.T]          # (d, B)",
+  "after": "W_gathered = W[np.arange(d)[:, None], X_batch.T]          # (d, B)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 33,
+  "col": 31,
+  "insert": "[:, None]",
+  "sha256_before": "c327cb49b45834f8fb4557e379797fa194ef4af104b6b38f888f8c0996422819",
+  "sha256_after": "f4ee366c7c69188933979b85a488a42033748e02d2b42ba19048afa858ad847c",
+  "before": "V_gathered = V[np.arange(d), X_batch.T]          # (d, B, k)",
+  "after": "V_gathered = V[np.arange(d)[:, None], X_batch.T]          # (d, B, k)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 106,
+  "col": 31,
+  "insert": "[:, None]",
+  "sha256_before": "f4ee366c7c69188933979b85a488a42033748e02d2b42ba19048afa858ad847c",
+  "sha256_after": "8a656bc9360bf013990141f44e5100edb81bdbc22097b6ce98a6f0edf25b2b9d",
+  "before": "W_gathered = W[np.arange(d), X.T]",
+  "after": "W_gathered = W[np.arange(d)[:, None], X.T]"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 108,
+  "col": 31,
+  "insert": "[:, None]",
+  "sha256_before": "8a656bc9360bf013990141f44e5100edb81bdbc22097b6ce98a6f0edf25b2b9d",
+  "sha256_after": "305dbdfb3001aa66d8018a80ac2b71f987938640699d724dd34155abd672b70d",
+  "before": "V_gathered = V[np.arange(d), X.T]",
+  "after": "V_gathered = V[np.arange(d)[:, None], X.T]"
+ }
+]

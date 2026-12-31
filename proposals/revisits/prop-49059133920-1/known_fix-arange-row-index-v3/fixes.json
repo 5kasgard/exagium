@@ -1,0 +1,24 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 70,
+  "col": 44,
+  "insert": "[:, None]",
+  "sha256_before": "ff515b7ee1d744059fd2784e5400267112df8b990badf28e7d52f612d7b8dd4c",
+  "sha256_after": "524c05419b6eb7b34b7071b5b4fc3214614d637764c9379513350383d76ead77",
+  "before": "lin = b1 + np.sum(T_lin[np.arange(d), X_batch.T, :].transpose(1,0,2), axis=1)  # sum over positions",
+  "after": "lin = b1 + np.sum(T_lin[np.arange(d)[:, None], X_batch.T, :].transpose(1,0,2), axis=1)  # sum over positions"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 73,
+  "col": 31,
+  "insert": "[:, None]",
+  "sha256_before": "524c05419b6eb7b34b7071b5b4fc3214614d637764c9379513350383d76ead77",
+  "sha256_after": "161decb869c3e26e9436d172a8db03f584a1d5fdc7ec9ba5deac45aea251cd61",
+  "before": "V_vals = V[np.arange(d), X_batch.T, :].transpose(1,0,2)  # (batch, d, F)",
+  "after": "V_vals = V[np.arange(d)[:, None], X_batch.T, :].transpose(1,0,2)  # (batch, d, F)"
+ }
+]

@@ -1,0 +1,13 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 40,
+  "col": 27,
+  "insert": "[:, None]",
+  "sha256_before": "0a24dddddabc56171863e48f31e603e709ff366e88cf00cdf4edecf62cce3510",
+  "sha256_after": "a58871d9547e3bd62abea5df9ec86a972ca170ca44eae4defb226b2d13c3cbb7",
+  "before": "X = tables[np.arange(d), X_bytes.T].T.astype(np.float32)  # (n, d)",
+  "after": "X = tables[np.arange(d)[:, None], X_bytes.T].T.astype(np.float32)  # (n, d)"
+ }
+]

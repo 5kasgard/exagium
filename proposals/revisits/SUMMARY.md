@@ -4,9 +4,9 @@ Each row is a class of failure and the change that may undo it. The original rec
 
 | class | key | revisited | now valid | beats linear | on the front |
 |---|---|---|---|---|---|
-| repair | known_fix-arange-row-index-v3 | 370 | 267 | 65 | 1 |
+| repair | known_fix-arange-row-index-v3 | 382 | 276 | 67 | 1 |
 | retry-segfault | retry-1 | 2 | 0 | 0 | 0 |
 
-Waiting to be revisited: 88. Picks whose score job left no result: 0 (each tried again once).
+Waiting to be revisited: 76. Picks whose score job left no result: 0 (each tried again once).
 
 On the front today: prop-46615160037-1

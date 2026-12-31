@@ -1,0 +1,24 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 54,
+  "col": 41,
+  "insert": "[:, None]",
+  "sha256_before": "3a4d48280227d733624d3597c8d8d628663538173c34be3dbd1f766874c10ae2",
+  "sha256_after": "09a793988eb23b65a039e24b82939f6da6fc5e8361af8a981c545d9884071ea2",
+  "before": "emb = embeddings[np.arange(d), xb.T].transpose(1, 0, 2)   # (b, d, K)",
+  "after": "emb = embeddings[np.arange(d)[:, None], xb.T].transpose(1, 0, 2)   # (b, d, K)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 55,
+  "col": 42,
+  "insert": "[:, None]",
+  "sha256_before": "09a793988eb23b65a039e24b82939f6da6fc5e8361af8a981c545d9884071ea2",
+  "sha256_after": "596a250cd4f83ef3f2a2401c6f91e4deebdfdad44ab46a79526c765ff55ecded",
+  "before": "fb = feature_bias[np.arange(d), xb.T].T                   # (b, d)",
+  "after": "fb = feature_bias[np.arange(d)[:, None], xb.T].T                   # (b, d)"
+ }
+]
