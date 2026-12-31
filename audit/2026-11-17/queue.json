@@ -119104,7 +119104,7 @@
    "id": "K710",
    "title": "transfer/decide.py: main() exits 3 on an unexpected exception, with a test beside MeterTimeout.test_main_timeout_exits_3",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2026-12-31T12:22:44Z",
@@ -119334,6 +119334,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-31T16:25:41Z",
+     "worker": "tier-claude-haiku-5-5-run52998981682",
+     "result": "tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The change moves the original main body into a new helper function, violating the requirement to wrap main() without moving its code into another function.",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
