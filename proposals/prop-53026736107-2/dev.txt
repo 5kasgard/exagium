@@ -1,0 +1,8 @@
+FAILED: prop-53026736107-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 207, in <module>
+    main()
+  File "/w/train.py", line 129, in main
+    p -= LR * m_hat / (np.sqrt(v_hat) + eps)
+ValueError: non-broadcastable output operand with shape (8,1,3) doesn't match the broadcast shape (8,8,3)
+

@@ -1,0 +1,13 @@
+FAILED: prop-53026736107-1 on anomaly: train.py exited 1:
+Training on 3200, tuning on 800...
+Traceback (most recent call last):
+  File "/w/train.py", line 220, in <module>
+    main()
+  File "/w/train.py", line 160, in main
+    loss, grads = loss_and_grad(X_batch, y_batch)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 113, in loss_and_grad
+    dconv_out[conv_out == 0] = 0
+    ~~~~~~~~~^^^^^^^^^^^^^^^
+IndexError: boolean index did not match indexed array along axis 1; size of axis is 1 but size of corresponding boolean axis is 64
+
