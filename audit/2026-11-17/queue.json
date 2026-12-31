@@ -116516,7 +116516,7 @@
    "id": "K698",
    "title": "transfer/decide.py: main() exits 3 on an unexpected exception, with a test that drives main()",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2026-12-31T05:27:24Z",
@@ -116680,16 +116680,30 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52911228644",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52911228644",
+     "edits": 0,
+     "kind": "no_edits",
+     "why": [
+      "the change is 136 changed lines; the merge gate takes at most 80: keep only what the item's next step needs (shorter code, fewer and smaller tests)"
+     ],
+     "worker": "worker-52911228644",
+     "at": "2026-12-31T06:10:57Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.996
    },
    "work_types_key": "e405c79a6eb2fd49",
-   "work_types_at": "2026-12-31T05:27:42Z",
-   "claimed_by": "worker-52911228644",
-   "claimed_at": "2026-12-31T05:51:00Z",
-   "lease_until": "2026-12-31T07:51:00Z"
+   "work_types_at": "2026-12-31T05:27:42Z"
   }
  ],
  "batches": [

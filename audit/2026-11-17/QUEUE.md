@@ -178,11 +178,9 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (0)
 
-| id | batch | unlocks | severity | value | kind | title | next | refs |
-|---|---|---|---|---|---|---|---|---|
-| K698 | B3 |  | minor | medium | fix | transfer/decide.py: main() exits 3 on an unexpected exception, with a test that drives main() | First read main() in transfer/decide.py and list the calls it makes that can raise (for example the reads of the input files and the call to task_summary). Do not assume any name. Then, in transfer/decide.py, wrap main()'s body in try/except Exception and call sys.exit(3) in the handler, the same way transfer/meter.py main() does, keeping the existing exit 0 and exit 1 paths unchanged. In transfer/test_fetch.py, add a test next to MeterTimeout.test_main_timeout_exits_3 that patches one call that main() really makes (the exact name you read in decide.py) so it raises RuntimeError, runs decide.main() with the usual arguments, and asserts that SystemExit is raised with code == 3. Before the fix the RuntimeError escapes, so the test fails; after the fix it passes. Do not assert RuntimeError. Change nothing else. | queue G12; worker/split.py |
+No open item has a job a worker can claim.
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (77)
 
@@ -297,11 +295,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | R236 | B3 |  | minor | medium | test | What are published patterns for validating deterministic experiment outputs against fixed archive/merge/keep rules while safely handling missing fields and empt | Worker job (research): literature card for K581. Why: Published validation patterns will show how to recompute per-row verdicts, enforce known row categories, and return holds/fails/invalid without raising exceptions. | queue K581; queue P27 (generator) |
 | R241 | B3 |  | minor | medium | test | How do Python subprocess wrappers reliably measure wall-clock time, CPU user/system time, peak resident memory, and distinguish normal exit codes from terminati | Worker job (research): literature card for K598. Why: The results will establish accepted patterns for resource measurement and exit-code/signal reporting that run_outside.run_one must implement when wrapping run_one.py as a measured child process. | queue K598; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (1)
+## Escalated (a check failed; the next tier takes it) (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K411 | B3 |  | minor | high | test | Run experiment tier_recheck_rule (K408) | Runs experiments/tier_recheck_rule.py once K410 lands; its own rule decides. | queue K410; experiments/README.md |
+| K698 | B3 |  | minor | medium | fix | transfer/decide.py: main() exits 3 on an unexpected exception, with a test that drives main() | First read main() in transfer/decide.py and list the calls it makes that can raise (for example the reads of the input files and the call to task_summary). Do not assume any name. Then, in transfer/decide.py, wrap main()'s body in try/except Exception and call sys.exit(3) in the handler, the same way transfer/meter.py main() does, keeping the existing exit 0 and exit 1 paths unchanged. In transfer/test_fetch.py, add a test next to MeterTimeout.test_main_timeout_exits_3 that patches one call that main() really makes (the exact name you read in decide.py) so it raises RuntimeError, runs decide.main() with the usual arguments, and asserts that SystemExit is raised with code == 3. Before the fix the RuntimeError escapes, so the test fails; after the fix it passes. Do not assert RuntimeError. Change nothing else. | queue G12; worker/split.py |
 
 ## Needs the owner (5)
 
