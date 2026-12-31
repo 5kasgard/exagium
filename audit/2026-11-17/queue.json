@@ -121499,7 +121499,7 @@
    "id": "K720",
    "title": "Cache the current rules' predictions and score each candidate only on rows its body covers",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "K688",
    "generated_at": "2026-12-31T20:22:39Z",
@@ -121650,7 +121650,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-31T20:22:42Z",
+     "worker": "generator-run53032150817",
+     "result": "decision model p=0.869; controls 0.996/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K721",
