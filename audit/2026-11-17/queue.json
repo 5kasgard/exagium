@@ -118262,7 +118262,7 @@
    "id": "K706",
    "title": "Read the child's own run() self-report from its out dir (pure, no subprocess) in outside_compare.py",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-31T08:11:58Z",
@@ -118638,6 +118638,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff hard-codes verdict.json, the 'telemetry' nesting, the self_cpu_* keys and the 'unavailable' dict, but nothing in the change shows these were read from run_one.py as the item requires, so I cannot confirm they are not guessed."
+     ],
+     "at": "2026-12-31T14:31:04Z",
+     "worker": "tier-claude-haiku-5-5-run52981988551",
+     "result": "tier (claude-haiku-5-5): PR #1054 not merged: model verdict: reject; model: The diff hard-codes verdict.json, the 'telemetry' nesting, the self_cpu_* keys and the 'unavailable' dict, but nothing in the change shows these were read from run_one.py as the item requires, so I cannot confirm they are not guessed.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
