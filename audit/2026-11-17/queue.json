@@ -115196,7 +115196,7 @@
    "id": "K692",
    "title": "decide.py: exit 3 when main() hits an unexpected exception, with a test that drives main()",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2026-12-31T02:53:39Z",
@@ -115310,7 +115310,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-31T02:53:44Z",
+     "worker": "generator-run52888703006",
+     "result": "decision model p=0.844; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
