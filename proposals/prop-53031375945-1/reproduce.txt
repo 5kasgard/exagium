@@ -1,0 +1,9 @@
+FAILED: prop-53031375945-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 123, in <module>
+    main()
+  File "/w/train.py", line 102, in main
+    grad_logits[np.arange(len(yb)), yb] -= 1.0
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: too many indices for array: array is 1-dimensional, but 2 were indexed
+

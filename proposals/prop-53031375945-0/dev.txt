@@ -1,0 +1,11 @@
+FAILED: prop-53031375945-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 185, in <module>
+    main()
+  File "/w/train.py", line 133, in main
+    grads, _ = loss_grad(params, xb, yb)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 70, in loss_grad
+    gemb *= (emb > 0)
+ValueError: operands could not be broadcast together with shapes (256,8) (64,64,8) (256,8) 
+
