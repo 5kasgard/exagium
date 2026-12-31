@@ -116516,7 +116516,7 @@
    "id": "K698",
    "title": "transfer/decide.py: main() exits 3 on an unexpected exception, with a test that drives main()",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2026-12-31T05:27:24Z",
@@ -116672,13 +116672,24 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-31T05:51:00Z",
+     "worker": "worker-52911228644",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.996
    },
    "work_types_key": "e405c79a6eb2fd49",
-   "work_types_at": "2026-12-31T05:27:42Z"
+   "work_types_at": "2026-12-31T05:27:42Z",
+   "claimed_by": "worker-52911228644",
+   "claimed_at": "2026-12-31T05:51:00Z",
+   "lease_until": "2026-12-31T07:51:00Z"
   }
  ],
  "batches": [
