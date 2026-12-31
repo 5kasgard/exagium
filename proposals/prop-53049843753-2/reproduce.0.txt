@@ -1,0 +1,9 @@
+FAILED: prop-53049843753-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 131, in <module>
+    main()
+  File "/w/train.py", line 101, in main
+    g_out_conv = g_out_relu * (out_conv > 0)
+                               ^^^^^^^^
+NameError: name 'out_conv' is not defined. Did you mean: 'g_out_conv'?
+
