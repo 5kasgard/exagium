@@ -120100,7 +120100,7 @@
    "id": "K715",
    "title": "Make redo_arms.run() and rule() return a verdict from recorded outcomes, per the fixed Q99 rule",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-31T16:01:57Z",
@@ -120368,7 +120368,17 @@
     "experiment": 0.346
    },
    "work_types_key": "0bdc83b3cdef2fa4",
-   "work_types_at": "2026-12-31T16:02:07Z"
+   "work_types_at": "2026-12-31T16:02:07Z",
+   "runs": [
+    {
+     "at": "2026-12-31T16:46:05Z",
+     "worker": "generator-run53001806277",
+     "result": "decision model p=0.587; controls 0.996/0.003",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K716",
