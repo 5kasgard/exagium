@@ -1,0 +1,9 @@
+FAILED: prop-52968121385-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 146, in <module>
+    main()
+  File "/w/train.py", line 114, in main
+    d_conv_w[f, k] = np.sum(Xb[:, k:k+L].T * d_conv[:, f, :])  # (L, B) * (B, L) -> sum
+                            ~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (62,64) (64,62) 
+
