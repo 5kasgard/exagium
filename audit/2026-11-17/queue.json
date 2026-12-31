@@ -113226,7 +113226,7 @@
    "id": "K678",
    "title": "Outside compare: run(n) collects paired outside and self-report records for the calibration no-op",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-30T16:26:07Z",
@@ -113271,7 +113271,24 @@
     "experiment": 0.395
    },
    "work_types_key": "e1fb88f133a29a7c",
-   "work_types_at": "2026-12-30T17:01:50Z"
+   "work_types_at": "2026-12-30T17:01:50Z",
+   "runs": [
+    {
+     "derived_from": [
+      {
+       "item": "K677",
+       "ordinal": 6,
+       "sha256": "66ce5c7e266c7fd39032b6aadcd13917e9bb9169663c3fa8abc125bac345610d"
+      }
+     ],
+     "at": "2026-12-31T02:53:10Z",
+     "worker": "generator-run52888703006",
+     "result": "derived decision: declared successful-closure prerequisite failed",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K679",
