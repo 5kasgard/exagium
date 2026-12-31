@@ -114600,7 +114600,7 @@
    "id": "K688",
    "title": "Make train() in experiments/rediscover_cp/rcp_learner.py fast, with exactly the reference's rules (free models only)",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "follow-up",
    "code": {
     "files": [
@@ -114683,6 +114683,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-31T02:13:36Z",
+     "worker": "tier-claude-haiku-5-5-run52884397218",
+     "result": "tier: one retry, told why: experiments/rediscover_cp/test_rcp_learner.py rc 1: test_two_bits_together: ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 200 is different from 178); experiments/test_experiments.py rc 1: test_two_bits_together: ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {

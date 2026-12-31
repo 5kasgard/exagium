@@ -178,12 +178,13 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (2)
+## Can run now (3)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K684 | B3 |  | minor | high | fix | Add a vectorised one-step scorer to rcp_learner.py that matches the reference's choice | Add a helper in rcp_learner.py, e.g. _score_all(B, y, C, rules_state, cands), that computes, with numpy and in one pass, the accuracy gain of every candidate rule ([one or two input bits] -> class) against the current rules. It must use the same prediction semantics as rcp_reference.predict (forward chaining, lowest true class, else default) and the same candidate order as rcp_reference.candidates. It returns the index of the winning candidate using the reference's tie rule. Do not change train() yet, and never write into B or y. The existing tests in test_rcp_learner.py (SameRules and Fast, unchanged) must still pass, showing that the file still imports and runs. | queue K654; worker/split.py |
 | K685 | B3 |  | minor | high | fix | Make train() use the one-pass scorer and keep the reference's rules and order | Change train(B, y, C, h) in rcp_learner.py to call the _score_all helper from the previous step in its greedy loop, instead of re-running the reference search. It must add rules in the same order and with the same tie choice as rcp_reference.train(), and must not write into B or y. The full-size case in test_rcp_learner.py (3,800 rows, 256 bits, 10 classes, 32 rules) must finish within 60 seconds, and SameRules.test_small_tables, test_two_bits_together, test_inputs_unchanged, and Fast.test_full_size_within_limit must all pass as they are. | queue K654; worker/split.py |
+| K688 | B3 |  | minor | high | fix | Make train() in experiments/rediscover_cp/rcp_learner.py fast, with exactly the reference's rules (free models only) | Change train() in experiments/rediscover_cp/rcp_learner.py so that it returns exactly the rules that rcp_reference.train() returns for the same inputs (same rules, same order, same choice between equal candidates; rcp_reference.py, read only, says what a rule means and how that choice is made), and so that the full-size case in experiments/rediscover_cp/test_rcp_learner.py (3,800 rows, 256 input bits, 10 classes, 32 rules) finishes within 60 seconds. The current train() is the reference search itself and takes hours at that size. Never write into B or y. Done when experiments/rediscover_cp/test_rcp_learner.py passes as it is; rcp_reference.py, rcp_tables.py and test_rcp_learner.py stay unchanged. | experiments/rediscover_cp/rcp_reference.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (77)
 
@@ -297,12 +298,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | R236 | B3 |  | minor | medium | test | What are published patterns for validating deterministic experiment outputs against fixed archive/merge/keep rules while safely handling missing fields and empt | Worker job (research): literature card for K581. Why: Published validation patterns will show how to recompute per-row verdicts, enforce known row categories, and return holds/fails/invalid without raising exceptions. | queue K581; queue P27 (generator) |
 | R241 | B3 |  | minor | medium | test | How do Python subprocess wrappers reliably measure wall-clock time, CPU user/system time, peak resident memory, and distinguish normal exit codes from terminati | Worker job (research): literature card for K598. Why: The results will establish accepted patterns for resource measurement and exit-code/signal reporting that run_outside.run_one must implement when wrapping run_one.py as a measured child process. | queue K598; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (2)
+## Escalated (a check failed; the next tier takes it) (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K411 | B3 |  | minor | high | test | Run experiment tier_recheck_rule (K408) | Runs experiments/tier_recheck_rule.py once K410 lands; its own rule decides. | queue K410; experiments/README.md |
-| K688 | B3 |  | minor | high | fix | Make train() in experiments/rediscover_cp/rcp_learner.py fast, with exactly the reference's rules (free models only) | Change train() in experiments/rediscover_cp/rcp_learner.py so that it returns exactly the rules that rcp_reference.train() returns for the same inputs (same rules, same order, same choice between equal candidates; rcp_reference.py, read only, says what a rule means and how that choice is made), and so that the full-size case in experiments/rediscover_cp/test_rcp_learner.py (3,800 rows, 256 input bits, 10 classes, 32 rules) finishes within 60 seconds. The current train() is the reference search itself and takes hours at that size. Never write into B or y. Done when experiments/rediscover_cp/test_rcp_learner.py passes as it is; rcp_reference.py, rcp_tables.py and test_rcp_learner.py stay unchanged. | experiments/rediscover_cp/rcp_reference.py |
 
 ## Needs the owner (5)
 
