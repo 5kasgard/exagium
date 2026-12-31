@@ -5,6 +5,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(__file__))
 import tasks  # noqa: E402
 import meter  # noqa: E402
+import decide  # noqa: E402
 from test_cp_fixture import CPPredict, CPBytes, TrainCP, table  # noqa: E402,F401  Q54 steps a and b: run with this file in CI
 from test_tree import OwnPrograms, Tree, TreeInC  # noqa: E402,F401  PLAN.md, step 3
 from test_tm_fixture import TMPredict, TMBytes  # noqa: E402,F401  K479 (Q54 Tsetlin a): run with this file in CI
@@ -55,6 +56,14 @@ class Fetch(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, mock.patch.dict(tasks.SOURCES, src, clear=True), \
                 mock.patch.object(tasks.urllib.request, "urlopen", urlopen), self.assertRaises(urllib.error.URLError):
             tasks.fetch("x.data", d)
+
+
+class DecideUnexpectedFailure(unittest.TestCase):
+    def test_main_unexpected_exception_exits_3(self):
+        with mock.patch.object(decide, "task_summary", side_effect=RuntimeError("boom")), \
+                self.assertRaises(SystemExit) as cm:
+            decide.main()
+        self.assertEqual(cm.exception.code, 3)
 
 
 class MeterTimeout(unittest.TestCase):
