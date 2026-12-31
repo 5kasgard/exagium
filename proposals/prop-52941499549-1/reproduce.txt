@@ -1,0 +1,9 @@
+FAILED: prop-52941499549-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 126, in <module>
+    main()
+  File "/w/train.py", line 92, in main
+    drelu = drelu.reshape(bsz * out_len, F)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: cannot reshape array of size 512 into shape (3840,8)
+
