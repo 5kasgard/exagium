@@ -120143,7 +120143,7 @@
    "id": "K715",
    "title": "Make redo_arms.run() and rule() return a verdict from recorded outcomes, per the fixed Q99 rule",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-31T16:01:57Z",
@@ -120477,8 +120477,19 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-31T19:36:20Z",
+     "worker": "worker-53026236782",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
-   ]
+   ],
+   "claimed_by": "worker-53026236782",
+   "claimed_at": "2026-12-31T19:36:20Z",
+   "lease_until": "2026-12-31T21:36:20Z"
   },
   {
    "id": "K716",
