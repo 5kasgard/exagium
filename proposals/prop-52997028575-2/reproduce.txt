@@ -1,0 +1,8 @@
+FAILED: prop-52997028575-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 125, in <module>
+    main()
+  File "/w/train.py", line 81, in main
+    grad_out2 *= (out2 > 0)
+ValueError: non-broadcastable output operand with shape (32,1,8) doesn't match the broadcast shape (32,54,8)
+
