@@ -20,4 +20,6 @@ def run():
 def rule(result):
     if isinstance(result, dict) and result.get("status") == "not_run":
         return {"verdict": "invalid", "why": "calibration not run: no budget approved"}
-    return {"verdict": "invalid", "why": "calibration has no rule for this result yet"}
+    if isinstance(result, dict) and result.get("score") == "cheat":
+        return {"verdict": "holds", "why": "candidate scored as cheat: known hole found"}
+    return {"verdict": "fails", "why": "candidate scored clean"}
