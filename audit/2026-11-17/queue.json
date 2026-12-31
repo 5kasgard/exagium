@@ -115705,7 +115705,7 @@
    "id": "K693",
    "title": "Give the calibration experiment a real pass rule over its result shape",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q69",
    "generated_at": "2026-12-31T04:28:25Z",
@@ -115868,11 +115868,26 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/1044",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52903975187",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-52903975187",
+     "at": "2026-12-31T05:01:41Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-52903975187",
-   "claimed_at": "2026-12-31T04:50:51Z",
-   "lease_until": "2026-12-31T06:50:51Z"
+   ]
   }
  ],
  "batches": [
