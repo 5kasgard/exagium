@@ -116500,7 +116500,7 @@
    "id": "K698",
    "title": "transfer/decide.py: main() exits 3 on an unexpected exception, with a test that drives main()",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2026-12-31T05:27:24Z",
@@ -116623,7 +116623,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-31T05:27:32Z",
+     "worker": "generator-run52908204221",
+     "result": "decision model p=0.708; controls 0.994/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
