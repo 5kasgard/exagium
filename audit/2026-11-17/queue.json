@@ -121075,7 +121075,7 @@
    "id": "K719",
    "title": "Outside compare: read the child's own run() self-report from run_one.py's real output format",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-31T19:54:19Z",
@@ -121354,7 +121354,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-31T19:54:21Z",
+     "worker": "generator-run53028411442",
+     "result": "decision model p=0.955; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
