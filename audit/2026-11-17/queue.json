@@ -120100,7 +120100,7 @@
    "id": "K715",
    "title": "Make redo_arms.run() and rule() return a verdict from recorded outcomes, per the fixed Q99 rule",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-31T16:01:57Z",
@@ -120385,11 +120385,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/53002390158",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/53002390158",
+     "edits": 0,
+     "kind": "no_edits",
+     "why": [
+      "the change is 141 changed lines; the merge gate takes at most 80: keep only what the item's next step needs (shorter code, fewer and smaller tests)"
+     ],
+     "worker": "worker-53002390158",
+     "at": "2026-12-31T16:57:22Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
-   ],
-   "claimed_by": "worker-53002390158",
-   "claimed_at": "2026-12-31T16:49:00Z",
-   "lease_until": "2026-12-31T18:49:00Z"
+   ]
   },
   {
    "id": "K716",
