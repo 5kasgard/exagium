@@ -1,7 +1,7 @@
 """Agreement between a run's own telemetry (run_one.Telemetry) and the outside measurement of the same run (run_outside.measure).
 agree() is a pure function; no experiment is run from here (K559)."""
 from statistics import median
-import os
+import json, os
 import run_outside
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -12,6 +12,28 @@ PLAN = ("Per run: the self-report's run()-only CPU must be at most the outside p
         "wrapper overhead is not below 1% of 180 s (1.8 s); holds otherwise.")
 SELF_KEYS = ("wall_s", "self_cpu_user_s", "self_cpu_system_s")   # run_one.Telemetry.FIELDS, checked in test_experiments.py
 OUT_KEYS = ("wall_s", "user_s", "sys_s")                        # run_outside.measure()
+
+
+def self_report(out_dir):
+    """Read the child's own run() self-report from its out dir (pure, no subprocess).
+    Returns {wall_s, cpu_user_s, cpu_sys_s} with a value or None, and a 'reasons' dict
+    with a reason string whenever a value is None. Never returns 0 for a missing reading."""
+    verdict_path = os.path.join(out_dir, "verdict.json")
+    if not os.path.exists(verdict_path):
+        return {k: None for k in ("wall_s", "cpu_user_s", "cpu_sys_s")} | {"reasons": {k: "verdict.json not found" for k in ("wall_s", "cpu_user_s", "cpu_sys_s")}}
+    try:
+        with open(verdict_path) as f:
+            verdict = json.load(f)
+    except (OSError, json.JSONDecodeError) as e:
+        return {k: None for k in ("wall_s", "cpu_user_s", "cpu_sys_s")} | {"reasons": {k: f"could not read verdict.json: {type(e).__name__}" for k in ("wall_s", "cpu_user_s", "cpu_sys_s")}}
+    t = verdict.get("telemetry") or {}
+    u = t.get("unavailable") or {}
+    wall_s, cpu_user_s, cpu_sys_s = t.get("wall_s"), t.get("self_cpu_user_s"), t.get("self_cpu_system_s")
+    reasons = {}
+    if wall_s is None: reasons["wall_s"] = u.get("wall_s", "unknown")
+    if cpu_user_s is None: reasons["cpu_user_s"] = u.get("self_cpu_user_s", "unknown")
+    if cpu_sys_s is None: reasons["cpu_sys_s"] = u.get("self_cpu_system_s", "unknown")
+    return {"wall_s": wall_s, "cpu_user_s": cpu_user_s, "cpu_sys_s": cpu_sys_s, "reasons": reasons}
 
 
 def _num(x):

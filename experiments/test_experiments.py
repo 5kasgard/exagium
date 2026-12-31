@@ -3597,5 +3597,32 @@ class SplitterHoldReplay(unittest.TestCase):
         self.assertEqual(m.fisher_greater(0, 3, 3, 0), 1.0)
 
 
+class SelfReportTest(unittest.TestCase):
+    def test_self_report_reads_telemetry(self):
+        import run_outside, outside_compare, json
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out_dir = os.path.join(tmpdir, "out")
+            run_outside.run_one("tool_gap_scan", out_dir)
+            report = outside_compare.self_report(out_dir)
+            self.assertIsNotNone(report["wall_s"])
+            self.assertIsNotNone(report["cpu_user_s"])
+            self.assertIsNotNone(report["cpu_sys_s"])
+            with open(os.path.join(out_dir, "verdict.json")) as f:
+                t = json.load(f)["telemetry"]
+            self.assertEqual(report["wall_s"], t["wall_s"])
+            self.assertEqual(report["cpu_user_s"], t["self_cpu_user_s"])
+            self.assertEqual(report["cpu_sys_s"], t["self_cpu_system_s"])
+            self.assertEqual(report["reasons"], {})
+
+    def test_self_report_missing_file(self):
+        import outside_compare
+        with tempfile.TemporaryDirectory() as tmpdir:
+            report = outside_compare.self_report(os.path.join(tmpdir, "out"))
+            self.assertIsNone(report["wall_s"])
+            self.assertIsNone(report["cpu_user_s"])
+            self.assertIsNone(report["cpu_sys_s"])
+            self.assertTrue(all(report["reasons"][k] for k in report["reasons"]))
+
+
 if __name__ == "__main__":
     unittest.main()
