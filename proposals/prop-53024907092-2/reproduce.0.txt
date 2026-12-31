@@ -1,0 +1,15 @@
+FAILED: prop-53024907092-2 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 188, in <module>
+    main()
+  File "/w/train.py", line 151, in main
+    _, t = train_epoch(params, state, train_X, train_y, mean, std, lr, t, rng)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 113, in train_epoch
+    loss, grads = loss_and_grad(params, cache, yb)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 73, in loss_and_grad
+    grad_conv2_w = dout2_t.transpose(0,2,1).reshape(16, N*64) @ col2.reshape(N*64, -1) / N + 2*L2*params['conv2_w']
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (16,72) (16,8,3,3) 
+
