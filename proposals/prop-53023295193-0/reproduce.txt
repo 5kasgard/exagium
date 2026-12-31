@@ -1,0 +1,12 @@
+FAILED: prop-53023295193-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 160, in <module>
+    main()
+  File "/w/train.py", line 116, in main
+    conv_out = conv1d_forward(x_batch, w_conv, b_conv)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 42, in conv1d_forward
+    out[:, i, :] = (patch @ w.transpose(0,2,1).squeeze(1).T) + b  # (N, C_out)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: cannot select an axis to squeeze out which has size not equal to one
+
