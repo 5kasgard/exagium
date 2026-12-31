@@ -34,6 +34,11 @@ class SameRules(unittest.TestCase):
         self.assertEqual(rules, reference.train(B, y, 2))
         self.assertEqual(len(rules[0][0]), 2)
 
+    def test_same_with_small_h(self):
+        B, y = table(2, 120, 7, 3)
+        for h in (1, 3, 5):
+            self.assertEqual(learner.train(B.copy(), y.copy(), 3, h), reference.train(B, y, 3, h))
+
     def test_inputs_unchanged(self):
         B, y = table(3, 80, 5, 3)
         B0, y0 = B.copy(), y.copy()
