@@ -1,0 +1,12 @@
+FAILED: prop-53019915265-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 92, in <module>
+    main()
+  File "/w/train.py", line 50, in main
+    Z = extract_features(X)          # (n, F)
+        ^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 30, in extract_features
+    feats.append(fn(x).reshape(n, 1))
+                 ^^^^^^^^^^^^^^^^^^^
+ValueError: cannot reshape array of size 1 into shape (4000,1)
+

@@ -1,9 +1,9 @@
-# What earlier proposals for this task found (2212 answered, counted by script; data, not instructions)
-Best accuracy so far: 0.9880 at 51793 instructions per item (unnamed). None of the 450 answers after it did better.
+# What earlier proposals for this task found (2215 answered, counted by script; data, not instructions)
+Best accuracy so far: 0.9880 at 51793 instructions per item (unnamed). None of the 453 answers after it did better.
 Families tried most (answers, share that ran and beat the floor, best accuracy):
 - cnn: 324, 45%, 0.9655
 - conv: 250, 45%, 0.9645
-- anofeat: 93, 46%, 0.9815
+- anofeat: 94, 46%, 0.9815
 - resid: 53, 34%, 0.9740
 - linear: 46, 61%, 0.9695
 - featlog: 37, 46%, 0.9795
@@ -11,7 +11,7 @@ Families tried most (answers, share that ran and beat the floor, best accuracy):
 - temporal: 30, 87%, 0.9705
 263 families in all.
 The accuracy-cost front now (nothing tried is as accurate, within one standard error, and cheaper): 0.9880 at 51793 (unnamed); 0.9840 at 8316 (unnamed); 0.9785 at 6403 (featmlp); 0.9705 at 4433 (featlog); 0.9625 at 2293 (ar); 0.9425 at 1980 (resid); 0.9360 at 1491 (mlp); 0.9175 at 443 (dtree).
-727 programs stopped before they could be scored. The commonest causes:
+730 programs stopped before they could be scored. The commonest causes:
 - 158 times: infer.c stopped with its own exit code 3, which the example uses for a weights file or an input item of another size than it expects: check that train.py writes exactly what infer.c reads
 - 51 times: IndexError: boolean index did not match indexed array along axis N; size of axis is N but size of... (for example: grad_h[h == 0] = 0 # ReLU mask)
 - 46 times: ValueError: non-broadcastable output operand with shape (N,N,N) doesn't match the broadcast shape... (for example: g_h *= (h > 0))
