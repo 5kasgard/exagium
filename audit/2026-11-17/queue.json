@@ -117764,7 +117764,7 @@
    "id": "K704",
    "title": "Precompute a firing matrix for candidate bodies in rcp_learner.train(), keeping the reference's tie-break",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "K688",
    "generated_at": "2026-12-31T07:36:45Z",
@@ -117910,11 +117910,31 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/1050",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52929298022",
+     "edits": 1,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier",
+      "a look-up still suggests: experiments/rediscover_cp/rcp_learner.py: experiments/run_one.py refuses it: it defines no PLAN and no run and no rule (experiments/README.md)"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "looked": [
+      1,
+      1
+     ],
+     "worker": "worker-52929298022",
+     "at": "2026-12-31T08:29:49Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-52929298022",
-   "claimed_at": "2026-12-31T08:14:30Z",
-   "lease_until": "2026-12-31T10:14:30Z"
+   ]
   },
   {
    "id": "K705",
