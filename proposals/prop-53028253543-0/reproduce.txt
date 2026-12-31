@@ -1,0 +1,12 @@
+FAILED: prop-53028253543-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 151, in <module>
+    main()
+  File "/w/train.py", line 94, in main
+    conv_out = conv_forward(xb)          # (B, d, F)
+               ^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 64, in conv_forward
+    val = np.where((idx >= 0) & (idx < d), x[:, idx], 0.0)
+                                           ~^^^^^^^^
+IndexError: index 64 is out of bounds for axis 1 with size 64
+
