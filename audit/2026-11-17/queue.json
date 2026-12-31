@@ -121531,7 +121531,7 @@
    "id": "K720",
    "title": "Cache the current rules' predictions and score each candidate only on rows its body covers",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "K688",
    "generated_at": "2026-12-31T20:22:39Z",
@@ -121722,6 +121722,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff depends on unverified assumptions about the reference predict semantics, the candidate head encoding (head - nb), and body length (1 or 2), and it does not initialize the cache from predict() as the NEXT STEP specifies, so I cannot confirm that the three named tests pass."
+     ],
+     "at": "2026-12-31T20:51:16Z",
+     "worker": "tier-claude-haiku-5-5-run53036144602",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #1059 not merged: files a person merges, or not the item's own: experiments/rediscover_cp/rcp_learner.py; model verdict: reject; model: The diff depends on unverified assumptions about the reference predict semantics, the candidate head encoding (head - nb), and body length (1 or 2), and it does not initialize the cache from predict() as the N",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
