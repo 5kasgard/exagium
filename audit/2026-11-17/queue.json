@@ -121858,7 +121858,7 @@
    "id": "K721",
    "title": "Stop the greedy loop at the reference's stopping point without re-scoring finished candidates",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "K688",
    "generated_at": "2026-12-31T20:22:39Z",
@@ -121936,16 +121936,36 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/1062",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/53046727366",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier",
+      "a look-up still suggests: experiments/rediscover_cp/rcp_learner.py: experiments/run_one.py refuses it: it defines no PLAN and no run and no rule (experiments/README.md)"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "looked": [
+      1,
+      1
+     ],
+     "worker": "worker-53046727366",
+     "at": "2026-12-31T22:36:43Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.992
    },
    "work_types_key": "19646ee2796ec8c5",
-   "work_types_at": "2026-12-31T20:22:55Z",
-   "claimed_by": "worker-53046727366",
-   "claimed_at": "2026-12-31T22:15:43Z",
-   "lease_until": "2027-01-01T00:15:43Z"
+   "work_types_at": "2026-12-31T20:22:55Z"
   },
   {
    "id": "K722",
