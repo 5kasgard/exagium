@@ -120521,7 +120521,7 @@
    "id": "K717",
    "title": "Skip candidates whose body is true on no row of B in rcp_learner.train(), when the reference can never pick them",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "K688",
    "generated_at": "2026-12-31T16:46:27Z",
@@ -120668,7 +120668,17 @@
     "code_change": 0.992
    },
    "work_types_key": "1d727778dab46ad5",
-   "work_types_at": "2026-12-31T16:46:37Z"
+   "work_types_at": "2026-12-31T16:46:37Z",
+   "runs": [
+    {
+     "at": "2026-12-31T17:29:10Z",
+     "worker": "generator-run53008110725",
+     "result": "decision model p=0.923; controls 0.996/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K718",
