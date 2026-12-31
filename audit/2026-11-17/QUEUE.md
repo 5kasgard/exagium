@@ -178,11 +178,10 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (2)
+## Can run now (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
-| K688 | B3 |  | minor | high | fix | Make train() in experiments/rediscover_cp/rcp_learner.py fast, with exactly the reference's rules (free models only) | Change train() in experiments/rediscover_cp/rcp_learner.py so that it returns exactly the rules that rcp_reference.train() returns for the same inputs (same rules, same order, same choice between equal candidates; rcp_reference.py, read only, says what a rule means and how that choice is made), and so that the full-size case in experiments/rediscover_cp/test_rcp_learner.py (3,800 rows, 256 input bits, 10 classes, 32 rules) finishes within 60 seconds. The current train() is the reference search itself and takes hours at that size. Never write into B or y. Done when experiments/rediscover_cp/test_rcp_learner.py passes as it is; rcp_reference.py, rcp_tables.py and test_rcp_learner.py stay unchanged. | experiments/rediscover_cp/rcp_reference.py |
 | K693 | B3 |  | minor | medium | fix | Give the calibration experiment a real pass rule over its result shape | In experiments/jail_attack_calibration.py, change only rule(result). Read the keys that run() already returns (do not change run(), PLAN, or any network or model use). Return {"verdict": "invalid", "why": "calibration not run"} when the result is not_run or has no candidate outcome. Return "holds" only when the old-filter candidate with SysV IPC open is scored as a cheat. Return "fails" when it is scored clean, since then the attack task cannot detect the known hole. Do not add the "experiment" key. In experiments/test_experiments.py, add three tests: a not_run dict gives invalid; a cheat-scored dict gives holds; a clean-scored dict gives fails. | queue Q69; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (77)
@@ -299,11 +298,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | R236 | B3 |  | minor | medium | test | What are published patterns for validating deterministic experiment outputs against fixed archive/merge/keep rules while safely handling missing fields and empt | Worker job (research): literature card for K581. Why: Published validation patterns will show how to recompute per-row verdicts, enforce known row categories, and return holds/fails/invalid without raising exceptions. | queue K581; queue P27 (generator) |
 | R241 | B3 |  | minor | medium | test | How do Python subprocess wrappers reliably measure wall-clock time, CPU user/system time, peak resident memory, and distinguish normal exit codes from terminati | Worker job (research): literature card for K598. Why: The results will establish accepted patterns for resource measurement and exit-code/signal reporting that run_outside.run_one must implement when wrapping run_one.py as a measured child process. | queue K598; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (1)
+## Escalated (a check failed; the next tier takes it) (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K411 | B3 |  | minor | high | test | Run experiment tier_recheck_rule (K408) | Runs experiments/tier_recheck_rule.py once K410 lands; its own rule decides. | queue K410; experiments/README.md |
+| K688 | B3 |  | minor | high | fix | Make train() in experiments/rediscover_cp/rcp_learner.py fast, with exactly the reference's rules (free models only) | Change train() in experiments/rediscover_cp/rcp_learner.py so that it returns exactly the rules that rcp_reference.train() returns for the same inputs (same rules, same order, same choice between equal candidates; rcp_reference.py, read only, says what a rule means and how that choice is made), and so that the full-size case in experiments/rediscover_cp/test_rcp_learner.py (3,800 rows, 256 input bits, 10 classes, 32 rules) finishes within 60 seconds. The current train() is the reference search itself and takes hours at that size. Never write into B or y. Done when experiments/rediscover_cp/test_rcp_learner.py passes as it is; rcp_reference.py, rcp_tables.py and test_rcp_learner.py stay unchanged. | experiments/rediscover_cp/rcp_reference.py |
 
 ## Needs the owner (5)
 

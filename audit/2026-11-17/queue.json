@@ -114819,7 +114819,7 @@
    "id": "K688",
    "title": "Make train() in experiments/rediscover_cp/rcp_learner.py fast, with exactly the reference's rules (free models only)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "follow-up",
    "code": {
     "files": [
@@ -114947,16 +114947,35 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52900714107",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52900714107",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "experiments/rediscover_cp/test_rcp_learner.py rc 1: test_two_bits_together: AssertionError: Lists differ: [[[1, 3], 1]] != [[[1, 3], 7]]",
+      "experiments/test_experiments.py rc 1: test_two_bits_together: AssertionError: Lists differ: [[[1, 3], 1]] != [[[1, 3], 7]]"
+     ],
+     "looked": [
+      1,
+      1
+     ],
+     "worker": "worker-52900714107",
+     "at": "2026-12-31T04:48:41Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.991
    },
    "work_types_key": "4c48eb5e2478ed66",
-   "work_types_at": "2026-12-31T00:24:06Z",
-   "claimed_by": "worker-52900714107",
-   "claimed_at": "2026-12-31T04:23:32Z",
-   "lease_until": "2026-12-31T06:23:32Z"
+   "work_types_at": "2026-12-31T00:24:06Z"
   },
   {
    "id": "R258",
