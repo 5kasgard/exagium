@@ -1,6 +1,7 @@
 """Agreement between a run's own telemetry (run_one.Telemetry) and the outside measurement of the same run (run_outside.measure).
 agree() is a pure function; no experiment is run from here (K559)."""
 from statistics import median
+import json
 import os
 import run_outside
 
@@ -16,6 +17,28 @@ OUT_KEYS = ("wall_s", "user_s", "sys_s")                        # run_outside.me
 
 def _num(x):
     return isinstance(x, (int, float)) and not isinstance(x, bool) and x == x and x >= 0
+
+
+def self_report(out_dir):
+    """Pure read of run_one.py's own run()-only telemetry: the "telemetry" block of OUT_DIR/verdict.json, keys named as in
+    run_one.Telemetry.FIELDS (wall_s, self_cpu_user_s, self_cpu_system_s). A missing reading is None with a reason, never 0."""
+    fields = (("wall_s", "wall_s"), ("cpu_user_s", "self_cpu_user_s"), ("cpu_sys_s", "self_cpu_system_s"))
+    try:
+        with open(os.path.join(out_dir, "verdict.json")) as f:
+            tel = json.load(f).get("telemetry")
+        if not isinstance(tel, dict):
+            raise ValueError("no telemetry block")
+        unavailable = tel.get("unavailable") if isinstance(tel.get("unavailable"), dict) else {}
+    except (OSError, ValueError, AttributeError) as e:
+        return {**{k: None for k, _ in fields}, "reason": f"no readable verdict.json telemetry: {type(e).__name__}"}
+    out, notes = {}, []
+    for key, field in fields:
+        v = tel.get(field)
+        out[key] = v if _num(v) else None
+        if out[key] is None:
+            notes.append(f"{key}: {unavailable.get(field) or 'no reading in telemetry'}")
+    out["reason"] = "; ".join(notes) or None
+    return out
 
 
 def agree(self_rec, outside_rec, overhead_s):

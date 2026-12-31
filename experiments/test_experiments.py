@@ -3629,5 +3629,36 @@ class SplitterHoldReplay(unittest.TestCase):
         self.assertEqual(m.fisher_greater(0, 3, 3, 0), 1.0)
 
 
+class SelfReport(unittest.TestCase):
+    def test_reads_what_run_one_wrote(self):
+        import outside_compare as oc, run_outside
+        noop = sorted(os.path.basename(p)[:-3] for p in glob.glob(os.path.join(HERE, "*noop*.py")))
+        if not noop:
+            self.skipTest("no calibration no-op experiment file found")
+        cwd = os.getcwd()
+        os.chdir(os.path.dirname(HERE))   # run_outside.run_one takes a repo-relative path
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                run_outside.run_one(noop[0], d)
+                with open(os.path.join(d, "verdict.json")) as f:
+                    tel = json.load(f)["telemetry"]
+                got = oc.self_report(d)
+        finally:
+            os.chdir(cwd)
+        self.assertIsNone(got["reason"])
+        self.assertIsNotNone(got["wall_s"])
+        self.assertEqual(got["wall_s"], tel["wall_s"])
+        self.assertEqual(got["cpu_user_s"], tel["self_cpu_user_s"])
+        self.assertEqual(got["cpu_sys_s"], tel["self_cpu_system_s"])
+
+    def test_missing_file_is_none_with_reason(self):
+        import outside_compare as oc
+        with tempfile.TemporaryDirectory() as d:
+            got = oc.self_report(d)
+        for k in ("wall_s", "cpu_user_s", "cpu_sys_s"):
+            self.assertIsNone(got[k])
+        self.assertTrue(got["reason"])
+
+
 if __name__ == "__main__":
     unittest.main()
