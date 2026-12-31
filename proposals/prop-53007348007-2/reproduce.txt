@@ -1,0 +1,9 @@
+FAILED: prop-53007348007-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 137, in <module>
+    main()
+  File "/w/train.py", line 50, in main
+    norm_table = ((np.arange(256, dtype=np.float32) - mean.astype(np.float32)) / std.astype(np.float32)).T  # (64, 256)
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (256,) (64,) 
+

@@ -4,10 +4,10 @@
  "tasks": [
   "anomaly",
   "anomaly",
-  "anomaly"
+  "optdigits"
  ],
  "window": 864,
- "seed": "propose-53005600583",
+ "seed": "propose-53007348007",
  "arms": {
   "adult": {
    "proposals": 1719,
@@ -18,9 +18,9 @@
    "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard"
   },
   "anomaly": {
-   "proposals": 2195,
+   "proposals": 2198,
    "hits": 26,
-   "hits_last_window": 11,
+   "hits_last_window": 10,
    "last_hit": 2141,
    "active": true,
    "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-mlp2l, label-wisard"
