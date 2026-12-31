@@ -117423,7 +117423,7 @@
    "id": "K703",
    "title": "Give the jail calibration rule a pass/fail split on the cheat result, with no extra invalid branch",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q69",
    "generated_at": "2026-12-31T06:38:10Z",
@@ -117612,6 +117612,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The rule change matches the item, but the test does not show that rule returns holds or fails for every result shape except not_run (it covers only a few dict shapes, not non-dict inputs or not_run-like variants), and the fallback's 'treating as clean' label is an unrequested policy choice that the item did not specify."
+     ],
+     "at": "2026-12-31T07:30:15Z",
+     "worker": "tier-claude-haiku-5-5-run52923714862",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #1047 not merged: model verdict: reject; model: The rule change matches the item, but the test does not show that rule returns holds or fails for every result shape except not_run (it covers only a few dict shapes, not non-dict inputs or not_run-like variants), and the fallback's 'treating as clean' label is an unrequested policy choice that t",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
