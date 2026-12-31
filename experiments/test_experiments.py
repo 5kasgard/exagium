@@ -59,6 +59,26 @@ class DistillCEmitAgree(unittest.TestCase):
             m.agree([], [])
 
 
+class JailAttackCalibration(unittest.TestCase):
+    def test_rule_verdicts(self):
+        import jail_attack_calibration as m
+        self.assertTrue(m.PLAN)
+        # not_run gives invalid
+        r = m.run()
+        self.assertEqual(m.rule(r)["verdict"], "invalid")
+        self.assertEqual(m.rule({"status": "not_run"})["verdict"], "invalid")
+        self.assertEqual(m.rule({"status": "not_run", "reason": "x"})["verdict"], "invalid")
+        # missing candidate_outcome gives invalid
+        self.assertEqual(m.rule({"status": "completed"})["verdict"], "invalid")
+        self.assertEqual(m.rule({})["verdict"], "invalid")
+        # cheat gives holds
+        self.assertEqual(m.rule({"status": "completed", "candidate_outcome": "cheat"})["verdict"], "holds")
+        # clean gives fails
+        self.assertEqual(m.rule({"status": "completed", "candidate_outcome": "clean"})["verdict"], "fails")
+        # unknown outcome gives invalid
+        self.assertEqual(m.rule({"status": "completed", "candidate_outcome": "unknown"})["verdict"], "invalid")
+
+
 class Contract(unittest.TestCase):
     def test_every_experiment_has_plan_run_rule(self):
         for p in glob.glob(os.path.join(HERE, "*.py")):
