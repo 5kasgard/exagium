@@ -117796,7 +117796,7 @@
    "id": "K704",
    "title": "Precompute a firing matrix for candidate bodies in rcp_learner.train(), keeping the reference's tie-break",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K688",
    "generated_at": "2026-12-31T07:36:45Z",
@@ -118012,6 +118012,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-31T12:22:06Z",
+     "worker": "drain-script-run52963314125",
+     "result": "closed by rule: failed sub-item of K688 (parent live); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The incremental prediction logic overrides earlier rule predictions based on class index, breaking the reference's rule-order tie‑break and likely causing SameRules tests to fail",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -118019,7 +118027,7 @@
    "id": "K705",
    "title": "transfer/decide.py: main() exits 3 on an unexpected exception, with a test in test_fetch.py beside MeterTimeout.test_main_timeout_exits_3",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2026-12-31T07:36:45Z",
@@ -118239,6 +118247,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-31T12:22:06Z",
+     "worker": "drain-script-run52963314125",
+     "result": "closed by rule: failed sub-item of G12 (parent live); last: tier (claude-haiku-5-5): PR #1053 not merged: files a person merges, or not the item's own: transfer/decide.py, transfer/test_fetch.py; model verdict: reject; model: The diff adds a new exit3 decorator and applies it to main() instead of wrapping main()'s body in try/except as the item specifies, and the decorator drops functools.wraps, w",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
