@@ -1,5 +1,5 @@
-# What earlier proposals for this task found (1899 answered, counted by script; data, not instructions)
-Best accuracy so far: 0.9916 at 1646822 instructions per item (krr). None of the 154 answers after it did better.
+# What earlier proposals for this task found (1900 answered, counted by script; data, not instructions)
+Best accuracy so far: 0.9916 at 1646822 instructions per item (krr). None of the 155 answers after it did better.
 Families tried most (answers, share that ran and beat the floor, best accuracy):
 - mlp: 381, 97%, 0.9874
 - poly: 148, 89%, 0.9895
@@ -7,8 +7,8 @@ Families tried most (answers, share that ran and beat the floor, best accuracy):
 - lvq: 81, 89%, 0.9780
 - rf: 63, 41%, 0.9791
 - lda: 62, 79%, 0.9603
+- rff: 57, 54%, 0.9822
 - mlp-tuned: 56, 95%, 0.9864
-- rff: 56, 54%, 0.9822
 210 families in all.
 The accuracy-cost front now (nothing tried is as accurate, within one standard error, and cheaper): 0.9854 at 6333 (mlp); 0.9529 at 1396 (rf); 0.9153 at 1305 (forest); 0.8828 at 528 (dtree); 0.1925 at 486 (dtree).
 306 programs stopped before they could be scored. The commonest causes:

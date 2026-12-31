@@ -1,0 +1,12 @@
+FAILED: prop-52954787340-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 152, in <module>
+    main()
+  File "/w/train.py", line 106, in main
+    grad_logits = softmax_cross_entropy_grad(logits, yb)  # (Nb, C)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 91, in softmax_cross_entropy_grad
+    probs[np.arange(N), y] -= 1.0
+    ~~~~~^^^^^^^^^^^^^^^^^
+IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (4000,) (64,) 
+
