@@ -121209,7 +121209,7 @@
    "id": "K719",
    "title": "Outside compare: read the child's own run() self-report from run_one.py's real output format",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-31T19:54:19Z",
@@ -121560,6 +121560,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff reads verdict.json and a 'telemetry' key, but nothing in the change shows these match run_one.py's output, which the item required reading first. It also references SELF_KEYS and _num, which the diff does not define, so the code may raise NameError."
+     ],
+     "at": "2026-12-31T21:24:00Z",
+     "worker": "tier-claude-haiku-5-5-run53040435136",
+     "result": "tier (claude-haiku-5-5): PR #1060 not merged: model verdict: reject; model: The diff reads verdict.json and a 'telemetry' key, but nothing in the change shows these match run_one.py's output, which the item required reading first. It also references SELF_KEYS and _num, which the diff does not define, so the code may raise NameError.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
