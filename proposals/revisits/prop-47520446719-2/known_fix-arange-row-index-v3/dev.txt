@@ -1,0 +1,9 @@
+FAILED: prop-47520446719-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 120, in <module>
+    main()
+  File "/w/train.py", line 55, in main
+    V = v[c, np.arange(d), xb.T, :]   # (d, b, K)
+        ~^^^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (14,) (14,64) 
+

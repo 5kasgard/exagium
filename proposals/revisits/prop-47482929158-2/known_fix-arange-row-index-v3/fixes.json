@@ -1,0 +1,35 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 27,
+  "col": 36,
+  "insert": "[:, None]",
+  "sha256_before": "c46375e221e2301faf0163ae329d125f5ee9624fc2ac02b6da20880deafc20dc",
+  "sha256_after": "2f2d067d92dc547854292c12847f765e4edaf6d5332e0aa1b11ac87924e97012",
+  "before": "lin = w0 + np.sum(W[np.arange(d), X_idx.T], axis=0)  # (n,)",
+  "after": "lin = w0 + np.sum(W[np.arange(d)[:, None], X_idx.T], axis=0)  # (n,)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 32,
+  "col": 30,
+  "insert": "[:, None]",
+  "sha256_before": "2f2d067d92dc547854292c12847f765e4edaf6d5332e0aa1b11ac87924e97012",
+  "sha256_after": "728bec94e5d9399d39efd5c944cecb348da6e297c774c78915133f1b22de5c3c",
+  "before": "vals = Vf[np.arange(d), X_idx.T]  # (d, n)",
+  "after": "vals = Vf[np.arange(d)[:, None], X_idx.T]  # (d, n)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 84,
+  "col": 38,
+  "insert": "[:, None]",
+  "sha256_before": "728bec94e5d9399d39efd5c944cecb348da6e297c774c78915133f1b22de5c3c",
+  "sha256_after": "9a66090d9206766a333d68497c938f48d0e0368eda2f1189263071a5805aef29",
+  "before": "vals = Vf[np.arange(d), Xb.T]  # (d, b)",
+  "after": "vals = Vf[np.arange(d)[:, None], Xb.T]  # (d, b)"
+ }
+]

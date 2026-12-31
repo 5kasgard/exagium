@@ -1,0 +1,15 @@
+FAILED: prop-47518688870-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 157, in <module>
+    main()
+  File "/w/train.py", line 133, in main
+    acc, params = train_model(train_X, train_y, val_X, val_y, cfg, cfg_rng)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 80, in train_model
+    logits, h, flat = forward(Xb)
+                      ^^^^^^^^^^^
+  File "/w/train.py", line 58, in forward
+    emb_seq = emb[np.arange(d), X_batch.T].transpose(1, 0, 2)  # (B, d, D)
+              ~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (16,) (16,128) 
+

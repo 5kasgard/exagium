@@ -1,0 +1,13 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 45,
+  "col": 22,
+  "insert": "[:, None]",
+  "sha256_before": "f915dbb7ea5824b25ad91ef7e83f6fd088bf952afd754844d62ccd5c1e108d36",
+  "sha256_after": "e6363e7d5f907f4f8c682d41b1dab63946abb1e91906730eb21b401e70e86a7a",
+  "before": "Z = E[np.arange(d), X.T].T  # (n, d)",
+  "after": "Z = E[np.arange(d)[:, None], X.T].T  # (n, d)"
+ }
+]
