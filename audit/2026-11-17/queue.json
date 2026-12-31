@@ -121193,7 +121193,7 @@
    "id": "K719",
    "title": "Outside compare: read the child's own run() self-report from run_one.py's real output format",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-31T19:54:19Z",
@@ -121507,6 +121507,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff references SELF_KEYS, which it never defines, and there is no evidence that run_one.py was read: the verdict.json filename, the 'telemetry' nesting and the self_cpu_* key names are unverified against main()'s actual output."
+     ],
+     "at": "2026-12-31T20:51:05Z",
+     "worker": "tier-claude-haiku-5-5-run53036144602",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #1058 not merged: model verdict: reject; model: The diff references SELF_KEYS, which it never defines, and there is no evidence that run_one.py was read: the verdict.json filename, the 'telemetry' nesting and the self_cpu_* key names are unverified against main()'s actual output.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
