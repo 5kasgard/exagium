@@ -3629,5 +3629,49 @@ class SplitterHoldReplay(unittest.TestCase):
         self.assertEqual(m.fisher_greater(0, 3, 3, 0), 1.0)
 
 
+import outside_compare  # noqa: E402
+
+
+class OutsideCompareSelfRecord(unittest.TestCase):
+    def test_self_record_exact_shape(self):
+        """A fixture written with the exact shape run_one.py writes returns the numbers."""
+        with tempfile.TemporaryDirectory() as d:
+            verdict = {"telemetry": {"version": 1, "scope": "run() only", "run": "returned",
+                "wall_s": 1.23, "self_cpu_user_s": 0.45, "self_cpu_system_s": 0.06,
+                "waited_children_cpu_user_s": 0.0, "waited_children_cpu_system_s": 0.0, "unavailable": {}}}
+            with open(os.path.join(d, "verdict.json"), "w") as f:
+                json.dump(verdict, f)
+            rec = outside_compare.self_record(d)
+            self.assertAlmostEqual(rec["wall_s"], 1.23)
+            self.assertAlmostEqual(rec["self_cpu_user_s"], 0.45)
+            self.assertAlmostEqual(rec["self_cpu_system_s"], 0.06)
+            self.assertEqual(rec["unavailable"], {"wall_s": None, "self_cpu_user_s": None, "self_cpu_system_s": None})
+
+    def test_self_record_no_verdict(self):
+        """An out dir with no record returns nulls with a reason for each field."""
+        with tempfile.TemporaryDirectory() as d:
+            rec = outside_compare.self_record(d)
+            self.assertIsNone(rec["wall_s"])
+            self.assertIsNone(rec["self_cpu_user_s"])
+            self.assertIsNone(rec["self_cpu_system_s"])
+            for k in ("wall_s", "self_cpu_user_s", "self_cpu_system_s"):
+                self.assertIsInstance(rec["unavailable"][k], str)
+                self.assertIn("verdict.json unreadable", rec["unavailable"][k])
+
+    def test_self_record_telemetry_non_dict(self):
+        """A record whose telemetry field is a non-dict truthy value returns nulls with a reason and does not raise."""
+        with tempfile.TemporaryDirectory() as d:
+            verdict = {"telemetry": "not a dict"}
+            with open(os.path.join(d, "verdict.json"), "w") as f:
+                json.dump(verdict, f)
+            rec = outside_compare.self_record(d)
+            self.assertIsNone(rec["wall_s"])
+            self.assertIsNone(rec["self_cpu_user_s"])
+            self.assertIsNone(rec["self_cpu_system_s"])
+            for k in ("wall_s", "self_cpu_user_s", "self_cpu_system_s"):
+                self.assertIsInstance(rec["unavailable"][k], str)
+                self.assertIn("telemetry field is not a dict", rec["unavailable"][k])
+
+
 if __name__ == "__main__":
     unittest.main()

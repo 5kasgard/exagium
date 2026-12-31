@@ -1,6 +1,7 @@
 """Agreement between a run's own telemetry (run_one.Telemetry) and the outside measurement of the same run (run_outside.measure).
 agree() is a pure function; no experiment is run from here (K559)."""
 from statistics import median
+import json
 import os
 import run_outside
 
@@ -12,6 +13,39 @@ PLAN = ("Per run: the self-report's run()-only CPU must be at most the outside p
         "wrapper overhead is not below 1% of 180 s (1.8 s); holds otherwise.")
 SELF_KEYS = ("wall_s", "self_cpu_user_s", "self_cpu_system_s")   # run_one.Telemetry.FIELDS, checked in test_experiments.py
 OUT_KEYS = ("wall_s", "user_s", "sys_s")                        # run_outside.measure()
+
+
+def self_record(out_dir):
+    """Read the child's own run() self-report from verdict.json in out_dir.
+    Returns {"wall_s": float|null, "self_cpu_user_s": float|null, "self_cpu_system_s": float|null, "unavailable": {field: reason}}.
+    A reading that is absent, non-numeric, or a non-dict where a dict is expected becomes null with a reason string in 'unavailable'.
+    Never returns 0 for missing data, never raises."""
+    verdict_path = os.path.join(out_dir, "verdict.json")
+    result = {k: None for k in SELF_KEYS}
+    result["unavailable"] = {k: None for k in SELF_KEYS}
+    try:
+        with open(verdict_path) as f:
+            verdict = json.load(f)
+    except (OSError, json.JSONDecodeError) as e:
+        reason = f"verdict.json unreadable: {type(e).__name__}"
+        for k in SELF_KEYS:
+            result["unavailable"][k] = reason
+        return result
+    telemetry = verdict.get("telemetry")
+    if not isinstance(telemetry, dict):
+        reason = f"telemetry field is not a dict: {type(telemetry).__name__}"
+        for k in SELF_KEYS:
+            result["unavailable"][k] = reason
+        return result
+    unavail = telemetry.get("unavailable") if isinstance(telemetry.get("unavailable"), dict) else {}
+    for k in SELF_KEYS:
+        val = telemetry.get(k)
+        if isinstance(val, (int, float)) and not isinstance(val, bool) and val == val and val >= 0:
+            result[k] = float(val)
+            result["unavailable"][k] = None
+        else:
+            result["unavailable"][k] = unavail.get(k) or f"{k} missing or non-numeric: {val!r}"
+    return result
 
 
 def _num(x):
