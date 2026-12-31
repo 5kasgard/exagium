@@ -1,0 +1,9 @@
+FAILED: prop-46317245465-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 113, in <module>
+    main()
+  File "/w/train.py", line 61, in main
+    score = linear + inter
+            ~~~~~~~^~~~~~~
+ValueError: operands could not be broadcast together with shapes (64,) (14,) 
+
