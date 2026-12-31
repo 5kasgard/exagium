@@ -1,0 +1,12 @@
+FAILED: prop-53048288625-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 130, in <module>
+    main()
+  File "/w/train.py", line 74, in main
+    ar = compute_ar_coeffs(X, AR_ORDER)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 28, in compute_ar_coeffs
+    vals.append(np.mean(X[i, :-k] * X[i, k:]))
+                        ~~~~~~~~~~^~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (0,) (64,) 
+
