@@ -32026,7 +32026,7 @@
    "title": "Finding Z1-F058 in worker/reader_bake.py: zero baseline makes every reader qualify",
    "kind": "fix",
    "severity": "minor",
-   "status": "parked",
+   "status": "done",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -32174,6 +32174,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-31T18:28:41Z",
+     "worker": "split-53016720049",
+     "result": "achieved by its sub-items (verified: K451); splitter: K451 (PR #773, merged to main as e2fac3f24) did this step: it added a failing zero-baseline test to worker/test_worker.py first, then changed worker/reader_bake.py so a zero baseline no longer qualifies every reader. The recorded unit run was green (worker/test_worker.py: 373 passed). The earlier K2; decision model p=0.950, controls 0.992/0.004/0.005 (yes/no/partly)",
+     "outcome": "achieved",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
