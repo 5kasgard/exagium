@@ -1,0 +1,46 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 63,
+  "col": 30,
+  "insert": "[:, None]",
+  "sha256_before": "0a79f2cfe6ca32fe1ad4712295f40c123baa5a78d460e5655059bc826fa277ae",
+  "sha256_after": "c2a964e3539cef421f244f5469988250384d0c2db311042d070c48b90c16a71c",
+  "before": "emb_seq = emb[np.arange(d), X.T].transpose(1, 0, 2)  # (n, d, E)",
+  "after": "emb_seq = emb[np.arange(d)[:, None], X.T].transpose(1, 0, 2)  # (n, d, E)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 116,
+  "col": 30,
+  "insert": "[:, None]",
+  "sha256_before": "c2a964e3539cef421f244f5469988250384d0c2db311042d070c48b90c16a71c",
+  "sha256_after": "e2a0fe17ac0536c2926b1bb0d1a2902cb053251191056e9f5117085ee33ab11e",
+  "before": "gW = (emb[np.arange(d), X.T].transpose(1,0,2).reshape(n, d*E)).T @ grad_logits + L2 * W",
+  "after": "gW = (emb[np.arange(d)[:, None], X.T].transpose(1,0,2).reshape(n, d*E)).T @ grad_logits + L2 * W"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 96,
+  "col": 38,
+  "insert": "[:, None]",
+  "sha256_before": "e2a0fe17ac0536c2926b1bb0d1a2902cb053251191056e9f5117085ee33ab11e",
+  "sha256_after": "016b34d90ebc391c8b7b0b77d71584a70bbf47c70566545ce143c55b6982947d",
+  "before": "hidden_pre = (emb[np.arange(d), X.T].transpose(1,0,2).reshape(n, d*E) @ W1 + b1)",
+  "after": "hidden_pre = (emb[np.arange(d)[:, None], X.T].transpose(1,0,2).reshape(n, d*E) @ W1 + b1)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 103,
+  "col": 31,
+  "insert": "[:, None]",
+  "sha256_before": "016b34d90ebc391c8b7b0b77d71584a70bbf47c70566545ce143c55b6982947d",
+  "sha256_after": "5f130989b1a7d93003a4f8288475f1ab855980f716158d30a5b358b3d08ac384",
+  "before": "flat = emb[np.arange(d), X.T].transpose(1,0,2).reshape(n, d*E)",
+  "after": "flat = emb[np.arange(d)[:, None], X.T].transpose(1,0,2).reshape(n, d*E)"
+ }
+]

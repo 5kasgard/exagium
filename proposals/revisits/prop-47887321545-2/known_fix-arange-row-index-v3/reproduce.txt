@@ -1,0 +1,9 @@
+FAILED: prop-47887321545-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 108, in <module>
+    main()
+  File "/w/train.py", line 75, in main
+    np.add.at(gw[j], vals, grad) / bsz
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+TypeError: unsupported operand type(s) for /: 'NoneType' and 'int'
+
