@@ -116872,7 +116872,7 @@
    "id": "K699",
    "title": "Read the child's own run() self-report from its out dir (pure, no subprocess) in outside_compare.py",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-31T06:14:55Z",
@@ -117230,6 +117230,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-31T08:32:38Z",
+     "worker": "drain-script-run52931707206",
+     "result": "closed by rule: failed sub-item of Q105 (parent live); last: tier (claude-haiku-5-5): PR #1048 not merged: model verdict: reject; model: The diff can't be checked against run_one.py: the file name, the \"telemetry\" and \"unavailable\" nesting, and the verdict document shape are asserted in comments and fixtures but not shown, and SELF_KEYS is defined outside the diff, so the item's 'take every key na",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -117243,7 +117251,7 @@
    "id": "K700",
    "title": "run(n) collects paired outside and self-report records for the calibration no-op",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-31T06:14:55Z",
@@ -117303,6 +117311,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-31T08:32:38Z",
+     "worker": "drain-script-run52931707206",
+     "result": "closed by rule: rejected at the generator gate; last: derived decision: declared successful-closure prerequisite failed",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -117310,7 +117326,7 @@
    "id": "K701",
    "title": "outside_compare gets its experiment verdict on the paired runs",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-31T06:14:55Z",
@@ -117372,6 +117388,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-31T08:32:38Z",
+     "worker": "drain-script-run52931707206",
+     "result": "closed by rule: rejected at the generator gate; last: derived decision: declared successful-closure prerequisite failed",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
