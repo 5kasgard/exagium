@@ -114356,7 +114356,7 @@
    "id": "K685",
    "title": "Make train() use the one-pass scorer and keep the reference's rules and order",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "K654",
    "generated_at": "2026-12-30T21:08:44Z",
@@ -114459,6 +114459,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff changes the test file beyond the item's scope by adding a new spy test and removing a comment, although the item asks only for train() to change and the existing tests to pass as they are. The tie-order equivalence with rcp_reference.train() also cannot be confirmed from the diff alone."
+     ],
+     "at": "2026-12-31T02:13:28Z",
+     "worker": "tier-claude-haiku-5-5-run52884397218",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #1034 not merged: files a person merges, or not the item's own: experiments/rediscover_cp/rcp_learner.py, experiments/rediscover_cp/test_rcp_learner.py; model verdict: reject; model: The diff changes the test file beyond the item's scope by adding a new spy test and removing a comment, although the item asks only for train() to change and the ",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
