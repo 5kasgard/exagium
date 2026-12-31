@@ -1,0 +1,24 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 27,
+  "col": 30,
+  "insert": "[:, None]",
+  "sha256_before": "2265f403bb5a37ead320bfc2807400685121974c4bd3c516a134ec3d324f4b6a",
+  "sha256_after": "0be99cffa46dd8ef5898280e3cabe0ef0d1b19dd249ed58c648ee48451a3dec3",
+  "before": "lin = biases[np.arange(14), feats.T].sum(axis=0)  # (n,)",
+  "after": "lin = biases[np.arange(14)[:, None], feats.T].sum(axis=0)  # (n,)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 29,
+  "col": 29,
+  "insert": "[:, None]",
+  "sha256_before": "0be99cffa46dd8ef5898280e3cabe0ef0d1b19dd249ed58c648ee48451a3dec3",
+  "sha256_after": "43e9a32c3f226a43af7470d2ada75e7ab986adbf3d1c444066c1140a36f06a59",
+  "before": "v = latents[np.arange(14), feats.T]  # (14, n, k)",
+  "after": "v = latents[np.arange(14)[:, None], feats.T]  # (14, n, k)"
+ }
+]

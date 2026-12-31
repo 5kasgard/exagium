@@ -1,0 +1,13 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 51,
+  "col": 33,
+  "insert": "[:, None]",
+  "sha256_before": "62d735c19df860a02fd5e8b089e555dfbe7fc9d92eeb06341de0a706c02643e2",
+  "sha256_after": "8e527e20a820d3ea4fd13fd504678ca3a6173bffb6a0592e3af61af3986c6fc6",
+  "before": "vecs = V[np.arange(d), xb.T].transpose(1, 0, 2)",
+  "after": "vecs = V[np.arange(d)[:, None], xb.T].transpose(1, 0, 2)"
+ }
+]

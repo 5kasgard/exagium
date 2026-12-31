@@ -1,0 +1,9 @@
+FAILED: prop-47175223559-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 128, in <module>
+    main()
+  File "/w/train.py", line 96, in main
+    d_conv_w[f] += (x_emb[:, p:p+K, :].transpose(1,2,0) @ d_conv[:, p, f]).T  # (K, E)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: operands could not be broadcast together with shapes (3,8) (8,3) (3,8) 
+
