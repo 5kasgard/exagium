@@ -120915,7 +120915,7 @@
    "id": "K718",
    "title": "transfer/decide.py: main() exits 3 on an unexpected exception, with a test beside MeterTimeout.test_main_timeout_exits_3",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2026-12-31T16:46:27Z",
@@ -121186,6 +121186,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-31T20:51:19Z",
+     "worker": "tier-claude-haiku-5-5-run53036144602",
+     "result": "tier: failed after its retry, parked for a smaller split; last: transfer/test_fetch.py: syntax error at line 82: expected an indented block after 'with' statement on line 80; the change is 119 changed lines; the merge gate takes at most 80: keep only what the item's next step needs (shorter code, fewer and smaller tests)",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ]
   },
