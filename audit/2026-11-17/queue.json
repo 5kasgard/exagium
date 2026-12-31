@@ -119338,7 +119338,7 @@
    "id": "K711",
    "title": "Make redo_arms.rule() return holds, fails or invalid from the run() result, per the fixed Q99 rule",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-31T15:34:56Z",
@@ -119587,7 +119587,17 @@
     "code_change": 0.987
    },
    "work_types_key": "fc5ac326c8acd372",
-   "work_types_at": "2026-12-31T15:35:06Z"
+   "work_types_at": "2026-12-31T15:35:06Z",
+   "runs": [
+    {
+     "at": "2026-12-31T16:01:39Z",
+     "worker": "generator-run52995182150",
+     "result": "decision model p=0.254; controls 0.998/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K712",
