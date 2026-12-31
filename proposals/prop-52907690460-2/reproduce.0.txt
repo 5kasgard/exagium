@@ -1,0 +1,9 @@
+FAILED: prop-52907690460-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 157, in <module>
+    main()
+  File "/w/train.py", line 108, in main
+    dconv_w[:, :, k] = (dconv.transpose(2,0,1) @ x_pad[:, k:k+d, :]).transpose(1,0)
+                        ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with remapped shapes [original->remapped]: (16,64,64)->(16,newaxis,newaxis) (64,64,16)->(64,newaxis,newaxis)  and requested shape (64,16)
+
