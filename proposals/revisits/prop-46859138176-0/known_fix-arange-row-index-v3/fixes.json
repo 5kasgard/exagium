@@ -1,0 +1,13 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 45,
+  "col": 27,
+  "insert": "[:, None]",
+  "sha256_before": "42fb644b205ac4ac38fbef688e0f91e1282b7e559eb3971cbe92dfe238a214dd",
+  "sha256_after": "37f4e8d303dd3ee651f4f82f1ba8de1f2c55d472bf52fd7bc58e83b269fc9a61",
+  "before": "X = scaled[np.arange(d), X_bytes.T].T  # (n, d)",
+  "after": "X = scaled[np.arange(d)[:, None], X_bytes.T].T  # (n, d)"
+ }
+]
