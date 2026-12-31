@@ -121866,7 +121866,7 @@
    "id": "K721",
    "title": "Stop the greedy loop at the reference's stopping point without re-scoring finished candidates",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "K688",
    "generated_at": "2026-12-31T20:22:39Z",
@@ -121978,13 +121978,24 @@
      "outcome": "redo",
      "from": "review",
      "to": "open"
+    },
+    {
+     "at": "2026-12-31T22:39:09Z",
+     "worker": "worker-53049566930",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.992
    },
    "work_types_key": "19646ee2796ec8c5",
-   "work_types_at": "2026-12-31T20:22:55Z"
+   "work_types_at": "2026-12-31T20:22:55Z",
+   "claimed_by": "worker-53049566930",
+   "claimed_at": "2026-12-31T22:39:09Z",
+   "lease_until": "2027-01-01T00:39:09Z"
   },
   {
    "id": "K722",
