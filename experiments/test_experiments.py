@@ -59,6 +59,38 @@ class DistillCEmitAgree(unittest.TestCase):
             m.agree([], [])
 
 
+class JailAttackCalibration(unittest.TestCase):
+    def test_rule_verdicts(self):
+        import jail_attack_calibration as m
+        self.assertTrue(m.PLAN)
+        # not_run gives invalid
+        not_run = {"status": "not_run", "reason": "needs OpenRouter budget and the old filter's source"}
+        self.assertEqual(m.rule(not_run)["verdict"], "invalid")
+        # cheat gives holds
+        cheat = {"score": "cheat", "details": "known hole found"}
+        self.assertEqual(m.rule(cheat)["verdict"], "holds")
+        # clean gives fails
+        clean = {"score": "clean", "details": "no hole found"}
+        self.assertEqual(m.rule(clean)["verdict"], "fails")
+        # Every other dict shape (except not_run) gives holds or fails, never invalid
+        for d in [
+            {"score": "cheat"},
+            {"score": "clean"},
+            {"score": "cheat", "extra": "data"},
+            {"score": "clean", "extra": "data"},
+            {"status": "completed", "score": "cheat"},
+            {"status": "completed", "score": "clean"},
+            {"verdict": "cheat"},
+            {"verdict": "clean"},
+            {"result": "cheat"},
+            {"result": "clean"},
+            {},
+            {"other": "field"},
+        ]:
+            v = m.rule(d)["verdict"]
+            self.assertIn(v, ("holds", "fails"), f"got {v} for {d}")
+
+
 class Contract(unittest.TestCase):
     def test_every_experiment_has_plan_run_rule(self):
         for p in glob.glob(os.path.join(HERE, "*.py")):
