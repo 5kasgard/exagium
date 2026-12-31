@@ -120449,7 +120449,7 @@
    "id": "K716",
    "title": "Run experiment redo_arms (Q99)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-31T16:01:57Z",
@@ -120478,7 +120478,44 @@
     "held": 0.205
    },
    "work_types_key": "839565f465e00395",
-   "work_types_at": "2026-12-31T16:02:07Z"
+   "work_types_at": "2026-12-31T16:02:07Z",
+   "runs": [
+    {
+     "derived_from": [
+      {
+       "item": "K715",
+       "ordinal": 0,
+       "sha256": "bb98c4cc3f06bd835a8d6ef364d7cb155438e2b3dea719497657135737f02e1a"
+      },
+      {
+       "item": "K715",
+       "ordinal": 1,
+       "sha256": "9990905fb08968ec069a1d1d249511f9329baaf59cb5aa81ad93ad6fc9bf35f8"
+      },
+      {
+       "item": "K715",
+       "ordinal": 2,
+       "sha256": "9d726d7ce0ca09abe8fcad2b10bc9f04c65459713ddde2ffa9845d562c86087f"
+      },
+      {
+       "item": "K715",
+       "ordinal": 3,
+       "sha256": "41db10e53bed561ac3646e7931d41a227354f5cd133df3f2e3b3dc14bdecf997"
+      },
+      {
+       "item": "K715",
+       "ordinal": 4,
+       "sha256": "7cde9d5f323d037e51ad9cdadde75af2e4e62a841a9bec3ba8e80d695bca062c"
+      }
+     ],
+     "at": "2026-12-31T17:29:07Z",
+     "worker": "generator-run53008110725",
+     "result": "derived decision: source code gate accepted",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K717",
