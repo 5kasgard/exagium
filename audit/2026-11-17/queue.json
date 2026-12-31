@@ -113889,7 +113889,7 @@
    "id": "K683",
    "title": "transfer/decide.py: exit 3 on unexpected failure, with a test that drives main()",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2026-12-30T20:34:42Z",
@@ -114088,6 +114088,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-31T02:13:30Z",
+     "worker": "tier-claude-haiku-5-5-run52884397218",
+     "result": "tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The added test incorrectly expects a RuntimeError before the fix, causing it to fail after implementing the required exit‑3 behavior; it should only assert SystemExit 3, so the change does not meet the item requirements.",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
