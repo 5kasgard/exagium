@@ -117796,7 +117796,7 @@
    "id": "K704",
    "title": "Precompute a firing matrix for candidate bodies in rcp_learner.train(), keeping the reference's tie-break",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "K688",
    "generated_at": "2026-12-31T07:36:45Z",
@@ -117965,6 +117965,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff reimplements predict's semantics inline (lowest-true-class-wins with default fallback) and assumes candidates() enumerates singles then triu pairs, neither of which is verified against rcp_reference.py, and the tie-break equivalence and test results are unproven, so under the reject-when-in-doubt rule it should not merge."
+     ],
+     "at": "2026-12-31T11:21:39Z",
+     "worker": "tier-claude-haiku-5-5-run52955262635",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #1050 not merged: files a person merges, or not the item's own: experiments/rediscover_cp/rcp_learner.py; model verdict: reject; model: The diff reimplements predict's semantics inline (lowest-true-class-wins with default fallback) and assumes candidates() enumerates singles then triu pairs, neither of which is verified against rcp_reference.p",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ]
   },
