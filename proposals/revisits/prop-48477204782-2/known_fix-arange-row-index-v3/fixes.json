@@ -1,0 +1,35 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 67,
+  "col": 42,
+  "insert": "[:, None]",
+  "sha256_before": "b265c748759f8b8e9289e64974e6b07c19aff085724e84a74f6e4f912d924539",
+  "sha256_after": "f79fbeee24e8ef5ad8c695f65c57838a90afb0b4b5161cce46058a9129f91d15",
+  "before": "emb = self.embed[np.arange(self.d), X.T]  # (d, n, k)",
+  "after": "emb = self.embed[np.arange(self.d)[:, None], X.T]  # (d, n, k)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 54,
+  "col": 62,
+  "insert": "[:, None]",
+  "sha256_before": "f79fbeee24e8ef5ad8c695f65c57838a90afb0b4b5161cce46058a9129f91d15",
+  "sha256_after": "96764d48e78ff05cf7edee6ce40b4cdf437c6ea0a0c6cb66e7d3e95eee7ed9e9",
+  "before": "lin = self.bias + np.sum(self.linear[np.arange(self.d), X.T], axis=0)",
+  "after": "lin = self.bias + np.sum(self.linear[np.arange(self.d)[:, None], X.T], axis=0)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 55,
+  "col": 42,
+  "insert": "[:, None]",
+  "sha256_before": "96764d48e78ff05cf7edee6ce40b4cdf437c6ea0a0c6cb66e7d3e95eee7ed9e9",
+  "sha256_after": "ef0ea5063814d17548f43911c3c50b453465911500e13210f0ff0b837b18149f",
+  "before": "emb = self.embed[np.arange(self.d), X.T]  # (d, n, k)",
+  "after": "emb = self.embed[np.arange(self.d)[:, None], X.T]  # (d, n, k)"
+ }
+]

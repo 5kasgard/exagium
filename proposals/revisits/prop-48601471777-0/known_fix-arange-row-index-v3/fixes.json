@@ -1,0 +1,13 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 52,
+  "col": 35,
+  "insert": "[:, None]",
+  "sha256_before": "b5653840ddcb980352eccbc469d1984014713f9da762808f29b60a3ca71443cd",
+  "sha256_after": "c2609d5af1a4fe1756311084784a57c31db104fedef5cc4270626c9c10298ae4",
+  "before": "Z_lin = scale_tab[np.arange(64), X.T].T  # (n, 64)",
+  "after": "Z_lin = scale_tab[np.arange(64)[:, None], X.T].T  # (n, 64)"
+ }
+]
