@@ -118011,7 +118011,7 @@
    "id": "K705",
    "title": "transfer/decide.py: main() exits 3 on an unexpected exception, with a test in test_fetch.py beside MeterTimeout.test_main_timeout_exits_3",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2026-12-31T07:36:45Z",
@@ -118202,11 +118202,26 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/1053",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52957593073",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-52957593073",
+     "at": "2026-12-31T12:02:53Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-52957593073",
-   "claimed_at": "2026-12-31T11:38:39Z",
-   "lease_until": "2026-12-31T13:38:39Z"
+   ]
   },
   {
    "id": "K706",
