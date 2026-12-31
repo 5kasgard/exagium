@@ -1,0 +1,12 @@
+FAILED: prop-46140704578-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 142, in <module>
+    main()
+  File "/w/train.py", line 124, in main
+    w0, W, V = train_fm(X[train_idx], y[train_idx], k, lr, rng, tune_idx)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 97, in train_fm
+    Xi, yi = X[tune_idx], y[tune_idx]
+             ~^^^^^^^^^^
+IndexError: index 23584 is out of bounds for axis 0 with size 20838
+

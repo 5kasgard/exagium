@@ -1,0 +1,13 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 50,
+  "col": 50,
+  "insert": "[:, None]",
+  "sha256_before": "28f88b06dd34ee385db72cd05d0d7e7aa0d96b3883b485cfdf0552d437b77102",
+  "sha256_after": "490c2853b372f227facb1019b51cf8d339080eb119cebf9d4fba281445788d90",
+  "before": "logits = lin_b + np.sum(lin_w[np.arange(d), xb.T, :], axis=0).T  # (B, C)",
+  "after": "logits = lin_b + np.sum(lin_w[np.arange(d)[:, None], xb.T, :], axis=0).T  # (B, C)"
+ }
+]

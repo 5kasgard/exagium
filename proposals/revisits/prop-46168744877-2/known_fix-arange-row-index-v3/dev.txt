@@ -1,0 +1,11 @@
+FAILED: prop-46168744877-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 157, in <module>
+    main()
+  File "/w/train.py", line 101, in main
+    grads = loss_grad(logits, y_batch, flat)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 77, in loss_grad
+    np.add.at(grad_E, (np.arange(d), X_batch.T), grad_emb.transpose(1, 0, 2))
+IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (16,) (16,64) 
+
