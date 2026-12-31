@@ -117909,7 +117909,7 @@
    "id": "K705",
    "title": "transfer/decide.py: main() exits 3 on an unexpected exception, with a test in test_fetch.py beside MeterTimeout.test_main_timeout_exits_3",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2026-12-31T07:36:45Z",
@@ -118046,7 +118046,17 @@
     "code_change": 0.991
    },
    "work_types_key": "5c773bc7ddffb153",
-   "work_types_at": "2026-12-31T07:36:53Z"
+   "work_types_at": "2026-12-31T07:36:53Z",
+   "runs": [
+    {
+     "at": "2026-12-31T08:11:31Z",
+     "worker": "generator-run52928742697",
+     "result": "decision model p=0.979; controls 0.995/0.003",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
