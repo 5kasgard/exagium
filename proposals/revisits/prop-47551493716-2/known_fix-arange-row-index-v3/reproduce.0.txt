@@ -1,0 +1,12 @@
+FAILED: prop-47551493716-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 153, in <module>
+    main()
+  File "/w/train.py", line 119, in main
+    w, V, w0, m_w, v_w, m_V, v_V, m_w0, v_w0, t = fm_backward(
+                                                  ^^^^^^^^^^^^
+  File "/w/train.py", line 42, in fm_backward
+    lin_vals = w[np.arange(d), X.T].T          # (B, d)
+               ~^^^^^^^^^^^^^^^^^^^
+IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (14,) (14,256) 
+

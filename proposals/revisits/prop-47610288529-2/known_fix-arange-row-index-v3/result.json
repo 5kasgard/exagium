@@ -1,0 +1,33 @@
+{
+ "name": "prop-47610288529-2",
+ "task": "adult",
+ "extracted": true,
+ "extract": "extracted",
+ "reproduced": true,
+ "valid": true,
+ "beats_linear": true,
+ "mean": 0.863196683555965,
+ "se": 0.004258395542252918,
+ "ir_per_item": 839.9021956087824,
+ "ns_per_item": 118.95951686370847,
+ "over_floor": 0.1088592046675879,
+ "over_floor_se": 0.005300994885642692,
+ "ir_per_item_with_startup": 860.9048057730693,
+ "ns_per_item_with_startup": 237.52116280259992,
+ "over_linear": 0.010747735298633503,
+ "over_linear_se": 0.0030910962060772137,
+ "refs": {
+  "label-linear": {
+   "mean": 0.8524489482573315,
+   "se": 0.004394891405444299,
+   "ir_per_item": 719.1088592046676
+  }
+ },
+ "fixes": 1,
+ "after_repair": true,
+ "repair_cost": {
+  "reruns": 1,
+  "wall_s": 30.3,
+  "cpu_s": 5.0
+ }
+}

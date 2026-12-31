@@ -1,0 +1,12 @@
+FAILED: prop-47551493716-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 153, in <module>
+    main()
+  File "/w/train.py", line 119, in main
+    w, V, w0, m_w, v_w, m_V, v_V, m_w0, v_w0, t = fm_backward(
+                                                  ^^^^^^^^^^^^
+  File "/w/train.py", line 45, in fm_backward
+    score = w0 + lin_vals.sum(axis=1) + 0.5 * ((sum_emb * sum_emb - (emb * emb).sum(axis=1)).sum(axis=1))
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (256,) (4,) 
+
