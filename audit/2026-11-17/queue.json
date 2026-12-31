@@ -121209,7 +121209,7 @@
    "id": "K719",
    "title": "Outside compare: read the child's own run() self-report from run_one.py's real output format",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-31T19:54:19Z",
@@ -121571,6 +121571,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-31T23:00:52Z",
+     "worker": "drain-script-run53051959957",
+     "result": "closed by rule: failed sub-item of Q105 (parent live); last: tier (claude-haiku-5-5): PR #1060 not merged: model verdict: reject; model: The diff reads verdict.json and a 'telemetry' key, but nothing in the change shows these match run_one.py's output, which the item required reading first. It also references SELF_KEYS and _num, which the diff does not define, so the code may raise NameError.; par",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
