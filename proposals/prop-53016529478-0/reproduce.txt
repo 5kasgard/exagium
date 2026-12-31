@@ -1,0 +1,12 @@
+FAILED: prop-53016529478-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 167, in <module>
+    main()
+  File "/w/train.py", line 119, in main
+    grads = backward(Xb, h, p, dlogits)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 99, in backward
+    dh[h <= 0] = 0.0  # ReLU grad
+    ~~^^^^^^^^
+IndexError: boolean index did not match indexed array along axis 1; size of axis is 1 but size of corresponding boolean axis is 64
+
