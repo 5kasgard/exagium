@@ -119718,7 +119718,7 @@
    "id": "K713",
    "title": "Pure reader of the child's own run() self-report from its out dir, in outside_compare.py",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-31T15:34:56Z",
@@ -120086,6 +120086,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-31T20:21:55Z",
+     "worker": "drain-script-run53032150817",
+     "result": "closed by rule: failed sub-item of Q105 (parent live); last: tier (claude-haiku-5-5): PR #1056 not merged: model verdict: reject; model: The item says to read the separate record that run_one.py main() writes beside verdict.json, but the diff reads a 'telemetry' field inside verdict.json, with key nesting that the diff does not show was copied from run_one.py. It also calls unavail.get() without c",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -120093,7 +120101,7 @@
    "id": "K714",
    "title": "outside_compare.run(n) pairs each outside record with the child's own self-report via self_record",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-31T15:34:56Z",
@@ -120153,6 +120161,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-31T20:21:55Z",
+     "worker": "drain-script-run53032150817",
+     "result": "closed by rule: rejected at the generator gate; last: derived decision: declared successful-closure prerequisite failed",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -120160,7 +120176,7 @@
    "id": "K715",
    "title": "Make redo_arms.run() and rule() return a verdict from recorded outcomes, per the fixed Q99 rule",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-31T16:01:57Z",
@@ -120526,6 +120542,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-31T20:21:55Z",
+     "worker": "drain-script-run53032150817",
+     "result": "closed by rule: failed sub-item of Q99 (parent live); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: run() was not updated to return the required 'items' dict, so the new rule and tests will fail",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -120533,7 +120557,7 @@
    "id": "K716",
    "title": "Run experiment redo_arms (Q99)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-31T16:01:57Z",
@@ -120598,6 +120622,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-31T20:21:55Z",
+     "worker": "drain-script-run53032150817",
+     "result": "closed by rule: waited on K715 (directly or through a sibling), a failed sub-item of Q99 closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ]
   },
@@ -120605,7 +120637,7 @@
    "id": "K717",
    "title": "Skip candidates whose body is true on no row of B in rcp_learner.train(), when the reference can never pick them",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K688",
    "generated_at": "2026-12-31T16:46:27Z",
@@ -120868,6 +120900,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-31T20:21:55Z",
+     "worker": "drain-script-run53032150817",
+     "result": "closed by rule: failed sub-item of K688 (parent live); last: tier (claude-haiku-5-5): PR #1057 not merged: files a person merges, or not the item's own: experiments/rediscover_cp/rcp_learner.py, experiments/rediscover_cp/test_rcp_learner.py; model verdict: reject; model: The diff replaces train() with a different vectorized gain algorithm instead of adding the requested empty-body check and skip, ",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
