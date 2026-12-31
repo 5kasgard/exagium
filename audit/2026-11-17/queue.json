@@ -118981,7 +118981,7 @@
    "id": "K710",
    "title": "transfer/decide.py: main() exits 3 on an unexpected exception, with a test beside MeterTimeout.test_main_timeout_exits_3",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2026-12-31T12:22:44Z",
@@ -119179,6 +119179,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-31T14:31:09Z",
+     "worker": "tier-claude-haiku-5-5-run52981988551",
+     "result": "tier: one retry, told why: reviewer: reject: The change wraps the call to main() in the __main__ block instead of adding a try/except inside main(), so the unexpected exception will still propagate when main() is called directly in tests.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
