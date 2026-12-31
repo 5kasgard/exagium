@@ -1,17 +1,48 @@
 {
  "_meta": {
   "recorded_runs": {
-   "propose-52866533191": "9fd1e9b6ccc13c07a75fe205c094b7db83924adb53ef66c0d2abe3b699eb9324"
+   "propose-52866533191": "9fd1e9b6ccc13c07a75fe205c094b7db83924adb53ef66c0d2abe3b699eb9324",
+   "worker-52863891694": "8e5f7b2dcbf7125bda679a93aa6a81bf2711992e74e41e54ea6cdbfb6c763403"
   }
+ },
+ "cloudflare": {
+  "by_dept": {
+   "worker": {
+    "calls": 1,
+    "neurons": 125.418
+   }
+  },
+  "calls": 1,
+  "neurons": 125.41793823242188,
+  "reserved": 0,
+  "runs": [],
+  "tokens": 2480
+ },
+ "groq": {
+  "by_dept": {
+   "worker": {
+    "calls": 1,
+    "neurons": 0.0
+   }
+  },
+  "calls": 1,
+  "neurons": 0.0,
+  "reserved": 0,
+  "runs": [],
+  "tokens": 2360
  },
  "nvidia": {
   "by_dept": {
    "propose": {
     "calls": 3,
     "neurons": 0.0
+   },
+   "worker": {
+    "calls": 6,
+    "neurons": 0.0
    }
   },
-  "calls": 3,
+  "calls": 9,
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
@@ -22,7 +53,7 @@
    "propose-52866533191",
    "propose-52868091381"
   ],
-  "tokens": 0
+  "tokens": 19272
  },
  "openrouter": {
   "calls": 0,
