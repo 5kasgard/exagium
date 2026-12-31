@@ -2439,7 +2439,7 @@ class Classify(unittest.TestCase):
         for i in q["items"][:2]:
             i["work_types_key"] = CL.key(i)                                       # current: not judged live again
         # arm texts as the model gets them: generate.decide cuts at next_len, which run() sets above the longest arm
-        cut = len(CL.STATE_HEAD) + CL.STATE_LEN + 1 + CL.HELD_LEN
+        cut = CL.DECIDE_LEN
         h = q["items"][0]
         self.assertEqual(CL.arm_text(h, q, "short"), long_next[:600])
         self.assertIn("No longer waits", CL.arm_text(h, q, "long")[:cut])
@@ -2476,9 +2476,32 @@ class Classify(unittest.TestCase):
             store["q"]["items"].append(c1)
             self.assertEqual([a for _, a in CL.shadow_todo(store["q"], 9)], ["long_state"])   # a state change: one arm
             fail[0] = True
-            before = json.dumps(store["q"]["items"][0]["work_types_shadow"], sort_keys=True)
+            keep = lambda: {a: (e.get("types"), e.get("key")) for a, e in store["q"]["items"][0]["work_types_shadow"].items()}
+            before = keep()
             CL.run(d, d, max_items=6, decide_fn=decide)
-            self.assertEqual(json.dumps(store["q"]["items"][0]["work_types_shadow"], sort_keys=True), before)  # kept
+            self.assertEqual(keep(), before)                                      # failed controls: answers kept
+            self.assertEqual(store["q"]["items"][0]["work_types_shadow"]["long_state"]["calls"], 2)   # the call is counted
+        # the real request body: generate.decide formats NEXT STEP from the arm text with run()'s next_len, uncut
+        import generate as G
+        body = {}
+
+        class Resp:
+            status = 200
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self): return json.dumps({"answers": {}}).encode()
+        def grab(req, timeout=0):
+            body.update(json.loads(req.data))
+            return Resp()
+        h = q["items"][0]
+        calls = []
+        with mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "x"}), mock.patch.object(G.urllib.request, "urlopen", grab):
+            CL.judge([h], lambda pairs: G.decide(pairs, calls, ask=CL.ASK, label="QUESTION", next_len=CL.DECIDE_LEN),
+                     {h["id"]: CL.arm_text(h, q, "long_state")})
+        import inspect
+        self.assertIn("next_len=DECIDE_LEN", inspect.getsource(CL.run))      # run() asks decide for the same cut
+        self.assertIn("NEXT STEP: " + CL.arm_text(h, q, "long_state") + "\n", body["state"] + "\n")
+        self.assertIn("No longer waits on the owner", body["state"])
 
 
 

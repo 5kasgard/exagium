@@ -59,6 +59,7 @@ HOLD_TYPES = ("held", "owner_action", "already_done", "sandbox_or_workflow")   #
 NEXT_LEN, HELD_LEN, STATE_LEN = 600, 1800, 300
 ARMS = {"short": (NEXT_LEN, False), "long": (HELD_LEN, False), "long_state": (HELD_LEN, True)}
 STATE_HEAD = "STATE NOW (newer than the next step below where they differ): "
+DECIDE_LEN = len(STATE_HEAD) + STATE_LEN + 1 + HELD_LEN   # generate.decide's cut, above the longest arm text
 LANDED = re.compile(r"(?<![A-Za-z])(?<!not )(?<!un)merged\b")
 
 
@@ -99,8 +100,9 @@ def shadow_key(i, q, arm):
 
 
 def shadow_todo(q, n):
-    """(item, arm) pairs whose shadow label is missing or stale (its input changed), held items first by id."""
-    live = [i for i in q["items"] if i.get("status") not in ("done", "parked") and held(i)]
+    """(item, arm) pairs whose shadow label is missing or stale (its input changed): open items first, then by id."""
+    live = sorted((i for i in q["items"] if i.get("status") not in ("done", "parked") and held(i)),
+                  key=lambda i: (i.get("status") != "open", str(i.get("id"))))
     out = [(i, a) for i in live for a in ARMS
            if ((i.get("work_types_shadow") or {}).get(a) or {}).get("key") != shadow_key(i, q, a)]
     return out[:n]
@@ -131,7 +133,7 @@ def run(wt, out, max_items=12, decide_fn=None):
     os.makedirs(out, exist_ok=True)
     calls, log = [], []
     decide_fn = decide_fn or (lambda pairs: G.decide(pairs, calls, ask=ASK, label="QUESTION",
-                                                     next_len=len(STATE_HEAD) + STATE_LEN + 1 + HELD_LEN))
+                                                     next_len=DECIDE_LEN))
     budget = -(-max_items // PER_CALL)
     try:
         Q.sync(wt)
@@ -145,12 +147,19 @@ def run(wt, out, max_items=12, decide_fn=None):
                 got.update(r)
             log.append({"items": [i["id"] for i in items[s:s + PER_CALL]], "ok": r is not None})
         for i, arm in shadow_todo(q0, max(0, budget - used)):
+            before = len(calls)
             r = judge([i], decide_fn, {i["id"]: arm_text(i, q0, arm)})
+            for c in calls[before:]:
+                c["shadow"] = f"{i['id']}:{arm}"     # the ledger row shows which calls the shadow took from the day's pool
             log.append({"shadow": [i["id"], arm], "ok": r is not None})
-            if r:     # a failed call keeps the old shadow entry: nothing is released or recorded on no answer
+            prev = ((i.get("work_types_shadow") or {}).get(arm) or {})
+            calls_n = prev.get("calls", 0) + 1      # every call the arm took, answered or not (GPT #377: displaced calls)
+            if r:
                 shadow.setdefault(i["id"], {})[arm] = {"types": {t: p for t, p in sorted(r[i["id"]].items(), key=lambda kv: -kv[1])
                                                                  if p >= 0.2},
-                                                       "key": shadow_key(i, q0, arm), "at": Q.iso(Q.now())}
+                                                       "key": shadow_key(i, q0, arm), "at": Q.iso(Q.now()), "calls": calls_n}
+            else:     # no answer or failed controls: the earlier answer, if any, stays as it was; only the count moves
+                shadow.setdefault(i["id"], {})[arm] = dict(prev, calls=calls_n)
         if not got and not shadow:
             print("classify: nothing judged"); return 0
         for _ in range(Q.TRIES):

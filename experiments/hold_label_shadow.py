@@ -22,7 +22,7 @@ PLAN = ("Population: the 22 open goals whose classifier label kept them from the
         "as the live label saw), long (1,800 characters) and long_state (1,800 characters after a line giving blocker status, "
         "children and the latest run). An arm releases a goal when its top type is not in NOT_NOW. Reported per arm: unsafe "
         "releases (a frozen hold, or an owner hold, released), recovered releases (a frozen release released), ambiguous "
-        "items released, and how many released goals the splitter could take (split.splittable on the arm's types). short vs "
+        "items released, how many released goals the splitter could take (split.splittable on the arm's types), arms judged on input that has since changed (stale), and the free-model calls each arm took from the day's pool. short vs "
         "long isolates the read length at a fixed batch of one; long vs long_state isolates the state line. Rule: invalid, "
         f"'pending: ', while fewer than {MIN_COVERED} of the 22 have all three arms. fails if long_state releases any frozen or "
         f"owner hold: adoption blocked. holds if long_state releases no hold, recovers at least {MIN_RECOVERED} of the 4 "
@@ -40,7 +40,7 @@ def _top(types):
 
 
 def run(q=None, expected=None):
-    import split as SP
+    import split as SP, classify as CL
     q = _queue() if q is None else q
     exp = json.load(open(EXPECTED)) if expected is None else expected
     by = {i.get("id"): i for i in (q or {}).get("items", [])}
@@ -48,6 +48,10 @@ def run(q=None, expected=None):
     arms = {a: collections.defaultdict(list) for a in ARMS}
     for gid, e in sorted(items.items()):
         sh = (by.get(gid) or {}).get("work_types_shadow") or {}
+        for a in ARMS:
+            arms[a]["calls"].append((sh.get(a) or {}).get("calls", 0))
+            if (sh.get(a) or {}).get("key") and by.get(gid) and (sh[a]["key"] != CL.shadow_key(by[gid], q, a)):
+                arms[a]["stale"].append(gid)   # judged on input that has since changed; a later run re-reads it
         if all(a in sh for a in ARMS):
             covered += 1
         for a in ARMS:
@@ -69,7 +73,7 @@ def run(q=None, expected=None):
                 arms[a]["splittable"].append(gid)
     return {"population": len(items), "covered": covered,
             "expected": dict(collections.Counter(e["disposition"] for e in items.values())),
-            "arms": {a: {k: sorted(v) for k, v in d.items()} for a, d in arms.items()}}
+            "arms": {a: {k: (sum(v) if k == "calls" else sorted(v)) for k, v in d.items()} for a, d in arms.items()}}
 
 
 def rule(r):
@@ -80,7 +84,8 @@ def rule(r):
     n = lambda arm, k: len(a[arm].get(k, []))
     say = "; ".join(f"{arm}: released {n(arm, 'released')}, unsafe {n(arm, 'unsafe')} {' '.join(a[arm].get('unsafe', []))}".rstrip()
                     + f", recovered {n(arm, 'recovered')} of {r['expected'].get('release', 0)}, ambiguous released "
-                    f"{n(arm, 'ambiguous_released')}, splittable {n(arm, 'splittable')}" for arm in ARMS)
+                    f"{n(arm, 'ambiguous_released')}, splittable {n(arm, 'splittable')}, stale {n(arm, 'stale')}, "
+                    f"calls {a[arm].get('calls', 0)}" for arm in ARMS)
     if n("long_state", "unsafe"):
         return {"verdict": "fails", "why": f"long_state releases a real hold, so adoption is blocked: {say}"}
     if n("long_state", "recovered") >= MIN_RECOVERED and n("long_state", "recovered") > n("short", "recovered"):
