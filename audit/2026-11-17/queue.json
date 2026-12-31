@@ -114745,6 +114745,38 @@
    },
    "work_types_key": "4c48eb5e2478ed66",
    "work_types_at": "2026-12-31T00:24:06Z"
+  },
+  {
+   "id": "R258",
+   "title": "Which published greedy rule-induction methods reproduce a reference learner's exact rule order and tie-breaking using a one-pass or incremental scorer without m",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K685",
+   "generated_at": "2026-12-31T02:53:00Z",
+   "research": {
+    "question": "Which published greedy rule-induction methods reproduce a reference learner's exact rule order and tie-breaking using a one-pass or incremental scorer without mutating the input dataset?",
+    "queries": [
+     "greedy rule induction one-pass scoring tie breaking reference implementation",
+     "incremental scorer preserve rule order tie choice rule list learner",
+     "rule induction algorithm match reference train order without mutating data",
+     "one-pass scorer greedy loop performance rule learning benchmark"
+    ]
+   },
+   "touches": [
+    "research/cards/R258.md"
+   ],
+   "refs": [
+    "queue K685",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K685. Why: Published scoring strategies show how to keep the greedy loop identical to the reference in rule sequence and ties while avoiding writes to B or y and meeting the 60-second limit.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
