@@ -1,0 +1,9 @@
+FAILED: prop-52984120914-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 157, in <module>
+    main()
+  File "/w/train.py", line 116, in main
+    g_conv_out[np.arange(b), f, max_pos] = g_pooled[:, f]
+                         ^
+NameError: name 'b' is not defined
+
