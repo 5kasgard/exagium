@@ -1,0 +1,9 @@
+FAILED: prop-52911433675-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 134, in <module>
+    main()
+  File "/w/train.py", line 97, in main
+    grad_W_conv[k, f] = np.dot(grad_conv[:, :, k].T, x[:, f:f+P].reshape(-1)).sum() / len(idx)  # wait, shape mismatch
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: shapes (57,64) and (3648,) not aligned: 64 (dim 1) != 3648 (dim 0)
+
