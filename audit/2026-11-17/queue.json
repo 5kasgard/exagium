@@ -121858,7 +121858,7 @@
    "id": "K721",
    "title": "Stop the greedy loop at the reference's stopping point without re-scoring finished candidates",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "K688",
    "generated_at": "2026-12-31T20:22:39Z",
@@ -121908,16 +121908,33 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/53043164023",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/53043164023",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "experiments/rediscover_cp/test_rcp_learner.py rc 1: test_full_size_within_limit: TimeoutError: train took over 60 s at full size"
+     ],
+     "looked": [
+      1,
+      1
+     ],
+     "worker": "worker-53043164023",
+     "at": "2026-12-31T22:02:17Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
     "code_change": 0.992
    },
    "work_types_key": "19646ee2796ec8c5",
-   "work_types_at": "2026-12-31T20:22:55Z",
-   "claimed_by": "worker-53043164023",
-   "claimed_at": "2026-12-31T21:45:58Z",
-   "lease_until": "2026-12-31T23:45:58Z"
+   "work_types_at": "2026-12-31T20:22:55Z"
   },
   {
    "id": "K722",
