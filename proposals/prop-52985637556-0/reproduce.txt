@@ -1,0 +1,9 @@
+FAILED: prop-52985637556-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 216, in <module>
+    main()
+  File "/w/train.py", line 132, in main
+    grad_conv_w[f, k] = (X_batch[:, k:k+out_len] * grad_conv_out[:, :, f]).sum()
+                                        ^^^^^^^
+NameError: name 'out_len' is not defined
+
