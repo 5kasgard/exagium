@@ -23,3 +23,8 @@ Rule: `../../2026-12-26/tier-context/PLAN-second-look.md`. Data: `rows.json`, th
 
 **Next question, not started:** are these refusals right? A separate reader takes a sample of fresh refusals drawn by hash, blind to the reasons. If most are of bad changes, the
 coder or the job texts are the cause; if many are of good ones, the checker is.
+
+## Handoff
+- #1038 took the shadow out of `worker/tier.py` and added the README row (main 74e6536f28). Separate review by a Haiku agent: code clean, all counts recomputed; it faulted one README sentence ("largest loss"), now plain counts.
+- git shows 15 worker code merges in this window; two of them, #815 and #847, were proposed before it, so the table says 13.
+- No check-in is scheduled any more for this test.
