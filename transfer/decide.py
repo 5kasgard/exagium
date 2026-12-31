@@ -116,5 +116,16 @@ def main():
     sys.exit(1 if problems else 0)
 
 
+_main = main
+
+
+def main():
+    try:
+        _main()
+    except Exception as e:
+        print("FAILURE", e, file=sys.stderr)
+        sys.exit(3)
+
+
 if __name__ == "__main__":
     main()
