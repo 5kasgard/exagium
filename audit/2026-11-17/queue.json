@@ -121847,6 +121847,171 @@
    },
    "work_types_key": "19646ee2796ec8c5",
    "work_types_at": "2026-12-31T20:22:55Z"
+  },
+  {
+   "id": "K722",
+   "title": "transfer/decide.py: main() exits 3 on an unexpected exception, with a test beside MeterTimeout.test_main_timeout_exits_3",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G12",
+   "generated_at": "2026-12-31T21:03:19Z",
+   "formulation_inputs": {
+    "kind": "split-input-v1",
+    "run": "53036841320",
+    "parent": "G12",
+    "objective_sha256": "c5e2829f8da33a21bb8ce2a38e160544da58be1c8188c764f16400aced452217",
+    "prompt_sha256": "72a6260802ef17d0a53c4a542a559c03561c4878fae9854a2c92cb593db0e1dd",
+    "history": [
+     {
+      "item": "K281",
+      "line_sha256": "e66bfd30b477a72e36006f59468b82f115422264b961246dc0eb2f267fb2ad29",
+      "event": {
+       "item": "K281",
+       "ordinal": 6,
+       "sha256": "bbf2f54282f075f51e537ff7f9ba2f9c2ac2c5c0bb118f1387b2e90cf312f980"
+      }
+     },
+     {
+      "item": "K683",
+      "line_sha256": "e198a91b02f809a1ee9b76f732f9339e51a4618ca5b6f4ada277e620290f39ed",
+      "event": {
+       "item": "K683",
+       "ordinal": 7,
+       "sha256": "fc8919088a01a4c6363d077865f15245f167540a6e2f3c962ff74f5c7c356d2c"
+      }
+     },
+     {
+      "item": "K692",
+      "line_sha256": "3bb40efeeba4048068c27d1a261c79795e8bcc094168ee1eb4963d8aa26abbe1",
+      "event": {
+       "item": "K692",
+       "ordinal": 6,
+       "sha256": "0000551d2fd8d45c2055ab1664da67cbd538243bcfb22123fb050543396184ae"
+      }
+     },
+     {
+      "item": "K698",
+      "line_sha256": "1481138c04a41de30fc853657e537bba0fbae153cdd661737894c9b816b30677",
+      "event": {
+       "item": "K698",
+       "ordinal": 8,
+       "sha256": "7396fe44554a316ea8bd38693f51c56c54312acbc1909a89491fc109e6e1ded8"
+      }
+     },
+     {
+      "item": "K705",
+      "line_sha256": "61705a422e0cec704ef59c5ddbbe97d853722e3a8c1475a86b34af63a6220d80",
+      "event": {
+       "item": "K705",
+       "ordinal": 6,
+       "sha256": "9bffc9339c9b39e6537c6e84a45f3f981ae54fb2dac12629b4b400e2b15c1768"
+      }
+     },
+     {
+      "item": "K710",
+      "line_sha256": "3c53e8a3eb0fbd99a93cecbbb9f9932042bef1c3185ab471426d9054932a741f",
+      "event": {
+       "item": "K710",
+       "ordinal": 7,
+       "sha256": "1597829c815db884dda7ce425500f83d7ab69d6bc921a2b23b45c6903151a0c9"
+      }
+     },
+     {
+      "item": "K718",
+      "line_sha256": "15a838d0b4f9ab352c1bcfebfbd4459f661f5941993be10866932964e732e7b6",
+      "event": {
+       "item": "K718",
+       "ordinal": 9,
+       "sha256": "9153709d9c61d47eb088a9509f1fd992d9eb87ae5a9c2da019db46827cd9837d"
+      }
+     }
+    ],
+    "artifacts": [
+     {
+      "path": "transfer/decide.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "e1749ecc16f4f6913b63f4f49c0d3ff34c5808b7",
+      "view": "python-ast"
+     },
+     {
+      "path": "transfer/test_fetch.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "caba816c660a1e25be3b6caa40e73066f2d06486",
+      "view": "python-ast"
+     },
+     {
+      "path": "router/bench3/decide.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "4bdce3f1fcd6a8d5ca69f9dec1ac066adac11b2b",
+      "view": "python-ast"
+     },
+     {
+      "path": "transfer/meter.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "5a9798be30586f8b8efe462c0508296da7eb7e01",
+      "view": "python-ast"
+     },
+     {
+      "path": "router/bench4/decide.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "b7dcc22e10d52b3c2d55db7f6cc3be0f1957ca91",
+      "view": "python-ast"
+     },
+     {
+      "path": "router/bench4/meter.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "c90ed592901f2ce1322e69bca586671814d02155",
+      "view": "python-ast"
+     },
+     {
+      "path": "router/bench5/decide.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "c1e2642f38e9e86a5ffab1368cac6d721d6144f4",
+      "view": "python-ast"
+     },
+     {
+      "path": "runner/results/2026-11-19-p3-step1/decide.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "e7689bfcd00578811f28ec68c4263e619f449509",
+      "view": "python-ast"
+     }
+    ],
+    "at_enqueue": {
+     "exposed_objective_matches": true,
+     "history_without_event": [],
+     "unresolved_history": [],
+     "history_changed": [],
+     "new_history_items": [],
+     "history_order_matches": true
+    }
+   },
+   "code": {
+    "files": [
+     "transfer/decide.py"
+    ],
+    "test": "transfer/test_fetch.py",
+    "context": [
+     "transfer/meter.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "transfer/decide.py",
+    "transfer/test_fetch.py"
+   ],
+   "next": "In transfer/decide.py, read main() first and note which function it actually calls to get its input (verify the name by reading the file, do not assume it). Wrap main()'s existing body in try/except Exception, and in the except branch call sys.exit(3), following how transfer/meter.py handles failure. Keep the body where it is: do not move it into a helper, and do not add a decorator. Keep the 0/1 exit paths unchanged. In transfer/test_fetch.py, add one method to the MeterTimeout class, next to test_main_timeout_exits_3, that patches the function main() calls (found in the first step) so it raises RuntimeError, runs main() with the same setup as test_main_timeout_exits_3, and asserts SystemExit with code 3 via assertRaises. Do not expect RuntimeError to escape. Before the fix this test fails, because RuntimeError propagates; after the fix it passes. Keep the total change under 80 changed lines.",
+   "refs": [
+    "queue G12",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
