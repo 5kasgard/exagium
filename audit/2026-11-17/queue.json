@@ -117239,7 +117239,7 @@
    "id": "K702",
    "title": "Precompute candidate body masks once in rcp_learner.train() and score with them",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K688",
    "generated_at": "2026-12-31T06:38:10Z",
@@ -117354,7 +117354,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-31T06:38:12Z",
+     "worker": "generator-run52916812626",
+     "result": "decision model p=0.468; controls 0.997/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K703",
