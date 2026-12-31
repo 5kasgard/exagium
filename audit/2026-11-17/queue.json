@@ -116872,7 +116872,7 @@
    "id": "K699",
    "title": "Read the child's own run() self-report from its out dir (pure, no subprocess) in outside_compare.py",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-31T06:14:55Z",
@@ -117219,6 +117219,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff can't be checked against run_one.py: the file name, the \"telemetry\" and \"unavailable\" nesting, and the verdict document shape are asserted in comments and fixtures but not shown, and SELF_KEYS is defined outside the diff, so the item's 'take every key name from run_one.py, not from memory' requirement is unverified."
+     ],
+     "at": "2026-12-31T08:09:32Z",
+     "worker": "tier-claude-haiku-5-5-run52928734170",
+     "result": "tier (claude-haiku-5-5): PR #1048 not merged: model verdict: reject; model: The diff can't be checked against run_one.py: the file name, the \"telemetry\" and \"unavailable\" nesting, and the verdict document shape are asserted in comments and fixtures but not shown, and SELF_KEYS is defined outside the diff, so the item's 'take every key name from run_one.py, not from memory' requirement is unverified.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
