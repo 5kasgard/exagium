@@ -1,0 +1,18 @@
+FAILED: prop-53021473282-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 236, in <module>
+    main()
+  File "/w/train.py", line 209, in main
+    params, val_acc = train_model(X_train, y_train, X_tune, y_tune, config, rng, MAX_EPOCHS_TUNE)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 174, in train_model
+    logits, cache = forward(params, Xb)
+                    ^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 66, in forward
+    conv_out = np.einsum('nlk,fke->nlf', cols, conv_w.reshape(F, K * E)) + conv_b  # (N, L, F)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/_core/einsumfunc.py", line 1608, in einsum
+    return c_einsum(*operands, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: einstein sum subscripts string contains too many subscripts for operand 1
+
