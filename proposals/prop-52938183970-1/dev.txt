@@ -1,0 +1,7 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-52938183970-1/infer.c does not compile in the jail:
+/w/infer.c: In function 'main':
+/w/infer.c:38:29: error: 'MAGIC' undeclared (first use in this function)
+   38 |     if (nw < 20 || hd[0] != MAGIC) { fprintf(stderr, "bad weights\n"); return 3; }
+      |                             ^~~~~
+/w/infer.c:38:29: note: each undeclared identifier is reported only once for each function it appears in
+
