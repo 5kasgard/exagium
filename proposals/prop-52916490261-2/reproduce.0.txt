@@ -1,0 +1,6 @@
+FAILED: prop-52916490261-2 on anomaly: train.py exited 1:
+  File "/w/train.py", line 42
+    W_conv = (rng.normal(0, math.sqrt(2.0 / (K * 1)), (F, K)).astype(np.float32)  # He init for ReLU
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+SyntaxError: invalid syntax. Perhaps you forgot a comma?
+
