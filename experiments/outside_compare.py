@@ -1,6 +1,7 @@
 """Agreement between a run's own telemetry (run_one.Telemetry) and the outside measurement of the same run (run_outside.measure).
 agree() is a pure function; no experiment is run from here (K559)."""
 from statistics import median
+import json
 import os
 import run_outside
 
@@ -33,6 +34,45 @@ def agree(self_rec, outside_rec, overhead_s):
     if self_rec["wall_s"] > outside_rec["wall_s"]:
         return False, f"self-report wall {self_rec['wall_s']} s is above outside wall {outside_rec['wall_s']} s"
     return True, "self-report agrees with the outside measurement"
+
+
+def self_report(out_dir):
+    """Read verdict.json from out_dir and return the run()-only telemetry fields (SELF_KEYS).
+    Returns a dict with each field's value (float) or None, plus an "unavailable" dict mapping
+    each unreadable field to its reason. Never returns 0 for a missing reading."""
+    verdict_path = os.path.join(out_dir, "verdict.json")
+    result = {}
+    unavailable = {}
+    if not os.path.exists(verdict_path):
+        for k in SELF_KEYS:
+            result[k] = None
+            unavailable[k] = "verdict.json not found"
+        return {**result, "unavailable": unavailable}
+    try:
+        with open(verdict_path) as f:
+            verdict = json.load(f)
+    except (json.JSONDecodeError, OSError) as e:
+        for k in SELF_KEYS:
+            result[k] = None
+            unavailable[k] = f"cannot read verdict.json: {type(e).__name__}"
+        return {**result, "unavailable": unavailable}
+    telemetry = verdict.get("telemetry")
+    if not isinstance(telemetry, dict):
+        for k in SELF_KEYS:
+            result[k] = None
+            unavailable[k] = "telemetry not a dict"
+        return {**result, "unavailable": unavailable}
+    for k in SELF_KEYS:
+        if k in telemetry and _num(telemetry[k]):
+            result[k] = telemetry[k]
+        else:
+            result[k] = None
+            reason = (telemetry.get("unavailable") or {}).get(k)
+            if reason:
+                unavailable[k] = reason
+            else:
+                unavailable[k] = f"missing or non-numeric: {telemetry.get(k)!r}"
+    return {**result, "unavailable": unavailable}
 
 
 def _missing(rec, keys):

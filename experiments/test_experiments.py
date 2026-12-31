@@ -3597,5 +3597,39 @@ class SplitterHoldReplay(unittest.TestCase):
         self.assertEqual(m.fisher_greater(0, 3, 3, 0), 1.0)
 
 
+class OutsideCompareSelfReport(unittest.TestCase):
+    def test_self_report_reads_telemetry(self):
+        import outside_compare as oc
+        with tempfile.TemporaryDirectory() as td:
+            verdict = {
+                "telemetry": {
+                    "version": 1,
+                    "scope": "run() only",
+                    "run": "returned",
+                    "wall_s": 1.23,
+                    "self_cpu_user_s": 0.45,
+                    "self_cpu_system_s": 0.06,
+                    "waited_children_cpu_user_s": 0.0,
+                    "waited_children_cpu_system_s": 0.0,
+                    "unavailable": {}
+                }
+            }
+            with open(os.path.join(td, "verdict.json"), "w") as f:
+                json.dump(verdict, f)
+            result = oc.self_report(td)
+            self.assertAlmostEqual(result["wall_s"], 1.23)
+            self.assertAlmostEqual(result["self_cpu_user_s"], 0.45)
+            self.assertAlmostEqual(result["self_cpu_system_s"], 0.06)
+            self.assertEqual(result["unavailable"], {})
+
+    def test_self_report_missing_file(self):
+        import outside_compare as oc
+        with tempfile.TemporaryDirectory() as td:
+            result = oc.self_report(td)
+            for k in oc.SELF_KEYS:
+                self.assertIsNone(result[k])
+                self.assertEqual(result["unavailable"][k], "verdict.json not found")
+
+
 if __name__ == "__main__":
     unittest.main()
