@@ -119637,7 +119637,7 @@
    "id": "K713",
    "title": "Pure reader of the child's own run() self-report from its out dir, in outside_compare.py",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-31T15:34:56Z",
@@ -119957,6 +119957,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff uses SELF_KEYS in self_record() and the tests but never defines it, so the function would raise NameError unless it already exists elsewhere in the file. It also reads telemetry from verdict.json, while the item says the record is written beside verdict.json, and nothing in the diff shows the key names and nesting were checked against run_one.py."
+     ],
+     "at": "2026-12-31T16:25:35Z",
+     "worker": "tier-claude-haiku-5-5-run52998981682",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #1055 not merged: model verdict: reject; model: The diff uses SELF_KEYS in self_record() and the tests but never defines it, so the function would raise NameError unless it already exists elsewhere in the file. It also reads telemetry from verdict.json, while the item says the record is written beside verdict.json, and nothing in the diff show",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ]
   },
