@@ -112850,7 +112850,7 @@
    "id": "K677",
    "title": "Outside compare: read the child's own run() self-report from its out dir (pure, no subprocess)",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-30T16:26:07Z",
@@ -113202,6 +113202,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff hardcodes verdict.json and the telemetry keys (wall_s, self_cpu_user_s, self_cpu_system_s, unavailable), but run_one.py was not part of the review, so I cannot confirm these names match what run_one.py main() writes, which the item explicitly requires. The function also crashes with AttributeError if verdict.json holds a non-dict JSON value, and it adds a 'reasons' key the item did not sp"
+     ],
+     "at": "2026-12-31T02:13:12Z",
+     "worker": "tier-claude-haiku-5-5-run52884397218",
+     "result": "tier (claude-haiku-5-5): PR #1030 not merged: model verdict: reject; model: The diff hardcodes verdict.json and the telemetry keys (wall_s, self_cpu_user_s, self_cpu_system_s, unavailable), but run_one.py was not part of the review, so I cannot confirm these names match what run_one.py main() writes, which the item explicitly requires. The function also crashes with AttributeError if verdict.json holds a non-dict JSON value, and it adds a 'reasons' key the item d; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
