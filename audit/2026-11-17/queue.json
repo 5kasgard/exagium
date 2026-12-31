@@ -120556,7 +120556,7 @@
    "id": "K717",
    "title": "Skip candidates whose body is true on no row of B in rcp_learner.train(), when the reference can never pick them",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "K688",
    "generated_at": "2026-12-31T16:46:27Z",
@@ -120769,6 +120769,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-31T19:34:16Z",
+     "worker": "tier-claude-haiku-5-5-run53025978224",
+     "result": "tier: one retry, told why: experiments/rediscover_cp/test_rcp_learner.py rc 1: test_full_size_within_limit: TimeoutError: train took over 60 s at full size",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ]
   },
