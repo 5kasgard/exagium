@@ -1,0 +1,12 @@
+FAILED: prop-49132383975-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 156, in <module>
+    main()
+  File "/w/train.py", line 132, in main
+    X_train_mapped = apply_mappings(X_train, mappings)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 98, in apply_mappings
+    return mappings[np.arange(X.shape[1]), X.T].T
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (14,) (14,20838) 
+

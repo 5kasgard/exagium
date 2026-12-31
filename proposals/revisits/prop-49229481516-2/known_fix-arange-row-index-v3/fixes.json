@@ -1,0 +1,46 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 31,
+  "col": 38,
+  "insert": "[:, None]",
+  "sha256_before": "49dda5f646fc04884f40d1dcc12e916e6a820893ada52d04f153f6c123faefe0",
+  "sha256_after": "dd5273b364b8d97c147fe9e8b410f4da1aa02c8e83b43ed72b727b19ae081f33",
+  "before": "lin = bias + np.sum(W[np.arange(d), X.T], axis=0)  # (N,)",
+  "after": "lin = bias + np.sum(W[np.arange(d)[:, None], X.T], axis=0)  # (N,)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 36,
+  "col": 34,
+  "insert": "[:, None]",
+  "sha256_before": "dd5273b364b8d97c147fe9e8b410f4da1aa02c8e83b43ed72b727b19ae081f33",
+  "sha256_after": "669d439c58964ae27731c7ae7bf7bf8f5c8a44e9f96c94f559bba28f14f3911f",
+  "before": "s = np.sum(Vf[np.arange(d), X.T], axis=0)  # (N,)",
+  "after": "s = np.sum(Vf[np.arange(d)[:, None], X.T], axis=0)  # (N,)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 37,
+  "col": 35,
+  "insert": "[:, None]",
+  "sha256_before": "669d439c58964ae27731c7ae7bf7bf8f5c8a44e9f96c94f559bba28f14f3911f",
+  "sha256_after": "1f0f870e3b093e2f9d06b3dfa88921db121b0f24661aad9b27c7d70c56cca8fc",
+  "before": "sq = np.sum(Vf[np.arange(d), X.T] ** 2, axis=0)  # (N,)",
+  "after": "sq = np.sum(Vf[np.arange(d)[:, None], X.T] ** 2, axis=0)  # (N,)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 76,
+  "col": 42,
+  "insert": "[:, None]",
+  "sha256_before": "1f0f870e3b093e2f9d06b3dfa88921db121b0f24661aad9b27c7d70c56cca8fc",
+  "sha256_after": "516784696a5f6a7eb23d8c4d58463710a7676733f4ca2af0eb391ff8edf8c81e",
+  "before": "s = np.sum(Vf[np.arange(d), xb.T], axis=0)  # (B,)",
+  "after": "s = np.sum(Vf[np.arange(d)[:, None], xb.T], axis=0)  # (B,)"
+ }
+]

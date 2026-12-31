@@ -1,0 +1,13 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 37,
+  "col": 32,
+  "insert": "[:, None]",
+  "sha256_before": "af4a5eca768f65a487a5a61a761d6529778b1227ae7ec58c4664f493d56fd064",
+  "sha256_after": "9ba4ac96aba4a637d99582a36c22167bfc8e843f1d84773183668c054b1c2d9d",
+  "before": "Z_lin = Z_table[np.arange(d), X.T].T  # (n, d)",
+  "after": "Z_lin = Z_table[np.arange(d)[:, None], X.T].T  # (n, d)"
+ }
+]

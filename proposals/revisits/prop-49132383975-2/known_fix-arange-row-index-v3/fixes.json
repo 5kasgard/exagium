@@ -1,0 +1,13 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 98,
+  "col": 41,
+  "insert": "[:, None]",
+  "sha256_before": "cbb58ddb5af8b7155e9a6fd6a1292a99777cdcf71618ea0aabcc179c3d081d62",
+  "sha256_after": "b7f1f8868b21fda27cac10b28a284b3e4191e7399de8cdcc00b3f985125418dc",
+  "before": "return mappings[np.arange(X.shape[1]), X.T].T",
+  "after": "return mappings[np.arange(X.shape[1])[:, None], X.T].T"
+ }
+]

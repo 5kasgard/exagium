@@ -1,0 +1,24 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 55,
+  "col": 36,
+  "insert": "[:, None]",
+  "sha256_before": "7fe4eeb279939eb2e1ae41e5ef30f7fcbaab3a0fc9632a146d86167b4e865c03",
+  "sha256_after": "4b39536947a965445c5da1146b4513605623156b6250fc944e49fb8c375ce9eb",
+  "before": "lin_b = lin[np.arange(d), xb.T].T          # (B, d)",
+  "after": "lin_b = lin[np.arange(d)[:, None], xb.T].T          # (B, d)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 56,
+  "col": 36,
+  "insert": "[:, None]",
+  "sha256_before": "4b39536947a965445c5da1146b4513605623156b6250fc944e49fb8c375ce9eb",
+  "sha256_after": "620023f6b51100249321806032728bbc1d6edf07a47ef5b9d75136f326b852f5",
+  "before": "lat_b = lat[np.arange(d), xb.T].transpose(1,0,2)  # (B, d, K)",
+  "after": "lat_b = lat[np.arange(d)[:, None], xb.T].transpose(1,0,2)  # (B, d, K)"
+ }
+]
