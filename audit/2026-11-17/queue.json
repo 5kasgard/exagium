@@ -25820,14 +25820,14 @@
    ],
    "next": "Claude tier, guard path (owner-only: guard-merge for the workflow). After K85: add a propose.yml input arm (baseline|packet); for packet, build the packet with packet.build from the champion's latest dev-fold score artifacts and pass --packet. After scoring, write one record per proposal to runner/results/packet-pilot/<run_id>.json: {arm, valid (bool), calls (int), correct (int dev items right, 0 if invalid)}, the shape experiments/packet_pilot.py reads. Dry run first (dry=1 with both arms, fixture packet). Then about 50 proposals per arm on free models, as P5d's rule fixed before the run. Shift 2026-12-31 (data): K667 (#1013) and K671 (#1017) were refused because their specs put the record in propose.py's scoring path; propose.py does not score (score jobs in propose.yml write scored/<k>/result.json later). The merged reader experiments/packet_pilot.py takes arms baseline|repair (propose.py's 'packet' arm = its 'repair') and requires correct <= calls, so 'correct = dev items right' cannot pass it; per row: valid = result.json valid, correct = 1 if valid else 0, calls = replies/<k>/calls. Do not re-cut into propose.py. Run after experiments/proposer_history.py decides (its slots and baseline arms would be shared).",
    "work_types": {
-    "experiment": 0.742,
-    "owner_action": 0.677,
-    "sandbox_or_workflow": 0.46,
-    "code_change": 0.447,
-    "build": 0.335
+    "code_change": 0.907,
+    "build": 0.755,
+    "sandbox_or_workflow": 0.701,
+    "experiment": 0.662,
+    "owner_action": 0.488
    },
-   "work_types_key": "5099cdee3b9c9b18",
-   "work_types_at": "2026-11-26T08:53:33Z",
+   "work_types_key": "e52031af080e0075",
+   "work_types_at": "2026-12-31T17:29:22Z",
    "split_tried": "2026-12-30T16:26:04Z"
   },
   {
