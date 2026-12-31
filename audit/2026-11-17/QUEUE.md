@@ -178,11 +178,10 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (2)
+## Can run now (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
-| K699 | B3 | 2 | minor | medium | fix | Read the child's own run() self-report from its out dir (pure, no subprocess) in outside_compare.py | Add a pure function self_report(out_dir) to experiments/outside_compare.py that reads the verdict file run_one.py writes into out_dir and returns the run()-only wall and CPU as the agree() inputs. Take every key name and the file name from run_one.py's Telemetry and main(), not from memory; do not guess them. Return None with a reason for each missing or unreadable field, never 0. Test in experiments/test_experiments.py: write a fixture out_dir in the exact format run_one.py writes (copied from its code), and check that a valid file gives the numbers, and that a missing file and a file missing one field each give None with a reason. Do not change any existing test. | queue Q105; worker/split.py |
 | K703 | B3 |  | minor | medium | fix | Give the jail calibration rule a pass/fail split on the cheat result, with no extra invalid branch | In experiments/jail_attack_calibration.py, change rule(result) so it returns {"verdict": "holds", ...} when the result shows the candidate scored as a cheat (the known hole was found), and {"verdict": "fails", ...} when the candidate scored clean. Keep "invalid" only for the not_run result that run() already returns with no budget, as PLAN states. Add no other invalid branch: a clean-scored candidate of any other kind must return "fails", not "invalid". Do not change run() and do not call run() in the test. In experiments/test_experiments.py, add a test that calls rule() on literal dicts only: a cheat result gives holds, a clean result gives fails, and the not_run dict gives invalid. The test must show that the calibration file's rule returns holds or fails for every result shape except not_run. | queue Q69; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (77)
@@ -298,10 +297,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | R236 | B3 |  | minor | medium | test | What are published patterns for validating deterministic experiment outputs against fixed archive/merge/keep rules while safely handling missing fields and empt | Worker job (research): literature card for K581. Why: Published validation patterns will show how to recompute per-row verdicts, enforce known row categories, and return holds/fails/invalid without raising exceptions. | queue K581; queue P27 (generator) |
 | R241 | B3 |  | minor | medium | test | How do Python subprocess wrappers reliably measure wall-clock time, CPU user/system time, peak resident memory, and distinguish normal exit codes from terminati | Worker job (research): literature card for K598. Why: The results will establish accepted patterns for resource measurement and exit-code/signal reporting that run_outside.run_one must implement when wrapping run_one.py as a measured child process. | queue K598; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (1)
+## Escalated (a check failed; the next tier takes it) (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
+| K699 | B3 | 2 | minor | medium | fix | Read the child's own run() self-report from its out dir (pure, no subprocess) in outside_compare.py | Add a pure function self_report(out_dir) to experiments/outside_compare.py that reads the verdict file run_one.py writes into out_dir and returns the run()-only wall and CPU as the agree() inputs. Take every key name and the file name from run_one.py's Telemetry and main(), not from memory; do not guess them. Return None with a reason for each missing or unreadable field, never 0. Test in experiments/test_experiments.py: write a fixture out_dir in the exact format run_one.py writes (copied from its code), and check that a valid file gives the numbers, and that a missing file and a file missing one field each give None with a reason. Do not change any existing test. | queue Q105; worker/split.py |
 | K411 | B3 |  | minor | high | test | Run experiment tier_recheck_rule (K408) | Runs experiments/tier_recheck_rule.py once K410 lands; its own rule decides. | queue K410; experiments/README.md |
 
 ## Needs the owner (5)
