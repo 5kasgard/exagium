@@ -1,0 +1,18 @@
+FAILED: prop-46531420485-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 183, in <module>
+    main()
+  File "/w/train.py", line 167, in main
+    params = train_model(X_train, y_train, cfg, SEED, cfg["epochs"])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 123, in train_model
+    _, grads = loss_and_grad(Xb, yb, params, L2)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 60, in loss_and_grad
+    logits, hid, concat = forward(X, params)
+                          ^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 49, in forward
+    concat = params["emb"][np.arange(d), X.T].transpose(1, 0, 2).reshape(n, d * E)
+             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (16,) (16,64) 
+

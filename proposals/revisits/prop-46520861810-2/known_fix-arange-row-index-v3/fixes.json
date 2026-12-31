@@ -1,0 +1,24 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 38,
+  "col": 41,
+  "insert": "[:, None]",
+  "sha256_before": "37b3c27b60d50976435c6535b4ba369142e4049671ec859b48f1cfd32ddd7fd7",
+  "sha256_after": "b9368708f719c3e9a02529da7c1b253842e9e087fb30160645e283885a488f3e",
+  "before": "emb = embeddings[np.arange(d), Xb.T].transpose(1,0,2)  # (B, d, D)",
+  "after": "emb = embeddings[np.arange(d)[:, None], Xb.T].transpose(1,0,2)  # (B, d, D)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 89,
+  "col": 37,
+  "insert": "[:, None]",
+  "sha256_before": "b9368708f719c3e9a02529da7c1b253842e9e087fb30160645e283885a488f3e",
+  "sha256_after": "bbe81ad375a7bff4c0ba4008735620359a123518d0891d9f5a78e8c6f6d74cd3",
+  "before": "emb = embeddings[np.arange(d), Xb.T].transpose(1,0,2)",
+  "after": "emb = embeddings[np.arange(d)[:, None], Xb.T].transpose(1,0,2)"
+ }
+]

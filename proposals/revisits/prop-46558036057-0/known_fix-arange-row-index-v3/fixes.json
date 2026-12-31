@@ -1,0 +1,24 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 50,
+  "col": 57,
+  "insert": "[:, None]",
+  "sha256_before": "56302f48b29f654df8994011d07cf9baab2920aa8d3e941ca003a0e7f322a835",
+  "sha256_after": "36c888ae26b46345291452b1c4c00ba3d043d584bb0e34d74208eaeea464c1c4",
+  "before": "lin_score = bias + np.sum(linear[np.arange(d), xb.T], axis=0)  # (B,)",
+  "after": "lin_score = bias + np.sum(linear[np.arange(d)[:, None], xb.T], axis=0)  # (B,)"
+ },
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 52,
+  "col": 39,
+  "insert": "[:, None]",
+  "sha256_before": "36c888ae26b46345291452b1c4c00ba3d043d584bb0e34d74208eaeea464c1c4",
+  "sha256_after": "b399e6b366036bfddc363c9a4736fa50ec953d4cf9262203e5d7ec9f81fc7619",
+  "before": "emb_vals = emb[np.arange(d), xb.T]  # (d, B, K) -> transpose to (B, d, K)",
+  "after": "emb_vals = emb[np.arange(d)[:, None], xb.T]  # (d, B, K) -> transpose to (B, d, K)"
+ }
+]

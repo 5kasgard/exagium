@@ -1,0 +1,13 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 46,
+  "col": 31,
+  "insert": "[:, None]",
+  "sha256_before": "3b83f784a9395425ec29e58da04dcf2a68e15e94c9aa41a9793d7294fff9c750",
+  "sha256_after": "08f94ebe7423838c85eea060e597df7bb21fe807f812add6fc449d243053d0b3",
+  "before": "Z = enc[np.arange(N_BLOCKS), X_blocks.T].T.astype(np.float32)  # (n, 16)",
+  "after": "Z = enc[np.arange(N_BLOCKS)[:, None], X_blocks.T].T.astype(np.float32)  # (n, 16)"
+ }
+]

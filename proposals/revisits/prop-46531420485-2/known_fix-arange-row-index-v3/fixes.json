@@ -1,0 +1,13 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 49,
+  "col": 39,
+  "insert": "[:, None]",
+  "sha256_before": "fb9fa770623b0ca92f4db61902e3bc1990100f105d4302b973c4f76ff2da2444",
+  "sha256_after": "3466e0f14221b0dac4d4f59229a5737ccbdb716e219bb85fb672771d67078b56",
+  "before": "concat = params[\"emb\"][np.arange(d), X.T].transpose(1, 0, 2).reshape(n, d * E)",
+  "after": "concat = params[\"emb\"][np.arange(d)[:, None], X.T].transpose(1, 0, 2).reshape(n, d * E)"
+ }
+]
