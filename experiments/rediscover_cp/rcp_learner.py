@@ -17,16 +17,35 @@ def train(B, y, C, h=None):
     nb = B.shape[1]
     default = int(np.bincount(y, minlength=C).argmax())
     rules = []
-    best = int((predict(rules, C, default, B) == y).sum())
+    # low[r]: the lowest class true on row r under the rules so far, C if none is (then the default answers).
+    # cur[r]: the current prediction, which is what predict(rules, C, default, B) gives on row r.
+    low = np.full(len(y), C, dtype=int)
+    cur = np.full(len(y), default, dtype=int)
+    best = int((cur == y).sum())
     cands = candidates(nb, C)
     while len(rules) < h:
         top, pick = best, None
+        last = None
         for body, head in cands:
-            right = int((predict(rules + [[body, head]], C, default, B) == y).sum())
+            key = tuple(body)
+            if key != last:
+                # only rows the body covers can change, so only those are scored
+                last = key
+                idx = np.flatnonzero(B[:, body].all(axis=1))
+                yi = y[idx]
+                lo = low[idx]
+                old = int((cur[idx] == yi).sum())
+            # a covered row answers the lowest true class, so adding class c gives min(lo, c)
+            new = int((np.minimum(lo, head - nb) == yi).sum())
+            right = best + new - old
             if right > top:
                 top, pick = right, [body, head]
         if pick is None:
             break
         rules.append(pick)
         best = top
+        body, head = pick
+        idx = np.flatnonzero(B[:, body].all(axis=1))
+        low[idx] = np.minimum(low[idx], head - nb)
+        cur = np.where(low < C, low, default)
     return rules
