@@ -3597,5 +3597,47 @@ class SplitterHoldReplay(unittest.TestCase):
         self.assertEqual(m.fisher_greater(0, 3, 3, 0), 1.0)
 
 
+class SelfReport(unittest.TestCase):
+    def out_dir(self, telemetry=None, raw=None):
+        import outside_compare as oc
+        td = tempfile.TemporaryDirectory()
+        self.addCleanup(td.cleanup)
+        if telemetry is not None or raw is not None:
+            # the format run_one.main() writes: telemetry is Telemetry.stop()'s dict, placed under "telemetry"
+            doc = raw if raw is not None else {"name": "x", "telemetry": telemetry, "verdict": {"verdict": "holds", "why": "x"}}
+            with open(os.path.join(td.name, oc.VERDICT_FILE), "w", encoding="utf-8") as f:
+                json.dump(doc, f, indent=1)
+        return td.name
+
+    def test_keys_are_the_runner_s(self):
+        import outside_compare as oc
+        import run_one
+        self.assertTrue(set(oc.SELF_KEYS) <= set(run_one.Telemetry.FIELDS))
+
+    def test_self_report_valid(self):
+        import outside_compare as oc
+        tel = {"version": 1, "scope": "run() only", "run": "returned", "wall_s": 1.5, "self_cpu_user_s": 0.25,
+               "self_cpu_system_s": 0.5, "waited_children_cpu_user_s": 0.0, "waited_children_cpu_system_s": 0.0, "unavailable": {}}
+        r = oc.self_report(self.out_dir(tel))
+        self.assertEqual(r, {"wall_s": 1.5, "self_cpu_user_s": 0.25, "self_cpu_system_s": 0.5, "reasons": {}})
+
+    def test_self_report_missing_file(self):
+        import outside_compare as oc
+        r = oc.self_report(self.out_dir())
+        for k in oc.SELF_KEYS:
+            self.assertIsNone(r[k])
+            self.assertIn("verdict.json", r["reasons"][k])
+
+    def test_self_report_missing_one_field(self):
+        import outside_compare as oc
+        tel = {"version": 1, "scope": "run() only", "run": "returned", "wall_s": 1.5, "self_cpu_system_s": 0.5,
+               "unavailable": {"self_cpu_user_s": "reading failed: TypeError"}}
+        r = oc.self_report(self.out_dir(tel))
+        self.assertIsNone(r["self_cpu_user_s"])
+        self.assertEqual(r["reasons"], {"self_cpu_user_s": "reading failed: TypeError"})
+        self.assertEqual(r["wall_s"], 1.5)
+        self.assertEqual(r["self_cpu_system_s"], 0.5)
+
+
 if __name__ == "__main__":
     unittest.main()

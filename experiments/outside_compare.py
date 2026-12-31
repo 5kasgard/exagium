@@ -1,6 +1,7 @@
 """Agreement between a run's own telemetry (run_one.Telemetry) and the outside measurement of the same run (run_outside.measure).
 agree() is a pure function; no experiment is run from here (K559)."""
 from statistics import median
+import json
 import os
 import run_outside
 
@@ -16,6 +17,32 @@ OUT_KEYS = ("wall_s", "user_s", "sys_s")                        # run_outside.me
 
 def _num(x):
     return isinstance(x, (int, float)) and not isinstance(x, bool) and x == x and x >= 0
+
+
+VERDICT_FILE = "verdict.json"   # run_one.main() writes it into out_dir; its "telemetry" key is Telemetry.stop()'s dict
+
+
+def _no_report(reason):
+    return {**{k: None for k in SELF_KEYS}, "reasons": {k: reason for k in SELF_KEYS}}
+
+
+def self_report(out_dir):
+    """Pure read of run()-only wall and CPU from out_dir/verdict.json. A missing or unusable field is None with its reason, never 0."""
+    path = os.path.join(out_dir, VERDICT_FILE)
+    try:
+        with open(path, encoding="utf-8") as f:
+            doc = json.load(f)
+    except FileNotFoundError:
+        return _no_report(f"no {VERDICT_FILE} in {out_dir}")
+    except (OSError, ValueError) as e:
+        return _no_report(f"{VERDICT_FILE} unreadable: {type(e).__name__}")
+    tel = doc.get("telemetry") if isinstance(doc, dict) else None
+    if not isinstance(tel, dict):
+        return _no_report(f"no telemetry in {VERDICT_FILE}")
+    unavailable = tel.get("unavailable") if isinstance(tel.get("unavailable"), dict) else {}
+    rec = {k: (tel[k] if _num(tel.get(k)) else None) for k in SELF_KEYS}
+    rec["reasons"] = {k: str(unavailable.get(k) or "no reason recorded") for k in SELF_KEYS if rec[k] is None}
+    return rec
 
 
 def agree(self_rec, outside_rec, overhead_s):
