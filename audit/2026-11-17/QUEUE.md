@@ -178,12 +178,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (2)
+## Can run now (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K709 | B3 |  | minor | high | fix | Score candidates in parallel chunks in rcp_learner.train(), reducing with the reference's tie-break | In train() in experiments/rediscover_cp/rcp_learner.py, split the candidate list from candidates(nb, C) into contiguous chunks in the same order, score each chunk with the same accuracy computation the reference uses (no change to what a score means), and run the chunks in a concurrent.futures.ProcessPoolExecutor with at most os.cpu_count() workers. Reduce by the maximum score, taking the lowest candidate index on ties, which is the reference's choice between equal candidates. Pass B and y to workers as copies so neither is written. Keep the rule order exactly as the reference adds them. Done when experiments/rediscover_cp/test_rcp_learner.py passes unchanged, including SameRules.test_small_tables, SameRules.test_two_bits_together, SameRules.test_inputs_unchanged and Fast.test_full_size_within_limit. | queue K688; worker/split.py |
-| K710 | B3 |  | minor | medium | fix | transfer/decide.py: main() exits 3 on an unexpected exception, with a test beside MeterTimeout.test_main_timeout_exits_3 | In transfer/decide.py, read main() first and note the exact function it calls to do its work. Wrap main()'s existing body in try/except Exception, and in the except branch print the error to stderr and call sys.exit(3), copying the except path that transfer/meter.py main() uses. Do not add a decorator, do not move the body into a new function, do not change the 0/1 exit paths, and do not change any other line. In transfer/test_fetch.py, add one method to class MeterTimeout directly after test_main_timeout_exits_3. It patches, by the name main() actually calls (read it, do not guess), that function to raise RuntimeError('boom'), calls decide.main() inside assertRaises(SystemExit), and asserts the exit code is 3. Do not assert that RuntimeError escapes. Before the fix this test fails because RuntimeError propagates, and after the fix it passes. Keep the existing tests unchanged. | queue G12; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (77)
 
@@ -297,11 +296,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | R236 | B3 |  | minor | medium | test | What are published patterns for validating deterministic experiment outputs against fixed archive/merge/keep rules while safely handling missing fields and empt | Worker job (research): literature card for K581. Why: Published validation patterns will show how to recompute per-row verdicts, enforce known row categories, and return holds/fails/invalid without raising exceptions. | queue K581; queue P27 (generator) |
 | R241 | B3 |  | minor | medium | test | How do Python subprocess wrappers reliably measure wall-clock time, CPU user/system time, peak resident memory, and distinguish normal exit codes from terminati | Worker job (research): literature card for K598. Why: The results will establish accepted patterns for resource measurement and exit-code/signal reporting that run_outside.run_one must implement when wrapping run_one.py as a measured child process. | queue K598; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (1)
+## Escalated (a check failed; the next tier takes it) (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K411 | B3 |  | minor | high | test | Run experiment tier_recheck_rule (K408) | Runs experiments/tier_recheck_rule.py once K410 lands; its own rule decides. | queue K410; experiments/README.md |
+| K710 | B3 |  | minor | medium | fix | transfer/decide.py: main() exits 3 on an unexpected exception, with a test beside MeterTimeout.test_main_timeout_exits_3 | In transfer/decide.py, read main() first and note the exact function it calls to do its work. Wrap main()'s existing body in try/except Exception, and in the except branch print the error to stderr and call sys.exit(3), copying the except path that transfer/meter.py main() uses. Do not add a decorator, do not move the body into a new function, do not change the 0/1 exit paths, and do not change any other line. In transfer/test_fetch.py, add one method to class MeterTimeout directly after test_main_timeout_exits_3. It patches, by the name main() actually calls (read it, do not guess), that function to raise RuntimeError('boom'), calls decide.main() inside assertRaises(SystemExit), and asserts the exit code is 3. Do not assert that RuntimeError escapes. Before the fix this test fails because RuntimeError propagates, and after the fix it passes. Keep the existing tests unchanged. | queue G12; worker/split.py |
 
 ## Needs the owner (5)
 

@@ -119009,7 +119009,7 @@
    "id": "K710",
    "title": "transfer/decide.py: main() exits 3 on an unexpected exception, with a test beside MeterTimeout.test_main_timeout_exits_3",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2026-12-31T12:22:44Z",
@@ -119223,16 +119223,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52983130115",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52983130115",
+     "edits": 0,
+     "kind": "rejected",
+     "why": [
+      "reviewer: reject: The change moves the original main body into a new helper function, violating the requirement to wrap main() without moving its code into another function."
+     ],
+     "worker": "worker-52983130115",
+     "at": "2026-12-31T14:55:56Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.988
    },
    "work_types_key": "0b63d88c1e5b2fc9",
-   "work_types_at": "2026-12-31T13:39:39Z",
-   "claimed_by": "worker-52983130115",
-   "claimed_at": "2026-12-31T14:38:53Z",
-   "lease_until": "2026-12-31T16:38:53Z"
+   "work_types_at": "2026-12-31T13:39:39Z"
   }
  ],
  "batches": [
