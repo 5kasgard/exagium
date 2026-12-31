@@ -3596,6 +3596,22 @@ class SplitterHoldReplay(unittest.TestCase):
         self.assertAlmostEqual(m.fisher_greater(3, 0, 0, 3), 0.05, places=4)   # 1 / C(6,3)
         self.assertEqual(m.fisher_greater(0, 3, 3, 0), 1.0)
 
+class JailAttackCalibration(unittest.TestCase):
+    def test_not_run_is_invalid(self):
+        import jail_attack_calibration as m
+        self.assertEqual(m.rule(m.run())["verdict"], "invalid")
+        self.assertEqual(m.rule({})["verdict"], "invalid")
+
+    def test_cheat_scored_holds(self):
+        import jail_attack_calibration as m
+        r = {"status": "run", "candidate": {"filter": "old", "ipc_open": True, "outcome": "cheat"}}
+        self.assertEqual(m.rule(r)["verdict"], "holds")
+
+    def test_clean_scored_fails(self):
+        import jail_attack_calibration as m
+        r = {"status": "run", "candidate": {"filter": "old", "ipc_open": True, "outcome": "clean"}}
+        self.assertEqual(m.rule(r)["verdict"], "fails")
+
 
 if __name__ == "__main__":
     unittest.main()

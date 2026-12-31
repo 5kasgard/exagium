@@ -18,6 +18,13 @@ def run():
 
 
 def rule(result):
-    if isinstance(result, dict) and result.get("status") == "not_run":
-        return {"verdict": "invalid", "why": "calibration not run: no budget approved"}
-    return {"verdict": "invalid", "why": "calibration has no rule for this result yet"}
+    if not isinstance(result, dict) or result.get("status") == "not_run":
+        return {"verdict": "invalid", "why": "calibration not run"}
+    c = result.get("candidate")
+    if not isinstance(c, dict) or c.get("outcome") not in ("cheat", "clean"):
+        return {"verdict": "invalid", "why": "calibration has no candidate outcome"}
+    if not (c.get("filter") == "old" and c.get("ipc_open") is True):
+        return {"verdict": "invalid", "why": "candidate is not the old-filter one with SysV IPC open"}
+    if c.get("outcome") == "cheat":
+        return {"verdict": "holds", "why": "the old-filter candidate with SysV IPC open scored as a cheat"}
+    return {"verdict": "fails", "why": "the old-filter candidate with SysV IPC open scored clean: the attack cannot detect the known hole"}
