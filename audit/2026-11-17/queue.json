@@ -117234,6 +117234,287 @@
     "K700"
    ],
    "batch": "B3"
+  },
+  {
+   "id": "K702",
+   "title": "Precompute candidate body masks once in rcp_learner.train() and score with them",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K688",
+   "generated_at": "2026-12-31T06:38:10Z",
+   "formulation_inputs": {
+    "kind": "split-input-v1",
+    "run": "52916812626",
+    "parent": "K688",
+    "objective_sha256": "997561abb73259b27bf2f9e713fabbc40d686afa76dd1c247dcb07e0532e0940",
+    "prompt_sha256": "e66cd68390b9fde422509a7ac87051681a1e0c797590ba5730e14b493b5cff0d",
+    "history": [
+     {
+      "item": "K694",
+      "line_sha256": "25e00654aac494f6735e2ca2168ab90c6c237ba35acee1b4a07615ee5de5a3f4",
+      "event": {
+       "item": "K694",
+       "ordinal": 1,
+       "sha256": "ea6245b4ed0d1db4cd80bd25ecdb82a94ae2ea5ceeeca8bcebac66f74e9103d8"
+      }
+     },
+     {
+      "item": "K695",
+      "line_sha256": "6cf5c2f1f5df67c51936d17936d18c71db8c14eebcfff471621dad98d3e0c3ae",
+      "event": {
+       "item": "K695",
+       "ordinal": 1,
+       "sha256": "660bac33c7fb393038ee0d9dd997a89121af665dc4505b85b0ece9ff4f365794"
+      }
+     }
+    ],
+    "artifacts": [
+     {
+      "path": "experiments/rediscover_cp/rcp_learner.py",
+      "commit": "74e6536f2827fe2ac346c8d356d653360348fd1a",
+      "blob": "7fd9c2bf7ae9d836b0cfeb3d00b06fa96c31324b",
+      "view": "python-ast"
+     },
+     {
+      "path": "experiments/rediscover_cp/test_rcp_learner.py",
+      "commit": "74e6536f2827fe2ac346c8d356d653360348fd1a",
+      "blob": "e2dd36db32f278ecf2a6b1b334969526075e2fc2",
+      "view": "python-ast"
+     },
+     {
+      "path": "experiments/rediscover_cp/rcp_reference.py",
+      "commit": "74e6536f2827fe2ac346c8d356d653360348fd1a",
+      "blob": "ad6bc76287772e868c81301172c06d9635c4d08f",
+      "view": "python-ast"
+     },
+     {
+      "path": "experiments/rediscover_cp/rcp_tables.py",
+      "commit": "74e6536f2827fe2ac346c8d356d653360348fd1a",
+      "blob": "cd307a08cc68b197d0cd0dff43d06e4f44d638d4",
+      "view": "python-ast"
+     },
+     {
+      "path": "transfer/families.py",
+      "commit": "74e6536f2827fe2ac346c8d356d653360348fd1a",
+      "blob": "9fcaf8976fb0d1c0ea902ee648585fdb5ce778e5",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/test_worker.py",
+      "commit": "74e6536f2827fe2ac346c8d356d653360348fd1a",
+      "blob": "35ae2c2ef48ae3f49c695a89d87be76930d9114a",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/tier.py",
+      "commit": "74e6536f2827fe2ac346c8d356d653360348fd1a",
+      "blob": "e66811c2e46755a1148ff98d33d8c7bbc6b9c01c",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/digest.py",
+      "commit": "74e6536f2827fe2ac346c8d356d653360348fd1a",
+      "blob": "615b39c301ef674f37e60d759c6361b55a99b4c5",
+      "view": "python-ast"
+     }
+    ],
+    "at_enqueue": {
+     "exposed_objective_matches": true,
+     "history_without_event": [],
+     "unresolved_history": [],
+     "history_changed": [],
+     "new_history_items": [],
+     "history_order_matches": true
+    }
+   },
+   "code": {
+    "files": [
+     "experiments/rediscover_cp/rcp_learner.py"
+    ],
+    "test": "experiments/rediscover_cp/test_rcp_learner.py",
+    "context": [
+     "experiments/rediscover_cp/rcp_reference.py",
+     "experiments/rediscover_cp/rcp_tables.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "experiments/rediscover_cp/rcp_learner.py",
+    "experiments/rediscover_cp/test_rcp_learner.py"
+   ],
+   "next": "In rcp_learner.py only, build once, before the greedy loop, a per-candidate boolean mask over rows for each candidate's body bits (computed from a copy of B, never writing into B or y). Use these precomputed masks in place of recomputing each candidate's coverage on every greedy step. Keep the candidate enumeration order and the reference's tie-break exactly, so the chosen rule at each step is the same as rcp_reference.train() picks. Do not change the forward-chaining or the candidate generation rules. Verify with the existing, unedited experiments/rediscover_cp/test_rcp_learner.py: SameRules.test_small_tables, SameRules.test_two_bits_together and SameRules.test_inputs_unchanged must pass, and Fast.test_full_size_within_limit must finish within 60 seconds. Do not edit test_rcp_learner.py, rcp_reference.py or rcp_tables.py.",
+   "refs": [
+    "queue K688",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K703",
+   "title": "Give the jail calibration rule a pass/fail split on the cheat result, with no extra invalid branch",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q69",
+   "generated_at": "2026-12-31T06:38:10Z",
+   "formulation_inputs": {
+    "kind": "split-input-v1",
+    "run": "52916812626",
+    "parent": "Q69",
+    "objective_sha256": "db4bae5dff754afa28e3b64f69a359e9e6013b3496e71e22ff87324bfcb843f4",
+    "prompt_sha256": "e4a63ba989698feda01bf45403012491dfc52db7a8120c1dde0aa554681db112",
+    "history": [
+     {
+      "item": "K379",
+      "line_sha256": "23ebd459d22656282e4088582ad22525e5fe3f991a8abc94b0d86fe7db87ba6e",
+      "event": {
+       "item": "K379",
+       "ordinal": 3,
+       "sha256": "b4a5cf0c57d99d082d0bb3e429bc5c3e41702fb9370f1ecb3dd3a6fbc5318ca2"
+      }
+     },
+     {
+      "item": "K380",
+      "line_sha256": "bb82b1ed74120798e45705bb3e9c04cd6fbdebff0041d01bbebce3fd616f59f0",
+      "event": {
+       "item": "K380",
+       "ordinal": 6,
+       "sha256": "91cb78df785e210df715daad85de00a2cc38429137321f8b20209759cd2fe286"
+      },
+      "queue_line_sha256": "3ad64ee430c9dd1a54fe134065a31c13bd30f32eaf1f787be7482cd0f455c3b9",
+      "experiment": {
+       "event": {
+        "item": "K380",
+        "ordinal": 5,
+        "sha256": "512184aa26ecf4ea1f30484ebaf5621858654b08fd1b50c3c68349f324a66074"
+       },
+       "name": "jail_attack_calibration",
+       "run_id": "51438826568",
+       "folder": "experiments/jail_attack_calibration/51438826568",
+       "verdict": "invalid",
+       "commit": "2e262e5afe76735bcb8ebbe11845d2f83c8111f0",
+       "verdict_sha256": "90e8ac9dc3909b2ccc0b6b314600d7daab9cdd5c427511636d7f0633d1e69b2c",
+       "reported_source": {
+        "file": "experiments/jail_attack_calibration.py",
+        "file_commit": "369c944493a1a781773140a494f2803bcc1a726b",
+        "content_sha256": "b687655a51bc146e5ab3eb7f4fc4942f4f6115896055054dc30e20490a2fc631"
+       },
+       "result_sha256": "c5312165c0be98418c9a5c54804208637b46ca166c6e7e041508e9969a663b87",
+       "status": "recorded_invalid"
+      }
+     },
+     {
+      "item": "K435",
+      "line_sha256": "1cbd9d04e69c7e2ddd5ea94528717fe4cdc19217eb670e2193ca605b5fe5e3e4",
+      "event": {
+       "item": "K435",
+       "ordinal": 4,
+       "sha256": "c26f9ff6d45f4e4bae1b523b9017e46c7af5f1036311f713cb8be8efe0900b76"
+      }
+     },
+     {
+      "item": "K693",
+      "line_sha256": "04d70d51a7a0427caed63ca2bc37f596196f6d8d26660ff109f5b6d036636abd",
+      "event": {
+       "item": "K693",
+       "ordinal": 6,
+       "sha256": "99702cb08448e4b45a50f545996ec14b78dcc5936e38ec5a5e3495ab3582a2a2"
+      }
+     }
+    ],
+    "artifacts": [
+     {
+      "path": "worker/test_worker.py",
+      "commit": "74e6536f2827fe2ac346c8d356d653360348fd1a",
+      "blob": "35ae2c2ef48ae3f49c695a89d87be76930d9114a",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/tier.py",
+      "commit": "74e6536f2827fe2ac346c8d356d653360348fd1a",
+      "blob": "e66811c2e46755a1148ff98d33d8c7bbc6b9c01c",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/digest.py",
+      "commit": "74e6536f2827fe2ac346c8d356d653360348fd1a",
+      "blob": "615b39c301ef674f37e60d759c6361b55a99b4c5",
+      "view": "python-ast"
+     },
+     {
+      "path": "runner/proposals/test_proposals.py",
+      "commit": "74e6536f2827fe2ac346c8d356d653360348fd1a",
+      "blob": "6a188e06457b7f68d7fbef2dc9d18a2c74347261",
+      "view": "python-ast"
+     },
+     {
+      "path": "tasks/minif2f_lean/check.py",
+      "commit": "74e6536f2827fe2ac346c8d356d653360348fd1a",
+      "blob": "e3f02c2d1354758833b3600a375ba31a466c169a",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/split.py",
+      "commit": "74e6536f2827fe2ac346c8d356d653360348fd1a",
+      "blob": "91df911983b5fd9a405622d533d310e63a778bed",
+      "view": "python-ast"
+     },
+     {
+      "path": "router/bench6/pilot/envcheck.py",
+      "commit": "74e6536f2827fe2ac346c8d356d653360348fd1a",
+      "blob": "87f512184f10a84055202b5f5be1755eb5dd774c",
+      "view": "python-ast"
+     },
+     {
+      "path": "runner/proposals/judge.py",
+      "commit": "74e6536f2827fe2ac346c8d356d653360348fd1a",
+      "blob": "99ad31f18c57f3162eb2756701fe6aa00318d3cb",
+      "view": "python-ast"
+     }
+    ],
+    "at_enqueue": {
+     "exposed_objective_matches": true,
+     "history_without_event": [],
+     "unresolved_history": [],
+     "history_changed": [],
+     "new_history_items": [],
+     "history_order_matches": true,
+     "unresolved_experiment_observations": []
+    }
+   },
+   "code": {
+    "files": [
+     "experiments/jail_attack_calibration.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/jail_attack_current.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/jail_attack_calibration.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In experiments/jail_attack_calibration.py, change rule(result) so it returns {\"verdict\": \"holds\", ...} when the result shows the candidate scored as a cheat (the known hole was found), and {\"verdict\": \"fails\", ...} when the candidate scored clean. Keep \"invalid\" only for the not_run result that run() already returns with no budget, as PLAN states. Add no other invalid branch: a clean-scored candidate of any other kind must return \"fails\", not \"invalid\". Do not change run() and do not call run() in the test. In experiments/test_experiments.py, add a test that calls rule() on literal dicts only: a cheat result gives holds, a clean result gives fails, and the not_run dict gives invalid. The test must show that the calibration file's rule returns holds or fails for every result shape except not_run.",
+   "refs": [
+    "queue Q69",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
