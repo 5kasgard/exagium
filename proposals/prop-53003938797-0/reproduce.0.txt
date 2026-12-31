@@ -1,0 +1,8 @@
+FAILED: prop-53003938797-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 138, in <module>
+    main()
+  File "/w/train.py", line 76, in main
+    conv_out[:, dst_start:dst_start+length, f] += x[:, src_start:src_start+length, None] * w[k]
+ValueError: operands could not be broadcast together with shapes (64,62) (64,62,1) (64,62) 
+
