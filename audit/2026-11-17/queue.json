@@ -119370,7 +119370,7 @@
    "id": "K711",
    "title": "Make redo_arms.rule() return holds, fails or invalid from the run() result, per the fixed Q99 rule",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-31T15:34:56Z",
@@ -119628,6 +119628,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-31T17:28:55Z",
+     "worker": "drain-script-run53008110725",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.254; controls 0.998/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -119635,7 +119643,7 @@
    "id": "K712",
    "title": "Run experiment redo_arms (Q99)",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-31T15:34:56Z",
@@ -119679,6 +119687,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-31T17:28:55Z",
+     "worker": "drain-script-run53008110725",
+     "result": "closed by rule: rejected at the generator gate; last: derived decision: source code gate rejected",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
