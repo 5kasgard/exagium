@@ -1,0 +1,12 @@
+FAILED: prop-52966594689-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 111, in <module>
+    main()
+  File "/w/train.py", line 88, in main
+    grads = backward(logits, yb, pooled, relu, windows, bs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 76, in backward
+    grad_Wc = np.einsum('bij,bik->jk', windows, grad_relu) + L2 * Wc
+              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (3,16) (16,3) 
+
