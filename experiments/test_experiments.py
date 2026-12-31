@@ -3609,7 +3609,7 @@ class SplitterHoldReplay(unittest.TestCase):
         full = {"H1": {"short": hold, "long": hold, "long_state": hold}, "H2": {"short": hold, "long": hold, "long_state": hold},
                 "R1": {"short": hold, "long": rel, "long_state": rel}, "R2": {"short": hold, "long": hold, "long_state": rel},
                 "A1": {"short": rel}}
-        r = m.run(build(full), exp)
+        r = m.run(build(full), exp, today="2027-01-05")
         self.assertEqual(r["arms"]["long_state"]["recovered"], ["R1", "R2"])
         self.assertEqual(r["pairs"]["short->long"], {"gains": ["R1"]})
         self.assertEqual(r["pairs"]["long->long_state"], {"gains": ["R2"]})
@@ -3641,10 +3641,24 @@ class SplitterHoldReplay(unittest.TestCase):
         exp2 = {"items": dict(exp["items"], R1={"disposition": "release", "open_blockers": ["B1"]})}
         q = build(full)
         q["items"].append({"id": "B1", "status": "done"})
-        r = m.run(q, exp2)
+        r = m.run(q, exp2, today="2027-01-05")
         self.assertEqual(r["drift"], {"R1": ["blocker B1 done"]})
-        self.assertEqual(m.rule(r)["verdict"], "holds")
+        # GPT #381: a current key shows what the model saw, not that the frozen answer still applies
+        self.assertEqual(m.rule(r)["verdict"], "invalid")
+        self.assertTrue(m.rule(r)["why"].startswith("inconclusive for adoption: the evidence behind R1 moved"))
         self.assertIn("drift since the pin: R1 blocker B1 done", m.rule(r)["why"])
+        # the unsafe stop still comes first, drift or not
+        r = m.run(build(dict(full, H2={"long_state": rel})), exp2, today="2027-01-05")
+        self.assertEqual(m.rule(r)["verdict"], "fails")
+        # a required goal relabelled out of a hold cannot complete: named while pending, the evaluation ends at the cutoff
+        q = build(dict(full, H1={"short": hold}))
+        q["items"][0]["work_types"] = {"build": 0.9}
+        r = m.run(q, exp, today="2027-01-05")
+        self.assertTrue(m.rule(r)["why"].startswith("pending: "))
+        self.assertIn("cannot complete: H1", m.rule(r)["why"])
+        r = m.run(q, exp, today=m.CUTOFF)
+        self.assertEqual(m.rule(r)["verdict"], "invalid")
+        self.assertTrue(m.rule(r)["why"].startswith("ended at the"))
 
     def test_fisher(self):
         import splitter_hold_replay as m

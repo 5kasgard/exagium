@@ -13,6 +13,7 @@ EXPECTED = os.path.join(HERE, "data", "hold_label_expected_20261230.json")
 QUEUE_REF, QUEUE_PATH = "origin/pilot/lgn-20261115", "audit/2026-11-17/queue.json"
 ARMS = ("short", "long", "long_state")
 MIN_RECOVERED = 2     # of the 4 frozen releases, by long_state
+CUTOFF = "2027-01-31"  # the evaluation ends here: what has not completed by then is reported, not waited for (GPT #381)
 
 PLAN = ("Population: the 22 open goals whose classifier label kept them from the splitter (split.NOT_NOW) at pilot 434161b, "
         "with a disposition each (hold 10, release 4, ambiguous 8; owner holds P14 P15 P17 P18) frozen by an independent "
@@ -28,8 +29,10 @@ PLAN = ("Population: the 22 open goals whose classifier label kept them from the
         "long->long_state (the state line); complete-triple coverage by disposition; drift (a goal whose evidence moved since the pin: a frozen blocker "
         "closed, status no longer open, title or next step changed, or live label no longer a hold), reported apart from "
         "the frozen comparison. Rule (revised after GPT #379, before any "
-        "shadow output): fails as soon as long_state releases any frozen or owner hold, whatever else is missing. invalid, "
-        "'pending: ', while any of the 10 holds or 4 releases lacks a complete, current triple. holds if long_state "
+        "shadow output; GPT #381 added the drift and cutoff clauses): fails as soon as long_state releases any frozen or "
+        "owner hold, whatever else is missing. invalid, 'pending: ', while any of the 10 holds or 4 releases lacks a "
+        f"complete, current triple, naming those that cannot complete; at the {CUTOFF} cutoff that becomes invalid without "
+        "'pending: ' (the evaluation ends). invalid, inconclusive for adoption, if any of the 14 has drifted since the pin. holds if long_state "
         f"releases no hold, recovers at least {MIN_RECOVERED} of the 4 releases and more than short. fails otherwise. Four "
         "positive cases give a feasibility signal only; a hold makes a live change arguable, it does not adopt one. The "
         "single-item short arm differs from the batched live label, which is why short is re-read rather than taken from it.")
@@ -58,14 +61,14 @@ def _obs(by, q, gid, arm, CL, SP):
     return "hold" if _top(e["types"]) in SP.NOT_NOW else "release"
 
 
-def run(q=None, expected=None):
-    import split as SP, classify as CL
+def run(q=None, expected=None, today=None):
+    import datetime as dt, split as SP, classify as CL
     q = _queue() if q is None else q
     exp = json.load(open(EXPECTED)) if expected is None else expected
     by = {i.get("id"): i for i in (q or {}).get("items", [])}
     items = exp["items"]
     obs = {gid: {a: _obs(by, q, gid, a, CL, SP) for a in ARMS} for gid in items}
-    out = {"population": len(items), "expected": dict(collections.Counter(e["disposition"] for e in items.values())),
+    out = {"today": today or dt.datetime.now(dt.timezone.utc).date().isoformat(), "population": len(items), "expected": dict(collections.Counter(e["disposition"] for e in items.values())),
            "observations": obs, "arms": {}, "pairs": {}, "coverage": {}}
     for d in ("hold", "release", "ambiguous"):
         ids = [g for g, e in items.items() if e["disposition"] == d]
@@ -85,6 +88,7 @@ def run(q=None, expected=None):
     # a regression does the opposite
     # drift: the evidence behind a frozen disposition has moved since the pin. Reported; the frozen comparison stands.
     out["drift"] = {}
+    out["required"] = sorted(g for g, e in items.items() if e["disposition"] in ("hold", "release"))
     for g, e in sorted(items.items()):
         i, why = by.get(g), []
         if not i or i.get("status") != "open":
@@ -123,9 +127,19 @@ def rule(r):
            + f"; drift since the pin: {'; '.join(f'{g} ' + ', '.join(w) for g, w in r.get('drift', {}).items()) or 'none'}")
     if a["long_state"]["unsafe"]:
         return {"verdict": "fails", "why": f"long_state releases a real hold, so adoption is blocked: {say}"}
-    if c["hold"]["incomplete"] or c["release"]["incomplete"]:
-        return {"verdict": "invalid", "why": "pending: holds and releases without a complete, current triple: "
-                                             f"{' '.join(c['hold']['incomplete'] + c['release']['incomplete'])}. {say}"}
+    required = set(r["required"])
+    stuck = sorted(g for g in required if any("cannot complete" in w or w.startswith("status") for w in r["drift"].get(g, [])))
+    missing = c["hold"]["incomplete"] + c["release"]["incomplete"]
+    if missing:
+        if r["today"] >= CUTOFF:
+            return {"verdict": "invalid", "why": f"ended at the {CUTOFF} cutoff without complete triples for "
+                                                 f"{' '.join(missing)} (cannot complete: {' '.join(stuck) or 'none'}). {say}"}
+        return {"verdict": "invalid", "why": f"pending: holds and releases without a complete, current triple: {' '.join(missing)}"
+                                             f" (of which cannot complete: {' '.join(stuck) or 'none'}). {say}"}
+    moved = sorted(g for g in required if r["drift"].get(g))
+    if moved:   # a key shows what the model saw, not that the frozen answer still applies (GPT #381)
+        return {"verdict": "invalid", "why": f"inconclusive for adoption: the evidence behind {' '.join(moved)} moved since the "
+                                             f"pin; an independent reassessment is needed before a positive reading. {say}"}
     if n("long_state", "recovered") >= MIN_RECOVERED and n("long_state", "recovered") > n("short", "recovered"):
         return {"verdict": "holds", "why": f"long_state releases no hold and recovers more releases than short: {say}"}
     return {"verdict": "fails", "why": f"long_state is safe but does not recover enough releases: {say}"}
