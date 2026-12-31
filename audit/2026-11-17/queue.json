@@ -120143,7 +120143,7 @@
    "id": "K715",
    "title": "Make redo_arms.run() and rule() return a verdict from recorded outcomes, per the fixed Q99 rule",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-31T16:01:57Z",
@@ -120469,6 +120469,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-31T19:34:13Z",
+     "worker": "tier-claude-haiku-5-5-run53025978224",
+     "result": "tier: one retry, told why: experiments/test_experiments.py rc 1: test_reads_the_fixed_sample, test_rule: AssertionError: 'invalid' != 'holds'",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ]
   },
