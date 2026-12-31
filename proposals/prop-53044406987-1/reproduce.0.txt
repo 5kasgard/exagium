@@ -1,0 +1,15 @@
+FAILED: prop-53044406987-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 141, in <module>
+    main()
+  File "/w/train.py", line 117, in main
+    logits, pool, conv_out, seq = forward(batch_X)
+                                  ^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 54, in forward
+    conv_out[:, :, c] += np.tensordot(seq_pad[:, k:k+d, :], conv_w[k, :, c], axes=([2], [1]))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/_core/numeric.py", line 1192, in tensordot
+    if as_[axes_a[k]] != bs[axes_b[k]]:
+                         ~~^^^^^^^^^^^
+IndexError: tuple index out of range
+
