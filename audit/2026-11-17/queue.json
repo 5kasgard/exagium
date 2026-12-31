@@ -115031,7 +115031,7 @@
    "id": "K689",
    "title": "Pure reader of the child's own run() self-report from its out dir, in outside_compare.py",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-31T02:53:39Z",
@@ -115407,6 +115407,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The function crashes if telemetry.unavailable is a non-dict truthy value, which violates the null-with-reason contract, and the diff does not show that SELF_KEYS matches run_one.py's Telemetry field names or that the test file imports json and os , so correctness cannot be confirmed."
+     ],
+     "at": "2026-12-31T05:03:21Z",
+     "worker": "tier-claude-haiku-5-5-run52905498525",
+     "result": "tier (claude-haiku-5-5): PR #1042 not merged: model verdict: reject; model: The function crashes if `telemetry.unavailable` is a non-dict truthy value, which violates the null-with-reason contract, and the diff does not show that SELF_KEYS matches run_one.py's Telemetry field names or that the test file imports `json` and `os`, so correctness cannot be confirmed.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
