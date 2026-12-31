@@ -1,0 +1,12 @@
+FAILED: prop-52982417315-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 173, in <module>
+    main()
+  File "/w/train.py", line 139, in main
+    grad_pool, grad_linear_w, grad_linear_b = linear_backward(pool, grad_logits)
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 78, in linear_backward
+    grad_x = grad_out @ w.T
+                        ^
+NameError: name 'w' is not defined
+

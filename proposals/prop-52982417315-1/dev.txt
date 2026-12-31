@@ -1,0 +1,15 @@
+FAILED: prop-52982417315-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 114, in <module>
+    main()
+  File "/w/train.py", line 81, in main
+    logits, relu_out, pooled = forward(xb)
+                               ^^^^^^^^^^^
+  File "/w/train.py", line 60, in forward
+    conv_out = np.einsum('bki,kif->bkf', cols, conv_w) + conv_b
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/_core/einsumfunc.py", line 1608, in einsum
+    return c_einsum(*operands, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: operand has more dimensions than subscripts given in einstein sum, but no '...' ellipsis provided to broadcast the extra dimensions.
+
