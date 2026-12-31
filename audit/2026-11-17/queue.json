@@ -119718,7 +119718,7 @@
    "id": "K713",
    "title": "Pure reader of the child's own run() self-report from its out dir, in outside_compare.py",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-31T15:34:56Z",
@@ -120075,6 +120075,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The item says to read the separate record that run_one.py main() writes beside verdict.json, but the diff reads a 'telemetry' field inside verdict.json, with key nesting that the diff does not show was copied from run_one.py. It also calls unavail.get() without checking that 'unavailable' is a dict, so a non-dict value there would raise, which the item forbids."
+     ],
+     "at": "2026-12-31T19:34:10Z",
+     "worker": "tier-claude-haiku-5-5-run53025978224",
+     "result": "tier (claude-haiku-5-5): PR #1056 not merged: model verdict: reject; model: The item says to read the separate record that run_one.py main() writes beside verdict.json, but the diff reads a 'telemetry' field inside verdict.json, with key nesting that the diff does not show was copied from run_one.py. It also calls unavail.get() without checking that 'unavailable' is a dict, so a non-dict value there would raise, which the item forbids.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ]
   },
