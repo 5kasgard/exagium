@@ -233,6 +233,20 @@ class CPInC(unittest.TestCase):
         self.assertGreater(log["cp512"]["train_accuracy"], log["cp32"]["train_accuracy"])
 
 
+class DecideMain(unittest.TestCase):
+    """K692: main() exits 3 when something it calls fails, instead of letting the exception escape."""
+
+    def test_main_unexpected_exception_exits_3(self):
+        import decide
+        with mock.patch.object(decide, "task_summary", side_effect=RuntimeError("boom")), \
+                mock.patch.object(decide.sys, "argv", ["decide.py", "r.json"]), \
+                mock.patch.object(decide, "json") as j:
+            j.load.return_value = {"task": "t", "problems": [], "host": {}}
+            with self.assertRaises(SystemExit) as e:
+                decide.main()
+        self.assertEqual(e.exception.code, 3)
+
+
 class DecideCP(unittest.TestCase):
     """PLAN.md, step 2: cp512 against the better of linear and mlp16, by accuracy first and then by instructions."""
 
