@@ -121584,7 +121584,7 @@
    "id": "K720",
    "title": "Cache the current rules' predictions and score each candidate only on rows its body covers",
    "kind": "fix",
-   "status": "review",
+   "status": "waiting on the owner",
    "origin": "generated",
    "split_from": "K688",
    "generated_at": "2026-12-31T20:22:39Z",
@@ -121846,6 +121846,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-31T22:38:15Z",
+     "worker": "tier-claude-haiku-5-5-run53049558489",
+     "result": "owner-only: keyed-merge: tier (claude-haiku-5-5): PR #1061 not merged: files a person merges, or not the item's own: experiments/rediscover_cp/rcp_learner.py; model: The diff keeps the reference's tie rule (strictly greater than the running best), scores only covered rows with the lowest-true-class rule, updates the cache once per added rule, and does not write to B or y, adding no network, secrets, deletion, subprocess, or eval. I could not verify the head-to-class mapping (head - nb) or the test results because the reference predict and the tests we",
+     "outcome": "escalate",
+     "from": "review",
+     "to": "waiting on the owner"
     }
    ],
    "work_types": {
