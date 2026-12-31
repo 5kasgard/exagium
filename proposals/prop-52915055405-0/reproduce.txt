@@ -1,0 +1,12 @@
+FAILED: prop-52915055405-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 182, in <module>
+    main()
+  File "/w/train.py", line 129, in main
+    X_feats[i] = extract_features(np.frombuffer(X_bytes_list[i], dtype=np.uint8))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 111, in extract_features
+    assert feats.shape == (D_FEAT,)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
