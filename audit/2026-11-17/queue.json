@@ -113294,7 +113294,7 @@
    "id": "K679",
    "title": "Outside compare: rule() gives the experiment verdict on the paired runs and is registered as experiment outside_compare",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-30T16:26:07Z",
@@ -113340,7 +113340,24 @@
     "analysis": 0.247
    },
    "work_types_key": "0c6340f1a757c6cd",
-   "work_types_at": "2026-12-30T17:01:50Z"
+   "work_types_at": "2026-12-30T17:01:50Z",
+   "runs": [
+    {
+     "derived_from": [
+      {
+       "item": "K678",
+       "ordinal": 0,
+       "sha256": "c8d8185c344522ab11e740b5a619130d361ddc5e20824e4004b1ad457779824a"
+      }
+     ],
+     "at": "2026-12-31T02:53:13Z",
+     "worker": "generator-run52888703006",
+     "result": "derived decision: declared successful-closure prerequisite failed",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K680",
