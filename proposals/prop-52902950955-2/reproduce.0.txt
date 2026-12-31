@@ -1,0 +1,15 @@
+FAILED: prop-52902950955-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 168, in <module>
+    main()
+  File "/w/train.py", line 92, in main
+    logits, pool_out, relu_out, conv_out, col = forward(z)
+                                                ^^^^^^^^^^
+  File "/w/train.py", line 70, in forward
+    conv_out = np.einsum('njl,lk->njk', col, W_conv) + b_conv
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/_core/einsumfunc.py", line 1608, in einsum
+    return c_einsum(*operands, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: operands could not be broadcast together with remapped shapes [original->remapped]: (64,64,5)->(64,64,newaxis,5) (16,5)->(5,16) 
+
