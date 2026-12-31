@@ -114108,7 +114108,7 @@
    "id": "K684",
    "title": "Add a vectorised one-step scorer to rcp_learner.py that matches the reference's choice",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "K654",
    "generated_at": "2026-12-30T21:08:44Z",
@@ -114368,16 +114368,33 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52884628356",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52884628356",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "experiments/rediscover_cp/test_rcp_learner.py rc 1: test_full_size_within_limit: TimeoutError: train took over 60 s at full size"
+     ],
+     "looked": [
+      1,
+      1
+     ],
+     "worker": "worker-52884628356",
+     "at": "2026-12-31T02:31:19Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "434c5c0ebef6c5c7",
-   "work_types_at": "2026-12-30T21:08:58Z",
-   "claimed_by": "worker-52884628356",
-   "claimed_at": "2026-12-31T02:15:16Z",
-   "lease_until": "2026-12-31T04:15:16Z"
+   "work_types_at": "2026-12-30T21:08:58Z"
   },
   {
    "id": "K685",
