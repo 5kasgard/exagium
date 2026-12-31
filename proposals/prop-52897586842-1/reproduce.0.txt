@@ -1,0 +1,9 @@
+FAILED: prop-52897586842-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 124, in <module>
+    main()
+  File "/w/train.py", line 36, in main
+    Xn = table[np.arange(d), X.T].T  # (n, d)
+         ~~~~~^^^^^^^^^^^^^^^^^^^
+IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (64,) (64,4000) 
+

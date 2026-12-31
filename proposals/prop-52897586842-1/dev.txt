@@ -1,0 +1,9 @@
+FAILED: prop-52897586842-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 124, in <module>
+    main()
+  File "/w/train.py", line 87, in main
+    for b in range(B):
+                   ^
+NameError: name 'B' is not defined. Did you mean: 'b'?
+
