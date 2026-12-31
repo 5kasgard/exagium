@@ -118751,7 +118751,7 @@
    "id": "K709",
    "title": "Score candidates in parallel chunks in rcp_learner.train(), reducing with the reference's tie-break",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "K688",
    "generated_at": "2026-12-31T12:22:44Z",
@@ -118929,11 +118929,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52971576103",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52971576103",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "experiments/rediscover_cp/test_rcp_learner.py rc 1: test_full_size_within_limit: TimeoutError: train took over 60 s at full size"
+     ],
+     "looked": [
+      1,
+      1
+     ],
+     "worker": "worker-52971576103",
+     "at": "2026-12-31T13:35:57Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
-   ],
-   "claimed_by": "worker-52971576103",
-   "claimed_at": "2026-12-31T13:19:05Z",
-   "lease_until": "2026-12-31T15:19:05Z"
+   ]
   },
   {
    "id": "K710",
