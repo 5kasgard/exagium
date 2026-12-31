@@ -121584,7 +121584,7 @@
    "id": "K720",
    "title": "Cache the current rules' predictions and score each candidate only on rows its body covers",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "K688",
    "generated_at": "2026-12-31T20:22:39Z",
@@ -121815,13 +121815,24 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-31T21:31:03Z",
+     "worker": "worker-53041318555",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "13584f4526e1a8ab",
-   "work_types_at": "2026-12-31T20:22:55Z"
+   "work_types_at": "2026-12-31T20:22:55Z",
+   "claimed_by": "worker-53041318555",
+   "claimed_at": "2026-12-31T21:31:03Z",
+   "lease_until": "2026-12-31T23:31:03Z"
   },
   {
    "id": "K721",
