@@ -116506,7 +116506,7 @@
    "id": "K697",
    "title": "run() collects 20 paired runs of the calibration no-op and gives the experiment verdict",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-31T05:27:24Z",
@@ -116551,7 +116551,24 @@
     "experiment": 0.39
    },
    "work_types_key": "f62b0d3dbf530db0",
-   "work_types_at": "2026-12-31T05:27:42Z"
+   "work_types_at": "2026-12-31T05:27:42Z",
+   "runs": [
+    {
+     "derived_from": [
+      {
+       "item": "K696",
+       "ordinal": 0,
+       "sha256": "61ad82a2ccfe225d2b2dd244ff0658b3d2d38b27805aa9cf570460cdabe9d270"
+      }
+     ],
+     "at": "2026-12-31T06:14:25Z",
+     "worker": "generator-run52913874716",
+     "result": "derived decision: declared successful-closure prerequisite failed",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K698",
