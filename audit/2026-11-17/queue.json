@@ -114108,7 +114108,7 @@
    "id": "K684",
    "title": "Add a vectorised one-step scorer to rcp_learner.py that matches the reference's choice",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "K654",
    "generated_at": "2026-12-30T21:08:44Z",
@@ -114352,6 +114352,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-31T02:13:33Z",
+     "worker": "tier-claude-haiku-5-5-run52884397218",
+     "result": "tier: one retry, told why: experiments/rediscover_cp/test_rcp_learner.py: name 'np' is used (line 52) but never imported or defined",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
