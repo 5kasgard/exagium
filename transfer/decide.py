@@ -63,6 +63,13 @@ def orders(s):
 
 
 def main():
+    try:
+        run()
+    except Exception as e:
+        print("FAILURE", e); sys.exit(3)
+
+
+def run():
     ap = argparse.ArgumentParser()
     ap.add_argument("results", nargs="+")
     ap.add_argument("--out")
