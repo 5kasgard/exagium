@@ -1,0 +1,11 @@
+FAILED: prop-48375674137-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 111, in <module>
+    main()
+  File "/w/train.py", line 92, in main
+    grads = backward(emb, h, logits, yb)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 81, in backward
+    np.add.at(gembed, (np.arange(d), Xb.T), gemb.transpose(1, 0, 2))
+IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (16,) (16,64) 
+

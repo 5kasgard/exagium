@@ -1,0 +1,12 @@
+FAILED: prop-48375674137-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 111, in <module>
+    main()
+  File "/w/train.py", line 91, in main
+    emb, h, logits = forward(Xb)
+                     ^^^^^^^^^^^
+  File "/w/train.py", line 53, in forward
+    emb = embed[np.arange(d), Xb.T].transpose(1, 0, 2).reshape(B, k)  # (B, k)
+          ~~~~~^^^^^^^^^^^^^^^^^^^^
+IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (16,) (16,64) 
+

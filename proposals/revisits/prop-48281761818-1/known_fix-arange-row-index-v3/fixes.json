@@ -1,0 +1,13 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 62,
+  "col": 32,
+  "insert": "[:, None]",
+  "sha256_before": "4f328b4aa8a43029012bbee537d8b44ba32ccbb1fa8388e1bffb633b43df8353",
+  "sha256_after": "24833035e6d8d45c104547c9900849b02de84511c9e2a8b1d1cca6b26e2765ec",
+  "before": "e = emb[np.arange(d), xb.T].transpose(1, 0, 2).reshape(B, d * E)  # (B, d*E)",
+  "after": "e = emb[np.arange(d)[:, None], xb.T].transpose(1, 0, 2).reshape(B, d * E)  # (B, d*E)"
+ }
+]
