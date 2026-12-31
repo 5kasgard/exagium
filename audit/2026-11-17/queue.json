@@ -120597,7 +120597,7 @@
    "id": "K717",
    "title": "Skip candidates whose body is true on no row of B in rcp_learner.train(), when the reference can never pick them",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "K688",
    "generated_at": "2026-12-31T16:46:27Z",
@@ -120826,11 +120826,31 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/1057",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/53027169518",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier",
+      "a look-up still suggests: experiments/rediscover_cp/rcp_learner.py: experiments/run_one.py refuses it: it defines no PLAN and no run and no rule (experiments/README.md)"
+     ],
+     "arm": "two",
+     "chosen": "second",
+     "looked": [
+      1,
+      1
+     ],
+     "worker": "worker-53027169518",
+     "at": "2026-12-31T20:09:20Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-53027169518",
-   "claimed_at": "2026-12-31T19:42:42Z",
-   "lease_until": "2026-12-31T21:42:42Z"
+   ]
   },
   {
    "id": "K718",
