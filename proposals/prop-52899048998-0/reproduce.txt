@@ -1,0 +1,6 @@
+FAILED: prop-52899048998-0 on anomaly: train.py exited 1:
+  File "/w/train.py", line 82
+    grad_conv_W[:, k] = (Xp[:, k:k+self.d].T @ grad_h[:, :, k].sum(axis=1)?).sum(axis=0)  # fix: need correct reduction
+                                                                          ^
+SyntaxError: invalid syntax
+
