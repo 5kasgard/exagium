@@ -117243,7 +117243,7 @@
    "id": "K700",
    "title": "run(n) collects paired outside and self-report records for the calibration no-op",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-31T06:14:55Z",
@@ -117287,7 +117287,24 @@
     "code_change": 0.987
    },
    "work_types_key": "261723f8b7b14421",
-   "work_types_at": "2026-12-31T06:38:24Z"
+   "work_types_at": "2026-12-31T06:38:24Z",
+   "runs": [
+    {
+     "derived_from": [
+      {
+       "item": "K699",
+       "ordinal": 6,
+       "sha256": "0e6bc083923f5499d7ca74f3cdbe6f10d939a79b8861940184be4de5d3800ec4"
+      }
+     ],
+     "at": "2026-12-31T08:11:21Z",
+     "worker": "generator-run52928742697",
+     "result": "derived decision: declared successful-closure prerequisite failed",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K701",
