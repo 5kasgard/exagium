@@ -1,0 +1,9 @@
+FAILED: prop-51932237883-1 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 76, in <module>
+    main()
+  File "/w/train.py", line 47, in main
+    z = b + Wx.sum(axis=1) + 0.5 * ((S * S).sum(axis=1) - sq)
+        ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (256,) (16,) 
+
