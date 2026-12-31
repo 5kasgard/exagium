@@ -1,0 +1,9 @@
+FAILED: prop-52912781180-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 142, in <module>
+    main()
+  File "/w/train.py", line 117, in main
+    g_conv_w[f, k] = np.sum(g_conv_out[:, :, f] * x_pad[:, k:k+d]) + L2 * conv_w[f, k]
+                                                  ^^^^^
+NameError: name 'x_pad' is not defined
+

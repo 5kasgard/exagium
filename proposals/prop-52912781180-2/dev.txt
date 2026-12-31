@@ -1,0 +1,24 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-52912781180-2/infer.c does not compile in the jail:
+/w/infer.c: In function 'iqr_of_64':
+/w/infer.c:49:10: warning: type defaults to 'int' in declaration of 'percentile' [-Wimplicit-int]
+   49 |     auto percentile = [&](float p) -> float {
+      |          ^~~~~~~~~~
+/w/infer.c:49:23: error: expected expression before '[' token
+   49 |     auto percentile = [&](float p) -> float {
+      |                       ^
+/w/infer.c:49:39: error: expected identifier before 'float'
+   49 |     auto percentile = [&](float p) -> float {
+      |                                       ^~~~~
+/w/infer.c:58:12: error: called object 'percentile' is not a function or function pointer
+   58 |     return percentile(0.75f) - percentile(0.25f);
+      |            ^~~~~~~~~~
+/w/infer.c:49:10: note: declared here
+   49 |     auto percentile = [&](float p) -> float {
+      |          ^~~~~~~~~~
+/w/infer.c:58:32: error: called object 'percentile' is not a function or function pointer
+   58 |     return percentile(0.75f) - percentile(0.25f);
+      |                                ^~~~~~~~~~
+/w/infer.c:49:10: note: declared here
+   49 |     auto percentile = [&](float p) -> float {
+      |          ^~~~~~~~~~
+
