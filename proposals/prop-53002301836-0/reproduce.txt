@@ -1,0 +1,12 @@
+FAILED: prop-53002301836-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 161, in <module>
+    main()
+  File "/w/train.py", line 92, in main
+    logits, pool, relu, col = forward(Xb)
+                              ^^^^^^^^^^^
+  File "/w/train.py", line 68, in forward
+    conv = np.einsum('bdk,fk->bfd', col, W_conv) + b_conv  # (b, FILTERS, d)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+ValueError: operands could not be broadcast together with shapes (64,8,64) (8,) 
+
