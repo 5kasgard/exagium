@@ -7,6 +7,22 @@
    "worker-52863891694": "8e5f7b2dcbf7125bda679a93aa6a81bf2711992e74e41e54ea6cdbfb6c763403"
   }
  },
+ "anthropic": {
+  "calls": 0,
+  "neurons": 0.0,
+  "neurons_reserved": 0,
+  "pending_calls": {
+   "split-52869548497": 6
+  },
+  "pending_usd": {
+   "split-52869548497": 0.024
+  },
+  "reserved": 6,
+  "runs": [
+   "split-52869548497"
+  ],
+  "tokens": 0
+ },
  "cloudflare": {
   "by_dept": {
    "worker": {
@@ -63,14 +79,16 @@
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "propose-52869816203": 3
+   "propose-52869816203": 3,
+   "split-52869548497": 1
   },
-  "reserved": 13,
+  "reserved": 14,
   "runs": [
    "propose-52866533191",
    "propose-52868091381",
    "propose-52869816203",
-   "gen-52869548497"
+   "gen-52869548497",
+   "split-52869548497"
   ],
   "tokens": 0
  }
