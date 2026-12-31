@@ -1,0 +1,9 @@
+FAILED: prop-52971660363-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 186, in <module>
+    main()
+  File "/w/train.py", line 173, in main
+    W1_fused = (W1 / sd).astype(np.float32)
+                ~~~^~~~
+ValueError: operands could not be broadcast together with shapes (20,16) (20,) 
+
