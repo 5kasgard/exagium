@@ -3629,5 +3629,39 @@ class SplitterHoldReplay(unittest.TestCase):
         self.assertEqual(m.fisher_greater(0, 3, 3, 0), 1.0)
 
 
+class OutsideCompareSelfRecord(unittest.TestCase):
+    def test_valid_telemetry_returns_numbers(self):
+        import outside_compare as oc, json, tempfile, os
+        with tempfile.TemporaryDirectory() as d:
+            verdict = {"telemetry": {"version": 1, "scope": "run() only", "run": "returned",
+                "wall_s": 1.23, "self_cpu_user_s": 0.11, "self_cpu_system_s": 0.22,
+                "waited_children_cpu_user_s": 0.0, "waited_children_cpu_system_s": 0.0, "unavailable": {}}}
+            json.dump(verdict, open(os.path.join(d, "verdict.json"), "w"))
+            rec = oc.self_record(d)
+            self.assertAlmostEqual(rec["wall_s"], 1.23)
+            self.assertAlmostEqual(rec["self_cpu_user_s"], 0.11)
+            self.assertAlmostEqual(rec["self_cpu_system_s"], 0.22)
+            self.assertEqual(rec["unavailable"], {})
+
+    def test_missing_verdict_returns_nulls_with_reasons(self):
+        import outside_compare as oc, tempfile, os
+        with tempfile.TemporaryDirectory() as d:
+            rec = oc.self_record(d)
+            for k in oc.SELF_KEYS:
+                self.assertIsNone(rec[k])
+                self.assertIn(k, rec["unavailable"])
+                self.assertTrue(rec["unavailable"][k].startswith("cannot read verdict.json:"))
+
+    def test_non_dict_telemetry_returns_nulls_with_reasons_no_raise(self):
+        import outside_compare as oc, json, tempfile, os
+        with tempfile.TemporaryDirectory() as d:
+            for bad in ("string", 123, ["list"], True):
+                json.dump({"telemetry": bad}, open(os.path.join(d, "verdict.json"), "w"))
+                rec = oc.self_record(d)
+                for k in oc.SELF_KEYS:
+                    self.assertIsNone(rec[k])
+                    self.assertIn("not a dict", rec["unavailable"][k])
+
+
 if __name__ == "__main__":
     unittest.main()

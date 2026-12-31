@@ -18,6 +18,41 @@ def _num(x):
     return isinstance(x, (int, float)) and not isinstance(x, bool) and x == x and x >= 0
 
 
+def self_record(out_dir):
+    """Read self-report telemetry from verdict.json in out_dir.
+    Returns dict with wall_s, self_cpu_user_s, self_cpu_system_s (float or None)
+    and an 'unavailable' dict mapping field names to reason strings."""
+    import json, os
+    verdict_path = os.path.join(out_dir, "verdict.json")
+    result = {k: None for k in SELF_KEYS}
+    result["unavailable"] = {}
+
+    try:
+        with open(verdict_path) as f:
+            verdict = json.load(f)
+    except (OSError, json.JSONDecodeError) as e:
+        reason = f"cannot read verdict.json: {type(e).__name__}"
+        for k in SELF_KEYS:
+            result["unavailable"][k] = reason
+        return result
+
+    telemetry = verdict.get("telemetry")
+    if not isinstance(telemetry, dict):
+        reason = f"telemetry field is not a dict: {type(telemetry).__name__}"
+        for k in SELF_KEYS:
+            result["unavailable"][k] = reason
+        return result
+
+    unavail = telemetry.get("unavailable") or {}
+    for k in SELF_KEYS:
+        v = telemetry.get(k)
+        if _num(v):
+            result[k] = v
+        else:
+            result["unavailable"][k] = unavail.get(k) or f"missing or non-numeric: {v!r}"
+    return result
+
+
 def agree(self_rec, outside_rec, overhead_s):
     """(True | False | None, reason). None, never 0, when a reading is missing."""
     for name, rec, keys in (("self-report", self_rec, SELF_KEYS), ("outside", outside_rec, OUT_KEYS)):
