@@ -3629,5 +3629,35 @@ class SplitterHoldReplay(unittest.TestCase):
         self.assertEqual(m.fisher_greater(0, 3, 3, 0), 1.0)
 
 
+class OutsideCompareSelfRecord(unittest.TestCase):
+    def test_self_record_reads_telemetry(self):
+        import outside_compare
+        with tempfile.TemporaryDirectory() as td:
+            verdict = {"telemetry": {"version": 1, "scope": "run() only", "run": "returned",
+                                     "wall_s": 1.5, "self_cpu_user_s": 0.8, "self_cpu_system_s": 0.2,
+                                     "waited_children_cpu_user_s": 0.0, "waited_children_cpu_system_s": 0.0,
+                                     "unavailable": {}}, "verdict": {"verdict": "holds", "why": "test"}}
+            with open(os.path.join(td, "verdict.json"), "w") as f:
+                json.dump(verdict, f)
+            rec = outside_compare.self_record(td)
+            self.assertAlmostEqual(rec["wall_s"], 1.5)
+            self.assertAlmostEqual(rec["self_cpu_user_s"], 0.8)
+            self.assertAlmostEqual(rec["self_cpu_system_s"], 0.2)
+            self.assertIsNone(rec["reasons"]["wall_s"])
+            self.assertIsNone(rec["reasons"]["self_cpu_user_s"])
+            self.assertIsNone(rec["reasons"]["self_cpu_system_s"])
+
+    def test_self_record_missing_file(self):
+        import outside_compare
+        with tempfile.TemporaryDirectory() as td:
+            rec = outside_compare.self_record(td)
+            self.assertIsNone(rec["wall_s"])
+            self.assertIsNone(rec["self_cpu_user_s"])
+            self.assertIsNone(rec["self_cpu_system_s"])
+            self.assertEqual(rec["reasons"]["wall_s"], "verdict.json not found")
+            self.assertEqual(rec["reasons"]["self_cpu_user_s"], "verdict.json not found")
+            self.assertEqual(rec["reasons"]["self_cpu_system_s"], "verdict.json not found")
+
+
 if __name__ == "__main__":
     unittest.main()

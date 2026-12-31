@@ -1,6 +1,7 @@
 """Agreement between a run's own telemetry (run_one.Telemetry) and the outside measurement of the same run (run_outside.measure).
 agree() is a pure function; no experiment is run from here (K559)."""
 from statistics import median
+import json
 import os
 import run_outside
 
@@ -62,6 +63,38 @@ def pair_runs(outside_recs, self_recs):
             for why, n in _missing(rec or {}, keys).items():
                 missing[name][why] = missing[name].get(why, 0) + n
     return {"pairs": pairs, "agree_share": (agreed / len(pairs)) if pairs else None, "missing": missing}
+
+
+def self_record(out_dir):
+    """Read child's run()-only telemetry from verdict.json in out_dir. Returns dict with wall_s,
+    self_cpu_user_s, self_cpu_system_s and 'reasons' sub-dict. Values are numbers or None with reason."""
+    verdict_path = os.path.join(out_dir, "verdict.json")
+    result = {k: None for k in SELF_KEYS}
+    reasons = {}
+    if not os.path.exists(verdict_path):
+        for k in SELF_KEYS:
+            reasons[k] = "verdict.json not found"
+        result["reasons"] = reasons
+        return result
+    try:
+        with open(verdict_path) as f:
+            telemetry = json.load(f).get("telemetry", {})
+    except (json.JSONDecodeError, OSError) as e:
+        for k in SELF_KEYS:
+            reasons[k] = f"verdict.json unreadable: {e}"
+        result["reasons"] = reasons
+        return result
+    unavailable = telemetry.get("unavailable", {})
+    for k in SELF_KEYS:
+        val = telemetry.get(k)
+        if _num(val):
+            result[k] = val
+            reasons[k] = None
+        else:
+            reasons[k] = unavailable.get(k, "reading unavailable")
+    result["reasons"] = reasons
+    return result
+
 
 MIN_PAIRS = 20
 OVERHEAD_LIMIT_S = 0.01 * 180   # 1% of the 180 s run: 1.8 s
