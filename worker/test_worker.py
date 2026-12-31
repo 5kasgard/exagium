@@ -2424,71 +2424,61 @@ class Classify(unittest.TestCase):
         self.assertIsNone(CL.judge(items, lambda pairs: ([0.2, 0.1] + [0.9] * n, None)))   # control failed: nothing used
         self.assertEqual(CL.todo({"items": [dict(items[0], status="open", work_types_key=CL.key(items[0]))]}, 5), [])
 
-    def test_run_reads_newly_held_again_and_caps_calls(self):
-        import classify as CL, queue_ops as Q
+    def test_shadow_arms_never_change_live_labels(self):
+        """2026-12-30 audit, GPT #377: held labels are re-read in three arms into work_types_shadow only."""
+        import classify as CL, queue_ops as Q, split as SP
         from unittest import mock
-        n = len(CL.TYPES)
-        held_at = list(CL.TYPES).index("held")
-        q = {"items": [{"id": f"A{k}", "title": "t", "next": "x" * 1000 + " Remaining: build it", "status": "open",
-                        "work_types": {"build": 0.9}} for k in range(5)]}
-        sizes = []
-        def decide(pairs):
-            sizes.append(len(pairs))
-            return [0.9, 0.1] + [0.9 if (k % n) == held_at else 0.1 for k in range(len(pairs) - 2)], None
-        with tempfile.TemporaryDirectory() as d, mock.patch.object(Q, "sync"), mock.patch.object(Q, "load", lambda wt: json.loads(json.dumps(q))), \
-                mock.patch.object(Q, "save", lambda wt, new: q.update(new)), mock.patch.object(Q, "commit_push", return_value=True):
-            CL.run(d, d, max_items=6, decide_fn=decide)
-            self.assertEqual(len(sizes), 2)                                     # 6 items / 3 per call: 2 calls
-            self.assertTrue(all(i["work_types_key"].endswith(":600") for i in q["items"][:5] if "work_types_key" in i))
-            judged = [i["id"] for i in q["items"] if "work_types_key" in i]
-            self.assertEqual([i["id"] for i in CL.todo(q, 9)][:len(judged)], judged)   # newly held: read again in full
-            sizes.clear()
-            CL.run(d, d, max_items=6, decide_fn=decide)
-            self.assertEqual(sizes, [2 + n, 2 + n])                              # held items now go one per call, 2 calls
-            for _ in range(2):
-                CL.run(d, d, max_items=6, decide_fn=decide)
-            self.assertFalse(any(i["work_types_key"].endswith(":600") for i in q["items"] if i["id"] in judged))
-            self.assertEqual(CL.todo(q, 9), [])                                  # settled: no further re-judging
-
-    def test_held_label_rejudged_on_state(self):
-        """P3 (2026-12-30 audit): held away from the splitter by a label whose reason (an owner PR) had merged, and never
-        re-judged because its text did not change. A held item's key follows its blockers, children and latest run."""
-        import classify as CL
-        p = {"id": "P3", "title": "t", "next": "waits on owner PR #709", "status": "open", "blocked_by": ["P2"],
-             "work_types": {"sandbox_or_workflow": 0.89, "code_change": 0.38}}
-        q = {"items": [p, {"id": "P2", "status": "done"}]}
-        p["work_types_key"] = CL.key(p, q)
-        self.assertEqual(CL.todo(q, 5), [])
-        p["runs"] = [{"at": "2026-12-25T00:00:00Z", "outcome": "decide_open", "result": "#709 merged; no longer waits on the owner"}]
-        self.assertEqual([i["id"] for i in CL.todo(q, 5)], ["P3"])        # state changed: judged again
-        st = CL.state(p, q)
-        self.assertIn("blocker P2: done", st)
-        self.assertIn("no longer waits on the owner", st)
-        n = len(CL.TYPES)
-        seen = []
-        CL.judge([p], lambda pairs: (seen.extend(pairs) or [0.9, 0.1] + [0.1] * n, None), q)
-        self.assertTrue(seen[2][2].startswith("STATE NOW"))                 # first: the model sees 600 characters
-        long = dict(p, next="x" * 5000)
-        q2 = {"items": [long, {"id": "P2", "status": "done"}]}
-        seen.clear()
-        CL.judge([long], lambda pairs: (seen.extend(pairs) or [0.9, 0.1] + [0.1] * n, None), q2)
-        self.assertIn("no longer waits on the owner", seen[2][2][:600])     # survives generate.decide's next_len cut
-        import split as SP
         self.assertEqual(set(CL.HOLD_TYPES), set(SP.NOT_NOW))
-        bare = dict(p, id="Q9", blocked_by=[], runs=[])
-        self.assertEqual(CL.key(bare, {"items": [bare]}), CL.key(bare))     # held but nothing to show: no re-judge
-        free = {"id": "A1", "title": "t", "next": "n", "status": "open", "work_types": {"build": 0.9}, "runs": [{"outcome": "x"}]}
-        self.assertEqual(CL.key(free, {"items": [free]}), CL.key(free))  # an item not held keeps its text-only key
-        late = dict(p, next="x" * 1000 + " Remaining: wire it in.")
-        seen.clear()
-        CL.judge([late], lambda pairs: (seen.extend(pairs) or [0.9, 0.1] + [0.1] * n, None), {"items": [late]})
-        self.assertIn("Remaining", seen[2][2])                               # a held item is read to HELD_LEN
-        free2 = dict(free, next="y" * 1000)
-        seen.clear()
-        CL.judge([free2], lambda pairs: (seen.extend(pairs) or [0.9, 0.1] + [0.1] * n, None), {"items": [free2]})
-        self.assertEqual(len(seen[2][2]), CL.NEXT_LEN)                       # others unchanged
-        self.assertEqual(CL.state({"id": "K1", "runs": []}, {"items": [{"id": "C", "split_from": "K1", "status": "done",
-                         "runs": [{"outcome": "confirm", "result": "PR #3 not merged"}]}]}), "children: 1 done, 0 open; landed: none")
+        n = len(CL.TYPES)
+        long_next = "x" * 700 + " No longer waits on the owner." + "y" * 4000
+        q = {"items": [
+            {"id": "H1", "title": "t", "next": long_next, "status": "open", "blocked_by": ["B1"],
+             "work_types": {"owner_action": 0.87, "build": 0.3}},
+            {"id": "B1", "status": "done", "title": "b", "next": "", "work_types": {"build": 0.9}},
+            {"id": "N1", "title": "new", "next": "z", "status": "open"}]}
+        for i in q["items"][:2]:
+            i["work_types_key"] = CL.key(i)                                       # current: not judged live again
+        # arm texts as the model gets them: generate.decide cuts at next_len, which run() sets above the longest arm
+        cut = len(CL.STATE_HEAD) + CL.STATE_LEN + 1 + CL.HELD_LEN
+        h = q["items"][0]
+        self.assertEqual(CL.arm_text(h, q, "short"), long_next[:600])
+        self.assertIn("No longer waits", CL.arm_text(h, q, "long")[:cut])
+        ls = CL.arm_text(h, q, "long_state")
+        self.assertTrue(ls.startswith(CL.STATE_HEAD + "blocker B1: done") and len(ls) <= cut)
+        seen, fail = [], [False]
+        build = list(CL.TYPES).index("build")
+
+        def decide(pairs):
+            seen.append(pairs)
+            if fail[0]:
+                return [0.1, 0.1] + [0.1] * (len(pairs) - 2), None             # controls fail
+            return [0.9, 0.1] + [0.9 if k % n == build else 0.1 for k in range(len(pairs) - 2)], None
+        store = {"q": q}
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(Q, "sync"), \
+                mock.patch.object(Q, "load", lambda wt: json.loads(json.dumps(store["q"]))), \
+                mock.patch.object(Q, "save", lambda wt, new: store.update(q=new)), \
+                mock.patch.object(Q, "commit_push", return_value=True):
+            CL.run(d, d, max_items=6, decide_fn=decide)                           # budget 2: N1 (live), one shadow arm
+            self.assertEqual(len(seen), 2)
+            h = next(i for i in store["q"]["items"] if i["id"] == "H1")
+            self.assertEqual(h["work_types"], {"owner_action": 0.87, "build": 0.3})   # the splitter's label is untouched
+            self.assertEqual(list(h["work_types_shadow"]), ["short"])
+            self.assertEqual(h["work_types_shadow"]["short"]["types"], {"build": 0.9})
+            for _ in range(3):
+                CL.run(d, d, max_items=6, decide_fn=decide)
+            h = next(i for i in store["q"]["items"] if i["id"] == "H1")
+            self.assertEqual(set(h["work_types_shadow"]), {"short", "long", "long_state"})
+            seen.clear()
+            CL.run(d, d, max_items=6, decide_fn=decide)
+            self.assertEqual(seen, [])                                            # identical inputs: stable, no calls
+            c1 = {"id": "C1", "split_from": "H1", "status": "open", "title": "c", "next": "", "work_types": {"build": 0.9}}
+            c1["work_types_key"] = CL.key(c1)
+            store["q"]["items"].append(c1)
+            self.assertEqual([a for _, a in CL.shadow_todo(store["q"], 9)], ["long_state"])   # a state change: one arm
+            fail[0] = True
+            before = json.dumps(store["q"]["items"][0]["work_types_shadow"], sort_keys=True)
+            CL.run(d, d, max_items=6, decide_fn=decide)
+            self.assertEqual(json.dumps(store["q"]["items"][0]["work_types_shadow"], sort_keys=True), before)  # kept
 
 
 

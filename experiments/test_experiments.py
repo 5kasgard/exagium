@@ -3591,6 +3591,34 @@ class SplitterHoldReplay(unittest.TestCase):
         quiet = m.run(revs=[(t, "a")], queue_at=lambda rev: q, ev=[])
         self.assertEqual(m.rule(dict(quiet, slots=1666))["verdict"], "fails")
 
+    def test_hold_label_shadow(self):
+        import hold_label_shadow as m
+        exp = {"items": {"H1": {"disposition": "hold", "owner_hold": True}, "R1": {"disposition": "release"},
+                         "R2": {"disposition": "release"}, "A1": {"disposition": "ambiguous"}}}
+        arm = lambda t: {"types": t}
+        rel, hold = {"build": 0.8}, {"held": 0.9}
+        q = {"items": [
+            {"id": "H1", "status": "open", "work_types_shadow": {"short": arm(hold), "long": arm(hold), "long_state": arm(hold)}},
+            {"id": "R1", "status": "open", "work_types_shadow": {"short": arm(hold), "long": arm(rel), "long_state": arm(rel)}},
+            {"id": "R2", "status": "open", "work_types_shadow": {"short": arm(hold), "long": arm(hold), "long_state": arm(rel)}},
+            {"id": "A1", "status": "open", "work_types_shadow": {"short": arm(rel)}}]}
+        r = m.run(q, exp)
+        self.assertEqual(r["covered"], 3)
+        self.assertEqual(r["arms"]["long_state"]["recovered"], ["R1", "R2"])
+        self.assertEqual(r["arms"]["short"]["ambiguous_released"], ["A1"])
+        self.assertEqual(r["arms"]["long"]["missing"], ["A1"])
+        self.assertEqual(m.rule(r)["verdict"], "invalid")                    # 3 covered < 18: pending
+        self.assertTrue(m.rule(r)["why"].startswith("pending: "))
+        self.assertEqual(m.rule(dict(r, covered=18))["verdict"], "holds")
+        q["items"][0]["work_types_shadow"]["long_state"] = arm(rel)         # the owner's hold released
+        self.assertEqual(m.rule(dict(m.run(q, exp), covered=18))["verdict"], "fails")
+        q["items"][0]["work_types_shadow"]["long_state"] = arm(hold)
+        q["items"][2]["work_types_shadow"]["long_state"] = arm(hold)        # only one recovered
+        self.assertEqual(m.rule(dict(m.run(q, exp), covered=18))["verdict"], "fails")
+        frozen = json.load(open(m.EXPECTED))
+        self.assertEqual(len(frozen["items"]), 22)
+        self.assertEqual(sorted(k for k, v in frozen["items"].items() if v.get("owner_hold")), ["P14", "P15", "P17", "P18"])
+
     def test_fisher(self):
         import splitter_hold_replay as m
         self.assertAlmostEqual(m.fisher_greater(3, 0, 0, 3), 0.05, places=4)   # 1 / C(6,3)

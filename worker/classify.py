@@ -37,18 +37,28 @@ CONTROL_YES, CONTROL_NO = "doc_change", "experiment"
 ASK = ("Pair {k}: does the ITEM need, as its next piece of work, the kind of work its QUESTION describes? Answer for this "
        "item only; most items fit one or two kinds.")
 PER_CALL = 3   # items per call: 3 x 13 types + 2 controls = 41 pairs (the decision model judged up to 40 claims per call)
-# The model sees NEXT_LEN characters of an item's next step (generate.decide cut it at 600 for every item). The 2026-12-30
-# audit's misread hold labels all had the deciding words past 600: P5e "Remaining: wire staged_select" at 735, P24's
-# test at 855, P7b "No longer waits on the owner" at 648. A held item is judged alone, with HELD_LEN, so one call
-# carries about the same text as three items at NEXT_LEN.
-NEXT_LEN, HELD_LEN = 600, 1800
 
 
-# Types that keep an item away from the splitter (worker/split.py NOT_NOW). A label of one of these is re-judged when the
-# item's state changes, not only its text: the audit of 2026-12-30 (Forge Mail #369, #370) found P3 still labelled
-# sandbox_or_workflow after the owner PR it waited on (#709) merged on 12-24, because its next step was never rewritten.
+def key(i):
+    """Changes when the item's text or the type list changes, so a new type re-judges every item once."""
+    return hashlib.sha256((i["title"] + "\n" + i.get("next", "") + "\n" + ",".join(TYPES)).encode()).hexdigest()[:16]
+
+
+def todo(q, n):
+    live = [i for i in q["items"] if i.get("status") not in ("done", "parked")]
+    return [i for i in live if i.get("work_types_key") != key(i)][:n]
+
+
+# Shadow re-reading of hold labels (2026-12-30 audit, Forge Mail #369-#377). A label that keeps an item from the
+# splitter (split.NOT_NOW) was judged on the first 600 characters of its next step, and every misread the audit found
+# had its deciding words later (P5e "Remaining" at 735, P24's test at 855, P7b "No longer waits on the owner" at 648).
+# GPT #377: test before rollout. So held items are judged again in three arms, one item per call, and the results go to
+# work_types_shadow only: nothing the splitter reads changes. experiments/hold_label_shadow.py scores the arms against
+# dispositions frozen before any shadow output (experiments/data/hold_label_expected_20261230.json).
 HOLD_TYPES = ("held", "owner_action", "already_done", "sandbox_or_workflow")   # = split.NOT_NOW (test_worker checks)
-STATE_LEN = 300   # the decision model sees 600 characters of the text (generate.decide next_len): state goes first
+NEXT_LEN, HELD_LEN, STATE_LEN = 600, 1800, 300
+ARMS = {"short": (NEXT_LEN, False), "long": (HELD_LEN, False), "long_state": (HELD_LEN, True)}
+STATE_HEAD = "STATE NOW (newer than the next step below where they differ): "
 LANDED = re.compile(r"(?<![A-Za-z])(?<!not )(?<!un)merged\b")
 
 
@@ -59,10 +69,7 @@ def held(i):
 
 def state(i, q):
     """What has happened to the item since its text was written: each blocker's status, children done or open and
-    which landed, and its latest run. Shown to the classifier with the next step, and part of the key, for items held
-    away from the splitter."""
-    if not q:
-        return ""
+    which landed, and its latest run."""
     by = {x.get("id"): x for x in q.get("items", [])}
     out = [f"blocker {b}: {by.get(b, {}).get('status', 'missing')}" for b in i.get("blocked_by") or []]
     kids = [x for x in q.get("items", []) if x.get("split_from") == i.get("id")]
@@ -70,7 +77,7 @@ def state(i, q):
         landed = [x["id"] for x in kids if any(r.get("outcome") in ("merged", "verdict", "solved")
                                                 or (r.get("outcome") in ("confirm", "decide_done")
                                                     and LANDED.search(str(r.get("result") or "")))
-                                                for r in x.get("runs") or [])]
+                                                for r in x.get("runs") or [] if isinstance(r, dict))]
         out.append(f"children: {sum(x.get('status') == 'done' for x in kids)} done, "
                    f"{sum(x.get('status') not in ('done', 'parked') for x in kids)} open; landed: {' '.join(landed) or 'none'}")
     runs = [r for r in i.get("runs") or [] if isinstance(r, dict)]
@@ -80,28 +87,32 @@ def state(i, q):
     return "; ".join(out)[:STATE_LEN]
 
 
-def key(i, q=None, st=None):
-    """Changes when the item's text or the type list changes, so a new type re-judges every item once; for an item held
-    away from the splitter, also when its state() changes (st, when given, is the state the judging saw)."""
-    if st is None:
-        st = state(i, q) if q and held(i) else ""
-    extra = "\n" + st if st and held(i) else ""
-    return hashlib.sha256((i["title"] + "\n" + i.get("next", "") + "\n" + ",".join(TYPES) + extra).encode()).hexdigest()[:16]
+def arm_text(i, q, arm):
+    """The next-step text the model gets for one shadow arm (generate.decide is called with next_len >= its length)."""
+    n, with_state = ARMS[arm]
+    st = state(i, q) if with_state else ""
+    return (STATE_HEAD + st + "\n" if st else "") + i.get("next", "")[:n]
 
 
-def todo(q, n):
-    live = [i for i in q["items"] if i.get("status") not in ("done", "parked")]
-    return [i for i in live if i.get("work_types_key") != key(i, q)][:n]
+def shadow_key(i, q, arm):
+    return hashlib.sha256((i["title"] + "\n" + arm_text(i, q, arm) + "\n" + ",".join(TYPES)).encode()).hexdigest()[:16]
 
 
-def judge(items, decide_fn, q=None):
-    """{item id: {type: p}} for the items, or None if the controls failed or the call did."""
+def shadow_todo(q, n):
+    """(item, arm) pairs whose shadow label is missing or stale (its input changed), held items first by id."""
+    live = [i for i in q["items"] if i.get("status") not in ("done", "parked") and held(i)]
+    out = [(i, a) for i in live for a in ARMS
+           if ((i.get("work_types_shadow") or {}).get(a) or {}).get("key") != shadow_key(i, q, a)]
+    return out[:n]
+
+
+def judge(items, decide_fn, texts=None):
+    """{item id: {type: p}} for the items, or None if the controls failed or the call did. texts: {id: next-step text}
+    in place of the item's own (cut to NEXT_LEN), for the shadow arms."""
     names = list(TYPES)
     pairs = [(TYPES[CONTROL_YES], CONTROL[1], CONTROL[2]), (TYPES[CONTROL_NO], CONTROL[1], CONTROL[2])]
     for i in items:
-        st = state(i, q) if q and held(i) else ""
-        nx = i.get("next", "")[:HELD_LEN if q and held(i) else NEXT_LEN]
-        text = (f"STATE NOW (newer than the next step below where they differ): {st}\n" if st else "") + nx
+        text = (texts or {}).get(i["id"], i.get("next", "")[:NEXT_LEN])
         pairs += [(TYPES[t], i["title"], text) for t in names]
     ps, err = decide_fn(pairs)
     if ps is None or len(ps) != len(pairs) or not (ps[0] >= 0.5 and ps[1] < 0.5):
@@ -115,23 +126,32 @@ def judge(items, decide_fn, q=None):
 
 
 def run(wt, out, max_items=12, decide_fn=None):
+    """Judge stale items, PER_CALL to a call; spare calls of the run's budget (max_items / PER_CALL, as reserved in
+    worker.yml and make-work.yml) go to shadow arms, one item per call."""
     os.makedirs(out, exist_ok=True)
     calls, log = [], []
-    decide_fn = decide_fn or (lambda pairs: G.decide(pairs, calls, ask=ASK, label="QUESTION", next_len=STATE_LEN + 80 + HELD_LEN))
+    decide_fn = decide_fn or (lambda pairs: G.decide(pairs, calls, ask=ASK, label="QUESTION",
+                                                     next_len=len(STATE_HEAD) + STATE_LEN + 1 + HELD_LEN))
+    budget = -(-max_items // PER_CALL)
     try:
         Q.sync(wt)
         q0 = Q.load(wt)
         items = todo(q0, max_items)
-        got = {}
-        groups = [[i] for i in items if held(i)]
-        rest = [i for i in items if not held(i)]
-        groups += [rest[s:s + PER_CALL] for s in range(0, len(rest), PER_CALL)]
-        for g in groups[:-(-max_items // PER_CALL)]:   # no more calls than the run reserved (worker.yml 4, make-work.yml 8)
-            r = judge(g, decide_fn, q0)
+        got, shadow, used = {}, {}, 0
+        for s in range(0, len(items), PER_CALL):
+            r = judge(items[s:s + PER_CALL], decide_fn)
+            used += 1
             if r:
                 got.update(r)
-            log.append({"items": [i["id"] for i in g], "ok": r is not None})
-        if not got:
+            log.append({"items": [i["id"] for i in items[s:s + PER_CALL]], "ok": r is not None})
+        for i, arm in shadow_todo(q0, max(0, budget - used)):
+            r = judge([i], decide_fn, {i["id"]: arm_text(i, q0, arm)})
+            log.append({"shadow": [i["id"], arm], "ok": r is not None})
+            if r:     # a failed call keeps the old shadow entry: nothing is released or recorded on no answer
+                shadow.setdefault(i["id"], {})[arm] = {"types": {t: p for t, p in sorted(r[i["id"]].items(), key=lambda kv: -kv[1])
+                                                                 if p >= 0.2},
+                                                       "key": shadow_key(i, q0, arm), "at": Q.iso(Q.now())}
+        if not got and not shadow:
             print("classify: nothing judged"); return 0
         for _ in range(Q.TRIES):
             Q.sync(wt)
@@ -139,17 +159,16 @@ def run(wt, out, max_items=12, decide_fn=None):
             for i in q["items"]:
                 if i["id"] in got:
                     i["work_types"] = {t: p for t, p in sorted(got[i["id"]].items(), key=lambda kv: -kv[1]) if p >= 0.2}
-                    seen = next((x for x in q0["items"] if x.get("id") == i["id"]), i)
-                    k = key(i, st=state(seen, q0) if held(i) else "")
-                    if held(i) and not held(seen):
-                        k += ":600"   # newly held but read at NEXT_LEN: judge once more at HELD_LEN (review of #1036)
-                    i["work_types_key"], i["work_types_at"] = k, Q.iso(Q.now())
+                    i["work_types_key"], i["work_types_at"] = key(i), Q.iso(Q.now())
+                if i["id"] in shadow:
+                    i.setdefault("work_types_shadow", {}).update(shadow[i["id"]])
             Q.save(wt, q)
-            if Q.commit_push(wt, f"classify: work types for {', '.join(sorted(got))}"):
+            names = sorted(got) + [f"{k} (shadow {','.join(v)})" for k, v in sorted(shadow.items())]
+            if Q.commit_push(wt, f"classify: work types for {', '.join(names)}"):
                 break
         misfit = [k for k, v in got.items() if max(v.values()) < 0.5]
-        log.append({"judged": got, "misfit": misfit})
-        print(f"classify: {len(got)} judged; misfits (no type at 0.5): {misfit}")
+        log.append({"judged": got, "misfit": misfit, "shadow": shadow})
+        print(f"classify: {len(got)} judged, {sum(len(v) for v in shadow.values())} shadow arms; misfits (no type at 0.5): {misfit}")
         for k, v in got.items():
             print(f"  {k}: " + ", ".join(f"{t} {p:.2f}" for t, p in sorted(v.items(), key=lambda kv: -kv[1]) if p >= 0.5))
         return 0
