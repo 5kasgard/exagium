@@ -113329,7 +113329,7 @@
    "id": "K680",
    "title": "Digest: add moves_from_runs(runs, since) that reads moves and lease expiries from run records",
    "kind": "fix",
-   "status": "review",
+   "status": "waiting on the owner",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-30T16:26:07Z",
@@ -113713,6 +113713,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-31T02:13:19Z",
+     "worker": "tier-claude-haiku-5-5-run52884397218",
+     "result": "owner-only: keyed-merge: tier (claude-haiku-5-5): PR #1031 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model: The diff adds only moves_from_runs(items, since) with the specified move and lease-expiry counting, adds one test method to class Digest that matches the fixture and expected (2, 1), and touches nothing else (no network, subprocess, eval, file I/O, or changes to facts() or metrics()).",
+     "outcome": "escalate",
+     "from": "review",
+     "to": "waiting on the owner"
     }
    ],
    "work_types": {
