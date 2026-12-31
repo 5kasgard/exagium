@@ -118820,7 +118820,7 @@
    "id": "K709",
    "title": "Score candidates in parallel chunks in rcp_learner.train(), reducing with the reference's tie-break",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K688",
    "generated_at": "2026-12-31T12:22:44Z",
@@ -119084,6 +119084,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-31T16:25:38Z",
+     "worker": "tier-claude-haiku-5-5-run52998981682",
+     "result": "tier: failed after its retry, parked for a smaller split; last: experiments/rediscover_cp/test_rcp_learner.py rc 1: test_full_size_within_limit: TimeoutError: train took over 60 s at full size",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
