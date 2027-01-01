@@ -100,28 +100,35 @@ class Decide(unittest.TestCase):
         self.assertEqual(world(statuses={"total_count": 1, "state": "success"})[0], "merge")
 
     def test_only_this_prs_run_into_main_counts(self):
-        # GitHub's run.pull_requests lists PRs open now with that head, not the PR that started the run
-        run = lambda i, n=7, base="main", ev="pull_request", h=H, t="2027-01-01T00:00:0%dZ": {
+        # GitHub's run.pull_requests lists PRs open now with that head, not the PR that started the run; commits/{sha}/pulls
+        # leaves out closed, unmerged PRs. So a run counts only from the PR's own branch, with no other PR ever from it.
+        pr = {"number": 7, "head": {"sha": H, "ref": "b"}}
+        run = lambda i, n=7, base="main", ev="pull_request", h=H, br="b", rep=REPO, t="2027-01-01T00:00:0%dZ": {
             "id": i, "created_at": t % i, "head_sha": h, "path": ".github/workflows/tests.yml", "event": ev,
-            "pull_requests": [{"number": n, "base": {"ref": base}}]}
+            "head_branch": br, "head_repository": {"full_name": rep}, "pull_requests": [{"number": n, "base": {"ref": base}}]}
         T0 = "2027-01-01T00:00:00Z"
-        self.assertEqual(E.pick_run([run(1), run(2)], H, 7, [7], T0)["id"], 2)
-        # another PR ever had this head (any state): its runs tested another base's tree and tests.yml, refuse all
-        self.assertIsNone(E.pick_run([run(1), run(2)], H, 7, [7, 8], T0))
-        self.assertIsNone(E.pick_run([run(1)], H, 7, [8], T0))
-        self.assertIsNone(E.pick_run([run(1)], H, 7, [], T0))
-        # PR 7 was retargeted to main after its runs (they tested the old base): only a later run counts
-        self.assertIsNone(E.pick_run([run(1), run(2)], H, 7, [7], "2027-01-01T00:00:05Z"))
-        self.assertEqual(E.pick_run([run(1), run(6)], H, 7, [7], "2027-01-01T00:00:05Z")["id"], 6)
-        self.assertIsNone(E.pick_run([run(1)], H, 7, [7], ""))
-        self.assertIsNone(E.pick_run([run(1, ev="push")], H, 7, [7], T0))
-        self.assertIsNone(E.pick_run([run(1, h=M)], H, 7, [7], T0))
-        self.assertIsNone(E.pick_run([dict(run(1), path=".github/workflows/x.yml")], H, 7, [7], T0))
-        self.assertIsNone(E.pick_run([run(1, base="scratch")], H, 7, [7], T0))
+        pick = lambda runs, fb=(7,), wh=(7,), since=T0: E.pick_run(runs, pr, REPO, list(fb), list(wh), since)
+        self.assertEqual(pick([run(1), run(2)])["id"], 2)
+        self.assertIsNone(pick([run(1), run(2)], fb=(7, 8)))   # another PR, even closed, came from this branch
+        self.assertIsNone(pick([run(1)], wh=(7, 8)))           # another open or merged PR shows this head
+        self.assertIsNone(pick([run(1)], fb=()))
+        self.assertIsNone(pick([run(1)], wh=()))
+        self.assertEqual(pick([run(1), run(2, br="other")])["id"], 1)   # a run of another branch at the same commit
+        self.assertEqual(pick([run(1), run(2, rep="fork/r")])["id"], 1)
+        self.assertIsNone(pick([run(1), run(2)], since="2027-01-01T00:00:05Z"))   # the PR got its base after these runs
+        self.assertEqual(pick([run(1), run(6)], since="2027-01-01T00:00:05Z")["id"], 6)
+        self.assertIsNone(pick([run(1)], since=""))
+        self.assertIsNone(pick([run(1, ev="push")]))
+        self.assertIsNone(pick([run(1, h=M)]))
+        self.assertIsNone(pick([dict(run(1), path=".github/workflows/x.yml")]))
+        self.assertIsNone(pick([run(1, base="scratch")]))
+        self.assertIsNone(E.pick_run([run(1)], {"number": 7, "head": {"sha": H}}, REPO, [7], [7], T0))   # no branch name
 
     def test_base_since(self):
         pr = {"created_at": "2027-01-01T00:00:00Z"}
         self.assertEqual(E.base_since(pr, [{"event": "commented", "created_at": "2027-01-02T00:00:00Z"}]), "2027-01-01T00:00:00Z")
+        for ev in E.BASE_EVENTS:
+            self.assertEqual(E.base_since(pr, [{"event": ev, "created_at": "2027-01-04T00:00:00Z"}]), "2027-01-04T00:00:00Z")
         self.assertEqual(E.base_since(pr, [{"event": "base_ref_changed", "created_at": "2027-01-02T00:00:00Z"},
                                            {"event": "base_ref_changed", "created_at": "2027-01-03T00:00:00Z"}]), "2027-01-03T00:00:00Z")
 

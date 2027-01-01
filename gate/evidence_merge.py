@@ -194,30 +194,38 @@ def git(*a):
     return subprocess.run(["git", "-C", ROOT, *a], capture_output=True, text=True, check=True).stdout
 
 
-def pick_run(runs, head, n, prs_with_head, since):
+def pick_run(runs, pr, repo, prs_from_branch, prs_with_head, since):
     """tests.yml's latest pull_request run on this head that can only have been this PR into main. GitHub's run
-    `pull_requests` lists the PRs open now with that head, not the one that started the run, so it proves nothing alone
-    (separate agent checks of #1068). Two facts GitHub sets do: no other PR, in any state, ever had this head, and the run
-    started after PR n last changed its base (or after it opened)."""
-    if sorted(set(prs_with_head)) != [n] or not since:
+    `pull_requests` lists the PRs open now with that head, not the one that started the run, and commits/{sha}/pulls
+    leaves out closed, unmerged PRs (separate agent checks of #1068). So the run is tied to the PR's own branch, and no
+    other PR, open or closed, may ever have come from that branch or shown this head; and the run must have started after
+    the PR last got its base."""
+    n, head = pr.get("number"), (pr.get("head") or {}).get("sha")
+    branch = (pr.get("head") or {}).get("ref")
+    if sorted(set(prs_from_branch)) != [n] or sorted(set(prs_with_head)) != [n] or not since or not branch:
         return None
     mine = [r for r in runs if r.get("head_sha") == head and r.get("path") == ".github/workflows/tests.yml"
-            and r.get("event") == "pull_request" and str(r.get("created_at", "")) > since
+            and r.get("event") == "pull_request" and r.get("head_branch") == branch
+            and ((r.get("head_repository") or {}).get("full_name")) == repo and str(r.get("created_at", "")) > since
             and any(p.get("number") == n and (p.get("base") or {}).get("ref") == "main" for p in r.get("pull_requests") or [])]
     return max(mine, key=lambda r: (r["created_at"], r["id"])) if mine else None
 
 
+BASE_EVENTS = ("base_ref_changed", "automatic_base_change_succeeded", "base_ref_force_pushed")
+
+
 def base_since(pr, timeline):
-    """When PR n last got its current base: its latest base_ref_changed event, else when it was opened."""
-    moved = [str(e.get("created_at")) for e in timeline if e.get("event") == "base_ref_changed" and e.get("created_at")]
+    """When PR n last got its current base (changed by hand or by GitHub, or the base force-pushed), else when it opened."""
+    moved = [str(e.get("created_at")) for e in timeline if e.get("event") in BASE_EVENTS and e.get("created_at")]
     return max(moved) if moved else str(pr.get("created_at") or "")
 
 
 def tests_run(repo, head, pr):
-    n = pr["number"]
+    n, owner = pr["number"], repo.split("/")[0]
     runs = gh(f"repos/{repo}/actions/workflows/tests.yml/runs?head_sha={head}&per_page=100").get("workflow_runs") or []
-    others = [p["number"] for p in gh_all(f"repos/{repo}/commits/{head}/pulls")]
-    r = pick_run(runs, head, n, others, base_since(pr, gh_all(f"repos/{repo}/issues/{n}/timeline")))
+    from_branch = [p["number"] for p in gh_all(f"repos/{repo}/pulls?state=all&head={owner}:{pr['head']['ref']}")]
+    with_head = [p["number"] for p in gh_all(f"repos/{repo}/commits/{head}/pulls")]
+    r = pick_run(runs, pr, repo, from_branch, with_head, base_since(pr, gh_all(f"repos/{repo}/issues/{n}/timeline")))
     if not r:
         return None
     jobs = gh_all(f"repos/{repo}/actions/runs/{r['id']}/attempts/{r['run_attempt']}/jobs", "jobs")
@@ -258,6 +266,7 @@ def judge(repo, n, main_sha, base_run_by, policy):
     arch = subprocess.run(["git", "-C", ROOT, "archive", head], capture_output=True, check=True).stdout
     subprocess.run(["tar", "-x", "-C", tree], input=arch, check=True)   # the head's files, read by the scan, never run
     run_by = base_run_by | closure(tree, policy["closure_skip"])
+    # filter=all on purpose: a failed attempt re-run green still refuses the head. Push a new commit to clear it.
     checks = gh_all(f"repos/{repo}/commits/{head}/check-runs?filter=all", "check_runs")
     statuses = gh(f"repos/{repo}/commits/{head}/status")
     compare = gh(f"repos/{repo}/compare/{main_sha}...{head}")
@@ -297,8 +306,8 @@ def main():
         log[-1]["merged"] = head
         try:
             gh(f"repos/{repo}/issues/{n}/comments", "POST", {"body": (
-            f"Merged by the evidence gate (.github/workflows/evidence-merge.yml): main fast-forwarded from `{main_sha}` to this "
-            f"head `{head}`, the commit tests.yml run {ev['run']} passed as this pull request into main. gpt's verdict and a "
+            f"Merged by the evidence gate (.github/workflows/evidence-merge.yml): main fast-forwarded to this head `{head}` "
+            f"(judged against main at `{main_sha}`), the commit tests.yml run {ev['run']} passed as this pull request into main. gpt's verdict and a "
             f"separate agent's check on this head are PASS in Forge Mail. Every file is an experiment module the tier already "
             f"merges unattended, outside every standing guard and every keyed or scoring workflow: {', '.join(ev['files'])}.")})
         except Exception as e:
