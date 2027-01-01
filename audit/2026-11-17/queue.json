@@ -126819,7 +126819,7 @@
    "id": "K739",
    "title": "Outside compare: read the child's own run() self-report from the file run_one.py writes (pure, no subprocess)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-01T16:57:40Z",
@@ -127206,6 +127206,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2027-01-01T23:45:28Z",
+     "worker": "drain-script-run53217954224",
+     "result": "closed by rule: failed sub-item of Q105 (parent live); last: tier (claude-haiku-5-5): PR #1079 not merged: model verdict: reject; model: The item requires reading a separate telemetry file that run_one.py writes beside verdict.json, but the diff reads verdict.json and a nested 'telemetry' key instead, and it uses an undefined SELF_KEYS. The test (c) also checks Telemetry.FIELDS rather than asserti",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -127219,7 +127227,7 @@
    "id": "K740",
    "title": "Outside compare: run(n) collects paired outside and self-report records of the calibration no-op, and rule() gives the verdict",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-01T16:57:40Z",
@@ -127280,6 +127288,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2027-01-01T23:45:28Z",
+     "worker": "drain-script-run53217954224",
+     "result": "closed by rule: rejected at the generator gate; last: derived decision: declared successful-closure prerequisite failed",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
