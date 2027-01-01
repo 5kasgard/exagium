@@ -123003,6 +123003,235 @@
    },
    "work_types_key": "ec881b3a68464d74",
    "work_types_at": "2026-12-31T23:46:30Z"
+  },
+  {
+   "id": "K727",
+   "title": "P20a-1g: Pure join of graded attempts with per-call costs, keyed by the attempt id that router/bench4/attempt.py writes",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P20",
+   "generated_at": "2027-01-01T00:35:49Z",
+   "formulation_inputs": {
+    "kind": "split-input-v1",
+    "run": "53062794772",
+    "parent": "P20",
+    "objective_sha256": "39e108e68cb2bc21db29063098a41b1ced9532b23204e0c64e4b414ee40fe301",
+    "prompt_sha256": "5868855d221dc2682da98989e8679d9b09f65643a9bef15b590127832e7527de",
+    "history": [
+     {
+      "item": "K2",
+      "line_sha256": "50263e9388f1175483d801536d67ad6c6c1887083813b7d4510263e02b35ac85",
+      "event": {
+       "item": "K2",
+       "ordinal": 7,
+       "sha256": "8234fdef50d3a13364e9d55d3d861cc8c06a058dd04599f922bd7fcaef1a8a1f"
+      }
+     },
+     {
+      "item": "K3",
+      "line_sha256": "2d0c543bb01590f627e695eed52a7416d8c9ab47a5d8ce04629bbf81489c2d77",
+      "event": {
+       "item": "K3",
+       "ordinal": 1,
+       "sha256": "c68ee1487974dd51786f1af956c05c0fb24293e9af216109d8d3ebeac62a89de"
+      }
+     },
+     {
+      "item": "K28",
+      "line_sha256": "a29c00558534ff157e17f2b4a293dccbba7e6dcb9ae6b01e5a2c7c9985c30597",
+      "event": {
+       "item": "K28",
+       "ordinal": 2,
+       "sha256": "e23fbbb9e19b48af73edc2f572cab1a40ee1d35542b2d2b43394808aaad958d5"
+      }
+     },
+     {
+      "item": "K44",
+      "line_sha256": "bce8d7661ef29b22833dad6abb8ef6ba0b732f74a9ad5a8a859db86323ac964a",
+      "event": {
+       "item": "K44",
+       "ordinal": 8,
+       "sha256": "de8c080f6402897774d30b68f49a9803557cdad5f68b427752a357229f85125d"
+      }
+     },
+     {
+      "item": "K180",
+      "line_sha256": "2b752cd4ec52604b93d23c8b77d4c7d996484542fcd525790da23818a87733e0",
+      "event": {
+       "item": "K180",
+       "ordinal": 7,
+       "sha256": "03c734c2dc2476aa63aa1612b67e7ac6ef4f1d7fc42856807d6de660d901a036"
+      }
+     },
+     {
+      "item": "K182",
+      "line_sha256": "e3dbf23f2ef2d7d859c83dfadeb33cb5fbb8c9d47462cbeb696e6270342b6439",
+      "event": {
+       "item": "K182",
+       "ordinal": 4,
+       "sha256": "cdb78c35649ebbb0a40da4639f206c2917760340572fcf1e391bc88ee90019bd"
+      }
+     },
+     {
+      "item": "K183",
+      "line_sha256": "04b9fb0140fa08d7a2e8adfac9276cb3fe97a721aa5b670ba8b371acd451ef2f",
+      "event": {
+       "item": "K183",
+       "ordinal": 4,
+       "sha256": "5dd4a6079000db145924d6dee696389b91dca3923c838231d381c79965ae0a8e"
+      }
+     },
+     {
+      "item": "K184",
+      "line_sha256": "898eaad91ce32b1b5f8bde5c0c4100db1a56fe84a0464a95b68d656c7e5cafa1",
+      "event": {
+       "item": "K184",
+       "ordinal": 4,
+       "sha256": "3ad61fa57e09f2a9b07d7860f2bd66769f6a99d5dc8a02642a496e8e2768ebe8"
+      }
+     },
+     {
+      "item": "K193",
+      "line_sha256": "2d3ab0819da5f2bfc0e743040385b4de55b5d621cafedddd9c29bd48a775c570",
+      "event": {
+       "item": "K193",
+       "ordinal": 5,
+       "sha256": "7efe9428ad01d476d45025d3fd0daad06db4d483ac12e39c1986e31661231646"
+      }
+     },
+     {
+      "item": "K256",
+      "line_sha256": "aa107ddf63a0d90f1e84f8e9d7dd22822297669cbe3915f1df674b7fd9e2b59b",
+      "event": {
+       "item": "K256",
+       "ordinal": 1,
+       "sha256": "17ae230696d6160485c3e1fc0c7c3272a74ba65bab3cdc75cc871c4ba17b84ef"
+      }
+     },
+     {
+      "item": "K257",
+      "line_sha256": "676307bf93cc474ea47c10d3e1fe377156740588df192c9a795c504dab3c2c4c",
+      "event": {
+       "item": "K257",
+       "ordinal": 1,
+       "sha256": "17ae230696d6160485c3e1fc0c7c3272a74ba65bab3cdc75cc871c4ba17b84ef"
+      }
+     },
+     {
+      "item": "K269",
+      "line_sha256": "42f6eba05bd26f40a2241e2ccf643a5fee90c1b74f5232ef8287e09475611271",
+      "event": {
+       "item": "K269",
+       "ordinal": 4,
+       "sha256": "3c59190acd29e8988197ad7ccb4b39c858d4c327bf6005374cfa24e28223ae17"
+      }
+     },
+     {
+      "item": "K270",
+      "line_sha256": "6941182ee2880aae715b10b55130eeee1343d42c0dee30095f7ad6080986eea3",
+      "event": {
+       "item": "K270",
+       "ordinal": 0,
+       "sha256": "ae33275fbed21e8feb17fbb1116a55a25b6cc807c7e4094130e492bb26d07d98"
+      }
+     },
+     {
+      "item": "K467",
+      "line_sha256": "a99d77620477237ee3acc5ff2f76a77a6ca18f5931e5fb19e6168766cea7c3b5",
+      "event": {
+       "item": "K467",
+       "ordinal": 11,
+       "sha256": "cd2fa45ab7d33a647e7933c06ebb572be2620a6b3666e23081687cc440341813"
+      }
+     }
+    ],
+    "artifacts": [
+     {
+      "path": "router/engines.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "c4d381d195adbee31ab902644c44007edc40b44c",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/test_worker.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "35ae2c2ef48ae3f49c695a89d87be76930d9114a",
+      "view": "python-ast"
+     },
+     {
+      "path": "router/test_router.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "406a3ff13199938d335ac4e9895baf9f2fa8c481",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/tier.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "e66811c2e46755a1148ff98d33d8c7bbc6b9c01c",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/research_job.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "a17e894fc76600ab622d18b4231ea5c3c7f83ef8",
+      "view": "python-ast"
+     },
+     {
+      "path": "router/workers/cards.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "6d4d799f4bb6a201a09aa231b04cbc8f85feb17e",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/change_facts.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "5c46c313b1f3cb96e62cb72422be6045be8db139",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/digest.py",
+      "commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+      "blob": "615b39c301ef674f37e60d759c6361b55a99b4c5",
+      "view": "python-ast"
+     }
+    ],
+    "at_enqueue": {
+     "exposed_objective_matches": true,
+     "history_without_event": [],
+     "unresolved_history": [],
+     "history_changed": [],
+     "new_history_items": [],
+     "history_order_matches": true
+    }
+   },
+   "code": {
+    "files": [
+     "router/workers/cards.py"
+    ],
+    "test": "router/workers/test_workers.py",
+    "context": [
+     "router/bench4/attempt.py",
+     "router/engines.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "router/workers/cards.py",
+    "router/workers/test_workers.py"
+   ],
+   "next": "In router/workers/cards.py add join_attempts(graded, costs) -> list of dicts, one per graded row, with keys attempt_id, accepted, usd, tokens. graded is a list of dicts (the attempt rows as attempt.py writes them); costs is a list of dicts of per-call records. Read the attempt-id key name from the dict that router/bench4/attempt.py writes (do not invent a spelling). Sum usd and tokens over all cost records with the same attempt id; usd is None when no record for that id carries a cost. Skip non-dict entries in either list without raising. Return rows in the order of graded. Test in router/workers/test_workers.py: (a) two graded rows, one with two cost records and one with none, give usd summed and None respectively; (b) a non-dict cost entry is ignored; (c) the key used equals the one in router/bench4/attempt.py, checked by reading that file's source and asserting the name appears there. Change only this function and its tests.",
+   "refs": [
+    "queue P20",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
