@@ -341,8 +341,25 @@ class Pooled(unittest.TestCase):
         self.assertEqual([(g["part"], g["recovered"]) for g in p["greedy"]],
                          [("part:a", False), ("part:prop-1-0", False), ("part:prop-2-0", True)])
         self.assertEqual(p["greedy"][-1]["covers"], 1.0)
-        self.assertEqual(set(p["held_out_cover"]), {"all", "without_recovered"})
-        self.assertGreaterEqual(p["held_out_cover"]["all"], p["held_out_cover"]["without_recovered"])
+        self.assertEqual(set(p["held_out_cover"]), {"best_single", "all", "without_recovered", "without_as_many_others"})
+        # the set starts with the best single part picked on the same half, so it covers at least as much
+        self.assertGreaterEqual(p["held_out_cover"]["all"], p["held_out_cover"]["best_single"])
+
+    def test_below_floor_parts_are_left_out(self):
+        db = self.db()
+        db.execute("create table ineligible_item(run text, part text, task text, split text, idx int, score real)")
+        db.executemany("insert into ineligible_item values ('9', 'part:low', 'task:t', 'dev', ?, 1)", ((i,) for i in range(8)))
+        p = query.pooled(db, k=3, seeds=2)["task:t dev"]
+        self.assertEqual((p["parts"], p["oracle"]), (3, 1.0))
+        self.assertNotIn("part:low", [g["part"] for g in p["greedy"]])
+
+    def test_ties_between_item_sets_are_settled_by_the_items(self):
+        db = sqlite3.connect(":memory:")
+        db.executescript("create table item(run text, part text, task text, split text, idx int, score real);"
+                         "create table recovery(part text);")
+        for part, ids in (("part:c", (2, 3)), ("part:a", (0, 1)), ("part:d", (2, 3)), ("part:b", (0, 1))):
+            db.executemany("insert into item values ('1', ?, 'task:t', 'dev', ?, 1)", ((part, i) for i in ids))
+        self.assertEqual(query.pooled(db, k=2, seeds=1)["task:t dev"]["best_single"]["part"], "part:a")
 
     def test_recovered_only_where_the_rows_came_from_the_replay(self):
         c = query.pooled(self.db(), k=3, seeds=2)["task:t confirm"]

@@ -49,15 +49,25 @@ def pooled(db, k=5, seeds=10):
     """P44: what every part with per-item scores says together, proposals and recovered ones included. wins looks at
     one run's candidates only (the newest), so the ~400 proposals per task that kept or regained per-item scores
     never entered an answer (2027-01-01: text dev oracle 0.645 in wins, 0.957 over all parts).
-    Per task and split, among parts scored on the split's full item set (newest run per part): best single part,
-    oracle, a greedy set of k parts that each add the most items the set misses, and a held-out check: the set is
-    picked on a random half of the items and scored on the other half, over `seeds` halves, with and without the
-    parts recovered by replay (the recovery table). The oracle over hundreds of parts is inflated by chance; the
-    held-out number is the one to weigh."""
+
+    Per task and split, among parts scored on the split's full item set (each part's newest run, so runs of
+    different dates mix, unlike wins): best single part, oracle, and a greedy set of k parts that each add the most
+    items the set misses. Then a held-out check: pick on a random half of the items, score on the other half, over
+    `seeds` halves, for the best single part alone, the set from all parts, the set without the recovered parts, and
+    the set without as many randomly drawn other parts (a size control: dropping any parts can cost cover).
+
+    Limits. The set's cover is an upper bound: it counts an item when any part in the set gets it right, so using it
+    needs a per-item chooser, which nothing here supplies (a cross-fitted vote lost to the best single part, K121).
+    The halves are both dev items that proposers were steered by, so this checks that the pick does not overfit,
+    not that the parts generalise. Only eligible parts (the item table) count; below-floor proposals
+    (ineligible_item) are left out, because they are not parts to compose under the current objective: on adult
+    one of them plus majority covers every item. A score counts as right at 1 (every score is 0 or 1 today).
+    Recovered means the split's rows came from the replay (recovery table, proposal's own run id), not from an
+    older confirm run of the same part."""
     import random
     recovered = {r[0] for r in db.execute("select part from recovery")}
     newest, out = {}, {}
-    for task, split, part, run in db.execute("select distinct task, split, part, run from item"):
+    for task, split, part, run in db.execute("select distinct task, split, part, run from item order by 1, 2, 3, 4"):
         key = (task, split, part)
         if key not in newest or run_order(run) > run_order(newest[key]):
             newest[key] = run
@@ -72,19 +82,17 @@ def pooled(db, k=5, seeds=10):
         sizes = {}
         for v in vec.values():
             sizes[frozenset(v)] = sizes.get(frozenset(v), 0) + 1
-        items = max(sizes, key=sizes.get)
+        items = max(sorted(sizes, key=sorted), key=sizes.get)   # ties: the lowest item ids, not query order
         right = {p: frozenset(i for i, x in v.items() if x >= 1) for p, v in vec.items() if frozenset(v) == items}
-        # recovered on this split: the rows come from the replay (stored under the proposal's own run id), not from an
-        # older confirm run that the same part also has
-        rec = {p for p, run in prs if p in recovered and p in right and run.startswith("prop-")}
         if len(right) < 2:
             continue
+        rec = {p for p, run in prs if p in recovered and p in right and run.startswith("prop-")}
         n, idx = len(items), sorted(items)
 
-        def greedy(pool, among):
+        def greedy(pool, among, size=k):
             best = max(sorted(pool), key=lambda q: len(right[q] & among))
             got, chosen = set(right[best] & among), [best]
-            for _ in range(k - 1):
+            for _ in range(size - 1):
                 q = max(sorted(pool), key=lambda q: len((right[q] & among) - got))
                 if not (right[q] & among) - got:
                     break
@@ -92,28 +100,33 @@ def pooled(db, k=5, seeds=10):
                 chosen.append(q)
             return chosen
 
-        allp, old = list(right), [q for q in right if q not in rec]
+        allp = sorted(right)
+        old = [q for q in allp if q not in rec]
         chain, got = [], set()
         for q in greedy(allp, items):
             got |= right[q]
             chain.append({"part": q, "recovered": q in rec, "covers": len(got) / n})
-        held = {}
-        for name, pool in (("all", allp), ("without_recovered", old)):
-            if not pool:
-                continue
-            cov = []
-            for seed in range(seeds):
-                sh = idx[:]
-                random.Random(seed).shuffle(sh)
-                a, b = frozenset(sh[:n // 2]), frozenset(sh[n // 2:])
-                cov.append(len(set().union(*(right[q] & b for q in greedy(pool, a)))) / len(b))
-            held[name] = sum(cov) / len(cov)
+        held = {"best_single": [], "all": [], "without_recovered": [], "without_as_many_others": []}
+        for seed in range(seeds):
+            r = random.Random(seed)
+            sh = idx[:]
+            r.shuffle(sh)
+            a, b = frozenset(sh[:n // 2]), frozenset(sh[n // 2:])
+            cover = lambda pool, size=k: len(set().union(*(right[q] & b for q in greedy(pool, a, size)))) / len(b)
+            held["best_single"].append(cover(allp, 1))
+            held["all"].append(cover(allp))
+            if rec and old:
+                held["without_recovered"].append(cover(old))
+                if len(old) > len(rec):
+                    drop = set(r.sample(old, len(rec)))
+                    held["without_as_many_others"].append(cover([q for q in allp if q not in drop]))
         out[f"{task} {split}"] = {
-            "parts": len(right), "recovered": sum(q in rec for q in right), "items": n,
+            "parts": len(right), "recovered": len(rec), "items": n,
             "best_single": {"part": chain[0]["part"], "mean": len(right[chain[0]["part"]]) / n},
             "oracle": len(set().union(*right.values())) / n,
             "oracle_without_recovered": len(set().union(*(right[q] for q in old))) / n if old else None,
-            "greedy": chain, "held_out_cover": held}
+            "greedy": chain,
+            "held_out_cover": {h: sum(v) / len(v) for h, v in held.items() if v}}
     return out
 
 
