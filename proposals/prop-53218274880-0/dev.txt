@@ -1,0 +1,12 @@
+FAILED: prop-53218274880-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 215, in <module>
+    main()
+  File "/w/train.py", line 102, in main
+    logits, out, pool, x_emb = forward(Xb)
+                               ^^^^^^^^^^^
+  File "/w/train.py", line 65, in forward
+    x_emb = emb[Xb]  # numpy advanced indexing: (B, d, E)
+            ~~~^^^^
+IndexError: index 96 is out of bounds for axis 0 with size 64
+
