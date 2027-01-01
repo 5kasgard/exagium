@@ -125454,7 +125454,7 @@
    "id": "K734",
    "title": "transfer/decide.py: main() exits 3 on an unexpected exception, with a test beside MeterTimeout.test_main_timeout_exits_3",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2027-01-01T07:37:39Z",
@@ -125696,6 +125696,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2027-01-01T13:07:57Z",
+     "worker": "tier-claude-haiku-5-5-run53142650829",
+     "result": "tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The patch wraps main() in a try/except but does not add the required import sys , so the new sys.exit(3) call will fail.",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
