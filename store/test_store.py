@@ -315,6 +315,40 @@ class Store(unittest.TestCase):
         self.assertEqual(counts[0], counts[1])
 
 
+class Pooled(unittest.TestCase):
+    """query.pooled (P44): all parts with per-item scores together, recovered ones marked, held-out check."""
+
+    def db(self):
+        db = sqlite3.connect(":memory:")
+        db.executescript("create table item(run text, part text, task text, split text, idx int, score real);"
+                         "create table recovery(part text);")
+        rows = {"part:a": [1, 1, 1, 1, 0, 0, 0, 0], "part:prop-1-0": [0, 0, 0, 0, 1, 1, 0, 0],
+                "part:prop-2-0": [0, 0, 0, 0, 0, 0, 1, 1], "part:short": [1, 1]}
+        for part, xs in rows.items():
+            run = part.split(":")[1] if "prop-" in part else "100"
+            db.executemany("insert into item values (?,?,?,?,?,?)",
+                           ((run, part, "task:t", "dev", i, x) for i, x in enumerate(xs)))
+        db.execute("insert into item values ('200', 'part:prop-2-0', 'task:t', 'confirm', 0, 1)")
+        db.execute("insert into item values ('200', 'part:a', 'task:t', 'confirm', 0, 0)")
+        db.execute("insert into recovery values ('part:prop-2-0')")
+        return db
+
+    def test_pooled(self):
+        p = query.pooled(self.db(), k=3, seeds=4)["task:t dev"]
+        self.assertEqual((p["parts"], p["recovered"], p["items"]), (3, 1, 8))   # the short part is left out
+        self.assertEqual(p["best_single"], {"part": "part:a", "mean": 0.5})
+        self.assertEqual((p["oracle"], p["oracle_without_recovered"]), (1.0, 0.75))
+        self.assertEqual([(g["part"], g["recovered"]) for g in p["greedy"]],
+                         [("part:a", False), ("part:prop-1-0", False), ("part:prop-2-0", True)])
+        self.assertEqual(p["greedy"][-1]["covers"], 1.0)
+        self.assertEqual(set(p["held_out_cover"]), {"all", "without_recovered"})
+        self.assertGreaterEqual(p["held_out_cover"]["all"], p["held_out_cover"]["without_recovered"])
+
+    def test_recovered_only_where_the_rows_came_from_the_replay(self):
+        c = query.pooled(self.db(), k=3, seeds=2)["task:t confirm"]
+        self.assertEqual(c["recovered"], 0)   # prop-2-0's confirm rows are from run 200, not the replay
+
+
 class OnlyProposalResults(unittest.TestCase):
     """2026-12-30: revisit results under proposals/revisits/<proposal>/<attempt>/result.json were read as proposals named
     "revisits"; two of them broke the build (UNIQUE constraint on outcome.part). Only proposals/<name>/result.json is a

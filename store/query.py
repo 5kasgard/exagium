@@ -2,6 +2,7 @@
 
     python3 -I store/query.py [DB]      prints JSON: wins per task, coverage, debt
 
+pooled: every part with per-item scores together, recovered ones marked, with a held-out check (P44).
 wins: for each task and split, the latest run that kept per-item scores; per part its mean, cost
 (Ir/item) and how many items only it got right; the best single part; and the oracle (an item counts if any
 part got it right; with scores between 0 and 1, the mean of each item's best score). Only parts with per-item
@@ -42,6 +43,78 @@ def best_without_items(db):
     return {f"{t} {s}": {"part": p, "mean": m} for t, s, p, m in db.execute(
         "select task, split, part, max(mean) from measure m where not exists (select 1 from item i"
         " where i.run=m.run and i.part=m.part) group by 1,2")}
+
+
+def pooled(db, k=5, seeds=10):
+    """P44: what every part with per-item scores says together, proposals and recovered ones included. wins looks at
+    one run's candidates only (the newest), so the ~400 proposals per task that kept or regained per-item scores
+    never entered an answer (2027-01-01: text dev oracle 0.645 in wins, 0.957 over all parts).
+    Per task and split, among parts scored on the split's full item set (newest run per part): best single part,
+    oracle, a greedy set of k parts that each add the most items the set misses, and a held-out check: the set is
+    picked on a random half of the items and scored on the other half, over `seeds` halves, with and without the
+    parts recovered by replay (the recovery table). The oracle over hundreds of parts is inflated by chance; the
+    held-out number is the one to weigh."""
+    import random
+    recovered = {r[0] for r in db.execute("select part from recovery")}
+    newest, out = {}, {}
+    for task, split, part, run in db.execute("select distinct task, split, part, run from item"):
+        key = (task, split, part)
+        if key not in newest or run_order(run) > run_order(newest[key]):
+            newest[key] = run
+    byts = {}
+    for (task, split, part), run in newest.items():
+        byts.setdefault((task, split), []).append((part, run))
+    for (task, split), prs in sorted(byts.items()):
+        vec = {}
+        for part, run in prs:
+            vec[part] = dict(db.execute("select idx, score from item where task=? and split=? and part=? and run=?",
+                                        (task, split, part, run)))
+        sizes = {}
+        for v in vec.values():
+            sizes[frozenset(v)] = sizes.get(frozenset(v), 0) + 1
+        items = max(sizes, key=sizes.get)
+        right = {p: frozenset(i for i, x in v.items() if x >= 1) for p, v in vec.items() if frozenset(v) == items}
+        # recovered on this split: the rows come from the replay (stored under the proposal's own run id), not from an
+        # older confirm run that the same part also has
+        rec = {p for p, run in prs if p in recovered and p in right and run.startswith("prop-")}
+        if len(right) < 2:
+            continue
+        n, idx = len(items), sorted(items)
+
+        def greedy(pool, among):
+            best = max(sorted(pool), key=lambda q: len(right[q] & among))
+            got, chosen = set(right[best] & among), [best]
+            for _ in range(k - 1):
+                q = max(sorted(pool), key=lambda q: len((right[q] & among) - got))
+                if not (right[q] & among) - got:
+                    break
+                got |= right[q] & among
+                chosen.append(q)
+            return chosen
+
+        allp, old = list(right), [q for q in right if q not in rec]
+        chain, got = [], set()
+        for q in greedy(allp, items):
+            got |= right[q]
+            chain.append({"part": q, "recovered": q in rec, "covers": len(got) / n})
+        held = {}
+        for name, pool in (("all", allp), ("without_recovered", old)):
+            if not pool:
+                continue
+            cov = []
+            for seed in range(seeds):
+                sh = idx[:]
+                random.Random(seed).shuffle(sh)
+                a, b = frozenset(sh[:n // 2]), frozenset(sh[n // 2:])
+                cov.append(len(set().union(*(right[q] & b for q in greedy(pool, a)))) / len(b))
+            held[name] = sum(cov) / len(cov)
+        out[f"{task} {split}"] = {
+            "parts": len(right), "recovered": sum(q in rec for q in right), "items": n,
+            "best_single": {"part": chain[0]["part"], "mean": len(right[chain[0]["part"]]) / n},
+            "oracle": len(set().union(*right.values())) / n,
+            "oracle_without_recovered": len(set().union(*(right[q] for q in old))) / n if old else None,
+            "greedy": chain, "held_out_cover": held}
+    return out
 
 
 def run_order(run):
@@ -203,7 +276,7 @@ def loops(db):
 
 if __name__ == "__main__":
     db = sqlite3.connect(sys.argv[1] if len(sys.argv) > 1 else "store/forge.db")
-    print(json.dumps({"wins": wins(db), "best_without_items": best_without_items(db), "coverage": coverage(db),
+    print(json.dumps({"wins": wins(db), "pooled": pooled(db), "best_without_items": best_without_items(db), "coverage": coverage(db),
                       "ledger": ledger(db), "cards": cards(db), "authors": authors(db),
                       "experiments": experiments(db), "lineage": lineage(db),
                       "actors": actors(db), "loops": loops(db),
