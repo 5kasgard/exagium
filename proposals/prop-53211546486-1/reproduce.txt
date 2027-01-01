@@ -1,0 +1,9 @@
+FAILED: prop-53211546486-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 121, in <module>
+    main()
+  File "/w/train.py", line 74, in main
+    logits = pooled @ W_dense.T + b_dense          # (B, C)
+             ~~~~~~~^~~~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 2 is different from 16)
+
