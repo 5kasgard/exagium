@@ -49,6 +49,8 @@ def recipients(labels):
 def imports_from_event(ev):
     """(issue, ref, author, title, body, labels) for an issue or comment event on a `mail` issue, else None."""
     issue = ev.get("issue") or {}
+    if "pull_request" in issue:   # a pull request is never a mailbox thread, as in the scan (the gate's own PR comments stay its own)
+        return None
     if "mail" not in labels_of(issue) or not trusted(ev.get("comment") or issue):
         return None
     if ev.get("comment"):
