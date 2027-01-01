@@ -127217,6 +127217,205 @@
    },
    "work_types_key": "82c4a4450b55f73f",
    "work_types_at": "2027-01-01T18:07:06Z"
+  },
+  {
+   "id": "K741",
+   "title": "Q86 step 2b: backlog reads the parked_reason field without changing lane or parked_at",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q86",
+   "generated_at": "2027-01-01T18:33:37Z",
+   "formulation_inputs": {
+    "kind": "split-input-v1",
+    "run": "53180892980",
+    "parent": "Q86",
+    "objective_sha256": "ba37c0bf536d7e3ae0033587b589fee4e92d91b3e8c423aa33243b1956bb7d09",
+    "prompt_sha256": "93b1377bec7de11e22a2eff6194c681d2f782c0c2fce976fa7a0ca8546e42d1e",
+    "history": [
+     {
+      "item": "K104",
+      "line_sha256": "082157761cbdb13638feb97008e6fec345640703fa263ae90202494f9e708e0b",
+      "event": {
+       "item": "K104",
+       "ordinal": 5,
+       "sha256": "ecf2b65e111c9c1529f6f0ff09f01e5b2966dbed0a0bf09fe3e3457c5124ceb9"
+      }
+     },
+     {
+      "item": "K105",
+      "line_sha256": "32479c7a912be71d71060957008ebcad92ff49911f7773ea9b2a0623757fa5e1",
+      "event": {
+       "item": "K105",
+       "ordinal": 8,
+       "sha256": "064fe5c44d170b9352548758416f6c86b78dfb14e71c635325124b727a9c0e33"
+      }
+     },
+     {
+      "item": "K255",
+      "line_sha256": "8318119427162bc5858deceb7c2be84655a4ff78ee9838d2b41400e1cfc2a8e4",
+      "event": {
+       "item": "K255",
+       "ordinal": 6,
+       "sha256": "fceeba322917a288bffd08a8f3aa12575307ba1decd53d83a9bd8ccf3cef015f"
+      }
+     },
+     {
+      "item": "K258",
+      "line_sha256": "aea31f48c296f3ed5b2615181f521a432df0f499751a1ef93e3777aa542a1ce8",
+      "event": {
+       "item": "K258",
+       "ordinal": 7,
+       "sha256": "b8363c85760b0b9d5ceae7fe00d6e3d131d1e8978d6f5812289f754fbbd7eac8"
+      }
+     },
+     {
+      "item": "K259",
+      "line_sha256": "8bfd046bdecb0065d376532cc541e04f6c7f40ba2d30327da3f6303f42dc817f",
+      "event": {
+       "item": "K259",
+       "ordinal": 1,
+       "sha256": "6777f80fd1dbb25e580bd726f937d68296bc3c0bdd2a1777350ec40b3a66a3b6"
+      }
+     },
+     {
+      "item": "K471",
+      "line_sha256": "e16942ee02388170f3e88a6a0ac97dba7340d3c2e26dbfacba06010d49cc718f",
+      "event": {
+       "item": "K471",
+       "ordinal": 8,
+       "sha256": "0b8cbc50c9784f9a8532a67dbec3bc12d9ca6617777bbfbe515c8d582f715840"
+      }
+     },
+     {
+      "item": "K472",
+      "line_sha256": "a62f6d3470bbc8d64b106ff550a87953573b315a2277c6d1937efaa3bf295144",
+      "event": {
+       "item": "K472",
+       "ordinal": 7,
+       "sha256": "936397ad498da422d1e9c545cbd2402c1102d6ca723da31afb45b8e1345146bb"
+      }
+     },
+     {
+      "item": "K492",
+      "line_sha256": "fe6a0b8369741e9b92f4ff171d4d31850a1b4c2e7e6b23d96caacfe7b5ce42a4",
+      "event": {
+       "item": "K492",
+       "ordinal": 4,
+       "sha256": "dd98cec9d472a2f43565a9238b5d373ec0cfec3f5db5b1f3c080ad1e095216a7"
+      }
+     },
+     {
+      "item": "K493",
+      "line_sha256": "2fec250ec9e747d8f6d14292f90c63d8c5a2b9e4d5c885f9e537e5296f19cf56",
+      "event": {
+       "item": "K493",
+       "ordinal": 1,
+       "sha256": "c17d8d51ad332311c0016bf4ac4d06a293ccad45298e9e0d296106198176dbc4"
+      }
+     },
+     {
+      "item": "K494",
+      "line_sha256": "62cf95c7fea8f2e586211fccaf42a0883d4781ca6ac5343b714a5f7598b8c2ed",
+      "event": {
+       "item": "K494",
+       "ordinal": 11,
+       "sha256": "7d05e33b12d625c20b964699d86e871aa19147ca1b075d7940c5e78ac121060d"
+      }
+     },
+     {
+      "item": "K495",
+      "line_sha256": "101e764976a9ef9b01dbb3a69534bf256b193f4beaea9102eca5e7a8f54db19b",
+      "event": {
+       "item": "K495",
+       "ordinal": 1,
+       "sha256": "395603c49968b629e75b1c953e68c75ee956c9731257ac37122ae631b514ee30"
+      }
+     }
+    ],
+    "artifacts": [
+     {
+      "path": "worker/transitions.py",
+      "commit": "d4b568bc985bfdf2c05d86e8e05111042671554b",
+      "blob": "06d45db6e0f21b31c3c9ed13c8be52198e729348",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/backlog.py",
+      "commit": "d4b568bc985bfdf2c05d86e8e05111042671554b",
+      "blob": "7ec89654ecb0cec83f30b3f1b2cb220581a9f3ac",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/test_transitions.py",
+      "commit": "d4b568bc985bfdf2c05d86e8e05111042671554b",
+      "blob": "e608d0c2619d5a716a0d9f5435703f9c36ac70e4",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/test_worker.py",
+      "commit": "d4b568bc985bfdf2c05d86e8e05111042671554b",
+      "blob": "608e08402dd437ef564aff7266ca8ccc8edde5c1",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/split.py",
+      "commit": "d4b568bc985bfdf2c05d86e8e05111042671554b",
+      "blob": "91df911983b5fd9a405622d533d310e63a778bed",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/tier.py",
+      "commit": "d4b568bc985bfdf2c05d86e8e05111042671554b",
+      "blob": "e66811c2e46755a1148ff98d33d8c7bbc6b9c01c",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/generate.py",
+      "commit": "d4b568bc985bfdf2c05d86e8e05111042671554b",
+      "blob": "21e7f7cd7ddbc2c328e9d3ad283f7223dab9dc21",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/drain.py",
+      "commit": "d4b568bc985bfdf2c05d86e8e05111042671554b",
+      "blob": "ca0cb23196ffa46bc2b0f84ab00b50e61e013c26",
+      "view": "python-ast"
+     }
+    ],
+    "at_enqueue": {
+     "exposed_objective_matches": true,
+     "history_without_event": [],
+     "unresolved_history": [],
+     "history_changed": [],
+     "new_history_items": [],
+     "history_order_matches": true
+    }
+   },
+   "code": {
+    "files": [
+     "worker/backlog.py"
+    ],
+    "test": "worker/test_backlog.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/backlog.py",
+    "worker/test_backlog.py"
+   ],
+   "next": "Add a pure function parked_reason(i) to worker/backlog.py that returns i['parked_reason'] when that key holds a non-empty string, else None. Do not change parked_at, lane, or any other caller, so existing lanes are unchanged. In worker/test_backlog.py add test_parked_reason_field: an item with parked_reason 'x' returns 'x'; an item without the key returns None; an item with an empty string returns None. Run python3 -m unittest worker/test_backlog.py and check all tests pass.",
+   "refs": [
+    "queue Q86",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": null
   }
  ],
  "batches": [
