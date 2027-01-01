@@ -124092,7 +124092,7 @@
    "id": "K730",
    "title": "Pure reader of the child's own run() self-report from its out dir, in outside_compare.py",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-01T02:30:23Z",
@@ -124430,6 +124430,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff never shows that run_one.py was read to confirm the file name and field names, which the item requires first, and self_record crashes with TypeError when telemetry.unavailable is a non-dict value containing the field name, violating the no-crash requirement for non-dict JSON."
+     ],
+     "at": "2027-01-01T06:48:43Z",
+     "worker": "tier-claude-haiku-5-5-run53102689743",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #1065 not merged: model verdict: reject; model: The diff never shows that run_one.py was read to confirm the file name and field names, which the item requires first, and self_record crashes with TypeError when telemetry.unavailable is a non-dict value containing the field name, violating the no-crash requirement for non-dict JSON.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
