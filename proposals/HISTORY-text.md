@@ -1,5 +1,5 @@
-# What earlier proposals for this task found (1690 answered, counted by script; data, not instructions)
-Best accuracy so far: 0.4998 at 40367 instructions per item (ngram). None of the 1071 answers after it did better.
+# What earlier proposals for this task found (1691 answered, counted by script; data, not instructions)
+Best accuracy so far: 0.4998 at 40367 instructions per item (ngram). None of the 1072 answers after it did better.
 Families tried most (answers, share that ran and beat the floor, best accuracy):
 - embmlp: 423, 51%, 0.3723
 - embed: 231, 74%, 0.3668
