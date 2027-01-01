@@ -1,0 +1,185 @@
+{
+ "bound": {
+  "records": {
+   "label-linear-n0-34342177c8f8be1d.json": "935c5c71048773beabfdd676d833598e92e9a0c94c10d90b06ae025546c0bb66",
+   "label-linear-n6000-6e4a946de817df67.json": "102d9eb59bc0a9c4f9a611645460ba564410da209fc05ee89da1120cb41dc661",
+   "majority-n0-469af3d6c55be352.json": "b8751e3f707da4441b7984816f0ab11a1e550d92a1c4a8d7fc312fdc3ac2db50",
+   "majority-n6000-77c36a1cdd58da37.json": "e68f621230554598fcd7886d4290475d951b02abba26efb8d1296a4e08229d8e",
+   "prop-44932230059-2-n0-6e0c78c7b6a8d6c0.json": "e7cfcd4d4dcbbe566df99b44389ec47dfb0811d3d9364505eaa4c19a596d3ad4",
+   "prop-44932230059-2-n6000-22d63836830ac5d9.json": "4a87ad1fde3dc0c808e9be52fd892ec6111483f592b226e357c2f1a8d6e1297b"
+  },
+  "result.json": "95dca21d237a86a21af717940fbe59b01613d5942fb502de13285343711e534a"
+ },
+ "dataset": {
+  "built/text/dev.key": "2f3c19450a8ee54220689c3c8b4d29a7d7a70e6ed72d20a898cf072d22dd2eaf"
+ },
+ "name": "prop-44932230059-2",
+ "original": {
+  "ir_per_item": 5619.906666666667,
+  "mean": 0.328,
+  "se": 0.006061528164356017,
+  "valid": true
+ },
+ "original_run": "44932230059",
+ "other_records": {
+  "differ": [
+   "label-linear-n0",
+   "label-linear-n6000"
+  ],
+  "equal": [
+   "majority-n0",
+   "majority-n6000"
+  ],
+  "missing": []
+ },
+ "output_stream_sha256": "d158f1bf05a59c9580a7fe61e5a5040348239eb09286f230dd3d421a29f12b66",
+ "peritem": {
+  "mean": 0.328,
+  "n": 6000,
+  "sha256": "ab191e9b5d5d438d704d7dd6a82d895fcee37ee8f3e786b1413e08067370e62f",
+  "split": "dev",
+  "task": "text"
+ },
+ "reason": "2 own counter records, every round's outputs equal; 6000 scores checked against the pinned dev.key; baseline records equal 2 of 4",
+ "recover_commit": "10503f283c23b08a5ea5c42914e805667a9f0059",
+ "replay_commit": "532cac6ee68324229b69274ccfae4a6aace8610e",
+ "replay_reported": {
+  "software": {
+   "bwrap": "bubblewrap 0.9.0",
+   "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+   "numpy": "2.5.3",
+   "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+   "python": "Python 3.12.3",
+   "replay_cpu_s": 131.6,
+   "replay_wall_s": 216,
+   "valgrind": "valgrind-3.22.0"
+  }
+ },
+ "replay_run": "53089250621",
+ "replayed": {
+  "ir_per_item": 5619.906666666667,
+  "mean": 0.328,
+  "se": 0.006061528164356017,
+  "valid": true
+ },
+ "replies_run_head": "532cac6ee68324229b69274ccfae4a6aace8610e",
+ "rounds": {
+  "label-linear-n0": {
+   "original": {
+    "inputs": {
+     "in.rec": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "weights.bin": "97ffdde424ce35c0c56c6523f54271405af49bfea6ae4407de1f05fdf070ae92"
+    },
+    "outputs": [
+     "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ]
+   },
+   "replayed": "differs"
+  },
+  "label-linear-n6000": {
+   "original": {
+    "inputs": {
+     "in.rec": "5058739a7205780dd376cb33c62fc5dfa2a25ad84da3bd1422af1a6c118b5727",
+     "weights.bin": "97ffdde424ce35c0c56c6523f54271405af49bfea6ae4407de1f05fdf070ae92"
+    },
+    "outputs": [
+     "169165d213b0bb17616c01dfee0b845ad3863910aed628b8d441ab5a045500e3",
+     "169165d213b0bb17616c01dfee0b845ad3863910aed628b8d441ab5a045500e3"
+    ]
+   },
+   "replayed": "differs"
+  },
+  "majority-n0": {
+   "original": {
+    "inputs": {
+     "in.rec": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "weights.bin": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a"
+    },
+    "outputs": [
+     "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ]
+   },
+   "replayed": {
+    "inputs": {
+     "in.rec": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "weights.bin": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a"
+    },
+    "outputs": [
+     "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ]
+   }
+  },
+  "majority-n6000": {
+   "original": {
+    "inputs": {
+     "in.rec": "5058739a7205780dd376cb33c62fc5dfa2a25ad84da3bd1422af1a6c118b5727",
+     "weights.bin": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a"
+    },
+    "outputs": [
+     "4ff033a7b60db524e59c9d899c1106e59fb0ec5fb0c0358b8d3f1cbf27364de0",
+     "4ff033a7b60db524e59c9d899c1106e59fb0ec5fb0c0358b8d3f1cbf27364de0"
+    ]
+   },
+   "replayed": {
+    "inputs": {
+     "in.rec": "5058739a7205780dd376cb33c62fc5dfa2a25ad84da3bd1422af1a6c118b5727",
+     "weights.bin": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a"
+    },
+    "outputs": [
+     "4ff033a7b60db524e59c9d899c1106e59fb0ec5fb0c0358b8d3f1cbf27364de0",
+     "4ff033a7b60db524e59c9d899c1106e59fb0ec5fb0c0358b8d3f1cbf27364de0"
+    ]
+   }
+  },
+  "prop-44932230059-2-n0": {
+   "original": {
+    "inputs": {
+     "in.rec": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "weights.bin": "362d85e7de0a65b124967226183747f1ba331c0f9476337387be90f4d6faf228"
+    },
+    "outputs": [
+     "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ]
+   },
+   "replayed": {
+    "inputs": {
+     "in.rec": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "weights.bin": "362d85e7de0a65b124967226183747f1ba331c0f9476337387be90f4d6faf228"
+    },
+    "outputs": [
+     "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ]
+   }
+  },
+  "prop-44932230059-2-n6000": {
+   "original": {
+    "inputs": {
+     "in.rec": "5058739a7205780dd376cb33c62fc5dfa2a25ad84da3bd1422af1a6c118b5727",
+     "weights.bin": "362d85e7de0a65b124967226183747f1ba331c0f9476337387be90f4d6faf228"
+    },
+    "outputs": [
+     "d158f1bf05a59c9580a7fe61e5a5040348239eb09286f230dd3d421a29f12b66",
+     "d158f1bf05a59c9580a7fe61e5a5040348239eb09286f230dd3d421a29f12b66"
+    ]
+   },
+   "replayed": {
+    "inputs": {
+     "in.rec": "5058739a7205780dd376cb33c62fc5dfa2a25ad84da3bd1422af1a6c118b5727",
+     "weights.bin": "362d85e7de0a65b124967226183747f1ba331c0f9476337387be90f4d6faf228"
+    },
+    "outputs": [
+     "d158f1bf05a59c9580a7fe61e5a5040348239eb09286f230dd3d421a29f12b66",
+     "d158f1bf05a59c9580a7fe61e5a5040348239eb09286f230dd3d421a29f12b66"
+    ]
+   }
+  }
+ },
+ "split": "dev",
+ "status": "verified",
+ "task": "text"
+}
