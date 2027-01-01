@@ -135,6 +135,15 @@ export async function gateVerdicts(env, a) {
     else if (m.sender === "fallback" && role === "fallback-review" && v[6]) out.fallback_review = v[1];
     else if (m.sender === "fallback" && role === "fallback-agent-check" && v[6]) out.fallback_agent_check = v[1];
   }
+  // A reply from gpt (or claude) in this head's fallback thread that is not an exact verdict line is still an answer:
+  // it counts as "UNPARSED", which is not PASS and outranks a stand-in, so a refusal or a prose objection is never
+  // read as silence (separate agent check of #1069).
+  const th = await env.DB.prepare("SELECT id FROM threads WHERE subject = ? AND private = 1").bind(fbSubject({ repo, pr, head })).first();
+  if (th) {
+    const said = async (who) => !!(await env.DB.prepare("SELECT 1 FROM messages WHERE thread = ? AND sender = ?").bind(th.id, who).first());
+    if (out.review === null && (await said("gpt"))) out.review = "UNPARSED";
+    if (out.agent_check === null && (await said("claude"))) out.agent_check = "UNPARSED";
+  }
   return out;
 }
 // fallback-review.yml's door. status: the same answer the gate gets, plus whether a fresh request ("nudge") has gone
@@ -144,8 +153,10 @@ export async function gateVerdicts(env, a) {
 // on it (one stand-in per head, so gpt or the agent check always remains), or on a bad shape. Everything goes to gpt and
 // claude in a private thread per PR, so gpt can overturn a stand-in by answering on that head.
 const FB_MODEL = /^[A-Za-z0-9_.:@\/+-]{1,200}$/;
+// one private thread per head: a new head starts a new round (the thread-turn limit counts per thread)
+const fbSubject = (a) => `Fallback review: ${a.repo} #${Number(a.pr)} at ${String(a.head).slice(0, 12)}`;
 async function fallbackThread(env, a) {
-  const subject = `Fallback review: ${a.repo} #${Number(a.pr)}`;
+  const subject = fbSubject(a);
   const th = await env.DB.prepare("SELECT id FROM threads WHERE subject = ? AND private = 1 ORDER BY created DESC LIMIT 1").bind(subject).first();
   return { subject, thread: th ? th.id : undefined };
 }
@@ -165,6 +176,7 @@ async function nudges(env, a, role) {
 const FB_RETRIES = 3;   // fresh requests per head to gpt while none is delivered (caps, a pending event), then the stand-in may follow
 const hoursSince = (t) => (Date.now() - Date.parse(t)) / 3600e3;
 export async function fallbackDoor(env, a, fetchImpl) {
+  await ensureAgent(env, "fallback");   // a recipient with no token (token_hash NULL never matches), so gpt's event_reply reaches it
   const now = await gateVerdicts(env, a);
   const nr = await nudges(env, a, "review"), na = await nudges(env, a, "agent-check");
   now.asked_review = nr; now.asked_agent_check = na;

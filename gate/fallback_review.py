@@ -147,7 +147,11 @@ def main():
             continue
         if not standin_due(asked, now, fb["standin_hours"]):
             continue
-        diff = diff_of(repo, main_sha, ev["head"])
+        try:
+            diff = diff_of(repo, main_sha, ev["head"])
+        except Exception as e:   # one PR's failure stops nothing else
+            log.append({"pr": n, "skip": f"diff unreadable: {type(e).__name__}"})
+            continue
         prompt = F.build(repo, n, full.get("title", ""), ev["head"], diff) if diff is not None else None
         if prompt is None:
             log.append({"pr": n, "skip": "diff too large for a whole review"})

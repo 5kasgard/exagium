@@ -307,7 +307,7 @@ def judge(repo, n, main_sha, base_run_by, policy, verdicts=None):
 
 
 MARK = re.compile(r"<!-- evidence-gate fallback=(review|agent_check) head=([0-9a-f]{40}) -->")
-FLAGGED = "<!-- evidence-gate overturned -->"
+FLAGGED = "<!-- evidence-gate overturned head={} -->"
 
 
 def overturned(marks, verdicts):
@@ -328,7 +328,7 @@ def marks_of(comments, merged_head):
     only from the gate's account, so nobody can hide a real overturn or invent one."""
     mine = [c.get("body") or "" for c in comments if (c.get("user") or {}).get("login") == GATE_BOT]
     marks = [m.groups() for b in mine for m in MARK.finditer(b) if m.group(2) == merged_head]
-    return marks, any(FLAGGED in b for b in mine)
+    return marks, any(FLAGGED.format(merged_head) in b for b in mine)
 
 
 def flag_overturns(repo, dry, days=14):
@@ -353,11 +353,14 @@ def flag_overturns(repo, dry, days=14):
                 continue
             role, head = hit[0]
             who = "gpt" if role == "review" else "the agent check"
-            gh(f"repos/{repo}/issues", "POST", {"title": f"Revert or fix #{n}: {who} overturned its fallback review",
-                                                "body": f"The evidence gate merged #{n} at `{head}` on a fallback review. {who} has since "
-                                                        f"answered FIX-FIRST on that head. Revert it, or fix it in a new pull request."})
+            title = f"Revert or fix #{n}: {who} overturned its fallback review"
+            q = urllib.parse.quote(f'repo:{repo} is:issue in:title "Revert or fix #{n}:"')
+            if not (gh(f"search/issues?q={q}").get("total_count") or 0):   # never a second issue if the comment failed
+                gh(f"repos/{repo}/issues", "POST", {"title": title,
+                    "body": f"The evidence gate merged #{n} at `{head}` on a fallback review. {who} has since "
+                            f"answered FIX-FIRST on that head. Revert it, or fix it in a new pull request."})
             gh(f"repos/{repo}/issues/{n}/comments", "POST", {"body": (   # after the issue, so a failed issue is tried again
-                f"{FLAGGED}\n{who} has now answered FIX-FIRST on `{head}`, the head the evidence gate merged on a fallback review. "
+                f"{FLAGGED.format(head)}\n{who} has now answered FIX-FIRST on `{head}`, the head the evidence gate merged on a fallback review. "
                 f"An issue asks to revert or fix it; the findings are in Forge Mail.")})
         if len(prs) < 100 or all((p.get("updated_at") or "") < since for p in prs):
             break

@@ -2407,5 +2407,41 @@ await test("thread bound fails closed on a bad value; GitHub comments never bloc
   assert.equal((await send(cc, "gpt", { thread: g })).wake[0].status, "delivered");      // g1, comment, reply, this would be 4
 });
 
+await test("the fallback door live: gpt is woken by the fresh request and can answer it by event_reply; a reply in any shape outranks a stand-in", async () => {
+  const { e, gp, cc } = await evEnv();
+  let h = chatgpt(e);
+  await h.rpc(gp, "events/subscribe", SUB());
+  Object.assign(e, { GPT_EVENTS: "live", EVENTS_SENDERS: "claude,fallback", EVENTS_PRIVATE: "ids", EVENTS_THREAD_TURNS: "8", EVENTS_PENDING_MIN: "60", EVENTS_DAILY: "30" });
+  h = chatgpt(e);
+  const tool = async (name, args) => { const r = await h.rpc(gp, "tools/call", { name, arguments: args }); const c = r.result?.content?.[0]?.text;
+    return r.result?.isError || r.error ? { error: c || r.error?.message } : JSON.parse(c); };
+  const w = "o/r/.github/workflows/fallback-review.yml@refs/heads/main";
+  const fb = { iss: "https://token.actions.githubusercontent.com", aud: "forge-mail", repository: "o/r", ref: "refs/heads/main", job_workflow_ref: w, workflow_ref: w, event_name: "schedule" };
+  const door = async (head, body) => (await route(new Request(B + "/bridge/fallback", { method: "POST", headers: { authorization: `Bearer ${await jwt(fb)}`, "content-type": "application/json" },
+    body: JSON.stringify({ repo: "o/r", pr: 23, head, ...body }) }), e, h.f)).json();
+  const age = () => e.DB.raw.prepare("UPDATE messages SET created = ? WHERE sender = 'fallback'").run(new Date(Date.now() - 3 * 3600e3).toISOString());
+  for (const [head, reply, want] of [["1".repeat(40), (h0) => `VERDICT FIX-FIRST repo=o/r pr=23 head=${h0}\nrace in x`, "FIX-FIRST"],
+                                     ["2".repeat(40), () => "I can't review this under my current task scope.", "UNPARSED"]]) {
+    await h.send(cc, { to: ["gpt"], subject: "r", body: `VERDICT PASS repo=o/r pr=23 head=${head} role=agent-check`, private: true });
+    const n = await door(head, { op: "nudge", role: "review" });
+    assert.equal(n.sent, true);
+    assert.equal(evRow(e, n.id).status, "delivered");                          // the request reached gpt as an event
+    assert.equal((await door(head, { op: "status" })).asked_review.delivered, true);
+    const c = await tool("event_claim", { corr: evRow(e, n.id).corr });
+    assert.equal(c.claimed, true); assert.equal(c.sender, "fallback");
+    const r = await tool("event_reply", { corr: evRow(e, n.id).corr, token: c.token, body: reply(head), through: n.id });
+    assert.ok(!r.error, r.error);                                              // fallback is a known recipient with no token
+    const st = await door(head, { op: "status" });
+    assert.equal(st.review, want);
+    age();
+    assert.deepEqual(await door(head, { op: "record", role: "fallback-review", verdict: "PASS", model: "m" }), { recorded: false, why: "answered on this head" });
+  }
+  // each head has its own thread, so a new head starts a new round under the thread-turn limit
+  const subs = e.DB.raw.prepare("SELECT subject FROM threads WHERE subject LIKE 'Fallback review:%' ORDER BY subject").all().map((x) => x.subject);
+  assert.deepEqual(subs, [`Fallback review: o/r #23 at ${"1".repeat(12)}`, `Fallback review: o/r #23 at ${"2".repeat(12)}`]);
+  // the name has no token and no door: nothing can log in as fallback
+  assert.equal(e.DB.raw.prepare("SELECT token_hash FROM agents WHERE name = 'fallback'").get().token_hash, null);
+});
+
 console.log(`${n} tests passed`);
 

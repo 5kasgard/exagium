@@ -221,6 +221,11 @@ class Fallback(Decide):
         self.refused("FIX-FIRST", verdicts={"fallback_review": "FIX-FIRST", "agent_check": "PASS"})
         self.assertEqual(world(verdicts={"review": "PASS", "fallback_review": "FIX-FIRST", "agent_check": "PASS"})[0], "merge")
 
+    def test_an_unparsed_answer_is_an_answer(self):
+        # gpt replied in the fallback thread without an exact verdict line (a refusal, a prose objection): not silence
+        self.refused("UNPARSED", verdicts={"review": "UNPARSED", "fallback_review": "PASS", "agent_check": "PASS"})
+        self.assertEqual(world(verdicts={"review": "UNPARSED", "fallback_review": "PASS", "agent_check": "PASS"})[2]["fallback"], None)
+
     def test_a_fallback_never_stands_alone(self):
         self.refused("none", verdicts={"fallback_review": "PASS", "fallback_agent_check": "PASS"})
         self.refused("none", verdicts={"fallback_review": "PASS"})
@@ -240,9 +245,41 @@ class Fallback(Decide):
         self.assertEqual(E.marks_of([{"user": bot, "body": mark}], H), ([("review", H)], False))
         self.assertEqual(E.marks_of([{"user": anyone, "body": mark}], H), ([], False))            # nobody else can invent one
         self.assertEqual(E.marks_of([{"user": bot, "body": mark}], M), ([], False))                # only the merged head
-        hide = {"user": anyone, "body": E.FLAGGED}
+        hide = {"user": anyone, "body": E.FLAGGED.format(H)}
         self.assertEqual(E.marks_of([{"user": bot, "body": mark}, hide], H), ([("review", H)], False))   # nor hide a real one
-        self.assertEqual(E.marks_of([{"user": bot, "body": mark}, {"user": bot, "body": E.FLAGGED}], H), ([("review", H)], True))
+        self.assertEqual(E.marks_of([{"user": bot, "body": mark}, {"user": bot, "body": E.FLAGGED.format(H)}], H), ([("review", H)], True))
+        self.assertEqual(E.marks_of([{"user": bot, "body": mark}, {"user": bot, "body": E.FLAGGED.format(M)}], H), ([("review", H)], False))
+
+
+class FlagOverturns(unittest.TestCase):
+    """flag_overturns: one issue then one comment per overturned merge; none when dry, already flagged, or the issue
+    exists already (a failed comment never opens a second issue); only recent merges are read."""
+    def go(self, comments, verdicts, issues=0, dry=False, merged="2099-01-01T00:00:00Z"):
+        calls = []
+        pr = {"number": 5, "merged_at": merged, "updated_at": merged, "head": {"sha": H}}
+        def gh(path, method="GET", body=None):
+            calls.append((method, path.split("?")[0]))
+            if path.startswith("search/"):
+                return {"total_count": issues}
+            return [pr] if "pulls" in path else {}
+        from unittest import mock
+        with mock.patch.object(E, "gh", gh), mock.patch.object(E, "gh_all", lambda p: comments), \
+                mock.patch.object(E, "verdicts_for", lambda r, n, h: verdicts):
+            got = E.flag_overturns(REPO, dry)
+        return got, [c for c in calls if c[0] == "POST"]
+
+    def test_issue_before_comment_once(self):
+        bot = {"login": "github-actions[bot]"}
+        mark = {"user": bot, "body": f"<!-- evidence-gate fallback=review head={H} -->"}
+        got, posts = self.go([mark], {"review": "FIX-FIRST"})
+        self.assertEqual(got, [5])
+        self.assertEqual(posts, [("POST", "repos/o/r/issues"), ("POST", "repos/o/r/issues/5/comments")])
+        self.assertEqual(self.go([mark], {"review": "FIX-FIRST"}, issues=1)[1], [("POST", "repos/o/r/issues/5/comments")])
+        self.assertEqual(self.go([mark], {"review": "FIX-FIRST"}, dry=True), ([5], []))
+        self.assertEqual(self.go([mark, {"user": bot, "body": E.FLAGGED.format(H)}], {"review": "FIX-FIRST"}), ([], []))
+        self.assertEqual(self.go([mark], {"review": "PASS"}), ([], []))
+        self.assertEqual(self.go([mark], {"review": "UNPARSED"}), ([], []))          # only a FIX-FIRST overturns
+        self.assertEqual(self.go([mark], {"review": "FIX-FIRST"}, merged="2000-01-01T00:00:00Z"), ([], []))
 
 
 class TestsRunCalls(unittest.TestCase):

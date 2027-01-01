@@ -56,6 +56,15 @@ class Bridge(unittest.TestCase):
             bridge.run(ENV, {"issue": {"number": 3, "title": "t", "user": {"login": "x"}, "body": "x", "author_association": "NONE", "labels": [{"name": "mail"}]}})
         self.assertFalse([u for u, _ in f.calls if u.endswith("/bridge/import")])
 
+    def test_a_labelled_pull_request_is_ignored(self):
+        f = Fake()
+        pr = {"number": 9, "title": "t", "user": {"login": "alex"}, "body": "x", "author_association": "OWNER",
+              "labels": [{"name": "mail"}], "pull_request": {"url": "u"}}
+        with mock.patch.object(bridge, "req", f):
+            bridge.run(ENV, {"issue": pr})
+            bridge.run(ENV, {"issue": pr, "comment": {"id": 1, "user": {"login": "alex"}, "body": "x", "author_association": "OWNER"}})
+        self.assertFalse([u for u, _ in f.calls if u.endswith("/bridge/import")])
+
     def test_unlabelled_issue_is_ignored(self):
         f = Fake()
         with mock.patch.object(bridge, "req", f):

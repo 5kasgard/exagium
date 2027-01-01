@@ -153,7 +153,10 @@ class Prompt(unittest.TestCase):
 
     def test_build(self):
         p = F.build("o/r", 7, "t\nx", "a" * 40, "diff --git a/x b/x")
-        self.assertIn("BEGIN DIFF\nTitle: t x\ndiff --git a/x b/x\nEND DIFF", p)   # the author's title is inside the untrusted block
+        import re
+        m = re.search(r"BEGIN DIFF ([0-9a-f]{16})\nTitle: t x\ndiff --git a/x b/x\nEND DIFF ([0-9a-f]{16})", p)
+        self.assertTrue(m and m.group(1) == m.group(2), p)   # the author's title is inside the untrusted block
+        self.assertNotEqual(m.group(1), re.search(r"BEGIN DIFF ([0-9a-f]{16})", F.build("o/r", 7, "t", "a" * 40, "d")).group(1))
         self.assertIn("Pull request #7, head commit", p)
         self.assertIsNone(F.build("o/r", 7, "t", "a" * 40, "x" * (F.MAX_DIFF + 1)))
 
