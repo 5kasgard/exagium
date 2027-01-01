@@ -1,0 +1,9 @@
+FAILED: prop-53167895746-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 127, in <module>
+    main()
+  File "/w/train.py", line 97, in main
+    grad_conv = grad_relu * (conv_out > 0)  # (b, d, F)
+                             ^^^^^^^^
+NameError: name 'conv_out' is not defined
+
