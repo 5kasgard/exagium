@@ -1,0 +1,12 @@
+FAILED: prop-53171742736-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 176, in <module>
+    main()
+  File "/w/train.py", line 161, in main
+    params = train_model(X, y, best_F, final_epochs, rng)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 113, in train_model
+    g_conv_w[f, k] = (x[:, idx_t[valid]] * g_relu[np.arange(batch)[:, None], idx_t[valid], f]).sum()
+                                           ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: index 32 is out of bounds for axis 0 with size 32
+
