@@ -1,0 +1,31 @@
+{
+ "t": "2027-01-01T09:12:37Z",
+ "engine": "groq",
+ "model": "openai/gpt-oss-120b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 5.58,
+ "usage": {
+  "queue_time": 0.223585534,
+  "prompt_tokens": 4186,
+  "prompt_time": 0.133942021,
+  "completion_tokens": 3334,
+  "completion_time": 5.168318048,
+  "total_tokens": 7520,
+  "total_time": 5.302260069,
+  "completion_tokens_details": {
+   "reasoning_tokens": 2711
+  }
+ },
+ "finish": "stop",
+ "text": "VERDICT FIX-FIRST\n1. **worker/flowmap.py:31** \u2013 `owners[event_run_id(r.get(\"worker\"))].add(item[\"id\"])` groups runs solely by the numeric suffix extracted by `event_run_id`. Different runs that happen to share the same numeric suffix (e.g., `\"worker-1\"` vs `\"generator-1\"`) are incorrectly treated as a shared run, causing calls to be marked as \u201cshared\u201d and not attributed to either item.  \n   *Concrete case*: Item\u202fA has a run with `worker=\"worker-1\"` and Item\u202fB has a run with `worker=\"generator-1\"`. A call with `\"run\":\"worker-1\"` is then counted as shared and omitted from both items.\n\n2. **worker/flowmap.py:31** \u2013 The same line adds owners for runs whose `worker` field is missing or not a string. `event_run_id` returns `None` in that case, so `owners[None]` is populated. Later, calls whose `run` field lacks a dash also yield `rid=None`; the code then looks up `owners.get(None, ())`, potentially finding a non\u2011empty set and classifying such calls as \u201cshared\u201d instead of \u201cunmatched\u201d.  \n   *Concrete case*: An item has a run with `worker=None`. A call record has `\"run\":\"foo\"` (no dash). The call is counted as shared rather than unmatched.\n\n3. **worker/flowmap.py:20** \u2013 `duplicate_rows` is computed with `json.dumps(c, sort_keys=True)` on each call. If a call contains a non\u2011JSON\u2011serializable value (e.g., a `datetime` object), `json.dumps` raises a `TypeError`, breaking the whole `build` function.  \n   *Concrete case*: `calls = [{\"run\":\"w-1\", \"timestamp\": datetime.datetime.now()}]` triggers an exception.\n\n4. **worker/flowmap.py:68** \u2013 In `summary`, the key `\"calls_per_finished_item\"` is computed as `round(on_fin / finished, 2)`. When `finished` is zero the code correctly returns `None`, but the key is still present with a `None` value, which may be confusing to downstream consumers expecting a numeric value.  \n   *Concrete case*: All items are drained, so `finished=0`; the result contains `\"calls_per_finished_item\": null`.\n\n5. **worker/flowmap.py:55** \u2013 The function `known_tokens` treats a usage dict with `total_tokens` set to a boolean `True` as \u201cunknown\u201d and returns `None`. While intentional to exclude booleans, callers that rely on the presence of a numeric field may misinterpret `True` as a valid token count.  \n   *Concrete case*: `row = {\"usage\": {\"total_tokens\": True}}` yields `known_tokens(row) is None` even though a truthy value is present.",
+ "limits": {
+  "x-ratelimit-limit-requests": "100",
+  "x-ratelimit-limit-tokens": "8000",
+  "x-ratelimit-remaining-requests": "93",
+  "x-ratelimit-remaining-tokens": "1358",
+  "x-ratelimit-reset-requests": "1h40m48s",
+  "x-ratelimit-reset-tokens": "49.815s"
+ },
+ "error": null
+}
