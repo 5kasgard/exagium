@@ -1,0 +1,13 @@
+FAILED: prop-53071762521-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 224, in <module>
+    main()
+  File "/w/train.py", line 182, in main
+    params, val_acc, arch = train_config(cfg, X_tr, y_tr, X_val, y_val, d, C)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 133, in train_config
+    backward(params, grads, Xb, yb, pooled, conv_out, cols, Z, d, E, H, K, C, L2)
+  File "/w/train.py", line 85, in backward
+    grads["conv_w"] += L2 * params["conv_w"]
+ValueError: operands could not be broadcast together with shapes (32,24) (32,8,3) (32,24) 
+
