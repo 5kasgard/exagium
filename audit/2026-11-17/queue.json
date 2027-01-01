@@ -125973,7 +125973,7 @@
    "id": "K737",
    "title": "Outside compare: read the child's own run() self-report from the file run_one.py writes (pure, no subprocess)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-01T10:39:28Z",
@@ -126269,6 +126269,22 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/53128306934",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/53128306934",
+     "edits": 0,
+     "kind": "rejected",
+     "why": [
+      "reviewer: reject: self_record’s validation logic incorrectly rejects valid telemetry and does not exactly match the structure written by run_one, so the new tests would fail"
+     ],
+     "worker": "worker-53128306934",
+     "at": "2027-01-01T11:13:58Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -126276,10 +126292,7 @@
     "analysis": 0.452
    },
    "work_types_key": "626347adf7134ca7",
-   "work_types_at": "2027-01-01T10:53:27Z",
-   "claimed_by": "worker-53128306934",
-   "claimed_at": "2027-01-01T10:55:50Z",
-   "lease_until": "2027-01-01T12:55:50Z"
+   "work_types_at": "2027-01-01T10:53:27Z"
   }
  ],
  "batches": [
