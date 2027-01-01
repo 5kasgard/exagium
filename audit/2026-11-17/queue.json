@@ -124504,7 +124504,7 @@
    "id": "K732",
    "title": "transfer/decide.py: exit 3 on an unexpected exception in its __main__ entry, with a test beside MeterTimeout.test_main_timeout_exits_3",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2027-01-01T02:30:23Z",
@@ -124744,6 +124744,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff does not show that decide.py imports sys (the new sys.exit(3) would otherwise raise NameError and exit 1), that main() actually calls json.load (so the mock may never fire and the test may not exercise the failure), or that the test uses the same driving mechanism as MeterTimeout.test_main_timeout_exits_3 as the item requires."
+     ],
+     "at": "2027-01-01T06:48:53Z",
+     "worker": "tier-claude-haiku-5-5-run53102689743",
+     "result": "tier (claude-haiku-5-5): PR #1066 not merged: files a person merges, or not the item's own: transfer/decide.py, transfer/test_fetch.py; model verdict: reject; model: The diff does not show that decide.py imports sys (the new sys.exit(3) would otherwise raise NameError and exit 1), that main() actually calls json.load (so the mock may never fire and the test may not exercise the failure), or that the test uses the same driving mechanism as MeterTimeout.test_main_timeout_exits_3 as the item requires.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
