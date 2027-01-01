@@ -706,7 +706,20 @@
    },
    "work_types_key": "2ac480eb6b0e1997",
    "work_types_at": "2026-11-21T03:37:17Z",
-   "aged_from": "2026-11-25T22:00:00Z"
+   "aged_from": "2026-11-25T22:00:00Z",
+   "work_types_shadow": {
+    "short": {
+     "types": {
+      "already_done": 0.674,
+      "held": 0.401
+     },
+     "key": "b163e0eaeabf014c",
+     "at": "2027-01-01T08:25:04Z",
+     "calls": 1,
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "rev": "b985f9505f"
+    }
+   }
   },
   {
    "id": "Q26",
@@ -46114,7 +46127,50 @@
     "decision": 0.28
    },
    "work_types_key": "dfae681961fb2a0f",
-   "work_types_at": "2026-12-10T19:34:22Z"
+   "work_types_at": "2026-12-10T19:34:22Z",
+   "work_types_shadow": {
+    "short": {
+     "types": {
+      "held": 0.617,
+      "already_done": 0.541,
+      "analysis": 0.374,
+      "owner_action": 0.351,
+      "decision": 0.326,
+      "experiment": 0.266
+     },
+     "key": "231625870df0bbd1",
+     "at": "2027-01-01T08:25:03Z",
+     "calls": 1,
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "rev": "b985f9505f"
+    },
+    "long": {
+     "types": {
+      "code_change": 0.952,
+      "analysis": 0.372,
+      "experiment": 0.299,
+      "build": 0.242
+     },
+     "key": "07600e14f71f46d7",
+     "at": "2027-01-01T08:25:04Z",
+     "calls": 1,
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "rev": "b985f9505f"
+    },
+    "long_state": {
+     "types": {
+      "code_change": 0.925,
+      "analysis": 0.376,
+      "build": 0.354,
+      "experiment": 0.333
+     },
+     "key": "7dc5f2e542ca5873",
+     "at": "2027-01-01T08:25:04Z",
+     "calls": 1,
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "rev": "b985f9505f"
+    }
+   }
   },
   {
    "id": "R145",
