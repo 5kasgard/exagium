@@ -1,5 +1,5 @@
 """fetch(): an expired TLS certificate falls back to an unverified fetch, and only the sha256 pin decides. Offline."""
-import base64, hashlib, io, json, os, shutil, ssl, struct, subprocess, sys, tempfile, unittest, urllib.error
+import base64, hashlib, io, json, os, runpy, shutil, ssl, struct, subprocess, sys, tempfile, unittest, urllib.error
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -231,6 +231,25 @@ class CPInC(unittest.TestCase):
         self.assertEqual(log["cp32"]["rules"], 32)
         self.assertGreater(log["cp512"]["rules"], 32)
         self.assertGreater(log["cp512"]["train_accuracy"], log["cp32"]["train_accuracy"])
+
+
+class DecideMainExit(unittest.TestCase):
+    """K732: an unexpected exception in decide.py's __main__ entry exits 3, like meter.py's."""
+
+    def test_main_unexpected_exception_exits_3(self):
+        import decide
+        with tempfile.TemporaryDirectory() as t:
+            p = os.path.join(t, "r.json")
+            with open(p, "w") as f:
+                json.dump({"task": "t"}, f)
+            argv, sys.argv = sys.argv, [decide.__file__, p]
+            try:
+                with mock.patch("json.load", side_effect=RuntimeError("boom")), \
+                        self.assertRaises(SystemExit) as cm:
+                    runpy.run_path(decide.__file__, run_name="__main__")
+            finally:
+                sys.argv = argv
+            self.assertEqual(cm.exception.code, 3)
 
 
 class DecideCP(unittest.TestCase):
