@@ -1,0 +1,19 @@
+{
+ "t": "2027-01-01T09:18:29Z",
+ "engine": "cloudflare",
+ "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+ "ok": true,
+ "status": 200,
+ "latency_s": 3.67,
+ "usage": {
+  "prompt_tokens": 4127,
+  "completion_tokens": 230,
+  "total_tokens": 4357,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "neurons": 119.07182312011719
+ },
+ "text": "VERDICT PASS\n\n1. The test `test_module_under_100_lines` in `worker/test_flowmap.py` checks if the `flowmap.py` module has less than 100 lines, which seems to be a code health check rather than a defect.\n\n2. The function `known_tokens` in `worker/flowmap.py` handles cases where the \"usage\" field or its subfields are missing or have incorrect types, which seems correct.\n\n3. The `call_tokens` function in `worker/flowmap.py` is a wrapper around `known_tokens` and returns 0 if `known_tokens` returns `None`, which seems compatible with old callers.\n\n4. The test `test_shared_run_calls_counted_once_and_unknown_usage_not_zero` in `worker/test_flowmap.py` checks if shared run calls are counted once and unknown usage is not zero, which seems to be a correct functionality.\n\n5. The test `test_buckets_reconcile_to_ledger_rows` in `worker/test_flowmap.py` checks if the accounting buckets reconcile to the total ledger rows, which seems to be a correct functionality.",
+ "error": null
+}
