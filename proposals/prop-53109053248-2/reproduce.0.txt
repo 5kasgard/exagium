@@ -1,0 +1,12 @@
+FAILED: prop-53109053248-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 176, in <module>
+    main()
+  File "/w/train.py", line 124, in main
+    grads = loss_and_grad(logits, yb, cache)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 96, in loss_and_grad
+    d_relu = d_avg[:, None, :] / L  # (N, 1, F) -> broadcast to (N, L, F)
+                                 ^
+NameError: name 'L' is not defined. Did you mean: 'LR'?
+

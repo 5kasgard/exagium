@@ -1,0 +1,8 @@
+FAILED: prop-53109053248-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 126, in <module>
+    main()
+  File "/w/train.py", line 72, in main
+    h[:, :, f] += x[:, k:k+d, np.newaxis] * conv_w[k, f]
+ValueError: non-broadcastable output operand with shape (64,64) doesn't match the broadcast shape (64,64,64)
+

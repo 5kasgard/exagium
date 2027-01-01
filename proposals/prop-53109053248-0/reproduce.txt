@@ -1,0 +1,9 @@
+FAILED: prop-53109053248-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 124, in <module>
+    main()
+  File "/w/train.py", line 89, in main
+    B, d, _ = xb.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+
