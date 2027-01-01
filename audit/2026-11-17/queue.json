@@ -127244,7 +127244,7 @@
    "id": "K741",
    "title": "Q86 step 2b: backlog reads the parked_reason field without changing lane or parked_at",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2027-01-01T18:33:37Z",
@@ -127488,8 +127488,19 @@
      "outcome": "redo",
      "from": "review",
      "to": "open"
+    },
+    {
+     "at": "2027-01-01T19:20:10Z",
+     "worker": "worker-53186773913",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
-   ]
+   ],
+   "claimed_by": "worker-53186773913",
+   "claimed_at": "2027-01-01T19:20:10Z",
+   "lease_until": "2027-01-01T21:20:10Z"
   },
   {
    "id": "R259",
