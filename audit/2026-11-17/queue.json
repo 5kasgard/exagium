@@ -124102,7 +124102,7 @@
    "id": "K732",
    "title": "transfer/decide.py: exit 3 on an unexpected exception in its __main__ entry, with a test beside MeterTimeout.test_main_timeout_exits_3",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2027-01-01T02:30:23Z",
@@ -124324,11 +124324,26 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/1066",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/53083877045",
+     "edits": 3,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-53083877045",
+     "at": "2027-01-01T03:57:58Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
-   "claimed_by": "worker-53083877045",
-   "claimed_at": "2027-01-01T03:45:24Z",
-   "lease_until": "2027-01-01T05:45:24Z",
    "work_types": {
     "code_change": 0.992
    },
