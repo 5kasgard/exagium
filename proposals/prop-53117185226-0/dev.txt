@@ -1,0 +1,10 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-53117185226-0/infer.c does not compile in the jail:
+/w/infer.c: In function 'main':
+/w/infer.c:59:22: error: 'KERNEL_SIZES' undeclared (first use in this function)
+   59 |             int ks = KERNEL_SIZES[ks_idx];
+      |                      ^~~~~~~~~~~~
+/w/infer.c:59:22: note: each undeclared identifier is reported only once for each function it appears in
+/w/infer.c:60:33: error: 'N_FILTERS_PER_SIZE' undeclared (first use in this function)
+   60 |             for (int f = 0; f < N_FILTERS_PER_SIZE; f++) {
+      |                                 ^~~~~~~~~~~~~~~~~~
+
