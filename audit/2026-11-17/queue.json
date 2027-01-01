@@ -125228,7 +125228,7 @@
    "id": "K734",
    "title": "transfer/decide.py: main() exits 3 on an unexpected exception, with a test beside MeterTimeout.test_main_timeout_exits_3",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2027-01-01T07:37:39Z",
@@ -125438,6 +125438,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2027-01-01T09:59:17Z",
+     "worker": "tier-claude-haiku-5-5-run53122475248",
+     "result": "tier: one retry, told why: reviewer: reject: The change moves the original main logic into a new _main() function and does not add the required import sys, violating the instruction not to create a new function and to ensure sys is imported.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
