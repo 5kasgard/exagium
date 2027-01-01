@@ -127233,7 +127233,7 @@
    "id": "K741",
    "title": "Q86 step 2b: backlog reads the parked_reason field without changing lane or parked_at",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2027-01-01T18:33:37Z",
@@ -127466,6 +127466,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The item specifies returning the value when it is a non-empty string, but the diff also returns None for whitespace-only strings via pr.strip(), which is an unrequested behavior change, and the added whitespace test encodes that deviation."
+     ],
+     "at": "2027-01-01T19:01:04Z",
+     "worker": "tier-claude-haiku-5-5-run53184366505",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #1076 not merged: files a person merges, or not the item's own: worker/backlog.py, worker/test_backlog.py; model verdict: reject; model: The item specifies returning the value when it is a non-empty string, but the diff also returns None for whitespace-only strings via pr.strip(), which is an unrequested behavior change, and the added whitespa",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ]
   }
