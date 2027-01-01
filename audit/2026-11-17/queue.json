@@ -123668,7 +123668,7 @@
    "id": "K730",
    "title": "Pure reader of the child's own run() self-report from its out dir, in outside_compare.py",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-01T02:30:23Z",
@@ -123964,11 +123964,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/53080705196",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/53080705196",
+     "edits": 0,
+     "kind": "no_edits",
+     "why": [
+      "the change is 85 changed lines; the merge gate takes at most 80: keep only what the item's next step needs (shorter code, fewer and smaller tests)"
+     ],
+     "worker": "worker-53080705196",
+     "at": "2027-01-01T03:27:10Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
-   ],
-   "claimed_by": "worker-53080705196",
-   "claimed_at": "2027-01-01T03:15:33Z",
-   "lease_until": "2027-01-01T05:15:33Z"
+   ]
   },
   {
    "id": "K731",
