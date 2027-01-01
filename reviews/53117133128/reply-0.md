@@ -1,0 +1,3 @@
+<!-- openrouter nvidia/nemotron-3.5-super-vl:free status=200 latency=140.17s -->
+
+{"id": "gen-1798794478-iHeTdDtw7XYTh4NiptiZ", "object": "chat.completion", "created": 1798794478, "model": "nvidia/nemotron-3.5-super-vl:free", "provider": "Nvidia", "system_fingerprint": null, "service_tier": null, "choices": [{"index": 0, "logprobs": null, "finish_reason": "length", "native_finish_reason": "length", "message": {"role": "assistant", "content": null, "refusal": null, "reasoning": "Let me analyze this diff carefully.\n\nThe PR adds a `pooled` function to `store/query.py` and tests in `store/test_store.py`.\n\nLet me look for concrete defects.\n\nFirst, let me understand the `po
