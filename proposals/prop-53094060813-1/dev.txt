@@ -1,0 +1,9 @@
+FAILED: prop-53094060813-1 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 124, in <module>
+    main()
+  File "/w/train.py", line 87, in main
+    g3_reg = g3 + L2 * W3                          # (H2, C) but W3 is (H2,C), g3 is (B,C) -> h2.T @ g3
+             ~~~^~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (64,10) (16,10) 
+
