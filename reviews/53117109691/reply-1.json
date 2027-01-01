@@ -1,0 +1,23 @@
+{
+ "t": "2027-01-01T09:10:14Z",
+ "engine": "nvidia",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 53.36,
+ "usage": {
+  "prompt_tokens": 3488,
+  "completion_tokens": 6043,
+  "total_tokens": 9531,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 5749
+  }
+ },
+ "finish": "stop",
+ "text": "VERDICT FIX-FIRST\n1. experiments/test_experiments.py:2620-2623 \u2014 The test writes a lost.jsonl line with `\"run\": \"021\"` (leading zero) and expects `P.lost(\"proposals\")` to raise `RuntimeError`. However, `proposer_history.py:249` only validates `all(num(x) for x in runs)` where `num` matches `[0-9]+`, so \"021\" passes and no exception is raised. The test will fail.\n2. experiments/proposer_history.py:249 \u2014 The `lost()` function validates that run ids are numeric but does not reject leading zeros, while the workflow guard in `.github/workflows/propose.yml:68` explicitly rejects them (`0?*` pattern). A leading-zero run id written to lost.jsonl (e.g., by an older version or manual edit) would be accepted by `lost()` but rejected by the rescore guard, creating an inconsistency.\n3. tests/test_workflows.py:527-536 \u2014 The workflow guard test does not cover the input `\"0\"` (single zero). The pattern `0?*` requires at least two characters, so `\"0\"` falls through to the `*)` success case and is accepted, but a run id of \"0\" is likely invalid (batch numbers are positive).",
+ "limits": {},
+ "error": null
+}
