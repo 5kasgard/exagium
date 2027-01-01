@@ -128056,6 +128056,38 @@
    },
    "work_types_key": "63a6f6d1f83232c7",
    "work_types_at": "2027-01-01T22:44:44Z"
+  },
+  {
+   "id": "R260",
+   "title": "What are established conventions for pairing externally measured wall-clock records with self-reported values on the same experimental trial, and how should a m",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K743",
+   "generated_at": "2027-01-01T23:45:43Z",
+   "research": {
+    "question": "What are established conventions for pairing externally measured wall-clock records with self-reported values on the same experimental trial, and how should a missing reading be recorded with a reason while leaving the observation arm unchanged?",
+    "queries": [
+     "external measurement self-report pairing same trial missing reason convention",
+     "pairing outside records and self-reports in experiments null reason",
+     "calibration no-op outside run_one self_report pair runs rule",
+     "missing reading reason code telemetry self-report experiment"
+    ]
+   },
+   "touches": [
+    "research/cards/R260.md"
+   ],
+   "refs": [
+    "queue K743",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K743. Why: The findings will confirm how run(n) should pair run_outside.run_one output with self_record output on the same out_dir, keep the fields rule() reads, encode missing readings as null with a reason, an",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
