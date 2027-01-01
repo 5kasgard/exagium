@@ -531,3 +531,54 @@ class RescoreIsARunNumber(unittest.TestCase):
                 p = subprocess.run(["bash", "-c", line + "\nexit 7"], capture_output=True, text=True,
                                    env={"PATH": os.environ["PATH"], "RESCORE": v, "N_IN": "3", "START_IN": "0", "GITHUB_OUTPUT": os.devnull})
                 self.assertEqual(p.returncode, 7 if v == "" else (0 if ok else 1), p.stdout)
+
+
+class RunCiMatchesActions(unittest.TestCase):
+    """tests/run_ci.py (PR #1071) runs tests.yml as GitHub does, and refuses what it would not reproduce (checks by gpt
+    #412 and a separate agent: unset shell has no pipefail; a step with no if: stops after a failure)."""
+    @classmethod
+    def setUpClass(cls):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("run_ci", os.path.join(os.path.dirname(os.path.abspath(__file__)), "run_ci.py"))
+        cls.R = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.R)
+
+    def wf(self, text):
+        return yaml.safe_load(text)
+
+    def statuses(self, text, only=None):
+        import contextlib, io
+        with contextlib.redirect_stdout(io.StringIO()):
+            return [s for _, _, s, _ in self.R.run(self.R.steps(self.wf(text), only))]
+
+    def test_tests_yml_is_fully_reproduced(self):
+        self.assertEqual(self.R.unsupported(self.R.load()), [])
+        self.assertTrue(self.R.steps(self.R.load()))
+
+    def test_unset_shell_has_no_pipefail_and_bash_has_it(self):
+        self.assertEqual(self.statuses("jobs:\n  a:\n    runs-on: x\n    steps:\n      - run: false | true\n"), ["ok"])
+        self.assertEqual(self.statuses("jobs:\n  a:\n    runs-on: x\n    steps:\n      - run: false | true\n        shell: bash\n"), ["FAIL"])
+        self.assertEqual(self.statuses("jobs:\n  a:\n    runs-on: x\n    defaults:\n      run:\n        shell: bash\n"
+                                       "    steps:\n      - run: false | true\n"), ["FAIL"])
+
+    def test_a_step_without_if_stops_after_a_failure_and_the_next_job_starts_clean(self):
+        w = ("jobs:\n  a:\n    runs-on: x\n    steps:\n      - run: 'false'\n      - run: 'true'\n"
+             "      - run: 'true'\n        if: ${{ !cancelled() }}\n  b:\n    runs-on: x\n    steps:\n      - run: 'true'\n")
+        self.assertEqual(self.statuses(w), ["FAIL", "skip", "ok", "ok"])
+
+    def test_each_job_gets_its_own_runner_temp(self):
+        w = ("jobs:\n  a:\n    runs-on: x\n    steps:\n      - run: touch \"$RUNNER_TEMP/mark\"\n"
+             "  b:\n    runs-on: x\n    steps:\n      - run: test ! -e \"$RUNNER_TEMP/mark\"\n")
+        self.assertEqual(self.statuses(w), ["ok", "ok"])
+
+    def test_what_it_does_not_reproduce_is_refused(self):
+        base = "jobs:\n  a:\n    runs-on: x\n    steps:\n"
+        for extra in ["      - run: echo $S\n        env:\n          S: s\n",
+                      "      - uses: actions/setup-python@v5\n",
+                      "      - run: 'true'\n        if: github.event_name == 'push'\n",
+                      "      - run: 'true'\n        shell: python\n",
+                      "      - run: echo ${{ github.sha }}\n"]:
+            self.assertTrue(self.R.unsupported(self.wf(base + extra)), extra)
+        self.assertTrue(self.R.unsupported(self.wf("env:\n  A: b\n" + base + "      - run: 'true'\n")))
+        self.assertTrue(self.R.unsupported(self.wf("jobs:\n  a:\n    runs-on: x\n    strategy:\n      matrix: {p: [1]}\n    steps:\n      - run: 'true'\n")))
+        self.assertEqual(self.R.unsupported(self.wf(base + "      - uses: actions/checkout@abc\n      - run: 'true'\n")), [])

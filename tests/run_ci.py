@@ -6,13 +6,20 @@
 
 Why: a reviewer who rebuilds CI by hand can miss a file the tests read. On 2027-01-01 two reviews of #1068 ended with no
 verdict because a hand-built harness left out .github/merge-policy.json (Forge Mail #402-#403). This reads the
-`run:` steps straight from .github/workflows/tests.yml, so it cannot drift from CI: there is no second list to keep.
+`run:` steps straight from .github/workflows/tests.yml, so there is no second list to keep.
 
-It runs each step with bash in the repository root (or the step's working-directory), with RUNNER_TEMP set to a fresh
-temporary folder, as GitHub's runner does. `uses:` steps are skipped: the only one is actions/checkout, and this checkout
-is already the code under test. Every step runs even after a failure, as the workflow's `if: !cancelled()` does, and the
-exit code is 1 if any step failed. Needs PyYAML, as tests/test_workflows.py does. It runs candidate code: use it on a
-checkout you are willing to execute, as CI does.
+What it reproduces, as GitHub's runner does (docs: workflow syntax, jobs.<id>.steps[*].shell and if):
+- a step with `shell: bash` (or a job default of bash) runs as `bash --noprofile --norc -eo pipefail`; a step with no
+  shell runs as `bash -e` (no pipefail);
+- a step with no `if:` runs only while every earlier step of its job has passed; `if: ${{ !cancelled() }}` runs anyway;
+- each job gets its own fresh RUNNER_TEMP; `uses: actions/checkout` is skipped, since this checkout is the code under test.
+Anything else a workflow can say (env, other uses:, other if: or shell values, ${{ }} in run text, matrix, needs,
+services, workflow-level defaults, ...) is refused before anything runs, so a later edit to tests.yml cannot make this
+silently differ from CI: extend it here first.
+
+The exit code is 1 if any step failed or was skipped after a failure. Needs PyYAML, as tests/test_workflows.py does.
+It runs the code under test: use it on a checkout you are willing to execute, as CI does. The host is not CI's image
+(ubuntu-24.04), so a test that skips for a missing tool (gcc, valgrind) can pass here and fail there.
 """
 import argparse
 import os
@@ -23,6 +30,13 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORKFLOW = os.path.join(ROOT, ".github", "workflows", "tests.yml")
+CHECKOUT = "actions/checkout@"
+ALWAYS = {"${{ !cancelled() }}", "!cancelled()"}
+WORKFLOW_KEYS = {"name", "on", True, "permissions", "jobs"}          # PyYAML reads the key `on` as True
+JOB_KEYS = {"runs-on", "steps", "defaults", "name", "permissions"}
+STEP_KEYS = {"name", "run", "uses", "with", "if", "shell", "working-directory", "id"}
+BASH = ["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c"]    # shell: bash
+DEFAULT = ["bash", "-e", "-c"]                                       # no shell given, on Linux
 
 
 def load(path=WORKFLOW):
@@ -34,8 +48,32 @@ def load(path=WORKFLOW):
         return yaml.safe_load(f)
 
 
+def unsupported(wf):
+    """Every construct this runner does not reproduce, as readable strings. Empty means it reproduces the workflow."""
+    bad = [f"workflow key {k!r}" for k in wf if k not in WORKFLOW_KEYS]
+    for job, spec in (wf.get("jobs") or {}).items():
+        bad += [f"{job}: job key {k!r}" for k in spec if k not in JOB_KEYS]
+        d = spec.get("defaults") or {}
+        bad += [f"{job}: defaults key {k!r}" for k in d if k != "run"]
+        bad += [f"{job}: defaults.run key {k!r}" for k in (d.get("run") or {}) if k not in ("shell", "working-directory")]
+        if (d.get("run") or {}).get("shell", "bash") != "bash":
+            bad.append(f"{job}: default shell {d['run']['shell']!r}")
+        for i, s in enumerate(spec.get("steps") or []):
+            where = f"{job} step {i + 1} ({s.get('name', '')})"
+            bad += [f"{where}: key {k!r}" for k in s if k not in STEP_KEYS]
+            if "uses" in s and not str(s["uses"]).startswith(CHECKOUT):
+                bad.append(f"{where}: uses {s['uses']!r}")
+            if "if" in s and str(s["if"]).strip() not in ALWAYS:
+                bad.append(f"{where}: if {s['if']!r}")
+            if s.get("shell", "bash") != "bash":
+                bad.append(f"{where}: shell {s['shell']!r}")
+            if "${{" in str(s.get("run", "")):
+                bad.append(f"{where}: an expression in run")
+    return bad
+
+
 def steps(wf, only=None):
-    """[(job, name, run, workdir, shell)] for every run: step, in workflow order."""
+    """[(job, name, run, workdir, argv, always)] for every run: step, in workflow order."""
     out = []
     for job, spec in (wf.get("jobs") or {}).items():
         if only and job not in only:
@@ -44,10 +82,35 @@ def steps(wf, only=None):
         for i, s in enumerate(spec.get("steps") or []):
             if "run" not in s:
                 continue
+            shell = s.get("shell") or default.get("shell")        # None: no shell given anywhere
             out.append((job, s.get("name") or f"step {i + 1}", s["run"],
                         s.get("working-directory") or default.get("working-directory") or ".",
-                        s.get("shell") or default.get("shell") or "bash"))
+                        BASH if shell == "bash" else DEFAULT, str(s.get("if", "")).strip() in ALWAYS))
     return out
+
+
+def run(todo, runner=subprocess.run):
+    """Run the steps job by job; returns [(job, name, status, seconds)] with status ok, FAIL or skip."""
+    results, failed, tmp, current = [], False, None, None
+    try:
+        for job, name, text, wd, argv, always in todo:
+            if job != current:                                     # a fresh runner per job, as on GitHub
+                if tmp:
+                    tmp.cleanup()
+                tmp, current, failed = tempfile.TemporaryDirectory(prefix=f"run-ci-{job}-"), job, False
+            if failed and not always:
+                results.append((job, name, "skip", 0.0))
+                continue
+            print(f"\n=== {job}: {name}", flush=True)
+            t = time.time()
+            env = dict(os.environ, RUNNER_TEMP=tmp.name, CI="true")
+            rc = runner(argv + [text], cwd=os.path.join(ROOT, wd), env=env).returncode
+            failed = failed or rc != 0
+            results.append((job, name, "ok" if rc == 0 else "FAIL", time.time() - t))
+    finally:
+        if tmp:
+            tmp.cleanup()
+    return results
 
 
 def main(argv=None):
@@ -56,29 +119,26 @@ def main(argv=None):
     ap.add_argument("--list", action="store_true", help="show the steps without running them")
     a = ap.parse_args(argv)
     wf = load()
-    known = set((wf.get("jobs") or {}))
-    bad = [j for j in a.jobs if j not in known]
+    bad = unsupported(wf)
     if bad:
-        sys.exit(f"unknown job(s) {bad}; tests.yml has {sorted(known)}")
+        sys.exit("tests.yml uses what run_ci.py does not reproduce, so it refuses rather than differ from CI:\n  "
+                 + "\n  ".join(bad))
+    known = set(wf.get("jobs") or {})
+    miss = [j for j in a.jobs if j not in known]
+    if miss:
+        sys.exit(f"unknown job(s) {miss}; tests.yml has {sorted(known)}")
     todo = steps(wf, set(a.jobs) or None)
+    if not todo:
+        sys.exit("no run: steps found in tests.yml")
     if a.list:
-        for job, name, _, wd, _ in todo:
-            print(f"{job}: {name}" + (f"  (in {wd})" if wd != "." else ""))
+        for job, name, _, wd, argv_, always in todo:
+            print(f"{job}: {name}" + (f"  (in {wd})" if wd != "." else "") + ("" if always else "  [only after success]"))
         return 0
-    results = []
-    with tempfile.TemporaryDirectory(prefix="run-ci-") as tmp:
-        env = dict(os.environ, RUNNER_TEMP=tmp, CI="true")
-        for job, name, run, wd, shell in todo:
-            print(f"\n=== {job}: {name}", flush=True)
-            t = time.time()
-            # bash -e -o pipefail is what GitHub runs for `shell: bash`, and for an unset shell on Linux it runs bash -e
-            cmd = ["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", run] if shell == "bash" else ["bash", "-e", "-c", run]
-            rc = subprocess.run(cmd, cwd=os.path.join(ROOT, wd), env=env).returncode
-            results.append((job, name, rc, time.time() - t))
+    results = run(todo)
     print("\n=== summary")
-    for job, name, rc, secs in results:
-        print(f"{'ok  ' if rc == 0 else 'FAIL'} {job}: {name} ({secs:.0f} s)")
-    return 0 if all(rc == 0 for _, _, rc, _ in results) else 1
+    for job, name, status, secs in results:
+        print(f"{status:4s} {job}: {name}" + (f" ({secs:.0f} s)" if status != "skip" else ""))
+    return 0 if all(s == "ok" for _, _, s, _ in results) else 1
 
 
 if __name__ == "__main__":
