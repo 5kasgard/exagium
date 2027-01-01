@@ -178,9 +178,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (0)
+## Can run now (1)
 
-No open item has a job a worker can claim.
+| id | batch | unlocks | severity | value | kind | title | next | refs |
+|---|---|---|---|---|---|---|---|---|
+| K727 | B3 |  | minor | high | fix | P20a-1g: Pure join of graded attempts with per-call costs, keyed by the attempt id that router/bench4/attempt.py writes | In router/workers/cards.py add join_attempts(graded, costs) -> list of dicts, one per graded row, with keys attempt_id, accepted, usd, tokens. graded is a list of dicts (the attempt rows as attempt.py writes them); costs is a list of dicts of per-call records. Read the attempt-id key name from the dict that router/bench4/attempt.py writes (do not invent a spelling). Sum usd and tokens over all cost records with the same attempt id; usd is None when no record for that id carries a cost. Skip non-dict entries in either list without raising. Return rows in the order of graded. Test in router/workers/test_workers.py: (a) two graded rows, one with two cost records and one with none, give usd summed and None respectively; (b) a non-dict cost entry is ignored; (c) the key used equals the one in router/bench4/attempt.py, checked by reading that file's source and asserting the name appears there. Change only this function and its tests. | queue P20; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (77)
 
@@ -294,12 +296,11 @@ No open item has a job a worker can claim.
 | R236 | B3 |  | minor | medium | test | What are published patterns for validating deterministic experiment outputs against fixed archive/merge/keep rules while safely handling missing fields and empt | Worker job (research): literature card for K581. Why: Published validation patterns will show how to recompute per-row verdicts, enforce known row categories, and return holds/fails/invalid without raising exceptions. | queue K581; queue P27 (generator) |
 | R241 | B3 |  | minor | medium | test | How do Python subprocess wrappers reliably measure wall-clock time, CPU user/system time, peak resident memory, and distinguish normal exit codes from terminati | Worker job (research): literature card for K598. Why: The results will establish accepted patterns for resource measurement and exit-code/signal reporting that run_outside.run_one must implement when wrapping run_one.py as a measured child process. | queue K598; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (2)
+## Escalated (a check failed; the next tier takes it) (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K411 | B3 |  | minor | high | test | Run experiment tier_recheck_rule (K408) | Runs experiments/tier_recheck_rule.py once K410 lands; its own rule decides. | queue K410; experiments/README.md |
-| K727 | B3 |  | minor | high | fix | P20a-1g: Pure join of graded attempts with per-call costs, keyed by the attempt id that router/bench4/attempt.py writes | In router/workers/cards.py add join_attempts(graded, costs) -> list of dicts, one per graded row, with keys attempt_id, accepted, usd, tokens. graded is a list of dicts (the attempt rows as attempt.py writes them); costs is a list of dicts of per-call records. Read the attempt-id key name from the dict that router/bench4/attempt.py writes (do not invent a spelling). Sum usd and tokens over all cost records with the same attempt id; usd is None when no record for that id carries a cost. Skip non-dict entries in either list without raising. Return rows in the order of graded. Test in router/workers/test_workers.py: (a) two graded rows, one with two cost records and one with none, give usd summed and None respectively; (b) a non-dict cost entry is ignored; (c) the key used equals the one in router/bench4/attempt.py, checked by reading that file's source and asserting the name appears there. Change only this function and its tests. | queue P20; worker/split.py |
 
 ## Needs the owner (6)
 
