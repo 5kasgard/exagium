@@ -341,7 +341,7 @@ class Pooled(unittest.TestCase):
         self.assertEqual([(g["part"], g["recovered"]) for g in p["greedy"]],
                          [("part:a", False), ("part:prop-1-0", False), ("part:prop-2-0", True)])
         self.assertEqual(p["greedy"][-1]["covers"], 1.0)
-        self.assertEqual(set(p["held_out_cover"]), {"best_single", "all", "without_recovered", "without_as_many_others"})
+        self.assertEqual(set(p["held_out_cover"]), {"best_single", "all", "without_recovered", "without_as_many_other_proposals"})
         # the set starts with the best single part picked on the same half, so it covers at least as much
         self.assertGreaterEqual(p["held_out_cover"]["all"], p["held_out_cover"]["best_single"])
 

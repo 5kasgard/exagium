@@ -45,7 +45,7 @@ def best_without_items(db):
         " where i.run=m.run and i.part=m.part) group by 1,2")}
 
 
-def pooled(db, k=5, seeds=10):
+def pooled(db, k=5, seeds=10, draws=3):
     """P44: what every part with per-item scores says together, proposals and recovered ones included. wins looks at
     one run's candidates only (the newest), so the ~400 proposals per task that kept or regained per-item scores
     never entered an answer (2027-01-01: text dev oracle 0.645 in wins, 0.957 over all parts).
@@ -54,10 +54,12 @@ def pooled(db, k=5, seeds=10):
     different dates mix, unlike wins): best single part, oracle, and a greedy set of k parts that each add the most
     items the set misses. Then a held-out check: pick on a random half of the items, score on the other half, over
     `seeds` halves, for the best single part alone, the set from all parts, the set without the recovered parts, and
-    the set without as many randomly drawn other parts (a size control: dropping any parts can cost cover).
+    the set without as many randomly drawn other proposals, `draws` draws per half (a size control: dropping any
+    parts can cost cover; the draw leaves the baselines in, as the recovered parts are proposals too).
 
     Limits. The set's cover is an upper bound: it counts an item when any part in the set gets it right, so using it
-    needs a per-item chooser, which nothing here supplies (a cross-fitted vote lost to the best single part, K121).
+    needs a per-item chooser, which nothing here supplies (a cross-fitted vote lost to the best single part, K121, and
+    so did choosing a part per item by its input, K122).
     The halves are both dev items that proposers were steered by, so this checks that the pick does not overfit,
     not that the parts generalise. Only eligible parts (the item table) count; below-floor proposals
     (ineligible_item) are left out, because they are not parts to compose under the current objective: on adult
@@ -106,7 +108,7 @@ def pooled(db, k=5, seeds=10):
         for q in greedy(allp, items):
             got |= right[q]
             chain.append({"part": q, "recovered": q in rec, "covers": len(got) / n})
-        held = {"best_single": [], "all": [], "without_recovered": [], "without_as_many_others": []}
+        held = {"best_single": [], "all": [], "without_recovered": [], "without_as_many_other_proposals": []}
         for seed in range(seeds):
             r = random.Random(seed)
             sh = idx[:]
@@ -117,9 +119,11 @@ def pooled(db, k=5, seeds=10):
             held["all"].append(cover(allp))
             if rec and old:
                 held["without_recovered"].append(cover(old))
-                if len(old) > len(rec):
-                    drop = set(r.sample(old, len(rec)))
-                    held["without_as_many_others"].append(cover([q for q in allp if q not in drop]))
+                others = [q for q, run in sorted(prs) if q in right and q not in rec and run.startswith("prop-")]
+                if len(others) >= len(rec):   # the control drops other proposals only, never the baselines
+                    for _ in range(draws):
+                        drop = set(r.sample(others, len(rec)))
+                        held["without_as_many_other_proposals"].append(cover([q for q in allp if q not in drop]))
         out[f"{task} {split}"] = {
             "parts": len(right), "recovered": len(rec), "items": n,
             "best_single": {"part": chain[0]["part"], "mean": len(right[chain[0]["part"]]) / n},
