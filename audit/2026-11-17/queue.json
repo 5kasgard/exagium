@@ -124409,7 +124409,7 @@
    "id": "K733",
    "title": "Run experiment hold_label_shadow: do longer reads, and the goal's state, correct the classifier's hold labels without releasing a real hold? (GPT #377-#381)",
    "kind": "test",
-   "status": "open",
+   "status": "scheduled",
    "origin": "follow-up",
    "filed_at": "2027-01-01T04:39:54Z",
    "experiment": {
@@ -124435,7 +124435,17 @@
     "analysis": 0.676
    },
    "work_types_key": "e81f3c4f66351e20",
-   "work_types_at": "2027-01-01T04:50:32Z"
+   "work_types_at": "2027-01-01T04:50:32Z",
+   "runs": [
+    {
+     "at": "2027-01-01T04:50:37Z",
+     "worker": "experiment-dispatch-run53090345630",
+     "result": "experiment hold_label_shadow started",
+     "outcome": "dispatch",
+     "from": "open",
+     "to": "scheduled"
+    }
+   ]
   }
  ],
  "batches": [
