@@ -127244,7 +127244,7 @@
    "id": "K741",
    "title": "Q86 step 2b: backlog reads the parked_reason field without changing lane or parked_at",
    "kind": "fix",
-   "status": "review",
+   "status": "waiting on the owner",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2027-01-01T18:33:37Z",
@@ -127514,6 +127514,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2027-01-01T19:31:33Z",
+     "worker": "tier-claude-haiku-5-5-run53188137260",
+     "result": "owner-only: keyed-merge: tier (claude-haiku-5-5): PR #1078 not merged: files a person merges, or not the item's own: worker/backlog.py, worker/test_backlog.py; model: The diff adds only the pure parked_reason function and a matching test with the three required cases, leaves parked_at, lane, and all callers untouched, and introduces no network, secrets, deletion, subprocess, or eval; the extra whitespace-only assertion is test-only and consistent with the function.",
+     "outcome": "escalate",
+     "from": "review",
+     "to": "waiting on the owner"
     }
    ]
   },
