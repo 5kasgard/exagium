@@ -234,6 +234,16 @@ class Fallback(Decide):
         body = f"<!-- evidence-gate fallback=review head={H} -->\nMerged by"
         self.assertEqual([m.groups() for m in E.MARK.finditer(body)], [("review", H)])
 
+    def test_only_the_gates_own_comments_count(self):
+        bot, anyone = {"login": "github-actions[bot]"}, {"login": "someone"}
+        mark = f"<!-- evidence-gate fallback=review head={H} -->"
+        self.assertEqual(E.marks_of([{"user": bot, "body": mark}], H), ([("review", H)], False))
+        self.assertEqual(E.marks_of([{"user": anyone, "body": mark}], H), ([], False))            # nobody else can invent one
+        self.assertEqual(E.marks_of([{"user": bot, "body": mark}], M), ([], False))                # only the merged head
+        hide = {"user": anyone, "body": E.FLAGGED}
+        self.assertEqual(E.marks_of([{"user": bot, "body": mark}, hide], H), ([("review", H)], False))   # nor hide a real one
+        self.assertEqual(E.marks_of([{"user": bot, "body": mark}, {"user": bot, "body": E.FLAGGED}], H), ([("review", H)], True))
+
 
 class TestsRunCalls(unittest.TestCase):
     """The URLs tests_run reads: the branch name is encoded, closed PRs from the branch are asked for, and base changes

@@ -149,21 +149,35 @@ async function fallbackThread(env, a) {
   const th = await env.DB.prepare("SELECT id FROM threads WHERE subject = ? AND private = 1 ORDER BY created DESC LIMIT 1").bind(subject).first();
   return { subject, thread: th ? th.id : undefined };
 }
-async function nudged(env, a, role) {
-  return !!(await env.DB.prepare("SELECT 1 FROM messages WHERE sender = 'fallback' AND body LIKE ?")
-    .bind(`REVIEW REQUEST repo=${a.repo} pr=${Number(a.pr)} head=${a.head} role=${role}%`).first());
+// The fresh requests sent for one head and role: how many, when the first went, and whether any reached gpt as an event
+// (event_deliveries). Claude has no event wake from this sender (liveWake takes gpt's mail only), so for the agent check
+// the request waits in its inbox and counts as sent.
+async function nudges(env, a, role) {
+  const { results } = await env.DB.prepare("SELECT id, created FROM messages WHERE sender = 'fallback' AND body LIKE ? ORDER BY id")
+    .bind(`REVIEW REQUEST repo=${a.repo} pr=${Number(a.pr)} head=${a.head} role=${role}\n%`).all();
+  let delivered = false;
+  if (role === "review")
+    for (const m of results)
+      if (await env.DB.prepare("SELECT 1 FROM event_deliveries WHERE message_id = ? AND agent = 'gpt' AND status = 'delivered'").bind(m.id).first()) delivered = true;
+  return { count: results.length, first: results.length ? results[0].created : null, last: results.length ? results[results.length - 1].created : null,
+           delivered: role === "review" ? delivered : results.length > 0 };
 }
+const FB_RETRIES = 3;   // fresh requests per head to gpt while none is delivered (caps, a pending event), then the stand-in may follow
+const hoursSince = (t) => (Date.now() - Date.parse(t)) / 3600e3;
 export async function fallbackDoor(env, a, fetchImpl) {
   const now = await gateVerdicts(env, a);
-  now.nudged_review = await nudged(env, a, "review");
-  now.nudged_agent_check = await nudged(env, a, "agent-check");
+  const nr = await nudges(env, a, "review"), na = await nudges(env, a, "agent-check");
+  now.asked_review = nr; now.asked_agent_check = na;
   if (a.op === "status") return now;
   const { subject, thread } = await fallbackThread(env, a);
   if (a.op === "nudge") {
     const role = String(a.role || "");
     if (!["review", "agent-check"].includes(role)) throw new Error("role: review or agent-check");
     if ((role === "review" ? now.review : now.agent_check) !== null) return { sent: false, why: "answered on this head" };
-    if (role === "review" ? now.nudged_review : now.nudged_agent_check) return { sent: false, why: "already asked on this head" };
+    const asked = role === "review" ? nr : na;
+    // once; to gpt again (after 30 min) while no request has reached it as an event, up to FB_RETRIES in all
+    if (asked.count && (role !== "review" || asked.delivered || asked.count >= FB_RETRIES || hoursSince(asked.last) < 0.5))
+      return { sent: false, why: "already asked on this head" };
     const who = role === "review" ? "gpt" : "claude";
     const line = role === "review" ? `VERDICT PASS repo=${a.repo} pr=${Number(a.pr)} head=${a.head}` : `VERDICT PASS repo=${a.repo} pr=${Number(a.pr)} head=${a.head} role=agent-check`;
     const body = `REVIEW REQUEST repo=${a.repo} pr=${Number(a.pr)} head=${a.head} role=${role}\n\n` +
@@ -179,7 +193,11 @@ export async function fallbackDoor(env, a, fetchImpl) {
   if (!["fallback-review", "fallback-agent-check"].includes(role) || !["PASS", "FIX-FIRST"].includes(verdict) || !FB_MODEL.test(model))
     throw new Error("role, verdict and model are required");
   if ((role === "fallback-review" ? now.review : now.agent_check) !== null) return { recorded: false, why: "answered on this head" };
-  if (!(role === "fallback-review" ? now.nudged_review : now.nudged_agent_check)) return { recorded: false, why: "no fresh request went first" };
+  const asked = role === "fallback-review" ? nr : na;
+  if (!asked.count) return { recorded: false, why: "no fresh request went first" };
+  if (!asked.delivered && asked.count < FB_RETRIES) return { recorded: false, why: "the fresh request has not reached gpt yet" };
+  const wait = Number(env.FALLBACK_STANDIN_HOURS || 2);
+  if (!(hoursSince(asked.first) >= (Number.isFinite(wait) && wait > 0 ? wait : 2))) return { recorded: false, why: "too soon after the fresh request" };
   if (now.fallback_review !== null || now.fallback_agent_check !== null) return { recorded: false, why: "a fallback is already recorded on this head" };
   const findings = String(a.findings || "").slice(0, 6000);
   const body = `VERDICT ${verdict} repo=${a.repo} pr=${Number(a.pr)} head=${a.head} role=${role} model=${model}\n\n` +

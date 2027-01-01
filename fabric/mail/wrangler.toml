@@ -61,7 +61,9 @@ EVENTS_CALLBACK_ORIGINS = "https://connectors.api.openai.com"
 # Event delivery, test harness only (owner approved 2026-12-20 07:32 AEST, forge-mail t-mxu5stjx-fFJd msg 136): only mail
 # from claude opening a new thread titled exactly "[event-test] N" (N = 1..5, in order, 120 s apart, pong within 120 s,
 # no retries) is delivered, carrying ids only. Remove this line and redeploy to stop delivery.
-EVENTS_SENDERS = "claude"
+# fallback: the evidence gate's fresh review requests and stand-in verdicts (fallback-review.yml, owner 2027-01-01 "Add the
+# fallback") reach gpt as events, so a request after silence actually wakes it and gpt can overturn a stand-in.
+EVENTS_SENDERS = "claude,fallback"
 # Private mail may wake its recipient, ids only, under the same caps (owner 2026-12-26: "Both ways"; PR #799, GPT pass
 # Forge Mail #267). Exactly "ids" turns a direction on; remove the line to turn it off.
 EVENTS_PRIVATE = "ids"

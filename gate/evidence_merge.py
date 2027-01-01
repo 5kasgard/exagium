@@ -320,33 +320,47 @@ def overturned(marks, verdicts):
     return out
 
 
+GATE_BOT = "github-actions[bot]"   # the job's own token writes as this account; nobody else can
+
+
+def marks_of(comments, merged_head):
+    """The gate's own fallback marks for the head that was merged, and whether it already flagged one. A comment counts
+    only from the gate's account, so nobody can hide a real overturn or invent one."""
+    mine = [c.get("body") or "" for c in comments if (c.get("user") or {}).get("login") == GATE_BOT]
+    marks = [m.groups() for b in mine for m in MARK.finditer(b) if m.group(2) == merged_head]
+    return marks, any(FLAGGED in b for b in mine)
+
+
 def flag_overturns(repo, dry, days=14):
-    """A fallback merge that gpt or the agent check later overturns is flagged on the PR and in an issue, once."""
+    """A fallback merge that gpt or the agent check later overturns is flagged in an issue and on the PR, once."""
     import datetime
     since = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
     flagged = []
-    for pr in gh(f"repos/{repo}/pulls?state=closed&base=main&sort=updated&direction=desc&per_page=50"):
-        if not pr.get("merged_at") or pr["merged_at"] < since:
-            continue
-        n = pr["number"]
-        comments = [c.get("body") or "" for c in gh_all(f"repos/{repo}/issues/{n}/comments")]
-        marks = [m.groups() for c in comments for m in MARK.finditer(c)]
-        if not marks or any(FLAGGED in c for c in comments):
-            continue
-        hit = overturned(marks, lambda h: verdicts_for(repo, n, h))
-        if not hit:
-            continue
-        flagged.append(n)
-        if dry:
-            continue
-        role, head = hit[0]
-        who = "gpt" if role == "review" else "the agent check"
-        gh(f"repos/{repo}/issues/{n}/comments", "POST", {"body": (
-            f"{FLAGGED}\n{who} has now answered FIX-FIRST on `{head}`, the head the evidence gate merged on a fallback review. "
-            f"This change should be reverted or fixed; the findings are in Forge Mail.")})
-        gh(f"repos/{repo}/issues", "POST", {"title": f"Revert or fix #{n}: {who} overturned its fallback review",
-                                            "body": f"The evidence gate merged #{n} at `{head}` on a fallback review. {who} has since "
-                                                    f"answered FIX-FIRST on that head. Revert it, or fix it in a new pull request."})
+    for page in range(1, 31):
+        prs = gh(f"repos/{repo}/pulls?state=closed&base=main&sort=updated&direction=desc&per_page=100&page={page}")
+        for pr in prs:
+            if not pr.get("merged_at") or pr["merged_at"] < since:
+                continue
+            n = pr["number"]
+            marks, done = marks_of(gh_all(f"repos/{repo}/issues/{n}/comments"), pr["head"]["sha"])
+            if not marks or done:
+                continue
+            hit = overturned(marks, lambda h: verdicts_for(repo, n, h))
+            if not hit:
+                continue
+            flagged.append(n)
+            if dry:
+                continue
+            role, head = hit[0]
+            who = "gpt" if role == "review" else "the agent check"
+            gh(f"repos/{repo}/issues", "POST", {"title": f"Revert or fix #{n}: {who} overturned its fallback review",
+                                                "body": f"The evidence gate merged #{n} at `{head}` on a fallback review. {who} has since "
+                                                        f"answered FIX-FIRST on that head. Revert it, or fix it in a new pull request."})
+            gh(f"repos/{repo}/issues/{n}/comments", "POST", {"body": (   # after the issue, so a failed issue is tried again
+                f"{FLAGGED}\n{who} has now answered FIX-FIRST on `{head}`, the head the evidence gate merged on a fallback review. "
+                f"An issue asks to revert or fix it; the findings are in Forge Mail.")})
+        if len(prs) < 100 or all((p.get("updated_at") or "") < since for p in prs):
+            break
     return flagged
 
 

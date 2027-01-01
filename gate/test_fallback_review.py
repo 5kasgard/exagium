@@ -42,16 +42,18 @@ class Ask(unittest.TestCase):
     def setUp(self):
         self.calls = []
 
-    def test_first_model_with_a_verdict_in_a_group(self):
-        self.assertEqual(R.ask_one(["down:PASS", "chat:PASS", "v:FIX-FIRST", "v:PASS"], "p", self.call)[:2], ("v:FIX-FIRST", "FIX-FIRST"))
-        self.assertEqual(self.calls, ["down", "chat", "v"])
-        self.assertIsNone(R.ask_one(["chat:PASS", "none:PASS"], "p", self.call))
+    def test_a_group_moves_on_only_when_a_model_gives_no_answer(self):
+        self.assertEqual(R.ask_one(["down:PASS", "none:PASS", "v:FIX-FIRST", "v:PASS"], "p", self.call)[:2], ("v:FIX-FIRST", "FIX-FIRST"))
+        self.assertEqual(self.calls, ["down", "none", "v"])
+        # an answer without a verdict line counts as FIX-FIRST: a reply can never be skipped past to a kinder model
+        self.assertEqual(R.ask_one(["chat:PASS", "v:PASS"], "p", self.call)[:2], ("chat:PASS", "FIX-FIRST"))
+        self.assertIsNone(R.ask_one(["none:PASS", "down:PASS"], "p", self.call))
 
     def test_every_group_must_pass(self):
         self.assertEqual(R.ask([["v:PASS"], ["w:PASS"]], "p", self.call)[:2], ("v:PASS+w:PASS", "PASS"))
         self.assertEqual(R.ask([["v:PASS"], ["w:FIX-FIRST"]], "p", self.call)[1], "FIX-FIRST")
         self.assertEqual(R.ask([["v:FIX-FIRST"], ["w:PASS"]], "p", self.call)[1], "FIX-FIRST")
-        self.assertIsNone(R.ask([["v:PASS"], ["none:PASS", "chat:PASS"]], "p", self.call))   # a silent group: no stand-in
+        self.assertIsNone(R.ask([["v:PASS"], ["none:PASS", "down:PASS"]], "p", self.call))   # a silent group: no stand-in
         self.assertIn("[v:PASS] VERDICT PASS", R.ask([["v:PASS"], ["w:PASS"]], "p", self.call)[2])
 
 
@@ -105,26 +107,38 @@ class Loop(unittest.TestCase):
 
     def test_waits_then_asks_again_then_stands_in(self):
         silent = {"review": None, "agent_check": "PASS", "fallback_review": None, "fallback_agent_check": None}
-        self.assertEqual(self.run_main(dict(silent, nudged_review=False), self.ago(1))[0], ["status"])            # too soon
-        ops, asked, doors = self.run_main(dict(silent, nudged_review=False), self.ago(3))
-        self.assertEqual((ops, asked), (["status", "nudge"], []))                                              # ask again first
+        none = {"count": 0}
+        self.assertEqual(self.run_main(dict(silent, asked_review=none), self.ago(1))[0], ["status"])            # too soon
+        ops, asked, doors = self.run_main(dict(silent, asked_review=none), self.ago(3))
+        self.assertEqual((ops, asked), (["status", "nudge"], []))                                          # ask again first
         self.assertEqual(doors[1]["role"], "review")
-        self.assertEqual(self.run_main(dict(silent, nudged_review=True), self.ago(3))[:2], (["status"], []))     # then wait again
-        ops, asked, doors = self.run_main(dict(silent, nudged_review=True), self.ago(5))
+        got = {"count": 1, "first": self.ago(0.5), "delivered": True}
+        self.assertEqual(self.run_main(dict(silent, asked_review=got), self.ago(3))[:2], (["status"], []))     # then wait
+        lost = {"count": 1, "first": self.ago(0.5), "delivered": False}
+        self.assertEqual(self.run_main(dict(silent, asked_review=lost), self.ago(3))[0], ["status", "nudge"])   # not reached: ask again
+        ops, asked, doors = self.run_main(dict(silent, asked_review=dict(got, first=self.ago(2.5))), self.ago(5))
         self.assertEqual((ops, len(asked)), (["status", "record"], 1))
         self.assertEqual((doors[1]["role"], doors[1]["verdict"], doors[1]["model"]), ("fallback-review", "PASS", "m1+m2"))
+        tried = {"count": 3, "first": self.ago(2.5), "delivered": False}
+        self.assertEqual(self.run_main(dict(silent, asked_review=tried), self.ago(5))[0], ["status", "record"])   # three tries, none reached
 
     def test_never_where_anything_else_blocks(self):
-        silent = {"review": None, "agent_check": "PASS", "nudged_review": True}
+        silent = {"review": None, "agent_check": "PASS", "asked_review": {"count": 1, "first": self.ago(5), "delivered": True}}
         self.assertEqual(self.run_main(silent, self.ago(9), other_why=["x: not in policy"])[0], ["status"])
         self.assertEqual(self.run_main(silent, self.ago(9), file_level="report")[0], ["status"])
         self.assertEqual(self.run_main({"review": None, "agent_check": None}, self.ago(9))[0], ["status"])
         self.assertEqual(self.run_main(dict(silent, fallback_review="FIX-FIRST"), self.ago(9))[0], ["status"])
 
+    def test_a_diff_over_the_limit_is_never_cut_and_reviewed(self):
+        self.assertIsNone(R.whole(b"x" * (F.MAX_DIFF + 1)))
+        self.assertIsNone(R.whole(("\u2014" + "x" * F.MAX_DIFF).encode()))   # fewer characters than bytes: still refused
+        self.assertEqual(R.whole(b"abc"), "abc")
+
     def test_dry_run_sends_and_asks_nothing(self):
         silent = {"review": None, "agent_check": "PASS"}
-        self.assertEqual(self.run_main(dict(silent, nudged_review=False), self.ago(3), dry="1")[:2], (["status"], []))
-        self.assertEqual(self.run_main(dict(silent, nudged_review=True), self.ago(9), dry="1")[:2], (["status"], []))
+        self.assertEqual(self.run_main(dict(silent, asked_review={"count": 0}), self.ago(3), dry="1")[:2], (["status"], []))
+        got = {"count": 1, "first": self.ago(5), "delivered": True}
+        self.assertEqual(self.run_main(dict(silent, asked_review=got), self.ago(9), dry="1")[:2], (["status"], []))
 
 
 class Prompt(unittest.TestCase):
@@ -139,8 +153,8 @@ class Prompt(unittest.TestCase):
 
     def test_build(self):
         p = F.build("o/r", 7, "t\nx", "a" * 40, "diff --git a/x b/x")
-        self.assertIn("BEGIN DIFF\ndiff --git a/x b/x\nEND DIFF", p)
-        self.assertIn("Pull request #7: t x", p)
+        self.assertIn("BEGIN DIFF\nTitle: t x\ndiff --git a/x b/x\nEND DIFF", p)   # the author's title is inside the untrusted block
+        self.assertIn("Pull request #7, head commit", p)
         self.assertIsNone(F.build("o/r", 7, "t", "a" * 40, "x" * (F.MAX_DIFF + 1)))
 
 

@@ -1,8 +1,9 @@
 """Fallback reviewer (owner 2027-01-01, "Add the fallback"). When gpt, or the agent check, has given no verdict on a pull
 request head that would otherwise merge, two steps follow, each once per head:
   1. after `wait_hours` from the head's passing tests, a fresh, self-contained review request goes to the silent
-     reviewer (the 2027-01-01 stall was mail held back, not a missing reviewer);
-  2. after `standin_hours` more with still no answer, free models from other companies review the diff in its place.
+     reviewer (the 2027-01-01 stall was mail held back, not a missing reviewer); to gpt it is sent again, up to three
+     times, while none has reached it as an event;
+  2. `standin_hours` after the first request, with still no answer, free models from other companies review the diff in its place.
      One model from each group in `models` must answer, and the stand-in is PASS only if every one of them passes it
      (evaluation, router/review/fallback-eval-20270101: one free model alone passed 6 of the 12 heads gpt blocked; two
      together, 3 of 12). The verdict is recorded in Forge Mail under its own name (sender `fallback`, with its models),
@@ -42,26 +43,28 @@ def choose_role(v):
     return None
 
 
-def waited(tests_done, now, hours):
-    """True once the head's passing tests.yml run finished at least `hours` ago (a reviewer is usually asked then)."""
+def waited(tests_done, now, hours, fmt="%Y-%m-%dT%H:%M:%SZ"):
+    """True once `tests_done` (the head's passing tests.yml run, or the first fresh request) is at least `hours` ago."""
     try:
-        t = datetime.datetime.strptime(str(tests_done), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
+        t = datetime.datetime.strptime(str(tests_done), fmt).replace(tzinfo=datetime.timezone.utc)
     except ValueError:
         return False
     return now - t >= datetime.timedelta(hours=hours)
 
 
 def ask_one(specs, prompt, call):
-    """The first model in one group that answers with a verdict line: (spec, verdict, text), or None."""
+    """One answer from a group: (spec, verdict, text), or None. The next model is asked only when one fails to answer at
+    all; an answer that does not open with a verdict line counts as FIX-FIRST, so no reply can be skipped past."""
     for spec in specs:
         engine, model = spec.split(":", 1)
         try:
             r = call(engine, model, prompt, max_tokens=16000)
         except Exception:
             continue
-        v = F.parse(r.get("text")) if r.get("ok") else None
-        if v:
-            return spec, v, r["text"]
+        text = r.get("text") if r.get("ok") else None
+        if not (text or "").strip():
+            continue
+        return spec, F.parse(text) or "FIX-FIRST", text
     return None
 
 
@@ -79,6 +82,14 @@ def ask(groups, prompt, call):
     return "+".join(spec for spec, _, _ in got), verdict, findings
 
 
+def standin_due(asked, now, hours):
+    """The stand-in may follow `hours` after the first fresh request, once a request reached gpt or three were tried
+    (the mail door checks the same, and refuses a record otherwise)."""
+    if not asked.get("count") or not (asked.get("delivered") or asked.get("count", 0) >= 3):
+        return False
+    return waited(asked.get("first"), now, hours, fmt="%Y-%m-%dT%H:%M:%S.%fZ") or waited(asked.get("first"), now, hours)
+
+
 def door(body):
     token = E._req(os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=forge-mail", os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"],
                    scheme="bearer")["value"]
@@ -86,12 +97,17 @@ def door(body):
 
 
 def diff_of(repo, base, head):
+    """The whole diff, or None when it is over MAX_DIFF bytes: it is never cut and reviewed in part."""
     import urllib.request
     req = urllib.request.Request(f"https://api.github.com/repos/{repo}/compare/{base}...{head}",
                                  headers={"accept": "application/vnd.github.diff", "user-agent": "exagium-fallback-review",
                                           "authorization": f"Bearer {os.environ['GH_TOKEN']}"})
     with urllib.request.urlopen(req, timeout=60) as r:
-        return r.read(F.MAX_DIFF + 1).decode("utf-8", "replace")
+        return whole(r.read(F.MAX_DIFF + 1))
+
+
+def whole(raw):
+    return None if len(raw) > F.MAX_DIFF else raw.decode("utf-8", "replace")
 
 
 def main():
@@ -120,18 +136,19 @@ def main():
         role = choose_role(v)
         if other or ev.get("file_level") != "merge" or not role or not waited(ev.get("tests_done"), now, fb["wait_hours"]):
             continue
-        asked = v.get("nudged_review") if role == "review" else v.get("nudged_agent_check")
-        if not asked:
+        asked = v.get("asked_review" if role == "review" else "asked_agent_check") or {}
+        may_ask = not asked.get("count") or (role == "review" and not asked.get("delivered") and asked.get("count", 0) < 3)
+        if may_ask and not standin_due(asked, now, fb["standin_hours"]):
             if dry:
                 log.append({"pr": n, "would_ask_again": role})
                 continue
             r = door({"op": "nudge", "repo": repo, "pr": n, "head": ev["head"], "role": "review" if role == "review" else "agent-check"})
             log.append({"pr": n, "asked_again": role, "sent": r.get("sent")})
             continue
-        if not waited(ev.get("tests_done"), now, fb["wait_hours"] + fb["standin_hours"]):
+        if not standin_due(asked, now, fb["standin_hours"]):
             continue
         diff = diff_of(repo, main_sha, ev["head"])
-        prompt = F.build(repo, n, full.get("title", ""), ev["head"], diff)
+        prompt = F.build(repo, n, full.get("title", ""), ev["head"], diff) if diff is not None else None
         if prompt is None:
             log.append({"pr": n, "skip": "diff too large for a whole review"})
             continue
