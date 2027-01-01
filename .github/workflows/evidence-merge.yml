@@ -1,0 +1,47 @@
+# The evidence gate (owner 2027-01-01 "Set it up" / "With gpt"; gate/evidence_merge.py says what it checks). It merges an
+# open pull request into main when every changed file is covered by .github/merge-policy.json and no standing guard,
+# tests.yml passed at the head, the head contains main, and Forge Mail holds gpt's PASS and a separate agent's PASS on
+# that exact head. One merge per run, logged on the PR with the evidence. To stop it: disable this workflow.
+# Identity: this workflow's GitHub OIDC token (audience forge-mail), which the mailbox checks against this repo and this
+# file on main (fabric/mail/worker.js gateIdentity); no mailbox secret exists. The merge uses the job's own token, so it
+# starts no other workflow; the head must contain main, so the merged tree is the one tests.yml passed.
+name: evidence-merge
+on:
+  # No pull_request triggers: on a public repo anyone can fire those, and this job holds contents:write and an OIDC
+  # identity (zizmor dangerous-triggers, as mail-bridge.yml).
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "1 = decide and log, merge nothing"
+        required: false
+        default: "0"
+permissions:
+  contents: read
+concurrency:
+  group: evidence-merge
+  cancel-in-progress: false
+jobs:
+  gate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+      - name: decide and merge
+        shell: bash   # -eo pipefail: a crashed gate fails the job rather than hiding behind tee
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          MAIL_URL: https://mail.exagium.xyz
+          DRY_RUN: ${{ inputs.dry_run == '1' && '1' || '0' }}
+        run: python3 -I gate/evidence_merge.py | tee -a "$GITHUB_STEP_SUMMARY"

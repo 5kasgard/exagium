@@ -94,6 +94,45 @@ export async function bridge(request, env, fetchImpl) {
   } catch { return false; }
 }
 
+// The evidence gate (.github/workflows/evidence-merge.yml, owner 2027-01-01 "Set it up" / "With gpt"): the same OIDC
+// check as the bridge, for the gate workflow on main alone. It may read one thing, the parsed verdict lines for one PR
+// head, so a private thread's words never leave the mailbox.
+export async function gateIdentity(request, env, fetchImpl) {
+  const t = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  try {
+    await verifyJwt(t, "https://token.actions.githubusercontent.com/.well-known/jwks", (c) => {
+      if (c.iss !== "https://token.actions.githubusercontent.com") throw new Error("iss");
+      if (!audOk(c, "forge-mail")) throw new Error("aud");
+      if (c.repository !== env.BRIDGE_REPO) throw new Error("repo");
+      const wf = `${env.BRIDGE_REPO}/.github/workflows/evidence-merge.yml@refs/heads/main`;
+      if (c.job_workflow_ref !== wf || c.workflow_ref !== wf || c.ref !== "refs/heads/main") throw new Error("workflow");
+      if (c.event_name !== "schedule" && c.event_name !== "workflow_dispatch") throw new Error("event");
+    }, fetchImpl);
+    return true;
+  } catch { return false; }
+}
+// A verdict is a record on the first line of a message (after the correlation tag an event reply starts with), exactly
+// this shape, for one repository, PR and head. Only two senders count: gpt (the review) and claude with role=agent-check
+// (a separate agent's pass, relayed by a Claude session). A github:<login> import or any other agent never counts. The
+// latest record per role wins, so a later FIX-FIRST revokes a PASS. Only that latest verdict per role goes back: no
+// message ids, times, bodies or recipients (gpt's review, private Forge Mail 2027-01-01).
+export const VERDICT = /^(?:\[e[0-9a-f-]{1,40}\] )?VERDICT (PASS|FIX-FIRST) repo=([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+) pr=([1-9][0-9]{0,6}) head=([0-9a-f]{40})( role=agent-check)?[ \t]*$/;
+export async function gateVerdicts(env, a) {
+  const repo = String(a.repo || ""), pr = Number(a.pr), head = String(a.head || "");
+  if (repo !== env.BRIDGE_REPO || !Number.isInteger(pr) || pr < 1 || pr > 9999999 || !/^[0-9a-f]{40}$/.test(head))
+    throw new Error("this repository, a pr and a 40-hex head are required");
+  const { results } = await env.DB.prepare("SELECT id, sender, body FROM messages WHERE sender IN ('gpt', 'claude') AND body LIKE ? ORDER BY id")
+    .bind(`%VERDICT %pr=${pr} head=${head}%`).all();
+  const out = { review: null, agent_check: null };
+  for (const m of results) {
+    const v = String(m.body).split("\n", 1)[0].match(VERDICT);
+    if (!v || v[2] !== repo || Number(v[3]) !== pr || v[4] !== head) continue;
+    if (m.sender === "gpt") { if (!v[5]) out.review = v[1]; }   // gpt quoting an agent-check record is not its review
+    else if (v[5]) out.agent_check = v[1];
+  }
+  return out;
+}
+
 // ---------- per-agent hostnames (owner 2026-12-17: each control-plane agent independent, identity from its own key) ----------
 // <name>-mail.<MAIL_ZONE> answers only to <name>'s token, so a key copied into the wrong connector fails, and every log
 // line says whose door it was. mail.<MAIL_ZONE> (the shared door) keeps working for tokens until BIND_HOSTS = "1";
@@ -1560,6 +1599,12 @@ export async function route(request, env, fetchImpl = fetch) {
       let a = {};
       try { const txt = await request.text(); a = txt.trim() ? JSON.parse(txt) : {}; } catch { return json({ error: "body must be JSON" }, 400); }
       try { return json(await t.run(env, me, a, fetchImpl)); } catch (e) { return json({ error: e.message }, 400); }
+    }
+    // under /bridge/, which the Access application already lets through to the worker (README: bypasses), so no setting
+    // changes; its own identity check, not the bridge's
+    if (url.pathname === "/bridge/gate-verdicts") {
+      if (request.method !== "POST" || !(await gateIdentity(request, env, fetchImpl))) return json({ error: "gate identity refused" }, 401);
+      return json(await gateVerdicts(env, await request.json().catch(() => ({}))));
     }
     if (url.pathname.startsWith("/bridge/")) {
       if (request.method !== "POST" || !(await bridge(request, env, fetchImpl))) return json({ error: "bridge identity refused" }, 401);

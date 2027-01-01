@@ -1,0 +1,25 @@
+{
+  "_why": "The evidence gate (gate/evidence_merge.py). MERGE covers only experiment modules (tier.merge_allowed), which the tier already merges unattended; the gate adds gpt, a separate agent and CI. report_allow is logged as 'would merge' and nothing more, so any widening is decided on replayed evidence (gpt, private Forge Mail 2027-01-01). Over the 169 PRs merged 2026-12-19..2027-01-01, MERGE would have covered 37 (29 of them merged by the tier already) and MERGE plus report_allow 48. Deny wins; the standing guards apply whatever this file says. Only the owner changes this file.",
+  "report_allow": [
+    "experiments/data/[\\w./-]+",
+    "research/[\\w./-]+\\.md",
+    "compose/[\\w./-]+",
+    "distill/[\\w./-]+",
+    "store/[\\w./-]+",
+    "runner/results/[\\w./-]+",
+    "transfer/results/[\\w./-]+",
+    "authors/[\\w./-]+"
+  ],
+  "deny": [
+    "(^|/)\\.",
+    "\\.\\.",
+    "^gate/",
+    "^fabric/",
+    "^ledger/",
+    "(^|/)(SKILL|AGENTS|CLAUDE|AIM|README|CONTRACT|PLAN)\\.md$",
+    "\\.(sh|yml|yaml|toml|js|mjs|ts|cjs)$"
+  ],
+  "required_jobs": ["unit", "workflow-audit"],
+  "closure_skip_workflows": ["tests.yml"],
+  "max_files": 100
+}

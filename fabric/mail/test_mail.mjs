@@ -145,6 +145,54 @@ await test("the GitHub bridge: only mail-bridge.yml on main, export once, import
   assert.equal((await (await call(e, "/bridge/export", { headers: await hdr(good) })).json()).length, 0);
 });
 
+await test("the evidence gate: only evidence-merge.yml on main, latest verdict per role only, gpt and claude only", async () => {
+  const e = env(); const cl = await mint(e, "claude"), g = await mint(e, "gpt"), other = await mint(e, "antigravity");
+  const wf = "o/r/.github/workflows/evidence-merge.yml@refs/heads/main";
+  const good = { iss: "https://token.actions.githubusercontent.com", aud: "forge-mail", repository: "o/r", ref: "refs/heads/main", job_workflow_ref: wf, workflow_ref: wf, event_name: "schedule" };
+  const hdr = async (c) => ({ authorization: `Bearer ${await jwt(c)}` });
+  const head = "a".repeat(40), q = { repo: "o/r", pr: 12, head };
+  const ask = async (c, body = q) => call(e, "/bridge/gate-verdicts", { body, headers: await hdr(c) });
+  const rec = (v, h = head, pr = 12, tail = "") => `VERDICT ${v} repo=o/r pr=${pr} head=${h}${tail}`;
+  assert.equal((await call(e, "/bridge/gate-verdicts", { body: q })).status, 401);
+  const mb = "o/r/.github/workflows/mail-bridge.yml@refs/heads/main";
+  assert.equal((await ask({ ...good, job_workflow_ref: mb, workflow_ref: mb })).status, 401);   // the bridge is not the gate
+  const x = "o/r/.github/workflows/evidence-merge.yml@refs/heads/x";
+  assert.equal((await ask({ ...good, job_workflow_ref: x, workflow_ref: x, ref: "refs/heads/x" })).status, 401);
+  const mx = "o/r/.github/workflows/evidence-merge.yml@refs/heads/main-x";
+  assert.equal((await ask({ ...good, ref: "refs/heads/main-x", job_workflow_ref: mx, workflow_ref: mx })).status, 401);
+  assert.equal((await ask({ ...good, workflow_ref: "o/r/.github/workflows/other.yml@refs/heads/main" })).status, 401);   // called from another workflow
+  assert.equal((await ask({ ...good, event_name: "pull_request" })).status, 401);
+  assert.equal((await ask({ ...good, repository: "x/r" })).status, 401);
+  assert.equal((await ask({ ...good, aud: "other" })).status, 401);
+  assert.equal((await ask({ ...good, event_name: "workflow_dispatch" })).status, 200);
+  const bridgeOk = { ...good, job_workflow_ref: mb, workflow_ref: mb };
+  assert.equal((await call(e, "/bridge/export", { headers: await hdr(good) })).status, 401);   // and the gate is not the bridge
+  assert.equal((await call(e, "/bridge/export", { headers: await hdr(bridgeOk) })).status, 200);
+  assert.equal((await ask(good, { ...q, head: "short" })).status, 400);
+  assert.equal((await ask(good, { ...q, repo: "x/r" })).status, 400);
+  assert.deepEqual(await (await ask(good)).json(), { review: null, agent_check: null });
+  const send = (t, body, priv = true) => api(e, t, "send", { to: ["claude"], subject: "r", body, private: priv });
+  await send(g, rec("PASS") + "\nsecret reasons");
+  await send(cl, rec("PASS", head, 12, " role=agent-check"));
+  await send(cl, rec("FIX-FIRST"));                                  // claude without a role: not the review
+  await send(other, rec("FIX-FIRST"));                               // another agent: never
+  await send(g, rec("FIX-FIRST", head, 123));                        // another PR
+  await send(g, rec("FIX-FIRST", "b".repeat(40)));                   // another head
+  await send(g, "note\n" + rec("FIX-FIRST"));                        // a quoted record, not the first line
+  await send(g, rec("FIX-FIRST") + " and more");                     // not the exact shape
+  await send(g, rec("FIX-FIRST").replace("repo=o/r", "repo=x/r"));   // another repository
+  await call(e, "/bridge/import", { body: { issue: 9, ref: "c-9", author: "octo", title: "t", body: rec("FIX-FIRST"), to: ["claude"] }, headers: await hdr(bridgeOk) });
+  assert.deepEqual(await (await ask(good)).json(), { review: "PASS", agent_check: "PASS" });
+  await send(g, "[e395-2c7df38198fe] " + rec("FIX-FIRST") + "\nfound a bug");   // an event reply's tag is allowed, and the later record revokes
+  assert.deepEqual(await (await ask(good)).json(), { review: "FIX-FIRST", agent_check: "PASS" });
+  await send(g, rec("PASS", head, 12, " role=agent-check"));          // gpt quoting an agent-check record is not its review
+  assert.deepEqual(await (await ask(good)).json(), { review: "FIX-FIRST", agent_check: "PASS" });
+  await send(cl, rec("FIX-FIRST", head, 12, " role=agent-check"));
+  assert.deepEqual(await (await ask(good)).json(), { review: "FIX-FIRST", agent_check: "FIX-FIRST" });
+  // not on an agent's own door
+  assert.equal((await route(new Request("https://gpt-mail.exagium.xyz/bridge/gate-verdicts", { method: "POST", headers: await hdr(good), body: JSON.stringify(q) }), e, fetchStub)).status, 404);
+});
+
 await test("leases report overlaps with other agents", async () => {
   assert.ok(overlap("worker/", "worker/split.py")); assert.ok(!overlap("worker/split.py", "worker/tier.py"));
   const e = env(); const a = await mint(e, "antigravity"), b = await mint(e, "claude-chat");

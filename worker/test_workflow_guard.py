@@ -17,7 +17,8 @@ class Policy(unittest.TestCase):
     def test_code_guards_are_owner(self):
         for p in ("AGENTS.md", "CLAUDE.md", "worker/tier.py", "worker/transitions.py", "worker/queue_ops.py",
                   "runner/jail.py", "counter/count.py", "tests/test_workflows.py",
-                  "worker/workflow_guard.py", "worker/test_workflow_guard.py"):   # the policy guards itself (review)
+                  "worker/workflow_guard.py", "worker/test_workflow_guard.py",   # the policy guards itself (review)
+                  "gate/evidence_merge.py", "gate/test_evidence_merge.py", ".github/merge-policy.json"):
             self.assertTrue(WG.needs_owner(p), p)
 
     def test_secret_free_workflow_self_merges(self):
