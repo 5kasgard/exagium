@@ -1,0 +1,14 @@
+FAILED: prop-53083743707-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 204, in <module>
+    main()
+  File "/w/train.py", line 174, in main
+    train_loop(X_tr, y_tr, X_val, y_val, params, EPOCHS_TUNE, cfg["lr"], BATCH, rng)
+  File "/w/train.py", line 131, in train_loop
+    grads = backward(params, cache, g, xb, yb)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 82, in backward
+    grad_relu[max_mask] = (grad_pooled[:, None, :] / count)[max_mask]
+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+IndexError: boolean index did not match indexed array along axis 1; size of axis is 1 but size of corresponding boolean axis is 62
+
