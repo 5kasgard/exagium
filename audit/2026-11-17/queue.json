@@ -123008,7 +123008,7 @@
    "id": "K727",
    "title": "P20a-1g: Pure join of graded attempts with per-call costs, keyed by the attempt id that router/bench4/attempt.py writes",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P20",
    "generated_at": "2027-01-01T00:35:49Z",
@@ -123264,8 +123264,19 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2027-01-01T01:07:28Z",
+     "worker": "worker-53066652899",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
-   ]
+   ],
+   "claimed_by": "worker-53066652899",
+   "claimed_at": "2027-01-01T01:07:28Z",
+   "lease_until": "2027-01-01T03:07:28Z"
   }
  ],
  "batches": [
