@@ -124479,7 +124479,7 @@
    "id": "K730",
    "title": "Pure reader of the child's own run() self-report from its out dir, in outside_compare.py",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-01T02:30:23Z",
@@ -124884,6 +124884,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2027-01-01T10:39:04Z",
+     "worker": "drain-script-run53126438452",
+     "result": "closed by rule: failed sub-item of Q105 (parent live); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: self_record reads verdict.json with invented field names and returns nested {value,reason} dicts, but the task required reading the exact telemetry file written by run_one.py (a separate file) and using its true field names, so the implementation does not m",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -124896,7 +124904,7 @@
    "id": "K731",
    "title": "outside_compare.run(n): paired outside and self-report records for the calibration no-op, with rule() giving the experiment verdict",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-01T02:30:23Z",
@@ -124957,6 +124965,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2027-01-01T10:39:04Z",
+     "worker": "drain-script-run53126438452",
+     "result": "closed by rule: rejected at the generator gate; last: derived decision: declared successful-closure prerequisite failed",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
