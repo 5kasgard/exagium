@@ -178,9 +178,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (0)
+## Can run now (1)
 
-No open item has a job a worker can claim.
+| id | batch | unlocks | severity | value | kind | title | next | refs |
+|---|---|---|---|---|---|---|---|---|
+| K738 | B3 |  | minor | medium | fix | transfer/decide.py: main() exits 3 on an unexpected exception, with a test beside MeterTimeout.test_main_timeout_exits_3 | First read transfer/decide.py in full. Confirm whether it imports sys, and which function main() calls to read its input (the previous attempts guessed these, so do not assume them). If sys is not imported, add `import sys`. Wrap the body of main() in `try: ... except Exception: sys.exit(3)`, keeping the existing exit 0 and exit 1 paths unchanged and the function name and signature unchanged, with no new helper functions and no decorator. Follow transfer/meter.py's except-Exception -> sys.exit(3) pattern. Add one test in transfer/test_fetch.py, next to MeterTimeout.test_main_timeout_exits_3, that makes a function which main() calls raise RuntimeError (patch a name you confirmed exists in decide.py, with mock.patch). Assert with assertRaises(SystemExit) that the exit code is 3. Assert only the SystemExit code, not the RuntimeError. Before the fix this test errors, because RuntimeError escapes and SystemExit is not raised. After the fix it passes. Change nothing else, and keep the diff under 80 changed lines. | queue G12; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (77)
 
@@ -294,13 +296,12 @@ No open item has a job a worker can claim.
 | R236 | B3 |  | minor | medium | test | What are published patterns for validating deterministic experiment outputs against fixed archive/merge/keep rules while safely handling missing fields and empt | Worker job (research): literature card for K581. Why: Published validation patterns will show how to recompute per-row verdicts, enforce known row categories, and return holds/fails/invalid without raising exceptions. | queue K581; queue P27 (generator) |
 | R241 | B3 |  | minor | medium | test | How do Python subprocess wrappers reliably measure wall-clock time, CPU user/system time, peak resident memory, and distinguish normal exit codes from terminati | Worker job (research): literature card for K598. Why: The results will establish accepted patterns for resource measurement and exit-code/signal reporting that run_outside.run_one must implement when wrapping run_one.py as a measured child process. | queue K598; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (3)
+## Escalated (a check failed; the next tier takes it) (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K411 | B3 |  | minor | high | test | Run experiment tier_recheck_rule (K408) | Runs experiments/tier_recheck_rule.py once K410 lands; its own rule decides. | queue K410; experiments/README.md |
 | K733 |  |  | minor | medium | test | Run experiment hold_label_shadow: do longer reads, and the goal's state, correct the classifier's hold labels without releasing a real hold? (GPT #377-#381) | Runs experiments/hold_label_shadow.py (merged in #1036, 616fc7e); its own rule decides. It reads 'pending' until worker/classify.py's shadow pass has complete, current triples for the 10 frozen holds and 4 releases, and ends at the 2027-01-31 cutoff. Any real hold released by long_state fails it. A hold only makes a live label change arguable; that change would be its own PR. | PR #1036; Forge Mail #369 #370 #375 #377 #379 #381; K686; K687 |
-| K738 | B3 |  | minor | medium | fix | transfer/decide.py: main() exits 3 on an unexpected exception, with a test beside MeterTimeout.test_main_timeout_exits_3 | First read transfer/decide.py in full. Confirm whether it imports sys, and which function main() calls to read its input (the previous attempts guessed these, so do not assume them). If sys is not imported, add `import sys`. Wrap the body of main() in `try: ... except Exception: sys.exit(3)`, keeping the existing exit 0 and exit 1 paths unchanged and the function name and signature unchanged, with no new helper functions and no decorator. Follow transfer/meter.py's except-Exception -> sys.exit(3) pattern. Add one test in transfer/test_fetch.py, next to MeterTimeout.test_main_timeout_exits_3, that makes a function which main() calls raise RuntimeError (patch a name you confirmed exists in decide.py, with mock.patch). Assert with assertRaises(SystemExit) that the exit code is 3. Assert only the SystemExit code, not the RuntimeError. Before the fix this test errors, because RuntimeError escapes and SystemExit is not raised. After the fix it passes. Change nothing else, and keep the diff under 80 changed lines. | queue G12; worker/split.py |
 
 ## Needs the owner (6)
 
