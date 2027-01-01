@@ -125499,7 +125499,7 @@
    "id": "K735",
    "title": "Pure reader of the child's own run() self-report, from the file run_one.py writes",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-01T10:25:02Z",
@@ -125779,7 +125779,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2027-01-01T10:25:05Z",
+     "worker": "generator-run53124883709",
+     "result": "decision model p=0.416; controls 0.996/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K736",
