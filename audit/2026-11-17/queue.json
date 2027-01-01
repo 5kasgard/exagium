@@ -127622,7 +127622,7 @@
    "id": "K742",
    "title": "Outside compare: read the child's own run() self-report from the file run_one.py writes (pure, no subprocess)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-01T22:44:30Z",
@@ -127919,16 +127919,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/53211332974",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/53211332974",
+     "edits": 0,
+     "kind": "rejected",
+     "why": [
+      "reviewer: reject: The added self_record reads verdict.json instead of the actual self‑report file used by run_one, and the test lacks necessary imports and does not use run_one's own writer, so it does not meet the specification."
+     ],
+     "worker": "worker-53211332974",
+     "at": "2027-01-01T23:07:16Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.991
    },
    "work_types_key": "c9c6790cb16261a2",
-   "work_types_at": "2027-01-01T22:44:44Z",
-   "claimed_by": "worker-53211332974",
-   "claimed_at": "2027-01-01T22:46:39Z",
-   "lease_until": "2027-01-02T00:46:39Z"
+   "work_types_at": "2027-01-01T22:44:44Z"
   },
   {
    "id": "K743",
