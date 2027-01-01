@@ -126491,7 +126491,7 @@
    "id": "K738",
    "title": "transfer/decide.py: main() exits 3 on an unexpected exception, with a test beside MeterTimeout.test_main_timeout_exits_3",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2027-01-01T13:29:53Z",
@@ -126799,6 +126799,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2027-01-01T17:52:31Z",
+     "worker": "drain-script-run53175887229",
+     "result": "closed by rule: failed sub-item of G12 (parent live); last: tier: failed after its retry, parked for a smaller split; last: transfer/decide.py: an earlier edit changed the text this edit replaces",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
