@@ -1,0 +1,12 @@
+FAILED: prop-53144930726-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 178, in <module>
+    main()
+  File "/w/train.py", line 144, in main
+    grad_r1, grad_conv2_w, grad_conv2_b = conv1d_backward(r1, conv2_w, grad_r2)
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 60, in conv1d_backward
+    grad_x[:, c_in] += (gw * w[c_out, c_in, 0][:, None] * x_in[:, 0:L] +
+                             ~~~~~~~~~~~~~~~~~^^^^^^^^^
+IndexError: invalid index to scalar variable.
+
