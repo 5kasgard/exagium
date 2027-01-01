@@ -15,7 +15,7 @@ import unittest.mock
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build  # noqa: E402
 import query  # noqa: E402
-import pooled  # noqa: E402
+import pooled_parts  # noqa: E402
 import seed  # noqa: E402
 
 
@@ -317,7 +317,7 @@ class Store(unittest.TestCase):
 
 
 class Pooled(unittest.TestCase):
-    """query.pooled (P44): all parts with per-item scores together, recovered ones marked, held-out check."""
+    """pooled_parts.pooled (P44): all parts with per-item scores together, recovered ones marked, held-out check."""
 
     def db(self):
         db = sqlite3.connect(":memory:")
@@ -335,7 +335,7 @@ class Pooled(unittest.TestCase):
         return db
 
     def test_pooled(self):
-        p = pooled.pooled(self.db(), k=3, seeds=4)["task:t dev"]
+        p = pooled_parts.pooled(self.db(), k=3, seeds=4)["task:t dev"]
         self.assertEqual((p["parts"], p["recovered"], p["items"]), (3, 1, 8))   # the short part is left out
         self.assertEqual(p["best_single"], {"part": "part:a", "mean": 0.5})
         self.assertEqual((p["oracle"], p["oracle_without_recovered"]), (1.0, 0.75))
@@ -344,7 +344,9 @@ class Pooled(unittest.TestCase):
         self.assertEqual(p["greedy"][-1]["covers"], 1.0)
         self.assertEqual(set(p["held_out_cover"]), {"best_single", "all", "without_recovered"})
         self.assertEqual(p["left_out"], 1)
-        self.assertEqual(set(p["held_out_cost_of_dropping"]), {"recovered", "other_proposals"})
+        self.assertEqual(set(p["held_out_cost_of_dropping"]),
+                         {"recovered", "other_proposals", "recovered_minus_other_proposals"})
+        self.assertEqual(p["left_out_parts"], [{"part": "part:short", "missing": 6}])
         # the set starts with the best single part picked on the same half, so it covers at least as much
         self.assertGreaterEqual(p["held_out_cover"]["all"], p["held_out_cover"]["best_single"])
 
@@ -352,7 +354,7 @@ class Pooled(unittest.TestCase):
         db = self.db()
         db.execute("create table ineligible_item(run text, part text, task text, split text, idx int, score real)")
         db.executemany("insert into ineligible_item values ('9', 'part:low', 'task:t', 'dev', ?, 1)", ((i,) for i in range(8)))
-        p = pooled.pooled(db, k=3, seeds=2)["task:t dev"]
+        p = pooled_parts.pooled(db, k=3, seeds=2)["task:t dev"]
         self.assertEqual((p["parts"], p["oracle"]), (3, 1.0))
         self.assertNotIn("part:low", [g["part"] for g in p["greedy"]])
 
@@ -362,14 +364,33 @@ class Pooled(unittest.TestCase):
                          "create table recovery(part text);")
         for part, ids in (("part:c", (2, 3)), ("part:a", (0, 1)), ("part:d", (2, 3)), ("part:b", (0, 1))):
             db.executemany("insert into item values ('1', ?, 'task:t', 'dev', ?, 1)", ((part, i) for i in ids))
-        self.assertEqual(pooled.pooled(db, k=2, seeds=1)["task:t dev"]["left_out"], 4)
+        s = pooled_parts.pooled(db, k=2, seeds=1)["task:t dev"]
+        self.assertEqual((s["left_out"], s["item_sets"]), (4, [{"items": 2, "parts": 2}, {"items": 2, "parts": 2}]))
+        self.assertIn("unresolved", s)
+
+    def test_a_few_parts_with_extra_items_do_not_decide_the_split(self):
+        db = sqlite3.connect(":memory:")
+        db.executescript("create table item(run text, part text, task text, split text, idx int, score real);"
+                         "create table recovery(part text);")
+        for j in range(6):
+            db.executemany("insert into item values ('1', ?, 'task:t', 'dev', ?, ?)",
+                           ((f"part:n{j}", i, int(i == j)) for i in range(8)))
+        for j in range(2):   # two parts with one stray item id
+            db.executemany("insert into item values ('1', ?, 'task:t', 'dev', ?, 1)", ((f"part:x{j}", i) for i in range(9)))
+        s = pooled_parts.pooled(db, k=2, seeds=1)["task:t dev"]
+        self.assertIn("unresolved", s)
+        self.assertEqual(s["item_sets"], [{"items": 8, "parts": 6}, {"items": 9, "parts": 2}])
+
+    def test_spread_of_one_has_no_sd(self):
+        p = pooled_parts.pooled(self.db(), k=3, seeds=1, draws=1)["task:t dev"]
+        self.assertIsNone(p["held_out_cost_of_dropping"]["recovered"]["sd"])
 
     def test_recovered_only_where_the_rows_came_from_the_replay(self):
-        c = pooled.pooled(self.db(), k=3, seeds=2)["task:t confirm"]
+        c = pooled_parts.pooled(self.db(), k=3, seeds=2)["task:t confirm"]
         self.assertEqual(c["recovered"], 0)   # prop-2-0's confirm rows are from run 200, not the replay
 
     def test_one_item_split_has_no_held_out_figures(self):
-        c = pooled.pooled(self.db(), k=3, seeds=2)["task:t confirm"]   # GPT #386: held-out cover 0.0 from an empty half
+        c = pooled_parts.pooled(self.db(), k=3, seeds=2)["task:t confirm"]   # GPT #386: held-out cover 0.0 from an empty half
         self.assertIn("insufficient", c["held_out_cover"])
         self.assertEqual(c["oracle"], 1.0)
 
@@ -378,7 +399,7 @@ class Pooled(unittest.TestCase):
         db = self.db()
         for name in ("part:short2", "part:short3"):
             db.executemany("insert into item values ('100', ?, 'task:t', 'dev', ?, ?)", ((name, i, 1) for i in range(2)))
-        p = pooled.pooled(db, k=3, seeds=2)["task:t dev"]
+        p = pooled_parts.pooled(db, k=3, seeds=2)["task:t dev"]
         self.assertEqual((p["items"], p["parts"], p["left_out"], p["recovered"]), (8, 3, 3, 1))
         self.assertEqual(p["best_single"], {"part": "part:a", "mean": 0.5})
 
@@ -387,7 +408,7 @@ class Pooled(unittest.TestCase):
         db.executescript("create table item(run text, part text, task text, split text, idx int, score real);"
                          "create table recovery(part text);")
         db.executemany("insert into item values ('1', ?, 'task:t', 'dev', ?, 1)", (("part:a", 0), ("part:b", 1)))
-        self.assertIn("unresolved", pooled.pooled(db, seeds=1)["task:t dev"])
+        self.assertIn("unresolved", pooled_parts.pooled(db, seeds=1)["task:t dev"])
 
 
 class OnlyProposalResults(unittest.TestCase):

@@ -1,6 +1,6 @@
 """P44: every part with per-item scores together, recovered ones marked, with a held-out check.
 
-    python3 -I store/pooled.py [DB]      prints JSON, per task and split
+    python3 -I store/pooled_parts.py [DB]      prints JSON, per task and split
 
 Kept apart from store/query.py, which the proposer's keyed job imports: nothing that holds a key runs this file."""
 import json
@@ -24,10 +24,12 @@ def pooled(db, k=5, seeds=10, draws=3):
     `seeds` halves, for the best single part alone, the set from all parts and the set without the recovered parts.
     held_out_cost_of_dropping gives, per half, what the set loses without the recovered parts, beside what it loses
     without as many randomly drawn other proposals (`draws` draws per half; baselines stay in), as mean, sd and the
-    sd of the per-half means (split variability apart from draw variability). The halves reuse items, so the spread
+    sd of the per-half means (split variability apart from draw variability), and the paired difference per half
+    (recovered cost minus the mean control cost on that half) with how many halves are above zero. The halves reuse items, so the spread
     is descriptive, not a test. A split with fewer than 2 items gets no held-out figures. The split's items are the
-    union over its parts; parts not scored on all of them are counted in left_out, and a split where fewer than 2
-    parts have every item is reported as unresolved.
+    union over its parts; parts not scored on all of them are counted and named (left_out, left_out_parts,
+    item_sets). A split where fewer than 2 parts, or fewer parts than are left out, have every item is reported as
+    unresolved, with no figures: a minority of parts must not decide which items count.
 
     Limits. The set's cover is an upper bound: it counts an item when any part in the set gets it right, so using it
     needs a per-item chooser, which nothing here supplies (a cross-fitted vote lost to the best single part, K121, and
@@ -52,16 +54,25 @@ def pooled(db, k=5, seeds=10, draws=3):
         for part, run in prs:
             vec[part] = dict(db.execute("select idx, score from item where task=? and split=? and part=? and run=?",
                                         (task, split, part, run)))
-        # the split's items are the union over its parts; a part counts only when it was scored on all of them
-        # (a most-common rule picked a short set when short copies outnumbered full ones: GPT #386)
+        # the split's items are the union over its parts; a part counts only when it was scored on all of them. When
+        # the full set is held by fewer parts than are left out, a minority decided it (short copies outnumbering full
+        # parts, GPT #386, or a few parts with stray extra ids): reported as conflicting, with no figures
         items = frozenset().union(*vec.values())
         right = {p: frozenset(i for i, x in v.items() if x >= 1) for p, v in vec.items() if frozenset(v) == items}
-        left_out = len(vec) - len(right)
-        if len(right) < 2:
+        odd = sorted(p for p in vec if p not in right)
+        sets = {}
+        for v in vec.values():
+            sets[frozenset(v)] = sets.get(frozenset(v), 0) + 1
+        where = {"left_out": len(odd),
+                 "left_out_parts": [{"part": p, "missing": len(items - frozenset(vec[p]))} for p in odd[:10]],
+                 "item_sets": sorted(({"items": len(s_), "parts": c_} for s_, c_ in sets.items()),
+                                     key=lambda d: (-d["parts"], -d["items"]))}
+        if len(right) < 2 or len(right) < len(odd):
             if vec:
-                out[f"{task} {split}"] = {"unresolved": f"{len(right)} of {len(vec)} parts scored on all "
-                                                         f"{len(items)} items of the split", "left_out": left_out}
+                out[f"{task} {split}"] = dict(where, unresolved=f"{len(right)} of {len(vec)} parts scored on all "
+                                                                f"{len(items)} items of the split")
             continue
+        left_out = len(odd)
         rec = {p for p, run in prs if p in recovered and p in right and run.startswith("prop-")}
         n, idx = len(items), sorted(items)
 
@@ -82,7 +93,8 @@ def pooled(db, k=5, seeds=10, draws=3):
         for q in greedy(allp, items):
             got |= right[q]
             chain.append({"part": q, "recovered": q in rec, "covers": len(got) / n})
-        held, cost = {"best_single": [], "all": [], "without_recovered": []}, {"recovered": [], "other_proposals": []}
+        held = {"best_single": [], "all": [], "without_recovered": []}
+        cost = {"recovered": [], "other_proposals": [], "recovered_minus_other_proposals": []}
         half_means = []
         others = [q for q, run in sorted(prs) if q in right and q not in rec and run.startswith("prop-")]
         for seed in range(seeds if n >= 2 else 0):   # both halves need an item
@@ -103,16 +115,17 @@ def pooled(db, k=5, seeds=10, draws=3):
                         here.append(held["all"][-1] - cover([q for q in allp if q not in drop]))
                     cost["other_proposals"] += here
                     half_means.append(sum(here) / len(here))
+                    cost["recovered_minus_other_proposals"].append(cost["recovered"][-1] - half_means[-1])
 
         def spread(xs):
             if not xs:
                 return None
             m = sum(xs) / len(xs)
-            return {"mean": m, "sd": (sum((x - m) ** 2 for x in xs) / (len(xs) - 1)) ** 0.5 if len(xs) > 1 else 0.0,
-                    "n": len(xs)}
+            return {"mean": m, "sd": (sum((x - m) ** 2 for x in xs) / (len(xs) - 1)) ** 0.5 if len(xs) > 1 else None,
+                    "n": len(xs), "above_zero": sum(x > 0 for x in xs)}
         held_out = ({h: sum(v) / len(v) for h, v in held.items() if v} if n >= 2
                     else {"insufficient": f"{n} item: no half to pick on and another to score on"})
-        drop_cost = {"recovered": spread(cost["recovered"]), "other_proposals": spread(cost["other_proposals"])}
+        drop_cost = {h: spread(v) for h, v in cost.items()}
         if drop_cost["other_proposals"]:
             drop_cost["other_proposals"]["sd_of_half_means"] = (spread(half_means) or {}).get("sd")
         out[f"{task} {split}"] = {
@@ -121,7 +134,7 @@ def pooled(db, k=5, seeds=10, draws=3):
             "oracle": len(set().union(*right.values())) / n,
             "oracle_without_recovered": len(set().union(*(right[q] for q in old))) / n if old else None,
             "greedy": chain,
-            "left_out": left_out, "held_out_cover": held_out,
+            **where, "held_out_cover": held_out,
             "held_out_cost_of_dropping": drop_cost if rec else None}
     return out
 
