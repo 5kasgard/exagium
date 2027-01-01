@@ -381,6 +381,30 @@ class Pooled(unittest.TestCase):
         self.assertIn("unresolved", s)
         self.assertEqual(s["item_sets"], [{"items": 8, "parts": 6}, {"items": 9, "parts": 2}])
 
+    def test_an_exact_tie_is_not_a_positive_half(self):
+        """GPT #390: control cost averaged 0.3333333333333333, recovered cost 0.33333333333333337; the tie counted as
+        a positive half. Costs are exact fractions now."""
+        db = sqlite3.connect(":memory:")
+        db.executescript("create table item(run text, part text, task text, split text, idx int, score real);"
+                         "create table recovery(part text);")
+        for part, xs in (("prop-1-0", [1, 1, 0, 1, 1, 0]), ("prop-2-0", [1, 0, 1, 0, 1, 1])):
+            db.executemany("insert into item values (?,?,'task:t','dev',?,?)",
+                           ((part, "part:" + part, i, x) for i, x in enumerate(xs)))
+        db.execute("insert into recovery values ('part:prop-2-0')")
+        d = pooled_parts.pooled(db, k=2, seeds=1, draws=3)["task:t dev"]["held_out_cost_of_dropping"]
+        self.assertEqual(d["recovered"]["mean"], d["other_proposals"]["mean"])
+        pair = d["recovered_minus_other_proposals"]
+        self.assertEqual((pair["mean"], pair["above_zero"], pair["below_zero"]), (0.0, 0, 0))
+
+    def test_left_out_names_are_capped_and_say_so(self):
+        db = self.db()
+        for j in range(25):
+            db.executemany("insert into item values ('100', ?, 'task:t', 'dev', ?, 1)", ((f"part:s{j:02}", i) for i in range(2)))
+        for j in range(30):   # enough full parts that the split resolves
+            db.executemany("insert into item values ('100', ?, 'task:t', 'dev', ?, 0)", ((f"part:f{j:02}", i) for i in range(8)))
+        p = pooled_parts.pooled(db, k=2, seeds=1)["task:t dev"]
+        self.assertEqual((p["left_out"], p["left_out_parts_shown"], len(p["left_out_parts"])), (26, 20, 20))
+
     def test_spread_of_one_has_no_sd(self):
         p = pooled_parts.pooled(self.db(), k=3, seeds=1, draws=1)["task:t dev"]
         self.assertIsNone(p["held_out_cost_of_dropping"]["recovered"]["sd"])

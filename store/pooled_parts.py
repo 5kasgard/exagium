@@ -6,6 +6,7 @@ Kept apart from store/query.py, which the proposer's keyed job imports: nothing 
 import json
 import os
 import random
+from fractions import Fraction
 import sqlite3
 import sys
 
@@ -29,8 +30,8 @@ def pooled(db, k=5, seeds=10, draws=3):
     (recovered cost minus the mean control cost on that half) with how many halves are above zero. The halves reuse items, so the spread
     is descriptive, not a test: where the effect is small, read it as no clear effect, not as equivalence. Items only
     recovered parts get right are oracle minus oracle_without_recovered. A split with fewer than 2 items gets no held-out figures. The split's items are the
-    union over its parts; parts not scored on all of them are counted and named (left_out, left_out_parts,
-    item_sets). A split where fewer than 2 parts, or fewer parts than are left out, have every item is reported as
+    union over its parts; parts not scored on all of them are counted (left_out) and the first 20 named with how many
+    items each misses (left_out_parts, left_out_parts_shown), beside the split's item sets (item_sets). A split where fewer than 2 parts, or fewer parts than are left out, have every item is reported as
     unresolved, with no figures: a minority of parts must not decide which items count.
 
     Limits. The set's cover is an upper bound: it counts an item when any part in the set gets it right, so using it
@@ -66,7 +67,8 @@ def pooled(db, k=5, seeds=10, draws=3):
         for v in vec.values():
             sets[frozenset(v)] = sets.get(frozenset(v), 0) + 1
         where = {"left_out": len(odd),
-                 "left_out_parts": [{"part": p, "missing": len(items - frozenset(vec[p]))} for p in odd[:10]],
+                 "left_out_parts": [{"part": p, "missing": len(items - frozenset(vec[p]))} for p in odd[:20]],
+                 "left_out_parts_shown": min(len(odd), 20),
                  "item_sets": sorted(({"items": len(s_), "parts": c_} for s_, c_ in sets.items()),
                                      key=lambda d: (-d["parts"], -d["items"]))}
         if len(right) < 2 or len(right) < len(odd):
@@ -104,17 +106,21 @@ def pooled(db, k=5, seeds=10, draws=3):
             sh = idx[:]
             r.shuffle(sh)
             a, b = frozenset(sh[:n // 2]), frozenset(sh[n // 2:])
-            cover = lambda pool, size=k: len(set().union(*(right[q] & b for q in greedy(pool, a, size)))) / len(b)
-            held["best_single"].append(cover(allp, 1))
-            held["all"].append(cover(allp))
+            # costs are kept as exact fractions of hit counts, so a tie is a tie (GPT #390: float rounding counted
+            # an exact tie as a positive half)
+            hits = lambda pool, size=k: len(set().union(*(right[q] & b for q in greedy(pool, a, size))))
+            nb, full = len(b), hits(allp)
+            held["best_single"].append(Fraction(hits(allp, 1), nb))
+            held["all"].append(Fraction(full, nb))
             if rec and old:
-                held["without_recovered"].append(cover(old))
-                cost["recovered"].append(held["all"][-1] - held["without_recovered"][-1])
+                without = hits(old)
+                held["without_recovered"].append(Fraction(without, nb))
+                cost["recovered"].append(Fraction(full - without, nb))
                 if len(others) >= len(rec):   # the control drops other proposals only, never the baselines
                     here = []
                     for _ in range(draws):
                         drop = set(r.sample(others, len(rec)))
-                        here.append(held["all"][-1] - cover([q for q in allp if q not in drop]))
+                        here.append(Fraction(full - hits([q for q in allp if q not in drop]), nb))
                     cost["other_proposals"] += here
                     half_means.append(sum(here) / len(here))
                     cost["recovered_minus_other_proposals"].append(cost["recovered"][-1] - half_means[-1])
@@ -123,9 +129,10 @@ def pooled(db, k=5, seeds=10, draws=3):
             if not xs:
                 return None
             m = sum(xs) / len(xs)
-            return {"mean": m, "sd": (sum((x - m) ** 2 for x in xs) / (len(xs) - 1)) ** 0.5 if len(xs) > 1 else None,
-                    "n": len(xs), "above_zero": sum(x > 0 for x in xs)}
-        held_out = ({h: sum(v) / len(v) for h, v in held.items() if v} if n >= 2
+            return {"mean": float(m),
+                    "sd": float(sum((x - m) ** 2 for x in xs) / (len(xs) - 1)) ** 0.5 if len(xs) > 1 else None,
+                    "n": len(xs), "above_zero": sum(x > 0 for x in xs), "below_zero": sum(x < 0 for x in xs)}
+        held_out = ({h: float(sum(v) / len(v)) for h, v in held.items() if v} if n >= 2
                     else {"insufficient": f"{n} item: no half to pick on and another to score on"})
         drop_cost = {h: spread(v) for h, v in cost.items()}
         if drop_cost["other_proposals"]:
