@@ -100,17 +100,30 @@ class Decide(unittest.TestCase):
         self.assertEqual(world(statuses={"total_count": 1, "state": "success"})[0], "merge")
 
     def test_only_this_prs_run_into_main_counts(self):
+        # GitHub's run.pull_requests lists PRs open now with that head, not the PR that started the run
         run = lambda i, n=7, base="main", ev="pull_request", h=H, t="2027-01-01T00:00:0%dZ": {
             "id": i, "created_at": t % i, "head_sha": h, "path": ".github/workflows/tests.yml", "event": ev,
             "pull_requests": [{"number": n, "base": {"ref": base}}]}
-        self.assertEqual(E.pick_run([run(1), run(2)], H, 7)["id"], 2)
-        # the same head as another PR into a scratch branch, with its own tests.yml: newer, yet never counts
-        self.assertEqual(E.pick_run([run(1), run(2, n=8, base="scratch")], H, 7)["id"], 1)
-        self.assertEqual(E.pick_run([run(1), run(2, base="scratch")], H, 7)["id"], 1)
-        self.assertIsNone(E.pick_run([run(1, ev="push")], H, 7))
-        self.assertIsNone(E.pick_run([run(1, h=M)], H, 7))
-        self.assertIsNone(E.pick_run([dict(run(1), path=".github/workflows/x.yml")], H, 7))
-        self.assertIsNone(E.pick_run([dict(run(1), pull_requests=[])], H, 7))
+        T0 = "2027-01-01T00:00:00Z"
+        self.assertEqual(E.pick_run([run(1), run(2)], H, 7, [7], T0)["id"], 2)
+        # another PR ever had this head (any state): its runs tested another base's tree and tests.yml, refuse all
+        self.assertIsNone(E.pick_run([run(1), run(2)], H, 7, [7, 8], T0))
+        self.assertIsNone(E.pick_run([run(1)], H, 7, [8], T0))
+        self.assertIsNone(E.pick_run([run(1)], H, 7, [], T0))
+        # PR 7 was retargeted to main after its runs (they tested the old base): only a later run counts
+        self.assertIsNone(E.pick_run([run(1), run(2)], H, 7, [7], "2027-01-01T00:00:05Z"))
+        self.assertEqual(E.pick_run([run(1), run(6)], H, 7, [7], "2027-01-01T00:00:05Z")["id"], 6)
+        self.assertIsNone(E.pick_run([run(1)], H, 7, [7], ""))
+        self.assertIsNone(E.pick_run([run(1, ev="push")], H, 7, [7], T0))
+        self.assertIsNone(E.pick_run([run(1, h=M)], H, 7, [7], T0))
+        self.assertIsNone(E.pick_run([dict(run(1), path=".github/workflows/x.yml")], H, 7, [7], T0))
+        self.assertIsNone(E.pick_run([run(1, base="scratch")], H, 7, [7], T0))
+
+    def test_base_since(self):
+        pr = {"created_at": "2027-01-01T00:00:00Z"}
+        self.assertEqual(E.base_since(pr, [{"event": "commented", "created_at": "2027-01-02T00:00:00Z"}]), "2027-01-01T00:00:00Z")
+        self.assertEqual(E.base_since(pr, [{"event": "base_ref_changed", "created_at": "2027-01-02T00:00:00Z"},
+                                           {"event": "base_ref_changed", "created_at": "2027-01-03T00:00:00Z"}]), "2027-01-03T00:00:00Z")
 
     def test_private_review_outcomes_are_not_printed(self):
         _, why, _ = world(verdicts={"review": "FIX-FIRST", "agent_check": "PASS"})
@@ -175,7 +188,7 @@ class Loop(unittest.TestCase):
     def test_one_failure_stops_nothing_and_one_merge_per_run(self):
         seen, calls = self.run_main([self.pr(1), self.pr(2), self.pr(3), self.pr(4)],
                                     {1: RuntimeError("closure"), 2: "report", 3: "merge", 4: "merge"})
-        self.assertEqual(seen, [1, 2, 3, 4])
+        self.assertEqual(seen, [1, 2, 3])   # after a merge the rest wait for the next run, against the new main
         patches = [c for c in calls if c[0] == "PATCH"]
         self.assertEqual(patches, [("PATCH", f"repos/{REPO}/git/refs/heads/main", {"sha": f"{3:040d}", "force": False})])
         self.assertEqual([c[1] for c in calls if c[0] == "POST"], [f"repos/{REPO}/issues/3/comments"])

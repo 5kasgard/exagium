@@ -194,18 +194,30 @@ def git(*a):
     return subprocess.run(["git", "-C", ROOT, *a], capture_output=True, text=True, check=True).stdout
 
 
-def pick_run(runs, head, n):
-    """tests.yml's latest pull_request run for this head as PR n into main. A run of the same head as another PR, into
-    another base, tests another merge tree with that base's tests.yml, so it never counts (separate agent check of #1068)."""
+def pick_run(runs, head, n, prs_with_head, since):
+    """tests.yml's latest pull_request run on this head that can only have been this PR into main. GitHub's run
+    `pull_requests` lists the PRs open now with that head, not the one that started the run, so it proves nothing alone
+    (separate agent checks of #1068). Two facts GitHub sets do: no other PR, in any state, ever had this head, and the run
+    started after PR n last changed its base (or after it opened)."""
+    if sorted(set(prs_with_head)) != [n] or not since:
+        return None
     mine = [r for r in runs if r.get("head_sha") == head and r.get("path") == ".github/workflows/tests.yml"
-            and r.get("event") == "pull_request"
+            and r.get("event") == "pull_request" and str(r.get("created_at", "")) > since
             and any(p.get("number") == n and (p.get("base") or {}).get("ref") == "main" for p in r.get("pull_requests") or [])]
     return max(mine, key=lambda r: (r["created_at"], r["id"])) if mine else None
 
 
-def tests_run(repo, head, n):
-    runs = gh(f"repos/{repo}/actions/workflows/tests.yml/runs?head_sha={head}&per_page=50").get("workflow_runs") or []
-    r = pick_run(runs, head, n)
+def base_since(pr, timeline):
+    """When PR n last got its current base: its latest base_ref_changed event, else when it was opened."""
+    moved = [str(e.get("created_at")) for e in timeline if e.get("event") == "base_ref_changed" and e.get("created_at")]
+    return max(moved) if moved else str(pr.get("created_at") or "")
+
+
+def tests_run(repo, head, pr):
+    n = pr["number"]
+    runs = gh(f"repos/{repo}/actions/workflows/tests.yml/runs?head_sha={head}&per_page=100").get("workflow_runs") or []
+    others = [p["number"] for p in gh_all(f"repos/{repo}/commits/{head}/pulls")]
+    r = pick_run(runs, head, n, others, base_since(pr, gh_all(f"repos/{repo}/issues/{n}/timeline")))
     if not r:
         return None
     jobs = gh_all(f"repos/{repo}/actions/runs/{r['id']}/attempts/{r['run_attempt']}/jobs", "jobs")
@@ -249,7 +261,7 @@ def judge(repo, n, main_sha, base_run_by, policy):
     checks = gh_all(f"repos/{repo}/commits/{head}/check-runs?filter=all", "check_runs")
     statuses = gh(f"repos/{repo}/commits/{head}/status")
     compare = gh(f"repos/{repo}/compare/{main_sha}...{head}")
-    level, why, ev = decide(repo, pr, changes, pr.get("changed_files"), tests_run(repo, head, n), checks, statuses, compare,
+    level, why, ev = decide(repo, pr, changes, pr.get("changed_files"), tests_run(repo, head, pr), checks, statuses, compare,
                             verdicts_for(repo, n, head), policy, run_by)
     return pr, level, why, ev
 
@@ -259,7 +271,7 @@ def main():
     policy = load_policy()
     main_sha = git("rev-parse", "HEAD").strip()
     base_run_by = closure(ROOT, policy["closure_skip"])
-    log, merged = [], False
+    log = []
     for pr in sorted(gh_all(f"repos/{repo}/pulls?state=open&base=main"), key=lambda p: p["number"]):
         n = pr["number"]
         # only same-repository, ready PRs into main are fetched and scanned at all (separate agent check of #1068)
@@ -271,7 +283,7 @@ def main():
             log.append({"pr": n, "level": "refuse", "why": [f"could not be judged: {type(e).__name__}"]})
             continue
         log.append({"pr": n, "level": level, "why": public(why)[:8], "files": ev.get("files", [])[:20]})
-        if level != "merge" or dry or merged:
+        if level != "merge" or dry:
             continue
         head = ev["head"]
         try:   # fast-forward only: GitHub refuses if main moved since main_sha, so nothing untested lands
@@ -279,13 +291,19 @@ def main():
         except urllib.error.HTTPError as e:
             log[-1]["merge_refused"] = e.code
             continue
-        merged = True   # one merge per run: the rest are judged against the new main next run
+        except Exception as e:   # no answer: main may or may not have moved, so stop and let the next run see which
+            log[-1]["merge_unknown"] = type(e).__name__
+            break
         log[-1]["merged"] = head
-        gh(f"repos/{repo}/issues/{n}/comments", "POST", {"body": (
+        try:
+            gh(f"repos/{repo}/issues/{n}/comments", "POST", {"body": (
             f"Merged by the evidence gate (.github/workflows/evidence-merge.yml): main fast-forwarded from `{main_sha}` to this "
             f"head `{head}`, the commit tests.yml run {ev['run']} passed as this pull request into main. gpt's verdict and a "
             f"separate agent's check on this head are PASS in Forge Mail. Every file is an experiment module the tier already "
             f"merges unattended, outside every standing guard and every keyed or scoring workflow: {', '.join(ev['files'])}.")})
+        except Exception as e:
+            log[-1]["comment_failed"] = type(e).__name__
+        break   # one merge per run: the rest are judged against the new main next run
     print(json.dumps(log, indent=1))
 
 

@@ -38,6 +38,7 @@ jobs:
         with:
           persist-credentials: false
       - name: decide and merge
+        shell: bash   # -eo pipefail: a crashed gate fails the job rather than hiding behind tee
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
