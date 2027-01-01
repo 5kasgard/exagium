@@ -8,6 +8,59 @@ import aim_kinds  # noqa: E402
 import proposer_stall  # noqa: E402
 
 
+class OutsideCompareSelfRecord(unittest.TestCase):
+    def test_reads_the_telemetry_file_run_one_writes(self):
+        import outside_compare as m
+        rec = {"wall_s": 1.5, "self_cpu_user_s": 0.2, "self_cpu_system_s": 0.1,
+               "waited_children_cpu_user_s": 0.0, "waited_children_cpu_system_s": 0.0,
+               "version": 1, "scope": "run() only", "run": "returned", "unavailable": {}}
+        with tempfile.TemporaryDirectory() as d:
+            json.dump(rec, open(os.path.join(d, m.TELEMETRY_FILE), "w"))
+            got = m.self_record(d)
+        self.assertEqual(got, {"wall_s": 1.5, "self_cpu_user_s": 0.2, "self_cpu_system_s": 0.1})
+
+    def test_unreadable_fields_are_null_with_reason_never_zero(self):
+        import outside_compare as m
+        with tempfile.TemporaryDirectory() as d:   # missing file
+            got = m.self_record(d)
+            for k in m.SELF_KEYS:
+                self.assertIsNone(got[k]["value"])
+                self.assertIn(m.TELEMETRY_FILE, got[k]["reason"])
+        with tempfile.TemporaryDirectory() as d:   # bad JSON
+            open(os.path.join(d, m.TELEMETRY_FILE), "w").write("{nope")
+            got = m.self_record(d)
+            for k in m.SELF_KEYS:
+                self.assertIsNone(got[k]["value"])
+                self.assertIn("not valid JSON", got[k]["reason"])
+        with tempfile.TemporaryDirectory() as d:   # non-dict file
+            json.dump([1], open(os.path.join(d, m.TELEMETRY_FILE), "w"))
+            got = m.self_record(d)
+            for k in m.SELF_KEYS:
+                self.assertIsNone(got[k]["value"])
+                self.assertIn("not a JSON object", got[k]["reason"])
+        with tempfile.TemporaryDirectory() as d:   # non-numeric values
+            json.dump({"wall_s": "x", "self_cpu_user_s": None, "self_cpu_system_s": -1,
+                       "unavailable": {"wall_s": "reading failed: OSError"}},
+                      open(os.path.join(d, m.TELEMETRY_FILE), "w"))
+            got = m.self_record(d)
+            self.assertIsNone(got["wall_s"]["value"])
+            self.assertEqual(got["wall_s"]["reason"], "reading failed: OSError")
+            for k in ("self_cpu_user_s", "self_cpu_system_s"):
+                self.assertIsNone(got[k]["value"])
+                self.assertIn("not a number", got[k]["reason"])
+
+    def test_keys_are_run_ones_not_guessed(self):
+        import outside_compare as m
+        import run_one
+        self.assertEqual(m.SELF_KEYS, tuple(run_one.Telemetry.FIELDS[:3]))
+        src = open(os.path.join(HERE, "run_one.py")).read()
+        self.assertIn('"wall_s"', src)
+        self.assertIn('f"{who}_cpu_{kind}_s"', src)
+        self.assertIn('"self"', src)
+        self.assertIn('"user"', src)
+        self.assertIn('"system"', src)
+
+
 class ToolGapScan(unittest.TestCase):
     def test_run_and_rule_speak_the_runner_s_words(self):
         import tool_gap_scan as m

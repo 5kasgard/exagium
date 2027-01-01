@@ -1,6 +1,7 @@
 """Agreement between a run's own telemetry (run_one.Telemetry) and the outside measurement of the same run (run_outside.measure).
 agree() is a pure function; no experiment is run from here (K559)."""
 from statistics import median
+import json
 import os
 import run_outside
 
@@ -16,6 +17,32 @@ OUT_KEYS = ("wall_s", "user_s", "sys_s")                        # run_outside.me
 
 def _num(x):
     return isinstance(x, (int, float)) and not isinstance(x, bool) and x == x and x >= 0
+
+
+TELEMETRY_FILE = "telemetry.json"   # the separate file run_one.py writes beside verdict.json
+
+
+def self_record(out_dir):
+    """K739, pure: read the child's own run() self-report from the telemetry file run_one.py writes beside
+    verdict.json. Returns {k: number} for readable fields of SELF_KEYS, and {k: {"value": None, "reason": ...}}
+    for unreadable (missing file, bad JSON, non-dict, non-numeric). Never returns 0 for unreadable."""
+    try:
+        with open(os.path.join(out_dir, TELEMETRY_FILE)) as f:
+            rec = json.load(f)
+    except OSError as e:
+        why = f"cannot read {TELEMETRY_FILE}: {type(e).__name__}"
+        return {k: {"value": None, "reason": why} for k in SELF_KEYS}
+    except ValueError as e:
+        why = f"{TELEMETRY_FILE} is not valid JSON: {type(e).__name__}"
+        return {k: {"value": None, "reason": why} for k in SELF_KEYS}
+    if not isinstance(rec, dict):
+        return {k: {"value": None, "reason": f"{TELEMETRY_FILE} is not a JSON object"} for k in SELF_KEYS}
+    unavail = rec.get("unavailable") if isinstance(rec.get("unavailable"), dict) else {}
+    out = {}
+    for k in SELF_KEYS:
+        v = rec.get(k)
+        out[k] = v if _num(v) else {"value": None, "reason": unavail.get(k) or f"{k} is {v!r}, not a number"}
+    return out
 
 
 def agree(self_rec, outside_rec, overhead_s):
