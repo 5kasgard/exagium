@@ -1,0 +1,11 @@
+FAILED: prop-53114511626-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 220, in <module>
+    main()
+  File "/w/train.py", line 145, in main
+    loss, g_conv_w, g_conv_b, g_fc_w, g_fc_b = loss_and_grad(logits, yb, pooled, conv_out, windowed, conv_w, fc_w)
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 79, in loss_and_grad
+    grad_conv_out *= (conv_out > 0)
+ValueError: operands could not be broadcast together with shapes (64,8,1) (64,64,8) (64,8,1) 
+
