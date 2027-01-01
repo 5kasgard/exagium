@@ -117,4 +117,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as e:   # the docstring's exit 3 (G1-F060), as meter.py does; SystemExit (0, 1) is not an Exception
+        print("FAILURE", e); sys.exit(3)
