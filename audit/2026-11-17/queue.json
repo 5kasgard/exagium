@@ -2734,7 +2734,46 @@
    },
    "work_types_key": "0e0d61feaddbf44f",
    "work_types_at": "2026-11-21T04:05:46Z",
-   "aged_from": "2026-11-25T22:00:00Z"
+   "aged_from": "2026-11-25T22:00:00Z",
+   "work_types_shadow": {
+    "short": {
+     "types": {
+      "held": 0.985,
+      "experiment": 0.376
+     },
+     "key": "a3232106d680c72c",
+     "at": "2027-01-01T04:50:30Z",
+     "calls": 1,
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "rev": "db46b44205"
+    },
+    "long": {
+     "types": {
+      "held": 0.973,
+      "analysis": 0.704,
+      "experiment": 0.408,
+      "owner_action": 0.224
+     },
+     "key": "2bb9ea0600af7e3a",
+     "at": "2027-01-01T04:50:31Z",
+     "calls": 1,
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "rev": "db46b44205"
+    },
+    "long_state": {
+     "types": {
+      "held": 0.927,
+      "analysis": 0.873,
+      "experiment": 0.548,
+      "sandbox_or_workflow": 0.261
+     },
+     "key": "98019506f4436bfb",
+     "at": "2027-01-01T04:50:32Z",
+     "calls": 1,
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "rev": "db46b44205"
+    }
+   }
   },
   {
    "kind": "build",
@@ -124390,7 +124429,13 @@
    "needs": "free",
    "cost": 0,
    "value": "medium",
-   "blocked_by": []
+   "blocked_by": [],
+   "work_types": {
+    "experiment": 0.846,
+    "analysis": 0.676
+   },
+   "work_types_key": "e81f3c4f66351e20",
+   "work_types_at": "2027-01-01T04:50:32Z"
   }
  ],
  "batches": [
