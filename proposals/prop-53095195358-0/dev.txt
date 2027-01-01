@@ -1,0 +1,12 @@
+FAILED: prop-53095195358-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 149, in <module>
+    main()
+  File "/w/train.py", line 121, in main
+    w, b = train_lr(F_train_n, y_train, lr, l2, MAX_EPOCHS, rng)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 71, in train_lr
+    p[np.arange(len(yb)), yb] -= 1.0
+    ~^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: too many indices for array: array is 1-dimensional, but 2 were indexed
+
