@@ -24,9 +24,11 @@ def pooled(db, k=5, seeds=10, draws=3):
     `seeds` halves, for the best single part alone, the set from all parts and the set without the recovered parts.
     held_out_cost_of_dropping gives, per half, what the set loses without the recovered parts, beside what it loses
     without as many randomly drawn other proposals (`draws` draws per half; baselines stay in), as mean, sd and the
-    sd of the per-half means (split variability apart from draw variability), and the paired difference per half
+    sd of the per-half means (mostly split variability, though it still holds draw noise, and with few other proposals
+    the draws can repeat one deletion), and the paired difference per half
     (recovered cost minus the mean control cost on that half) with how many halves are above zero. The halves reuse items, so the spread
-    is descriptive, not a test. A split with fewer than 2 items gets no held-out figures. The split's items are the
+    is descriptive, not a test: where the effect is small, read it as no clear effect, not as equivalence. Items only
+    recovered parts get right are oracle minus oracle_without_recovered. A split with fewer than 2 items gets no held-out figures. The split's items are the
     union over its parts; parts not scored on all of them are counted and named (left_out, left_out_parts,
     item_sets). A split where fewer than 2 parts, or fewer parts than are left out, have every item is reported as
     unresolved, with no figures: a minority of parts must not decide which items count.
