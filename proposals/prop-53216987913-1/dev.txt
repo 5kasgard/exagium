@@ -1,0 +1,12 @@
+FAILED: prop-53216987913-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 143, in <module>
+    main()
+  File "/w/train.py", line 118, in main
+    g_w, g_b, g_x = conv1d_backward(g_h, x, w)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 47, in conv1d_backward
+    grad_b = np.zeros_like(b, dtype=np.float32)
+                           ^
+NameError: name 'b' is not defined
+
