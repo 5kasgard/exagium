@@ -1,7 +1,9 @@
 """Agreement between a run's own telemetry (run_one.Telemetry) and the outside measurement of the same run (run_outside.measure).
 agree() is a pure function; no experiment is run from here (K559)."""
 from statistics import median
+import json
 import os
+import run_one
 import run_outside
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -12,6 +14,27 @@ PLAN = ("Per run: the self-report's run()-only CPU must be at most the outside p
         "wrapper overhead is not below 1% of 180 s (1.8 s); holds otherwise.")
 SELF_KEYS = ("wall_s", "self_cpu_user_s", "self_cpu_system_s")   # run_one.Telemetry.FIELDS, checked in test_experiments.py
 OUT_KEYS = ("wall_s", "user_s", "sys_s")                        # run_outside.measure()
+
+
+def self_record(out_dir):
+    """The child run's own self-report, exactly as run_one.main() writes it: the "telemetry" dict of
+    verdict.json (run_one.Telemetry stop()). A reading that could not be taken is null with its reason
+    from "unavailable"; a verdict.json without telemetry nulls every field, never 0."""
+    try:
+        with open(os.path.join(out_dir, "verdict.json")) as f:
+            tel = (json.load(f) or {}).get("telemetry") or {}
+    except (OSError, ValueError):
+        tel = {}
+    rec = {}
+    for field in run_one.Telemetry.FIELDS:
+        v = tel.get(field)
+        if isinstance(v, (int, float)) and not isinstance(v, bool):
+            rec[field] = v
+        else:
+            rec[field] = None
+            rec.setdefault("reasons", {})[field] = (tel.get("unavailable") or {}).get(field) \
+                or "no telemetry in this out_dir's verdict.json"
+    return rec
 
 
 def _num(x):
