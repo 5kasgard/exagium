@@ -1,0 +1,9 @@
+FAILED: prop-53133777686-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 174, in <module>
+    main()
+  File "/w/train.py", line 102, in main
+    g_relu[relu > 0] = g_pool[:, None, :]  # broadcast over T
+    ~~~~~~^^^^^^^^^^
+TypeError: NumPy boolean array indexing assignment requires a 0 or 1-dimensional input, input has 3 dimensions
+
