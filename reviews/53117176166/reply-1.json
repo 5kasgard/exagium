@@ -1,0 +1,23 @@
+{
+ "t": "2027-01-01T09:10:41Z",
+ "engine": "nvidia",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 54.23,
+ "usage": {
+  "prompt_tokens": 3835,
+  "completion_tokens": 7281,
+  "total_tokens": 11116,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 6875
+  }
+ },
+ "finish": "stop",
+ "text": "VERDICT FIX-FIRST\n1. experiments/aim_scores.py: The new implementation (lines 1-117 in the diff) does not contain a `rule()` function, but the added test `test_card_hours_and_missing_is_not_zero` calls `S.rule(S.score(kinds, 25.0))[\"why\"]` \u2014 the function is missing.\n2. experiments/test_experiments.py:57 \u2014 In `test_card_hours_and_missing_is_not_zero`, the call `S.score(kinds, 25.0, card_n=8)` passes `card_n=8` as the third positional argument, which binds to the `results` parameter (signature is `score(kinds, card_cost, results=(), bars=None, card_n=0, until=None)`). This will cause `list(results)` to raise `TypeError` when `results=8`.\n3. experiments/test_experiments.py:61 \u2014 Same test calls `S.rule(...)` but `rule` is not defined in the new `aim_scores.py` (see finding 1).\n4. experiments/aim_scores.py:89 \u2014 Exploratory cohort kinds use `k[\"evaluable_by_verifier\"]` directly without the fallback `k.get(\"evaluable_by_verifier\", k.get(\"evaluable\"))` that the old `run()` used. If `aim_kinds.run()` returns dicts lacking `evaluable_by_verifier`, this raises `KeyError`.\n5. experiments/aim_scores.py:103 \u2014 The `cards` extraction `{p.split(\"/\")[1] for p in _git(\"ls-tree\", ...).split() if p.count(\"/\") >= 2}` assumes every task card has at least one file under `tasks/<card>/...` at HEAD. A card directory with no committed files (or only a directory entry) would be omitted, silently excluding it from the median.",
+ "limits": {},
+ "error": null
+}
