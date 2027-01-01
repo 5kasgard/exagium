@@ -1,0 +1,9 @@
+FAILED: prop-53088614402-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 126, in <module>
+    main()
+  File "/w/train.py", line 96, in main
+    g = sg(h @ W2 + b2)
+        ^^^^^^^^^^^^^^^
+TypeError: main.<locals>.sg() missing 1 required positional argument: 'yy'
+
