@@ -124439,7 +124439,7 @@
    "id": "K730",
    "title": "Pure reader of the child's own run() self-report from its out dir, in outside_compare.py",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-01T02:30:23Z",
@@ -124836,6 +124836,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2027-01-01T09:59:15Z",
+     "worker": "tier-claude-haiku-5-5-run53122475248",
+     "result": "tier: failed after its retry, parked for a smaller split; last: reviewer: reject: self_record reads verdict.json with invented field names and returns nested {value,reason} dicts, but the task required reading the exact telemetry file written by run_one.py (a separate file) and using its true field names, so the implementation does not match the specification.",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
