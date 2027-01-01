@@ -859,7 +859,17 @@
      "rev": "a188b4b2e6"
     },
     "long_state": {
-     "calls": 1
+     "types": {
+      "experiment": 0.886,
+      "doc_change": 0.655,
+      "owner_action": 0.631,
+      "sandbox_or_workflow": 0.346
+     },
+     "key": "e85bc5de786b5df9",
+     "at": "2027-01-01T09:04:08Z",
+     "calls": 2,
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "rev": "3d4e1908e2"
     }
    }
   },
@@ -11199,13 +11209,42 @@
    "work_types_at": "2026-11-21T05:03:57Z",
    "work_types_shadow": {
     "short": {
-     "calls": 1
+     "types": {
+      "review": 0.781,
+      "sandbox_or_workflow": 0.672,
+      "code_change": 0.568,
+      "experiment": 0.427
+     },
+     "key": "4d5c12dd9dd4cd86",
+     "at": "2027-01-01T09:04:09Z",
+     "calls": 2,
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "rev": "3d4e1908e2"
     },
     "long": {
-     "calls": 1
+     "types": {
+      "review": 0.781,
+      "sandbox_or_workflow": 0.672,
+      "code_change": 0.568,
+      "experiment": 0.427
+     },
+     "key": "4d5c12dd9dd4cd86",
+     "at": "2027-01-01T09:04:12Z",
+     "calls": 2,
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "rev": "3d4e1908e2"
     },
     "long_state": {
-     "calls": 1
+     "types": {
+      "code_change": 0.946,
+      "sandbox_or_workflow": 0.809,
+      "experiment": 0.626
+     },
+     "key": "6eb3e926ef8bf530",
+     "at": "2027-01-01T09:04:12Z",
+     "calls": 2,
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "rev": "3d4e1908e2"
     }
    }
   },
