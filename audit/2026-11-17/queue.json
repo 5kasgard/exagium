@@ -123656,7 +123656,7 @@
    "id": "K729",
    "title": "Run experiment label_tree_baseline (Q104)",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q104",
    "generated_at": "2027-01-01T02:30:23Z",
@@ -123678,7 +123678,24 @@
    "blocked_by": [
     "K728"
    ],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "derived_from": [
+      {
+       "item": "K728",
+       "ordinal": 0,
+       "sha256": "6a93f6a39b16218dc6388128f9078c50fa7727bf6f8e70d7905966b10e882b4f"
+      }
+     ],
+     "at": "2027-01-01T03:56:46Z",
+     "worker": "generator-run53084945146",
+     "result": "derived decision: source code gate rejected",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K730",
