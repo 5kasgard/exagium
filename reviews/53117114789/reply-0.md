@@ -1,0 +1,3 @@
+<!-- openrouter nvidia/nemotron-3.5-super-vl:free status=200 latency=149.97s -->
+
+{"id": "gen-1798794460-x2IZsNx2wwPPLpjeBlLp", "object": "chat.completion", "created": 1798794460, "model": "nvidia/nemotron-3.5-super-vl:free", "provider": "Nvidia", "system_fingerprint": null, "service_tier": null, "choices": [{"index": 0, "logprobs": null, "finish_reason": "length", "native_finish_reason": "length", "message": {"role": "assistant", "content": null, "refusal": null, "reasoning": "Let me analyze this PR diff carefully. The PR is titled \"flowmap: count a shared run's calls once, keep unknown usage unknown\".\n\nLet me look at the changes:\n\n1. `store/build.py`: adds more deta

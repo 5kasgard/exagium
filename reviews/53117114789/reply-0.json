@@ -1,0 +1,33 @@
+{
+ "t": "2027-01-01T09:07:40Z",
+ "engine": "openrouter",
+ "model": "nvidia/nemotron-3.5-super-vl:free",
+ "ok": false,
+ "status": 200,
+ "latency_s": 149.97,
+ "usage": {
+  "prompt_tokens": 6892,
+  "completion_tokens": 16000,
+  "total_tokens": 22892,
+  "cost": 0,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0,
+   "upstream_inference_prompt_cost": 0,
+   "upstream_inference_completions_cost": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 16000,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "text": null,
+ "error": "{\"id\": \"gen-1798794460-x2IZsNx2wwPPLpjeBlLp\", \"object\": \"chat.completion\", \"created\": 1798794460, \"model\": \"nvidia/nemotron-3.5-super-vl:free\", \"provider\": \"Nvidia\", \"system_fingerprint\": null, \"service_tier\": null, \"choices\": [{\"index\": 0, \"logprobs\": null, \"finish_reason\": \"length\", \"native_finish_reason\": \"length\", \"message\": {\"role\": \"assistant\", \"content\": null, \"refusal\": null, \"reasoning\": \"Let me analyze this PR diff carefully. The PR is titled \\\"flowmap: count a shared run's calls once, keep unknown usage unknown\\\".\\n\\nLet me look at the changes:\\n\\n1. `store/build.py`: adds more deta"
+}
