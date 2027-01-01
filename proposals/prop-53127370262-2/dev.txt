@@ -1,0 +1,11 @@
+FAILED: prop-53127370262-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 171, in <module>
+    main()
+  File "/w/train.py", line 140, in main
+    logits, pooled, relu_out, conv_out = forward(X_batch)
+                                         ^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 73, in forward
+    conv_out[:, h, 1:] += X_batch[:, :-1, None].transpose(0, 2, 1) * W_conv[h, k]
+ValueError: non-broadcastable output operand with shape (64,63) doesn't match the broadcast shape (64,64,63)
+

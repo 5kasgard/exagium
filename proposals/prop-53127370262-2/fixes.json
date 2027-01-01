@@ -1,0 +1,13 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 50,
+  "col": 22,
+  "insert": "[:, None]",
+  "sha256_before": "f826f41f870f692394bfbc0baf2e560f44680e0a7942521f1424cef6dc00208a",
+  "sha256_after": "a78de8f2c6b2db01ccf6813d2292cab70476d4f76f163181834d0b7034323b5b",
+  "before": "X = T[np.arange(d), X_bytes.T].T  # shape (n, d)",
+  "after": "X = T[np.arange(d)[:, None], X_bytes.T].T  # shape (n, d)"
+ }
+]
