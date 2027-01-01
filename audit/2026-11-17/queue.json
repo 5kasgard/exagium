@@ -126105,7 +126105,7 @@
    "id": "K737",
    "title": "Outside compare: read the child's own run() self-report from the file run_one.py writes (pure, no subprocess)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-01T10:39:28Z",
@@ -126462,6 +126462,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2027-01-01T16:57:12Z",
+     "worker": "drain-script-run53169106737",
+     "result": "closed by rule: failed sub-item of Q105 (parent live); last: tier (claude-haiku-5-5): PR #1073 not merged: model verdict: reject; model: The diff hardcodes `verdict.json` and a `telemetry` key, while the item says the self-report file is a real file written beside verdict.json and that names must be copied from run_one.py, so these names look guessed and unverified, and the `unavailable` dict is a",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
