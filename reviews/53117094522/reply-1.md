@@ -1,0 +1,3 @@
+<!-- nvidia nvidia/nemotron-3-ultra-550b-a55b status=200 latency=152.58s -->
+
+{"id": "chatcmpl-723e2b1e-9e13-4eb2-a18a-437c98164eaf", "choices": [{"index": 0, "message": {"content": null, "refusal": null, "role": "assistant", "reasoning_content": "Let me carefully analyze this pull request diff to find any concrete defects that would warrant a FIX-FIRST verdict.\n\nFirst, let me understand what the code does:\n1. `pooled_parts.py` is a new file that implements a `pooled` function to analyze parts with per-item scores\n2. It looks at the newest run for each part, gets per-item scores, and computes various metrics\n3. It includes a held-out check with random halves\n4. `t
