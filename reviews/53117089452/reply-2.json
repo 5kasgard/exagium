@@ -1,0 +1,21 @@
+{
+ "t": "2027-01-01T09:11:21Z",
+ "engine": "groq",
+ "model": "openai/gpt-oss-120b",
+ "ok": false,
+ "status": 429,
+ "latency_s": 0.14,
+ "usage": null,
+ "finish": null,
+ "text": null,
+ "limits": {
+  "retry-after": "28",
+  "x-ratelimit-limit-requests": "100",
+  "x-ratelimit-limit-tokens": "8000",
+  "x-ratelimit-remaining-requests": "95",
+  "x-ratelimit-remaining-tokens": "1553",
+  "x-ratelimit-reset-requests": "1h12m0s",
+  "x-ratelimit-reset-tokens": "48.352s"
+ },
+ "error": "{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7nwazeseaprft5w4mf4214k` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 6447, Requested 5234. Please try again in 27.6075s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+}
