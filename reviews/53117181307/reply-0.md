@@ -1,0 +1,3 @@
+<!-- openrouter nvidia/nemotron-3.5-super-vl:free status=200 latency=125.59s -->
+
+{"id": "gen-1798794689-XJI92cSR3I7n3r74nm1W", "object": "chat.completion", "created": 1798794689, "model": "nvidia/nemotron-3.5-super-vl:free", "provider": "Nvidia", "system_fingerprint": null, "service_tier": null, "choices": [{"index": 0, "logprobs": null, "finish_reason": "length", "native_finish_reason": "length", "message": {"role": "assistant", "content": null, "refusal": null, "reasoning": "Let me review this diff carefully. It's a PR for \"forge-mail: MCP Events test harness to wake gpt (off by default)\".\n\nLet me look for concrete defects.\n\nFirst, let me look at the changes:\n\n1.
