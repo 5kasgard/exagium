@@ -1678,7 +1678,44 @@
    },
    "work_types_key": "3d265f3a8be1f450",
    "work_types_at": "2026-12-22T20:11:09Z",
-   "split_tried": "2026-12-18T18:29:58Z"
+   "split_tried": "2026-12-18T18:29:58Z",
+   "work_types_shadow": {
+    "short": {
+     "types": {
+      "sandbox_or_workflow": 0.93,
+      "owner_action": 0.479,
+      "code_change": 0.2
+     },
+     "key": "684d0028d5a0ed54",
+     "at": "2027-01-01T05:57:49Z",
+     "calls": 1,
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "rev": "8d8cc00896"
+    },
+    "long": {
+     "types": {
+      "sandbox_or_workflow": 0.9,
+      "code_change": 0.524,
+      "owner_action": 0.495,
+      "experiment": 0.217
+     },
+     "key": "f9c75de93de8c9f4",
+     "at": "2027-01-01T05:57:49Z",
+     "calls": 1,
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "rev": "8d8cc00896"
+    },
+    "long_state": {
+     "types": {
+      "experiment": 0.987
+     },
+     "key": "31f56d622188bcab",
+     "at": "2027-01-01T05:58:00Z",
+     "calls": 1,
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "rev": "8d8cc00896"
+    }
+   }
   },
   {
    "id": "P4",
@@ -5499,6 +5536,19 @@
      "calls": 1,
      "model": "perplexity/pplx-decider-v1.3:free",
      "rev": "0f968538c5"
+    },
+    "long_state": {
+     "types": {
+      "doc_change": 0.875,
+      "experiment": 0.462,
+      "analysis": 0.446,
+      "build": 0.242
+     },
+     "key": "73fb8224d456b93c",
+     "at": "2027-01-01T05:57:48Z",
+     "calls": 1,
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "rev": "8d8cc00896"
     }
    }
   },
