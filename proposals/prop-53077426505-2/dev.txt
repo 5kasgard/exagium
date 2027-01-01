@@ -1,0 +1,9 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-53077426505-2/infer.c does not compile in the jail:
+/w/infer.c: In function 'compute_features':
+/w/infer.c:104:24: error: redefinition of 'sum2'
+  104 |     float sum1 = 0.0f, sum2 = 0.0f;
+      |                        ^~~~
+/w/infer.c:35:23: note: previous definition of 'sum2' with type 'float'
+   35 |     float sum = 0.0f, sum2 = 0.0f;
+      |                       ^~~~
+

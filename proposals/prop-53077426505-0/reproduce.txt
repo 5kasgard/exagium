@@ -1,0 +1,9 @@
+FAILED: prop-53077426505-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 146, in <module>
+    main()
+  File "/w/train.py", line 70, in main
+    conv_out = windows @ conv_w.reshape(-1, OUT_CHANNELS).T  # (B*60, 16)
+               ~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 16 is different from 5)
+
