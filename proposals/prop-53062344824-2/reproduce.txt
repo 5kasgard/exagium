@@ -1,0 +1,12 @@
+FAILED: prop-53062344824-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 166, in <module>
+    main()
+  File "/w/train.py", line 131, in main
+    grad_emb_table, grad_emb, grad_conv_w, grad_lin_w, grad_lin_b = backward(grad_scores, cache)
+                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 107, in backward
+    grad_conv_w[f, k] = (X_emb[:, k:k+L].transpose(0,2,1) @ grad_conv[:, f, :, None]).squeeze(-1) + L2 * conv_w[f, k]
+    ~~~~~~~~~~~^^^^^^
+ValueError: could not broadcast input array from shape (64,1) into shape (1,)
+
