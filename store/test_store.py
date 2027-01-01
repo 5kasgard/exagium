@@ -15,6 +15,7 @@ import unittest.mock
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build  # noqa: E402
 import query  # noqa: E402
+import pooled  # noqa: E402
 import seed  # noqa: E402
 
 
@@ -334,14 +335,16 @@ class Pooled(unittest.TestCase):
         return db
 
     def test_pooled(self):
-        p = query.pooled(self.db(), k=3, seeds=4)["task:t dev"]
+        p = pooled.pooled(self.db(), k=3, seeds=4)["task:t dev"]
         self.assertEqual((p["parts"], p["recovered"], p["items"]), (3, 1, 8))   # the short part is left out
         self.assertEqual(p["best_single"], {"part": "part:a", "mean": 0.5})
         self.assertEqual((p["oracle"], p["oracle_without_recovered"]), (1.0, 0.75))
         self.assertEqual([(g["part"], g["recovered"]) for g in p["greedy"]],
                          [("part:a", False), ("part:prop-1-0", False), ("part:prop-2-0", True)])
         self.assertEqual(p["greedy"][-1]["covers"], 1.0)
-        self.assertEqual(set(p["held_out_cover"]), {"best_single", "all", "without_recovered", "without_as_many_other_proposals"})
+        self.assertEqual(set(p["held_out_cover"]), {"best_single", "all", "without_recovered"})
+        self.assertEqual(p["left_out"], 1)
+        self.assertEqual(set(p["held_out_cost_of_dropping"]), {"recovered", "other_proposals"})
         # the set starts with the best single part picked on the same half, so it covers at least as much
         self.assertGreaterEqual(p["held_out_cover"]["all"], p["held_out_cover"]["best_single"])
 
@@ -349,21 +352,42 @@ class Pooled(unittest.TestCase):
         db = self.db()
         db.execute("create table ineligible_item(run text, part text, task text, split text, idx int, score real)")
         db.executemany("insert into ineligible_item values ('9', 'part:low', 'task:t', 'dev', ?, 1)", ((i,) for i in range(8)))
-        p = query.pooled(db, k=3, seeds=2)["task:t dev"]
+        p = pooled.pooled(db, k=3, seeds=2)["task:t dev"]
         self.assertEqual((p["parts"], p["oracle"]), (3, 1.0))
         self.assertNotIn("part:low", [g["part"] for g in p["greedy"]])
 
-    def test_ties_between_item_sets_are_settled_by_the_items(self):
+    def test_two_disjoint_item_sets_are_unresolved(self):
         db = sqlite3.connect(":memory:")
         db.executescript("create table item(run text, part text, task text, split text, idx int, score real);"
                          "create table recovery(part text);")
         for part, ids in (("part:c", (2, 3)), ("part:a", (0, 1)), ("part:d", (2, 3)), ("part:b", (0, 1))):
             db.executemany("insert into item values ('1', ?, 'task:t', 'dev', ?, 1)", ((part, i) for i in ids))
-        self.assertEqual(query.pooled(db, k=2, seeds=1)["task:t dev"]["best_single"]["part"], "part:a")
+        self.assertEqual(pooled.pooled(db, k=2, seeds=1)["task:t dev"]["left_out"], 4)
 
     def test_recovered_only_where_the_rows_came_from_the_replay(self):
-        c = query.pooled(self.db(), k=3, seeds=2)["task:t confirm"]
+        c = pooled.pooled(self.db(), k=3, seeds=2)["task:t confirm"]
         self.assertEqual(c["recovered"], 0)   # prop-2-0's confirm rows are from run 200, not the replay
+
+    def test_one_item_split_has_no_held_out_figures(self):
+        c = pooled.pooled(self.db(), k=3, seeds=2)["task:t confirm"]   # GPT #386: held-out cover 0.0 from an empty half
+        self.assertIn("insufficient", c["held_out_cover"])
+        self.assertEqual(c["oracle"], 1.0)
+
+    def test_short_copies_do_not_choose_the_items(self):
+        """GPT #386: three copies of a 2-item part outnumbered the three 8-item parts and the query scored 2 items."""
+        db = self.db()
+        for name in ("part:short2", "part:short3"):
+            db.executemany("insert into item values ('100', ?, 'task:t', 'dev', ?, ?)", ((name, i, 1) for i in range(2)))
+        p = pooled.pooled(db, k=3, seeds=2)["task:t dev"]
+        self.assertEqual((p["items"], p["parts"], p["left_out"], p["recovered"]), (8, 3, 3, 1))
+        self.assertEqual(p["best_single"], {"part": "part:a", "mean": 0.5})
+
+    def test_no_full_set_is_unresolved(self):
+        db = sqlite3.connect(":memory:")
+        db.executescript("create table item(run text, part text, task text, split text, idx int, score real);"
+                         "create table recovery(part text);")
+        db.executemany("insert into item values ('1', ?, 'task:t', 'dev', ?, 1)", (("part:a", 0), ("part:b", 1)))
+        self.assertIn("unresolved", pooled.pooled(db, seeds=1)["task:t dev"])
 
 
 class OnlyProposalResults(unittest.TestCase):
