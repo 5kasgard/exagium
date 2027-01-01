@@ -12,7 +12,7 @@ jobs:
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
-          python3 - <<'PY'
+          python3 -I - <<'PY'
           import json, os, urllib.request
           for path in ("key", "credits"):
               req = urllib.request.Request("https://openrouter.ai/api/v1/" + path, headers={"Authorization": "Bearer " + os.environ["OPENROUTER_API_KEY"]})

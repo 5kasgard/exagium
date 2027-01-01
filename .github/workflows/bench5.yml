@@ -97,7 +97,7 @@ jobs:
       - name: private grader copy, pre-fix workspace, then delete the full checkout
         run: |
           P="$RUNNER_TEMP/private"; mkdir -p "$P" "$RUNNER_TEMP/out/snaps"
-          read base fix hidden < <(python3 -c "import json;t=[x for x in json.load(open('src/router/bench/tasks.json')) if x['id']=='$B_TASK'][0];print(t['base'],t['fix'],t['hidden_test'])")
+          read base fix hidden < <(python3 -I -c "import json;t=[x for x in json.load(open('src/router/bench/tasks.json')) if x['id']=='$B_TASK'][0];print(t['base'],t['fix'],t['hidden_test'])")
           echo "FIX=$fix" >> "$GITHUB_ENV"; echo "HIDDEN=$hidden" >> "$GITHUB_ENV"; echo "P=$P" >> "$GITHUB_ENV"
           cp src/router/bench/grade.py src/router/bench3/run_agent.py src/router/scrub_key.py src/router/bench3/measure.py "src/router/bench/p2p-$fix.json" "src/router/bench/tasks/$B_TASK.md" "$P/"
           # measure.py imports `decide` for its labels: here that is bench-5's, which imports bench-3's as bench3_rules
@@ -157,7 +157,7 @@ jobs:
           LLM_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           OPENHANDS_SUPPRESS_BANNER: "1"
         run: |
-          rc=0; timeout 2100 "$RUNNER_TEMP/venv/bin/python" "$P/run_agent.py" "$P/$B_TASK.md" "$WS" "$RUNNER_TEMP/out" "$IMAGE" "$MAX_ITERATIONS" || rc=$?
+          rc=0; timeout 2100 "$RUNNER_TEMP/venv/bin/python" -I "$P/run_agent.py" "$P/$B_TASK.md" "$WS" "$RUNNER_TEMP/out" "$IMAGE" "$MAX_ITERATIONS" || rc=$?
           echo "AGENT_RC=$rc" >> "$GITHUB_ENV"; echo "exit $rc"
       - name: grade and measure
         if: always()
@@ -176,14 +176,14 @@ jobs:
           $G -C "$WS" diff --cached HEAD > "$O/agent.diff" 2>/dev/null || true
           all=$(sudo dmesg | grep -c 'B5DROP ' || true)
           sudo dmesg | grep 'B5DROP ' | grep -o 'DST=[0-9.]* .*DPT=[0-9]*' | sed 's/ LEN.*PROTO/ PROTO/; s/ SPT=[0-9]*//' | sort | uniq -c | sort -rn | head -20 > "$O/egress.txt" || true
-          python3 -c "import json,os;json.dump({'check_provider':os.environ.get('SEAL_OK'),'check_github':os.environ.get('SEAL_NO'),'nim_ips':os.environ.get('NIM_IPS'),'drops':max(0,int('$all' or 0)-int(os.environ.get('CHECK_DROPS') or 0)),'top':open('$O/egress.txt').read().splitlines()[:20]},open('$O/egress.json','w'))"
-          meta=$(python3 -c "import json;print(json.dumps({'task':'$B_TASK','arm':'$B_ARM','model':'$B_MODEL','rep':int('$B_REP'),'commit':'$GITHUB_SHA','run_id':'$GITHUB_RUN_ID','pilot':'$MODE'=='pilot','control':'$B_ARM'=='Z','started_utc':'${STARTED:-}','parallel':int('$B_PARALLEL')}))")
+          python3 -I -c "import json,os;json.dump({'check_provider':os.environ.get('SEAL_OK'),'check_github':os.environ.get('SEAL_NO'),'nim_ips':os.environ.get('NIM_IPS'),'drops':max(0,int('$all' or 0)-int(os.environ.get('CHECK_DROPS') or 0)),'top':open('$O/egress.txt').read().splitlines()[:20]},open('$O/egress.json','w'))"
+          meta=$(python3 -I -c "import json;print(json.dumps({'task':'$B_TASK','arm':'$B_ARM','model':'$B_MODEL','rep':int('$B_REP'),'commit':'$GITHUB_SHA','run_id':'$GITHUB_RUN_ID','pilot':'$MODE'=='pilot','control':'$B_ARM'=='Z','started_utc':'${STARTED:-}','parallel':int('$B_PARALLEL')}))")
           # grading imports the agent's code: it runs in a container with no network, no key and no token (as bench-3)
           docker pull -q "$IMAGE" > /dev/null
           docker run --rm --network none --user 0 --entrypoint python3 -v "$WS":/ws -v "$O":/o:ro -v "$P":/p:ro "$IMAGE" \
             -I /p/measure.py /o /ws /p/fix_test.py "$HIDDEN" "/p/p2p-$FIX.json" "$meta" > "$O/result.json.tmp"
-          python3 -c "import json,sys;json.load(open(sys.argv[1]))" "$O/result.json.tmp" && mv "$O/result.json.tmp" "$O/result.json"
-          python3 -c "import json;r=json.load(open('$O/result.json'));print({k:r.get(k) for k in ('task','arm','rep','end','passed','clean','calls','actions','wall_s','diff_files','n_snaps','green_actions','green_kept','first_hidden_pass_actions','egress_drops','snapshot_errors','started_utc')})"
+          python3 -I -c "import json,sys;json.load(open(sys.argv[1]))" "$O/result.json.tmp" && mv "$O/result.json.tmp" "$O/result.json"
+          python3 -I -c "import json;r=json.load(open('$O/result.json'));print({k:r.get(k) for k in ('task','arm','rep','end','passed','clean','calls','actions','wall_s','diff_files','n_snaps','green_actions','green_kept','first_hidden_pass_actions','egress_drops','snapshot_errors','started_utc')})"
           gzip -9 "$O/events.jsonl"; rm -f "$O/egress.txt"
           find "$O" -type l -print -delete | head -20   # links are never uploaded (an uploader may follow them)
           echo "exit 0"

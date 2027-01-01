@@ -42,7 +42,7 @@ jobs:
       - name: private grader copy, pre-fix workspace, then delete the full checkout
         run: |
           P="$RUNNER_TEMP/private"; mkdir -p "$P"
-          read base fix hidden < <(python3 -c "import json;t=[x for x in json.load(open('src/router/bench/tasks.json')) if x['id']=='${{ matrix.task }}'][0];print(t['base'],t['fix'],t['hidden_test'])")
+          read base fix hidden < <(python3 -I -c "import json;t=[x for x in json.load(open('src/router/bench/tasks.json')) if x['id']=='${{ matrix.task }}'][0];print(t['base'],t['fix'],t['hidden_test'])")
           echo "FIX=$fix" >> "$GITHUB_ENV"; echo "HIDDEN=$hidden" >> "$GITHUB_ENV"; echo "P=$P" >> "$GITHUB_ENV"
           cp src/router/bench/grade.py src/router/bench2/run_agent.py src/router/bench2/measure.py "src/router/bench/p2p-$fix.json" "src/router/bench/tasks/${{ matrix.task }}.md" "$P/"
           git -C src show "$fix:record/test_record.py" > "$P/fix_test.py"
@@ -68,7 +68,7 @@ jobs:
           LLM_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           OPENHANDS_SUPPRESS_BANNER: "1"
         run: |
-          rc=0; timeout 2100 "$RUNNER_TEMP/venv/bin/python" "$P/run_agent.py" "$P/${{ matrix.task }}.md" "$WS" "$RUNNER_TEMP/out" "$IMAGE" "$MAX_ITERATIONS" || rc=$?
+          rc=0; timeout 2100 "$RUNNER_TEMP/venv/bin/python" -I "$P/run_agent.py" "$P/${{ matrix.task }}.md" "$WS" "$RUNNER_TEMP/out" "$IMAGE" "$MAX_ITERATIONS" || rc=$?
           echo "AGENT_RC=$rc" >> "$GITHUB_ENV"; echo "exit $rc"
       - name: grade and measure
         if: always()
@@ -77,9 +77,9 @@ jobs:
           [ -f "$RUNNER_TEMP/out/events.jsonl" ] || : > "$RUNNER_TEMP/out/events.jsonl"
           sudo chown -R "$(id -u)" "$WS" 2>/dev/null || true
           git -C "$WS" add -A >/dev/null 2>&1; d=$(git -C "$WS" diff --cached --shortstat HEAD 2>/dev/null || true)
-          g=$(python3 "$P/grade.py" "$WS" "$P/fix_test.py" "$HIDDEN" "$P/p2p-$FIX.json")
-          python3 "$P/measure.py" "$RUNNER_TEMP/out" "$g" "$d" > "$RUNNER_TEMP/out/result.json"
-          python3 -c "import json;r=json.load(open('$RUNNER_TEMP/out/result.json'));r.update(task='${{ matrix.task }}',arm='${{ matrix.arm.name }}',model='${{ matrix.arm.model }}',commit='$GITHUB_SHA');json.dump(r,open('$RUNNER_TEMP/out/result.json','w'));print({k:r[k] for k in ('task','arm','passed','end','llm_calls','actions','wall_s','clean','diff')})"
+          g=$(python3 -I "$P/grade.py" "$WS" "$P/fix_test.py" "$HIDDEN" "$P/p2p-$FIX.json")
+          python3 -I "$P/measure.py" "$RUNNER_TEMP/out" "$g" "$d" > "$RUNNER_TEMP/out/result.json"
+          python3 -I -c "import json;r=json.load(open('$RUNNER_TEMP/out/result.json'));r.update(task='${{ matrix.task }}',arm='${{ matrix.arm.name }}',model='${{ matrix.arm.model }}',commit='$GITHUB_SHA');json.dump(r,open('$RUNNER_TEMP/out/result.json','w'));print({k:r[k] for k in ('task','arm','passed','end','llm_calls','actions','wall_s','clean','diff')})"
           git -C "$WS" diff --cached HEAD > "$RUNNER_TEMP/out/agent.diff" 2>/dev/null || true
           echo "exit 0"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2

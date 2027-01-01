@@ -27,7 +27,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/data"
           if [ "$rc" = 0 ]; then git fetch -q --depth 1 origin fabric-data && git --work-tree="$RUNNER_TEMP/data" checkout FETCH_HEAD -- .
           elif [ "$rc" != 2 ]; then echo "cannot read fabric-data (rc $rc)"; exit 1; fi
-          python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" install -q e2b==2.64.0   # max_cpu_count needs >= 2.64
+          python3 -I -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" install -q e2b==2.64.0   # max_cpu_count needs >= 2.64
           set -o pipefail
           "$RUNNER_TEMP/v/bin/python" -I fabric/sandbox/e2b_sizes.py "$RUNNER_TEMP/data/sandbox/e2b-sizes.json" | tee -a "$GITHUB_STEP_SUMMARY"
           echo "changed=1" >> "$GITHUB_ENV"
