@@ -60,7 +60,8 @@
    "worker-53072607838": "e9e86f9648276b422d804b9edefeb25fdf07e99049b9e5af67e92c9dbf973c37",
    "worker-53074984771": "427a88751561d8c4c573130e94c9520abc1d6b3d96b669ec33a7648d9ec913af",
    "worker-53078470395": "b2c1597a81d819bb9059ea0d0319b661ccd4ab3d2ddfb36ba157aa6fe422d356",
-   "worker-53080705196": "6a6e05788f03d339101a2e799634deec4d90eed41b6f58467c8f064de9944368"
+   "worker-53080705196": "6a6e05788f03d339101a2e799634deec4d90eed41b6f58467c8f064de9944368",
+   "worker-53081375907": "62e6ccd30872fb429279d6278d8c1f259cc1adf235b638b2d1398aed9be5e037"
   }
  },
  "anthropic": {
@@ -84,12 +85,8 @@
   "calls": 20,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-53081375907": 3
-  },
-  "pending_usd": {
-   "worker-53081375907": 0.03
-  },
+  "pending_calls": {},
+  "pending_usd": {},
   "reserved": 125,
   "runs": [
    "split-53059680393",
@@ -133,16 +130,14 @@
  "groq": {
   "by_dept": {
    "worker": {
-    "calls": 5,
+    "calls": 6,
     "neurons": 0.0
    }
   },
-  "calls": 5,
+  "calls": 6,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-53081375907": 1
-  },
+  "pending_calls": {},
   "reserved": 9,
   "runs": [
    "worker-53063196878",
@@ -155,7 +150,7 @@
    "worker-53080705196",
    "worker-53081375907"
   ],
-  "tokens": 12851
+  "tokens": 15102
  },
  "nvidia": {
   "by_dept": {
@@ -164,16 +159,15 @@
     "neurons": 0.0
    },
    "worker": {
-    "calls": 24,
+    "calls": 26,
     "neurons": 0.0
    }
   },
-  "calls": 75,
+  "calls": 77,
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "propose-53082523391": 3,
-   "worker-53081375907": 2
+   "propose-53082523391": 3
   },
   "reserved": 69,
   "runs": [
@@ -285,12 +279,8 @@
   "calls": 6,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-53081375907": 3
-  },
-  "pending_usd": {
-   "worker-53081375907": 0.024
-  },
+  "pending_calls": {},
+  "pending_usd": {},
   "reserved": 27,
   "runs": [
    "worker-53063196878",
