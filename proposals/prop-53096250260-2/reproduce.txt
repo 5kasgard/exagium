@@ -1,0 +1,9 @@
+FAILED: prop-53096250260-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 106, in <module>
+    main()
+  File "/w/train.py", line 83, in main
+    grad_Wconv[k] = (x[:, k:k + d - K + 1].transpose(1, 0, 2) @ grad_relu).sum(axis=0) + L2 * Wconv[k]
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: axes don't match array
+
