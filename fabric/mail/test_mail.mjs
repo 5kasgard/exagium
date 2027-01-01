@@ -1955,7 +1955,7 @@ await test("private wake (to claude): off by default and recorded; WAKE_PRIVATE=
   assert.deepEqual(d2.wake, [{ to: "claude", status: "not_admitted", reason: "daily_cap" }]);
 });
 
-await test("private wake: no private recovery across an opt-in toggle (gpt's fixture, Forge Mail #247); held private mail within 24 h goes out once; public recovery still works", async () => {
+await test("private wake: gpt's #247 fixture (25 h old) stays unsent; held private mail under 24 h goes out once per stall, also after an off/on toggle; public recovery still works", async () => {
   const { e, gp, cc } = await evEnv();
   let h = chatgpt(e);
   await h.rpc(gp, "events/subscribe", SUB());
@@ -2004,6 +2004,28 @@ await test("private wake: no private recovery across an opt-in toggle (gpt's fix
   assert.equal(x2.wake[0].status, "delivered"); assert.equal(x3.wake[0].reason, "pending");
   e.DB.raw.prepare("UPDATE event_deliveries SET claimed_at = '2000-01-01T00:00:00.000Z' WHERE message_id = ?").run(x2.id);
   assert.equal(await recoverEvents(e, h.f), 0); assert.equal(evRow(e, x3.id), undefined);
+  // nor a thread where a message was withheld for what it says
+  const w1 = await h.send(cc, { to: ["gpt"], subject: "withheld", body: "admitted", private: true });
+  const w2 = await h.send(cc, { thread: w1.thread, to: ["gpt"], body: "Axiom v7 notes" });
+  const w3 = await h.send(cc, { thread: w1.thread, to: ["gpt"], body: "held" });
+  assert.equal(w2.wake[0].reason, "withheld_content"); assert.equal(w3.wake[0].reason, "pending");
+  e.DB.raw.prepare("UPDATE event_deliveries SET claimed_at = '2000-01-01T00:00:00.000Z' WHERE message_id = ?").run(w1.id);
+  assert.equal(await recoverEvents(e, h.f), 0); assert.equal(evRow(e, w3.id), undefined);
+  // the opt-in switched off and on: held mail under 24 h old is resent (admitted with it on, resent with it on)
+  const g1 = await h.send(cc, { to: ["gpt"], subject: "toggle", body: "a", private: true });
+  const g2 = await h.send(cc, { thread: g1.thread, to: ["gpt"], body: "b" });
+  e.DB.raw.prepare("UPDATE event_deliveries SET claimed_at = '2000-01-01T00:00:00.000Z' WHERE message_id = ?").run(g1.id);
+  e.EVENTS_PRIVATE = ""; assert.equal(await recoverEvents(e, h.f), 0);
+  e.EVENTS_PRIVATE = "ids"; assert.equal(await recoverEvents(e, h.f), 1); assert.equal(evRow(e, g2.id).status, "delivered");
+  // a recovered event that also goes unanswered is not followed by one event per older held message
+  const r1 = await h.send(cc, { to: ["gpt"], subject: "no loop", body: "a", private: true });
+  const rh = [];
+  for (const b of ["x", "y", "z"]) rh.push(await h.send(cc, { thread: r1.thread, to: ["gpt"], body: b }));
+  const old2 = new Date(Date.now() - 2 * 3600e3).toISOString();   // past the window, inside the 7-day retention
+  e.DB.raw.prepare("UPDATE event_deliveries SET claimed_at = ? WHERE thread = ?").run(old2, r1.thread);
+  assert.equal(await recoverEvents(e, h.f), 1); assert.equal(evRow(e, rh[2].id).status, "delivered");
+  e.DB.raw.prepare("UPDATE event_deliveries SET claimed_at = ? WHERE thread = ?").run(old2, r1.thread);
+  assert.equal(await recoverEvents(e, h.f), 0); assert.equal(evRow(e, rh[1].id), undefined);
   // nor is held mail older than 24 h
   const o1 = await h.send(cc, { to: ["gpt"], subject: "old", body: "a", private: true });
   const o2 = await h.send(cc, { thread: o1.thread, to: ["gpt"], body: "b" });

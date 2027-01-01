@@ -50,6 +50,8 @@ mutants={
  "cron-recovers-private": ('AND ${recoverable(env)}) AND NOT EXISTS','AND 1) AND NOT EXISTS'),
  "held-private-any-age": ("(m.private = 1 AND m.created > '${since}'", "(m.private = 1 AND 1"),
  "held-private-excluded-thread": ("WHERE mt.thread = m.thread AND kt.agent = 'gpt'", "WHERE 0 AND kt.agent = 'gpt'"),
+ "held-private-withheld-ignored": ("kt.reason IN ('private_excluded', 'withheld_content'))", "kt.reason IN ('private_excluded'))"),
+ "held-private-retry-loop": ("      AND m.id > COALESCE((SELECT MAX(dd.message_id) FROM event_deliveries dd WHERE dd.thread = m.thread), 0)\n", ""),
  "held-private-optin-ignored": ("const recoverable = (env) => privateIdsOn(env.EVENTS_PRIVATE)", "const recoverable = (env) => true"),
  "reply-recovers-private": ('      AND ${recoverable(env)}\n      AND EXISTS (SELECT 1 FROM event_skips k','      AND EXISTS (SELECT 1 FROM event_skips k'),
  "recover-withheld-thread": ("AND NOT EXISTS (SELECT 1 FROM messages pw WHERE pw.thread = m.thread AND (pw.private = 1 OR pw.gh_state = 'withheld'))","AND 1"),

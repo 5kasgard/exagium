@@ -675,17 +675,22 @@ async function eventSkip(env, agent, msg, reason) {
 // - the private opt-in (EVENTS_PRIVATE = "ids") is on now, and deliverLive checks the message's admission again;
 // - the message was held, not excluded: its skip is 'pending' or 'claim_refused', reasons that are recorded only after
 //   admission passed (deliverLive checks privacy first), and it has no 'private_excluded' or 'withheld_content' skip;
-// - nothing else in its thread was ever excluded for gpt (private_excluded, withheld_content), and the thread holds no
-//   public message (it was private from its first message), so the woken reader sees nothing that was refused
-//   admission and #256's mixed thread stays unwoken;
-// - it was sent within the last 24 h (HELD_PRIVATE_HOURS): mail older than that is not woken by a recovery, which also
-//   keeps gpt's #247 fixture (a 25-hour-old pending skip across an opt-in toggle) unsent.
+// - no message in its thread has a recorded exclusion for gpt (private_excluded, withheld_content; event_skips keeps
+//   7 days), and the thread holds no public message (it was private from its first message), so the woken reader sees
+//   nothing that was refused admission and #256's mixed thread stays unwoken;
+// - it is newer than the thread's latest delivery, so a recovered event that also goes unanswered is not followed by
+//   one event per older held message (one recovery per stall, not a retry loop);
+// - it was sent within the last 24 h (HELD_PRIVATE_HOURS). This age bound is what keeps gpt's #247 fixture (a
+//   25-hour-old pending skip across an opt-in toggle) unsent. A held message under 24 h old IS resent after the opt-in
+//   is switched off and on again: it was admitted with the opt-in on, it is resent only with the opt-in on, and nothing
+//   goes out while it is off. Mail sent while it was off is excluded, never held, so it is never resent.
 // Nothing else changes: ids only go out, one claim, one reply, every guard (turns, daily cap, pending) applies again.
 const HELD_PRIVATE_HOURS = 24;
 const RECOVERABLE_PUBLIC = `(m.private = 0 AND m.gh_state != 'withheld'
       AND NOT EXISTS (SELECT 1 FROM messages pw WHERE pw.thread = m.thread AND (pw.private = 1 OR pw.gh_state = 'withheld')))`;
+// since is toISOString() output (digits, '-', ':', '.', 'T', 'Z'), so it cannot break out of the quotes
 const RECOVERABLE_HELD_PRIVATE = (since) => `(m.private = 1 AND m.created > '${since}'
-      AND NOT EXISTS (SELECT 1 FROM event_skips kx WHERE kx.agent = 'gpt' AND kx.message_id = m.id AND kx.reason IN ('private_excluded', 'withheld_content'))
+      AND m.id > COALESCE((SELECT MAX(dd.message_id) FROM event_deliveries dd WHERE dd.thread = m.thread), 0)
       AND NOT EXISTS (SELECT 1 FROM event_skips kt JOIN messages mt ON mt.id = kt.message_id
         WHERE mt.thread = m.thread AND kt.agent = 'gpt' AND kt.reason IN ('private_excluded', 'withheld_content'))
       AND NOT EXISTS (SELECT 1 FROM messages pp WHERE pp.thread = m.thread AND pp.private = 0))`;
