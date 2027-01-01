@@ -123175,7 +123175,7 @@
    "id": "K727",
    "title": "P20a-1g: Pure join of graded attempts with per-call costs, keyed by the attempt id that router/bench4/attempt.py writes",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P20",
    "generated_at": "2027-01-01T00:35:49Z",
@@ -123521,6 +123521,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2027-01-01T03:56:36Z",
+     "worker": "drain-script-run53084945146",
+     "result": "closed by rule: failed sub-item of P20 (parent live); last: tier: failed after its retry, parked for a smaller split; last: router/workers/test_workers.py rc 1",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
