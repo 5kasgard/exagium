@@ -1,0 +1,15 @@
+FAILED: prop-53195570796-2 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 154, in <module>
+    main()
+  File "/w/train.py", line 119, in main
+    params = train_model(X_tr, y_tr, H, lr, min(MAX_EPOCHS, math.ceil(SAMPLES / split)), rng)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 63, in train_model
+    cols = im2col(X, kh, kw, pad, stride)  # (N*64, 9)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 29, in im2col
+    s0, s1, s2, s3, s4 = xp.strides
+    ^^^^^^^^^^^^^^^^^^
+ValueError: not enough values to unpack (expected 5, got 4)
+
