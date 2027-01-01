@@ -13,6 +13,8 @@ What it reproduces, as GitHub's runner does (docs: workflow syntax, jobs.<id>.st
   shell runs as `bash -e` (no pipefail);
 - a step with no `if:` runs only while every earlier step of its job has passed; `if: ${{ !cancelled() }}` runs anyway;
 - each job gets its own fresh RUNNER_TEMP; `uses: actions/checkout` is skipped, since this checkout is the code under test.
+What differs, and is not hidden: every job and run shares this one working tree (CI gives each job a clean checkout, so
+run it on a clean clone), and steps see this shell's environment (CI gives them no secrets: unset any keys first).
 Anything else a workflow can say (env, other uses:, other if: or shell values, ${{ }} in run text, matrix, needs,
 services, workflow-level defaults, ...) is refused before anything runs, so a later edit to tests.yml cannot make this
 silently differ from CI: extend it here first.
@@ -39,7 +41,8 @@ BASH = ["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c"]    # shell: ba
 DEFAULT = ["bash", "-e", "-c"]                                       # no shell given, on Linux
 
 
-def load(path=WORKFLOW):
+def load(path=None):
+    path = path or WORKFLOW
     try:
         import yaml
     except ImportError:
@@ -53,6 +56,10 @@ def unsupported(wf):
     bad = [f"workflow key {k!r}" for k in wf if k not in WORKFLOW_KEYS]
     for job, spec in (wf.get("jobs") or {}).items():
         bad += [f"{job}: job key {k!r}" for k in spec if k not in JOB_KEYS]
+        if not str(spec.get("runs-on", "")).startswith("ubuntu-"):
+            bad.append(f"{job}: runs-on {spec.get('runs-on')!r} (only Linux runners are reproduced)")
+        if not any("run" in s for s in spec.get("steps") or []):
+            bad.append(f"{job}: no run: steps")
         d = spec.get("defaults") or {}
         bad += [f"{job}: defaults key {k!r}" for k in d if k != "run"]
         bad += [f"{job}: defaults.run key {k!r}" for k in (d.get("run") or {}) if k not in ("shell", "working-directory")]
@@ -63,6 +70,13 @@ def unsupported(wf):
             bad += [f"{where}: key {k!r}" for k in s if k not in STEP_KEYS]
             if "uses" in s and not str(s["uses"]).startswith(CHECKOUT):
                 bad.append(f"{where}: uses {s['uses']!r}")
+            w = s.get("with") or {}
+            if w and ("uses" not in s or set(w) - {"persist-credentials"}):
+                bad.append(f"{where}: with {sorted(w)}")                # another ref, path or submodules tests other code
+            if "uses" not in s and "run" not in s:
+                bad.append(f"{where}: neither run nor uses")
+            if "${{" in str(s.get("working-directory", "")):
+                bad.append(f"{where}: an expression in working-directory")
             if "if" in s and str(s["if"]).strip() not in ALWAYS:
                 bad.append(f"{where}: if {s['if']!r}")
             if s.get("shell", "bash") != "bash":
@@ -104,7 +118,7 @@ def run(todo, runner=subprocess.run):
             print(f"\n=== {job}: {name}", flush=True)
             t = time.time()
             env = dict(os.environ, RUNNER_TEMP=tmp.name, CI="true")
-            rc = runner(argv + [text], cwd=os.path.join(ROOT, wd), env=env).returncode
+            rc = runner(argv + [text], cwd=os.path.join(ROOT, wd), env=env, stdin=subprocess.DEVNULL).returncode
             failed = failed or rc != 0
             results.append((job, name, "ok" if rc == 0 else "FAIL", time.time() - t))
     finally:
@@ -117,8 +131,9 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("jobs", nargs="*", help="job names in tests.yml (default: all)")
     ap.add_argument("--list", action="store_true", help="show the steps without running them")
+    ap.add_argument("--workflow", help=argparse.SUPPRESS)              # for tests: another workflow file
     a = ap.parse_args(argv)
-    wf = load()
+    wf = load(a.workflow)
     bad = unsupported(wf)
     if bad:
         sys.exit("tests.yml uses what run_ci.py does not reproduce, so it refuses rather than differ from CI:\n  "

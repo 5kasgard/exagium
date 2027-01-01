@@ -556,23 +556,23 @@ class RunCiMatchesActions(unittest.TestCase):
         self.assertTrue(self.R.steps(self.R.load()))
 
     def test_unset_shell_has_no_pipefail_and_bash_has_it(self):
-        self.assertEqual(self.statuses("jobs:\n  a:\n    runs-on: x\n    steps:\n      - run: false | true\n"), ["ok"])
-        self.assertEqual(self.statuses("jobs:\n  a:\n    runs-on: x\n    steps:\n      - run: false | true\n        shell: bash\n"), ["FAIL"])
-        self.assertEqual(self.statuses("jobs:\n  a:\n    runs-on: x\n    defaults:\n      run:\n        shell: bash\n"
+        self.assertEqual(self.statuses("jobs:\n  a:\n    runs-on: ubuntu-x\n    steps:\n      - run: false | true\n"), ["ok"])
+        self.assertEqual(self.statuses("jobs:\n  a:\n    runs-on: ubuntu-x\n    steps:\n      - run: false | true\n        shell: bash\n"), ["FAIL"])
+        self.assertEqual(self.statuses("jobs:\n  a:\n    runs-on: ubuntu-x\n    defaults:\n      run:\n        shell: bash\n"
                                        "    steps:\n      - run: false | true\n"), ["FAIL"])
 
     def test_a_step_without_if_stops_after_a_failure_and_the_next_job_starts_clean(self):
-        w = ("jobs:\n  a:\n    runs-on: x\n    steps:\n      - run: 'false'\n      - run: 'true'\n"
-             "      - run: 'true'\n        if: ${{ !cancelled() }}\n  b:\n    runs-on: x\n    steps:\n      - run: 'true'\n")
+        w = ("jobs:\n  a:\n    runs-on: ubuntu-x\n    steps:\n      - run: 'false'\n      - run: 'true'\n"
+             "      - run: 'true'\n        if: ${{ !cancelled() }}\n  b:\n    runs-on: ubuntu-x\n    steps:\n      - run: 'true'\n")
         self.assertEqual(self.statuses(w), ["FAIL", "skip", "ok", "ok"])
 
     def test_each_job_gets_its_own_runner_temp(self):
-        w = ("jobs:\n  a:\n    runs-on: x\n    steps:\n      - run: touch \"$RUNNER_TEMP/mark\"\n"
-             "  b:\n    runs-on: x\n    steps:\n      - run: test ! -e \"$RUNNER_TEMP/mark\"\n")
+        w = ("jobs:\n  a:\n    runs-on: ubuntu-x\n    steps:\n      - run: touch \"$RUNNER_TEMP/mark\"\n"
+             "  b:\n    runs-on: ubuntu-x\n    steps:\n      - run: test ! -e \"$RUNNER_TEMP/mark\"\n")
         self.assertEqual(self.statuses(w), ["ok", "ok"])
 
     def test_what_it_does_not_reproduce_is_refused(self):
-        base = "jobs:\n  a:\n    runs-on: x\n    steps:\n"
+        base = "jobs:\n  a:\n    runs-on: ubuntu-x\n    steps:\n"
         for extra in ["      - run: echo $S\n        env:\n          S: s\n",
                       "      - uses: actions/setup-python@v5\n",
                       "      - run: 'true'\n        if: github.event_name == 'push'\n",
@@ -580,5 +580,24 @@ class RunCiMatchesActions(unittest.TestCase):
                       "      - run: echo ${{ github.sha }}\n"]:
             self.assertTrue(self.R.unsupported(self.wf(base + extra)), extra)
         self.assertTrue(self.R.unsupported(self.wf("env:\n  A: b\n" + base + "      - run: 'true'\n")))
-        self.assertTrue(self.R.unsupported(self.wf("jobs:\n  a:\n    runs-on: x\n    strategy:\n      matrix: {p: [1]}\n    steps:\n      - run: 'true'\n")))
+        self.assertTrue(self.R.unsupported(self.wf("jobs:\n  a:\n    runs-on: ubuntu-x\n    strategy:\n      matrix: {p: [1]}\n    steps:\n      - run: 'true'\n")))
         self.assertEqual(self.R.unsupported(self.wf(base + "      - uses: actions/checkout@abc\n      - run: 'true'\n")), [])
+        for extra in ["      - uses: actions/checkout@abc\n        with:\n          ref: main\n      - run: 'true'\n",
+                      "      - run: 'true'\n        with:\n          a: b\n",
+                      "      - run: 'true'\n        if: always()\n"]:
+            self.assertTrue(self.R.unsupported(self.wf(base + extra)), extra)
+        for w in ["jobs:\n  a:\n    runs-on: windows-latest\n    steps:\n      - run: 'true'\n",
+                  "jobs:\n  a:\n    runs-on: ubuntu-x\n    defaults:\n      run:\n        shell: sh\n    steps:\n      - run: 'true'\n",
+                  "jobs:\n  a:\n    runs-on: ubuntu-x\n    steps: []\n"]:
+            self.assertTrue(self.R.unsupported(self.wf(w)), w)
+
+    def test_main_refuses_before_running_anything(self):
+        import contextlib, io, tempfile
+        with tempfile.NamedTemporaryFile("w", suffix=".yml", delete=False) as f:
+            f.write("jobs:\n  a:\n    runs-on: ubuntu-24.04\n    steps:\n      - run: touch \"$HOME/never\"\n        env:\n          A: b\n")
+        try:
+            with self.assertRaises(SystemExit) as e, contextlib.redirect_stdout(io.StringIO()):
+                self.R.main(["--workflow", f.name])
+            self.assertIn("refuses", str(e.exception.code))
+        finally:
+            os.unlink(f.name)
