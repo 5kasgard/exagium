@@ -1,0 +1,33 @@
+{
+ "t": "2027-01-01T09:08:03Z",
+ "engine": "openrouter",
+ "model": "nvidia/nemotron-3.5-super-vl:free",
+ "ok": false,
+ "status": 200,
+ "latency_s": 123.67,
+ "usage": {
+  "prompt_tokens": 3339,
+  "completion_tokens": 16000,
+  "total_tokens": 19339,
+  "cost": 0,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0,
+   "upstream_inference_prompt_cost": 0,
+   "upstream_inference_completions_cost": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 16000,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "text": null,
+ "error": "{\"id\": \"gen-1798794483-w2u2Q2me02u697G2GgC6\", \"object\": \"chat.completion\", \"created\": 1798794483, \"model\": \"nvidia/nemotron-3.5-super-vl:free\", \"provider\": \"Nvidia\", \"system_fingerprint\": null, \"service_tier\": null, \"choices\": [{\"index\": 0, \"logprobs\": null, \"finish_reason\": \"length\", \"native_finish_reason\": \"length\", \"message\": {\"role\": \"assistant\", \"content\": null, \"refusal\": null, \"reasoning\": \"Let me analyze the diff carefully to find concrete defects.\\n\\nThe PR is about \\\"runs that measured nothing are not results\\\" with changes across counter, packet_pilot, and judge modules.\\n\\nLet me g"
+}

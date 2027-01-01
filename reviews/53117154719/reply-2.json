@@ -1,0 +1,31 @@
+{
+ "t": "2027-01-01T09:11:05Z",
+ "engine": "groq",
+ "model": "openai/gpt-oss-120b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 3.83,
+ "usage": {
+  "queue_time": 0.078645267,
+  "prompt_tokens": 3089,
+  "prompt_time": 0.071721536,
+  "completion_tokens": 2303,
+  "completion_time": 3.503378182,
+  "total_tokens": 5392,
+  "total_time": 3.575099718,
+  "completion_tokens_details": {
+   "reasoning_tokens": 2161
+  }
+ },
+ "finish": "stop",
+ "text": "VERDICT FIX-FIRST\n\n1. **runner/proposals/judge.py:259** \u2013 When a candidate is absent from `dev.json` but an associated failure log (`dev.txt`) exists, `own_fault` returns a non\u2011empty reason. The code then sets `v[\"failed_why\"]` and **returns early**, skipping the normal extraction step. Consequently `v[\"extract\"]` remains unset (or \u201cnot scored\u201d) instead of `\"extracted\"` as required by `test_dev_json_without_this_candidate`. This causes the test to fail and breaks the intended semantics that a candidate\u2019s own failure line should still allow extraction while recording the failure reason.",
+ "limits": {
+  "x-ratelimit-limit-requests": "100",
+  "x-ratelimit-limit-tokens": "8000",
+  "x-ratelimit-remaining-requests": "95",
+  "x-ratelimit-remaining-tokens": "414",
+  "x-ratelimit-reset-requests": "1h12m0s",
+  "x-ratelimit-reset-tokens": "56.895s"
+ },
+ "error": null
+}

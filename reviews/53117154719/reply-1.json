@@ -1,0 +1,23 @@
+{
+ "t": "2027-01-01T09:10:06Z",
+ "engine": "nvidia",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 59.19,
+ "usage": {
+  "prompt_tokens": 3339,
+  "completion_tokens": 6829,
+  "total_tokens": 10168,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 6703
+  }
+ },
+ "finish": "stop",
+ "text": "VERDICT FIX-FIRST\n1. counter/count.py:466 \u2014 KeyError when rechecking a record created before the `stdout_identical` field was added. The `_recheck` function accesses `rec[\"verdict\"][\"stdout_identical\"]` directly without `.get()`, so any on-disk record lacking this key (e.g., from before 2026-12-30) crashes the recheck instead of being handled gracefully. Concrete case: run `count check <old-record-path>` on a record file written by an older version.",
+ "limits": {},
+ "error": null
+}
