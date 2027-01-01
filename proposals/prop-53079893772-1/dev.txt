@@ -1,0 +1,12 @@
+FAILED: prop-53079893772-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 148, in <module>
+    main()
+  File "/w/train.py", line 102, in main
+    DCT = dct_matrix(d, K)
+          ^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 31, in dct_matrix
+    scale[0] = np.sqrt(1.0 / d)
+    ~~~~~^^^
+TypeError: 'numpy.float64' object does not support item assignment
+
