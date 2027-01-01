@@ -1,0 +1,19 @@
+{
+ "t": "2027-01-01T09:20:29Z",
+ "engine": "cloudflare",
+ "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+ "ok": true,
+ "status": 200,
+ "latency_s": 3.63,
+ "usage": {
+  "prompt_tokens": 9443,
+  "completion_tokens": 231,
+  "total_tokens": 9674,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "neurons": 249.6327362060547
+ },
+ "text": "VERDICT FIX-FIRST\n\n1. worker/graph_q.py:421: The `focus` method does not check if the `nid` is a valid path when it is not a node id, finding, or reference. This can lead to incorrect results when trying to focus on a non-existent path.\n\n2. worker/graph_q.py:299: The `neighbours` method includes \"file:\" + k for k in filter(None, map(touch_node_key, i.get(\"touches\") or [])) which may add duplicate neighbours if an item touches the same file multiple times.\n\n3. worker/graph_q.py:360: The `graph` method does not handle the case where an item has multiple touches with the same path but different namespaces.\n\n4. worker/test_graph_q_view.py: The test case `test_branch_notes_and_same_path_on_two_branches` does not cover the scenario where a bare path exists on multiple branches.\n\n5. worker/graph_q.py: The `outward_label` method assumes that the `touches` field of an item only contains paths or notes, but it does not check for other types of touches.",
+ "error": null
+}
