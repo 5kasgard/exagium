@@ -123541,7 +123541,7 @@
    "id": "K728",
    "title": "experiment: label-tree baseline verdict on dev for optdigits, text, adult, anomaly",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q104",
    "generated_at": "2027-01-01T02:30:23Z",
@@ -123649,6 +123649,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2027-01-01T04:08:37Z",
+     "worker": "drain-script-run53085360104",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.014; controls 0.997/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -123656,7 +123664,7 @@
    "id": "K729",
    "title": "Run experiment label_tree_baseline (Q104)",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q104",
    "generated_at": "2027-01-01T02:30:23Z",
@@ -123694,6 +123702,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2027-01-01T04:08:37Z",
+     "worker": "drain-script-run53085360104",
+     "result": "closed by rule: rejected at the generator gate; last: derived decision: source code gate rejected",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
