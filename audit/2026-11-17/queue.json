@@ -127947,7 +127947,7 @@
    "id": "K743",
    "title": "Outside compare: run(n) collects paired outside and self-report records of the calibration no-op through run_outside.run_one",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-01T22:44:30Z",
@@ -127998,16 +127998,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/53213940009",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/53213940009",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "experiments/test_experiments.py rc 1: test_observer_arms, test_stub_rule_is_invalid: AssertionError: 'fails' != 'invalid'"
+     ],
+     "worker": "worker-53213940009",
+     "at": "2027-01-01T23:24:47Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
     "code_change": 0.99
    },
    "work_types_key": "63a6f6d1f83232c7",
-   "work_types_at": "2027-01-01T22:44:44Z",
-   "claimed_by": "worker-53213940009",
-   "claimed_at": "2027-01-01T23:09:10Z",
-   "lease_until": "2027-01-02T01:09:10Z"
+   "work_types_at": "2027-01-01T22:44:44Z"
   }
  ],
  "batches": [
