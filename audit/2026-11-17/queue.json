@@ -122034,7 +122034,7 @@
    "id": "K722",
    "title": "transfer/decide.py: main() exits 3 on an unexpected exception, with a test beside MeterTimeout.test_main_timeout_exits_3",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2026-12-31T21:03:19Z",
@@ -122250,6 +122250,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2027-01-01T01:46:51Z",
+     "worker": "tier-claude-haiku-5-5-run53071200835",
+     "result": "tier: one retry, told why: reviewer: reject: The change wraps the call to main() in the __main__ block instead of wrapping main()'s own body as required, and adds an unnecessary print statement.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
