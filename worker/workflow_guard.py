@@ -18,12 +18,14 @@ CODE_GUARD = re.compile(
     r"^(AGENTS\.md|CLAUDE\.md"
     r"|worker/(tier|transitions|queue_ops|code_job|doc_job|workflow_guard|guards?)\.py"
     r"|worker/test_workflow_guard\.py"
-    r"|runner/jail\.py|counter/count\.py|tests/test_workflows\.py)$")
+    r"|runner/jail\.py|counter/count\.py|tests/test_workflows\.py"
+    r"|gate/[^\n]+)$")   # the merge gate's reach tool, replay and tests (plan v2 step 3): the rule may not judge changes to itself
 # Workflows that stay owner-only even when secret-free: they gate merges, run trusted, review, count, drive the loop,
 # or make work. Changing one unattended could weaken the very checks that make self-merge safe.
 CONTROL_WORKFLOWS = {"tests.yml", "worker.yml", "experiment.yml", "review.yml", "tier.yml", "gate.yml",
                      "record.yml", "record-e2e.yml", "counter.yml", "loop.yml", "make-work.yml",
-                     "runner.yml", "transfer.yml", "confirm.yml"}   # scoring/measurement: integrity of the results
+                     "runner.yml", "transfer.yml", "confirm.yml",   # scoring/measurement: integrity of the results
+                     "merge-gate.yml"}   # computes the merge route (report-only for now); holds no key, so it is listed here
 _KEY = re.compile(r"secrets\.|secrets\[|github\.token|GH_TOKEN|GITHUB_TOKEN")
 
 
