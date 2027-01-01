@@ -126097,7 +126097,7 @@
    "id": "K737",
    "title": "Outside compare: read the child's own run() self-report from the file run_one.py writes (pure, no subprocess)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-01T10:39:28Z",
@@ -126425,6 +126425,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/1073",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/53142838830",
+     "edits": 3,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-53142838830",
+     "at": "2027-01-01T13:26:31Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -126432,10 +126450,7 @@
     "analysis": 0.452
    },
    "work_types_key": "626347adf7134ca7",
-   "work_types_at": "2027-01-01T10:53:27Z",
-   "claimed_by": "worker-53142838830",
-   "claimed_at": "2027-01-01T13:09:47Z",
-   "lease_until": "2027-01-01T15:09:47Z"
+   "work_types_at": "2027-01-01T10:53:27Z"
   }
  ],
  "batches": [
