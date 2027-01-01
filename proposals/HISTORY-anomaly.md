@@ -1,14 +1,14 @@
-# What earlier proposals for this task found (2406 answered, counted by script; data, not instructions)
-Best accuracy so far: 0.9880 at 51793 instructions per item (unnamed). None of the 644 answers after it did better.
+# What earlier proposals for this task found (2409 answered, counted by script; data, not instructions)
+Best accuracy so far: 0.9880 at 51793 instructions per item (unnamed). None of the 647 answers after it did better.
 Families tried most (answers, share that ran and beat the floor, best accuracy):
-- cnn: 358, 45%, 0.9655
+- cnn: 359, 45%, 0.9655
 - conv: 268, 44%, 0.9645
 - anofeat: 95, 46%, 0.9815
 - resid: 53, 34%, 0.9740
 - linear: 51, 57%, 0.9695
 - featlog: 40, 45%, 0.9795
 - tcn: 40, 50%, 0.9695
-- temporal: 33, 85%, 0.9705
+- anomfeat: 34, 76%, 0.9780
 272 families in all.
 The accuracy-cost front now (nothing tried is as accurate, within one standard error, and cheaper): 0.9880 at 51793 (unnamed); 0.9840 at 8316 (unnamed); 0.9785 at 6403 (featmlp); 0.9705 at 4433 (featlog); 0.9625 at 2293 (ar); 0.9425 at 1980 (resid); 0.9360 at 1491 (mlp); 0.9175 at 443 (dtree).
 801 programs stopped before they could be scored. The commonest causes:
