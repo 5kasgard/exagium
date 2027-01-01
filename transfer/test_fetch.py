@@ -1,5 +1,5 @@
 """fetch(): an expired TLS certificate falls back to an unverified fetch, and only the sha256 pin decides. Offline."""
-import base64, hashlib, io, json, os, shutil, ssl, struct, subprocess, sys, tempfile, unittest, urllib.error
+import base64, hashlib, io, json, os, runpy, shutil, ssl, struct, subprocess, sys, tempfile, unittest, urllib.error
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -55,6 +55,16 @@ class Fetch(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, mock.patch.dict(tasks.SOURCES, src, clear=True), \
                 mock.patch.object(tasks.urllib.request, "urlopen", urlopen), self.assertRaises(urllib.error.URLError):
             tasks.fetch("x.data", d)
+
+
+class DecideMainFailure(unittest.TestCase):
+    def test_main_unexpected_exception_exits_3(self):
+        """An unexpected exception in decide.py's entry exits 3, not the interpreter's 1."""
+        import decide
+        with mock.patch.object(decide, "main", side_effect=RuntimeError("boom")), \
+                self.assertRaises(SystemExit) as caught:
+            runpy.run_path(decide.__file__, run_name="__main__")
+        self.assertEqual(caught.exception.code, 3)
 
 
 class MeterTimeout(unittest.TestCase):
