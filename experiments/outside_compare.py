@@ -1,7 +1,8 @@
 """Agreement between a run's own telemetry (run_one.Telemetry) and the outside measurement of the same run (run_outside.measure).
 agree() is a pure function; no experiment is run from here (K559)."""
 from statistics import median
-import os
+import inspect, json, os, re
+import run_one
 import run_outside
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -12,6 +13,42 @@ PLAN = ("Per run: the self-report's run()-only CPU must be at most the outside p
         "wrapper overhead is not below 1% of 180 s (1.8 s); holds otherwise.")
 SELF_KEYS = ("wall_s", "self_cpu_user_s", "self_cpu_system_s")   # run_one.Telemetry.FIELDS, checked in test_experiments.py
 OUT_KEYS = ("wall_s", "user_s", "sys_s")                        # run_outside.measure()
+
+
+def self_record(out_dir):
+    """The child's own run() self-report (K725): the telemetry record run_one.main() writes beside
+    verdict.json. The file name, the key holding the record and the run()-only field names are read
+    from run_one.py itself (Telemetry.FIELDS and main()'s source), never guessed or hard-coded.
+    A missing, malformed or non-numeric reading is None with a reason in "unavailable", never 0."""
+    main_src, tel_src = inspect.getsource(run_one.main), inspect.getsource(run_one.Telemetry)
+    fname = re.search(r'os\.path\.join\(out, "([a-z_]+\.json)"\)', main_src).group(1)
+    tkey = re.search(r'meta\["([a-z_]+)"\] = clock\.stop', main_src).group(1)
+    kinds = re.search(r'for kind in \("([a-z]+)", "([a-z]+)"\)', tel_src).groups()
+    path = os.path.join(out_dir, fname)
+    if not os.path.exists(path):
+        return {"wall_s": None, "cpu_user_s": None, "cpu_system_s": None,
+                "unavailable": f"{fname} not found in {out_dir}"}
+    try:
+        rec = json.load(open(path))[tkey]
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        return {"wall_s": None, "cpu_user_s": None, "cpu_system_s": None,
+                "unavailable": f"no {tkey} record readable: {_class_name(e)}"}
+    got, why = {}, []
+    for name, field in (("wall_s", run_one.Telemetry.FIELDS[0]),
+                        ("cpu_user_s", f"self_cpu_{kinds[0]}_s"),
+                        ("cpu_system_s", f"self_cpu_{kinds[1]}_s")):
+        v = rec.get(field)
+        if _num(v):
+            got[name] = float(v)
+        else:
+            got[name] = None
+            why.append((rec.get("unavailable") or {}).get(field) or f"{field} unreadable: {v!r}")
+    got["unavailable"] = "; ".join(why) or None
+    return got
+
+
+def _class_name(e):
+    return type(e).__dict__["__name__"].__get__(type(e))
 
 
 def _num(x):

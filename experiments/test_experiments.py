@@ -8,6 +8,36 @@ import aim_kinds  # noqa: E402
 import proposer_stall  # noqa: E402
 
 
+class OutsideCompareSelfRecord(unittest.TestCase):
+    def test_self_record_reads_the_record_run_one_writes(self):
+        import outside_compare as m
+        t = run_one.Telemetry()
+        t.start()
+        sum(i * i for i in range(10 ** 5))
+        rec = t.stop("returned")   # the exact dict run_one.main() puts under "telemetry" in verdict.json
+        with tempfile.TemporaryDirectory() as d:
+            json.dump({"verdict": {"verdict": "holds", "why": "x"}, "telemetry": rec},
+                      open(os.path.join(d, "verdict.json"), "w"))
+            got = m.self_record(d)
+            self.assertIsInstance(got["wall_s"], float)
+            self.assertIsInstance(got["cpu_user_s"], float)
+            self.assertIsInstance(got["cpu_system_s"], float)
+            self.assertIsNone(got["unavailable"])
+            self.assertGreaterEqual(got["wall_s"], 0.0)
+            # a malformed record: every field null, each with a reason, never 0
+            json.dump({"telemetry": dict(rec, wall_s=None, self_cpu_user_s="x", unavailable={})},
+                      open(os.path.join(d, "verdict.json"), "w"))
+            bad = m.self_record(d)
+            self.assertIsNone(bad["wall_s"])
+            self.assertIsNone(bad["cpu_user_s"])
+            self.assertIn("wall_s", bad["unavailable"])
+            self.assertIn("self_cpu_user_s", bad["unavailable"])
+            # missing file: null with a reason
+            gone = m.self_record(os.path.join(d, "empty"))
+            self.assertIsNone(gone["wall_s"])
+            self.assertTrue(gone["unavailable"])
+
+
 class ToolGapScan(unittest.TestCase):
     def test_run_and_rule_speak_the_runner_s_words(self):
         import tool_gap_scan as m
