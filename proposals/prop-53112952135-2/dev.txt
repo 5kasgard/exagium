@@ -1,0 +1,41 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-53112952135-2/infer.c does not compile in the jail:
+pected expression before '[' token
+   78 |     auto autocorr = [&](int lag) -> float {
+      |                     ^
+/w/infer.c:78:37: error: expected identifier before 'float'
+   78 |     auto autocorr = [&](int lag) -> float {
+      |                                     ^~~~~
+/w/infer.c:93:17: error: called object 'autocorr' is not a function or function pointer
+   93 |     float ac1 = autocorr(1);
+      |                 ^~~~~~~~
+/w/infer.c:78:10: note: declared here
+   78 |     auto autocorr = [&](int lag) -> float {
+      |          ^~~~~~~~
+/w/infer.c:94:17: error: called object 'autocorr' is not a function or function pointer
+   94 |     float ac2 = autocorr(2);
+      |                 ^~~~~~~~
+/w/infer.c:78:10: note: declared here
+   78 |     auto autocorr = [&](int lag) -> float {
+      |          ^~~~~~~~
+/w/infer.c:121:10: warning: type defaults to 'int' in declaration of 'autocorr_half' [-Wimplicit-int]
+  121 |     auto autocorr_half = [&](float *seg) -> float {
+      |          ^~~~~~~~~~~~~
+/w/infer.c:121:26: error: expected expression before '[' token
+  121 |     auto autocorr_half = [&](float *seg) -> float {
+      |                          ^
+/w/infer.c:121:45: error: expected identifier before 'float'
+  121 |     auto autocorr_half = [&](float *seg) -> float {
+      |                                             ^~~~~
+/w/infer.c:136:23: error: called object 'autocorr_half' is not a function or function pointer
+  136 |     float ac1_first = autocorr_half(first);
+      |                       ^~~~~~~~~~~~~
+/w/infer.c:121:10: note: declared here
+  121 |     auto autocorr_half = [&](float *seg) -> float {
+      |          ^~~~~~~~~~~~~
+/w/infer.c:137:24: error: called object 'autocorr_half' is not a function or function pointer
+  137 |     float ac1_second = autocorr_half(second);
+      |                        ^~~~~~~~~~~~~
+/w/infer.c:121:10: note: declared here
+  121 |     auto autocorr_half = [&](float *seg) -> float {
+      |          ^~~~~~~~~~~~~
+
