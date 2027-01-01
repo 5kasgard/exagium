@@ -124008,7 +124008,7 @@
    "id": "K732",
    "title": "transfer/decide.py: exit 3 on an unexpected exception in its __main__ entry, with a test beside MeterTimeout.test_main_timeout_exits_3",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2027-01-01T02:30:23Z",
@@ -124176,7 +124176,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2027-01-01T03:12:57Z",
+     "worker": "generator-run53080358985",
+     "result": "decision model p=0.641; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
