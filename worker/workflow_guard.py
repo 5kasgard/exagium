@@ -18,7 +18,8 @@ CODE_GUARD = re.compile(
     r"^(AGENTS\.md|CLAUDE\.md"
     r"|worker/(tier|transitions|queue_ops|code_job|doc_job|workflow_guard|guards?)\.py"
     r"|worker/test_workflow_guard\.py"
-    r"|runner/jail\.py|counter/count\.py|tests/test_workflows\.py)$")
+    r"|runner/jail\.py|counter/count\.py|tests/test_workflows\.py"
+    r"|gate/[^/]+)$")   # the evidence gate (gate/evidence_merge.py, owner 2027-01-01): what it merges is his to set
 # Workflows that stay owner-only even when secret-free: they gate merges, run trusted, review, count, drive the loop,
 # or make work. Changing one unattended could weaken the very checks that make self-merge safe.
 CONTROL_WORKFLOWS = {"tests.yml", "worker.yml", "experiment.yml", "review.yml", "tier.yml", "gate.yml",
