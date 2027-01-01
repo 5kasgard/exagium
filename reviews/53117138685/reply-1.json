@@ -1,0 +1,23 @@
+{
+ "t": "2027-01-01T09:10:14Z",
+ "engine": "nvidia",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 65.66,
+ "usage": {
+  "prompt_tokens": 5265,
+  "completion_tokens": 6826,
+  "total_tokens": 12091,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 6819
+  }
+ },
+ "finish": "stop",
+ "text": "VERDICT PASS",
+ "limits": {},
+ "error": null
+}
