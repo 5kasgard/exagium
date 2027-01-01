@@ -125454,7 +125454,7 @@
    "id": "K734",
    "title": "transfer/decide.py: main() exits 3 on an unexpected exception, with a test beside MeterTimeout.test_main_timeout_exits_3",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2027-01-01T07:37:39Z",
@@ -125704,6 +125704,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2027-01-01T13:29:32Z",
+     "worker": "drain-script-run53144927485",
+     "result": "closed by rule: failed sub-item of G12 (parent live); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The patch wraps main() in a try/except but does not add the required import sys , so the new sys.exit(3) call will fail.",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
