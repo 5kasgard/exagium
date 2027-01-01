@@ -1,0 +1,11 @@
+FAILED: prop-53120566946-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 171, in <module>
+    main()
+  File "/w/train.py", line 139, in main
+    score, weights = train_one(X_tr_n, y_tr, X_val_n, y_val, ch, K, lr, ep)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 90, in train_one
+    g_H *= (H > 0)
+ValueError: non-broadcastable output operand with shape (64,4,1) doesn't match the broadcast shape (64,4,62)
+
