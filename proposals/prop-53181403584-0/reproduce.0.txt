@@ -1,0 +1,12 @@
+FAILED: prop-53181403584-0 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 154, in <module>
+    main()
+  File "/w/train.py", line 124, in main
+    emb, W1, b1, W2, b2 = train_loop(X_train, y_train, emb, W1, b1, W2, b2, E, H, C, TUNE_EPOCHS, rng)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 94, in train_loop
+    m *= 0.9; m += 0.1 * gr
+                   ~~~~^~~~
+TypeError: can't multiply sequence by non-int of type 'float'
+
