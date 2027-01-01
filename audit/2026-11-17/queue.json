@@ -124409,7 +124409,7 @@
    "id": "K733",
    "title": "Run experiment hold_label_shadow: do longer reads, and the goal's state, correct the classifier's hold labels without releasing a real hold? (GPT #377-#381)",
    "kind": "test",
-   "status": "scheduled",
+   "status": "escalated",
    "origin": "follow-up",
    "filed_at": "2027-01-01T04:39:54Z",
    "experiment": {
@@ -124444,6 +124444,14 @@
      "outcome": "dispatch",
      "from": "open",
      "to": "scheduled"
+    },
+    {
+     "at": "2027-01-01T04:52:19Z",
+     "worker": "experiment-run53090744628",
+     "result": "experiment hold_label_shadow: invalid: pending: holds and releases without a complete, current triple: P15 P17 P18 P39 Q09 Q28 Q66 Q74 Q80 P3 P40 Q101 Q67 (of which cannot complete: none). short: released 0, unsafe none, recovered none, ambiguous released 0, splittable 0, unknown 21, calls 1; long: released 0, unsafe none, recovered none (https://github.com/5kasgard/exagium/actions/runs/53090744628; router-runs experiments/hold_label_shadow/53090744628)",
+     "outcome": "invalid",
+     "from": "scheduled",
+     "to": "escalated"
     }
    ]
   }

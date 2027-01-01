@@ -296,11 +296,12 @@ No open item has a job a worker can claim.
 | R236 | B3 |  | minor | medium | test | What are published patterns for validating deterministic experiment outputs against fixed archive/merge/keep rules while safely handling missing fields and empt | Worker job (research): literature card for K581. Why: Published validation patterns will show how to recompute per-row verdicts, enforce known row categories, and return holds/fails/invalid without raising exceptions. | queue K581; queue P27 (generator) |
 | R241 | B3 |  | minor | medium | test | How do Python subprocess wrappers reliably measure wall-clock time, CPU user/system time, peak resident memory, and distinguish normal exit codes from terminati | Worker job (research): literature card for K598. Why: The results will establish accepted patterns for resource measurement and exit-code/signal reporting that run_outside.run_one must implement when wrapping run_one.py as a measured child process. | queue K598; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (1)
+## Escalated (a check failed; the next tier takes it) (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K411 | B3 |  | minor | high | test | Run experiment tier_recheck_rule (K408) | Runs experiments/tier_recheck_rule.py once K410 lands; its own rule decides. | queue K410; experiments/README.md |
+| K733 |  |  | minor | medium | test | Run experiment hold_label_shadow: do longer reads, and the goal's state, correct the classifier's hold labels without releasing a real hold? (GPT #377-#381) | Runs experiments/hold_label_shadow.py (merged in #1036, 616fc7e); its own rule decides. It reads 'pending' until worker/classify.py's shadow pass has complete, current triples for the 10 frozen holds and 4 releases, and ends at the 2027-01-31 cutoff. Any real hold released by long_state fails it. A hold only makes a live label change arguable; that change would be its own PR. | PR #1036; Forge Mail #369 #370 #375 #377 #379 #381; K686; K687 |
 
 ## Needs the owner (6)
 
@@ -319,12 +320,6 @@ No open item has a job a worker can claim.
 |---|---|---|---|---|---|---|---|---|
 | K681 | B3 |  | minor | medium | fix | Digest: facts() takes moves and lease expiries from run records and drops the commit-subject regex | In worker/digest.py, facts() gets its move count and lease-expiry count from moves_from_runs over the run records. Remove the regex that parses moves and lease expiries from the output of git log --format=%h %s, around digest.py line 48. Keep the git log call and the 'Commits on main' line exactly as they are. In worker/test_worker.py, update the existing Digest test that counted moves from commit subjects so it builds the same events as run records. Add one test in class Digest that puts a 'moved' commit subject with no matching run record into the git output and asserts that facts() reports zero moves, so the subject path is shown to be gone. Run python3 -m unittest worker/test_worker.py and confirm it passes. (blocked by K680) | queue G7; worker/split.py |
 | K731 | B3 |  | minor | medium | fix | outside_compare.run(n): paired outside and self-report records for the calibration no-op, with rule() giving the experiment verdict | Using self_record from the reader step and run_outside.run_one(name, out_dir) from run_outside.py, make run(n=20) run the calibration no-op child n times, and for each run pair the outside record (wall_s, user_s, sys_s, peak_rss_kb, exit, kill_s) with self_record of that run's out dir, as a list of pair dicts with an added 'experiment' field set to 'outside_compare'. Use the existing agree() and pair_runs() helpers rather than new logic. rule(result) must compute the share of agreeing runs, per-side missingness by reason, and the overhead check, and return holds, fails or invalid (invalid below 20 pairs) under the fixed rule in PLAN. Set the file's 'experiment' name to outside_compare in the sub-item's declaration. Tests: use a stubbed run_outside.run_one in the test to return fixed records so no subprocess is spawned, and check that rule() returns invalid for 2 pairs and a verdict for 20 pairs. Do not modify existing tests, and keep PLAN, run() and rule() present. (blocked by K730) | queue Q105; worker/split.py |
-
-## Scheduled (1)
-
-| id | batch | unlocks | severity | value | kind | title | next | refs |
-|---|---|---|---|---|---|---|---|---|
-| K733 |  |  | minor | medium | test | Run experiment hold_label_shadow: do longer reads, and the goal's state, correct the classifier's hold labels without releasing a real hold? (GPT #377-#381) | Runs experiments/hold_label_shadow.py (merged in #1036, 616fc7e); its own rule decides. It reads 'pending' until worker/classify.py's shadow pass has complete, current triples for the 10 frozen holds and 4 releases, and ends at the 2027-01-31 cutoff. Any real hold released by long_state fails it. A hold only makes a live label change arguable; that change would be its own PR. | PR #1036; Forge Mail #369 #370 #375 #377 #379 #381; K686; K687 |
 
 ## Parked (79)
 
