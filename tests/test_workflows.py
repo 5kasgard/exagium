@@ -170,10 +170,56 @@ class MergeAllowlist(unittest.TestCase):
             self.assertIn("experiments/x.py", self._run_or_imported(jobs["wrap.yml"], root))   # through the .sh wrapper
             self.assertIn("experiments/x.py", self._run_or_imported(jobs["env.yml"], root))
 
+    def _ci_tests(self, root=None):
+        """code_job.CI_TESTS, read from the source (not imported), and a check that main_red still runs exactly that list."""
+        import ast
+        root = root or self.ROOT
+        tree = ast.parse(open(os.path.join(root, "worker", "code_job.py")).read())
+        tests = [ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign)
+                 and any(getattr(t, "id", None) == "CI_TESTS" for t in n.targets)]
+        self.assertEqual(len(tests), 1, "worker/code_job.py: one CI_TESTS list")
+        src = open(os.path.join(root, "worker", "queue_ops.py")).read()
+        fn = next(n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name == "main_red")
+        self.assertIn("code_job.CI_TESTS", ast.get_source_segment(src, fn))   # the edge this scan models
+        return tests[0]
+
+    def _main_red_runs(self, text, root=None):
+        """Files a job runs through queue_ops' main_red, which imports nothing of them: it runs each code_job.CI_TESTS path,
+        a string, with `python -m unittest` (2027-01-02: worker.yml's claim job ran them with a write token, and the scan
+        above, which follows imports and paths in job text, missed it). A job reaches main_red when it runs
+        `queue_ops.py main-red`, calls main_red itself, or runs `queue_ops.py claim` (or Q.claim) without handing it a
+        result through --main-red-result. text: the job's raw run: scripts (_raw_runs), line breaks as written."""
+        joined = text.replace("\\\n", " ")   # shell continuations: a flag on the next line counts
+        claims = [ln for ln in joined.splitlines() if re.search(r"queue_ops\.py\W+claim\b|\b(?:Q|QO|queue_ops)\.claim\(", ln)]
+        if re.search(r"queue_ops\.py\W+main-red\b|\bmain_red\(", text) or any("--main-red-result" not in ln for ln in claims):
+            return self._run_or_imported("\n".join(self._ci_tests(root)), root)
+        return set()
+
+    def _raw_runs(self, wf, name, root=None):
+        """A job's run: scripts as written, and its local actions' text: yaml.dump folds lines, which a line-wise check can't read."""
+        root = root or self.ROOT
+        with open(os.path.join(root, ".github", "workflows", wf)) as f:
+            job = (yaml.safe_load(f) or {})["jobs"][name] or {}
+        return "\n".join(str((st or {}).get("run", "")) for st in job.get("steps") or []) + "\n" + self._local_actions(job, root)
+
+    def test_main_red_edge_controls(self):
+        """Known answers for _main_red_runs: the 2026-12-31 claim job (tests and main_red with the write token) is caught;
+        a claim that reads the read-only job's result is not."""
+        old = 'run: |\n  python3 -I worker/queue_ops.py claim "$Q" "$W" "$O" "${TYPES:-}" || rc=$?\n'
+        new = 'run: |\n  python3 -I worker/queue_ops.py claim "$Q" "$W" "$O" "${TYPES:-}" \\\n    --main-red-result "$R" || rc=$?\n'
+        ran = self._main_red_runs(old)
+        self.assertIn("experiments/test_experiments.py", ran)
+        self.assertIn("worker/test_worker.py", ran)
+        self.assertEqual(self._main_red_runs(new), set())
+        self.assertIn("experiments/test_experiments.py", self._main_red_runs("python3 -I worker/queue_ops.py main-red out.json"))
+        self.assertIn("experiments/test_experiments.py", self._main_red_runs(
+            "python3 -I -c \"import sys;sys.path.insert(0,'worker');import queue_ops as Q;Q.claim(a, b, c)\""))
+
     def test_no_privileged_job_runs_a_mergeable_file(self):
         tier = self._tier()
         jobs = list(self._privileged_jobs())
-        ran = set().union(*(self._run_or_imported(t) for _, _, t in jobs))
+        ran = set().union(*(self._run_or_imported(t) | self._main_red_runs(self._raw_runs(wf, name)) for wf, name, t in jobs))
+        self.assertIn("worker/queue_ops.py", ran)   # control: the claim and land jobs run queue code
         self.assertIn("worker/split.py", ran)   # controls: the scan finds what keyed jobs really run
         self.assertIn("router/probe.py", ran)
         self.assertIn("transfer/tasks.py", ran)   # via tasks/build.py in the scoring jobs (gate review 2026-11-21)
