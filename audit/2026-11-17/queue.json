@@ -239,7 +239,42 @@
    },
    "work_types_key": "0bd84037eb662d2f",
    "work_types_at": "2026-11-21T03:37:17Z",
-   "aged_from": "2026-11-25T22:00:00Z"
+   "aged_from": "2026-11-25T22:00:00Z",
+   "work_types_shadow": {
+    "short": {
+     "types": {
+      "sandbox_or_workflow": 0.922,
+      "owner_action": 0.711
+     },
+     "key": "8c4a069911613437",
+     "at": "2027-01-01T08:11:40Z",
+     "calls": 1,
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "rev": "9016f5c392"
+    },
+    "long": {
+     "types": {
+      "sandbox_or_workflow": 0.922,
+      "owner_action": 0.711
+     },
+     "key": "8c4a069911613437",
+     "at": "2027-01-01T08:11:41Z",
+     "calls": 1,
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "rev": "9016f5c392"
+    },
+    "long_state": {
+     "types": {
+      "sandbox_or_workflow": 0.963,
+      "owner_action": 0.452
+     },
+     "key": "e4b464bb4aac273e",
+     "at": "2027-01-01T08:11:41Z",
+     "calls": 1,
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "rev": "9016f5c392"
+    }
+   }
   },
   {
    "id": "Q10",
@@ -2320,6 +2355,20 @@
      "calls": 2,
      "model": "perplexity/pplx-decider-v1.3:free",
      "rev": "abc4ed92e5"
+    },
+    "long_state": {
+     "types": {
+      "build": 0.356,
+      "sandbox_or_workflow": 0.328,
+      "literature": 0.254,
+      "data": 0.241,
+      "code_change": 0.203
+     },
+     "key": "3cdc259dc38f3e32",
+     "at": "2027-01-01T08:11:40Z",
+     "calls": 1,
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "rev": "9016f5c392"
     }
    }
   },
