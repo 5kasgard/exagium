@@ -74,6 +74,7 @@ if REPO_ROOT not in sys.path:
 
 import provenance  # noqa: E402
 from experiments import provenance_cascade  # noqa: E402
+from facts.test_impact import Impact  # noqa: E402,F401 - explicit CI unittest discovery
 
 
 class Provenance(unittest.TestCase):
