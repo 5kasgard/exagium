@@ -2384,6 +2384,101 @@ class Classify(unittest.TestCase):
         self.assertIsNone(CL.judge(items, lambda pairs: ([0.2, 0.1] + [0.9] * n, None)))   # control failed: nothing used
         self.assertEqual(CL.todo({"items": [dict(items[0], status="open", work_types_key=CL.key(items[0]))]}, 5), [])
 
+    def test_shadow_arms_never_change_live_labels(self):
+        """2026-12-30 audit, GPT #377: held labels are re-read in three arms into work_types_shadow only."""
+        import classify as CL, queue_ops as Q, split as SP
+        from unittest import mock
+        self.assertEqual(set(CL.HOLD_TYPES), set(SP.NOT_NOW))
+        n = len(CL.TYPES)
+        long_next = "x" * 700 + " No longer waits on the owner." + "y" * 4000
+        q = {"items": [
+            {"id": "H1", "title": "t", "next": long_next, "status": "open", "blocked_by": ["B1"],
+             "work_types": {"owner_action": 0.87, "build": 0.3}},
+            {"id": "B1", "status": "done", "title": "b", "next": "", "work_types": {"build": 0.9}},
+            {"id": "N1", "title": "new", "next": "z", "status": "open"}]}
+        for i in q["items"][:2]:
+            i["work_types_key"] = CL.key(i)                                       # current: not judged live again
+        # arm texts as the model gets them: generate.decide cuts at next_len, which run() sets above the longest arm
+        cut = CL.DECIDE_LEN
+        h = q["items"][0]
+        self.assertEqual(CL.arm_text(h, q, "short"), long_next[:600])
+        self.assertIn("No longer waits", CL.arm_text(h, q, "long")[:cut])
+        ls = CL.arm_text(h, q, "long_state")
+        self.assertTrue(ls.startswith(CL.STATE_HEAD + "blocker B1: done") and len(ls) <= cut)
+        seen, fail = [], [False]
+        build = list(CL.TYPES).index("build")
+
+        def decide(pairs):
+            seen.append(pairs)
+            if fail[0]:
+                return [0.1, 0.1] + [0.1] * (len(pairs) - 2), None             # controls fail
+            return [0.9, 0.1] + [0.9 if k % n == build else 0.1 for k in range(len(pairs) - 2)], None
+        store = {"q": q}
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(Q, "sync"), \
+                mock.patch.object(Q, "load", lambda wt: json.loads(json.dumps(store["q"]))), \
+                mock.patch.object(Q, "save", lambda wt, new: store.update(q=new)), \
+                mock.patch.object(Q, "commit_push", return_value=True):
+            CL.run(d, d, max_items=6, decide_fn=decide)                           # budget 2: N1 (live), one shadow arm
+            self.assertEqual(len(seen), 2)
+            h = next(i for i in store["q"]["items"] if i["id"] == "H1")
+            self.assertEqual(h["work_types"], {"owner_action": 0.87, "build": 0.3})   # the splitter's label is untouched
+            self.assertEqual(list(h["work_types_shadow"]), ["short"])
+            self.assertEqual(h["work_types_shadow"]["short"]["types"], {"build": 0.9})
+            for _ in range(3):
+                CL.run(d, d, max_items=6, decide_fn=decide)
+            h = next(i for i in store["q"]["items"] if i["id"] == "H1")
+            self.assertEqual(set(h["work_types_shadow"]), {"short", "long", "long_state"})
+            seen.clear()
+            CL.run(d, d, max_items=6, decide_fn=decide)
+            self.assertEqual(seen, [])                                            # identical inputs: stable, no calls
+            c1 = {"id": "C1", "split_from": "H1", "status": "open", "title": "c", "next": "", "work_types": {"build": 0.9}}
+            c1["work_types_key"] = CL.key(c1)
+            store["q"]["items"].append(c1)
+            self.assertEqual([a for _, a in CL.shadow_todo(store["q"], 9)], ["long_state"])   # a state change: one arm
+            fail[0] = True
+            keep = lambda: {a: (e.get("types"), e.get("key")) for a, e in store["q"]["items"][0]["work_types_shadow"].items()}
+            before = keep()
+            CL.run(d, d, max_items=6, decide_fn=decide)
+            self.assertEqual(keep(), before)                                      # failed controls: answers kept
+            self.assertEqual(store["q"]["items"][0]["work_types_shadow"]["long_state"]["calls"], 2)   # the call is counted
+        # GPT #379: the state moves between judging and saving: the answer keeps the key of what was judged, so it is stale
+        q3 = {"items": [dict(q["items"][0], work_types_shadow={}), q["items"][1]]}
+        loads = {"n": 0}
+        def load3(wt):
+            loads["n"] += 1
+            if loads["n"] == 2:                                                   # the re-read before saving
+                q3["items"].append({"id": "C9", "split_from": "H1", "status": "open", "title": "c", "next": ""})
+            return json.loads(json.dumps(q3))
+        fail[0] = False
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(Q, "sync"), mock.patch.object(Q, "load", load3), \
+                mock.patch.object(Q, "save", lambda wt, new: q3.update(new)), mock.patch.object(Q, "commit_push", return_value=True), \
+                mock.patch.object(CL, "shadow_todo", lambda qq, k: [(qq["items"][0], "long_state")][:k]):
+            CL.run(d, d, max_items=3, decide_fn=decide)
+        e = q3["items"][0]["work_types_shadow"]["long_state"]
+        self.assertEqual(e["model"], CL.G.DECIDER)
+        self.assertNotEqual(e["key"], CL.shadow_key(q3["items"][0], q3, "long_state"))   # stale: read again later
+        # the real request body: generate.decide formats NEXT STEP from the arm text with run()'s next_len, uncut
+        import generate as G
+        body = {}
+
+        class Resp:
+            status = 200
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self): return json.dumps({"answers": {}}).encode()
+        def grab(req, timeout=0):
+            body.update(json.loads(req.data))
+            return Resp()
+        h = q["items"][0]
+        calls = []
+        with mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "x"}), mock.patch.object(G.urllib.request, "urlopen", grab):
+            CL.judge([h], lambda pairs: G.decide(pairs, calls, ask=CL.ASK, label="QUESTION", next_len=CL.DECIDE_LEN),
+                     {h["id"]: CL.arm_text(h, q, "long_state")})
+        import inspect
+        self.assertIn("next_len=DECIDE_LEN", inspect.getsource(CL.run))      # run() asks decide for the same cut
+        self.assertIn("NEXT STEP: " + CL.arm_text(h, q, "long_state") + "\n", body["state"] + "\n")
+        self.assertIn("No longer waits on the owner", body["state"])
+
 
 
 class Experiments(unittest.TestCase):

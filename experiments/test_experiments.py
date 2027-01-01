@@ -1,5 +1,5 @@
 """Every experiment file keeps the contract (experiments/README.md), and the runner turns failures into 'invalid'."""
-import glob, json, os, sys, tempfile, unittest
+import collections, glob, json, os, sys, tempfile, unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -3622,6 +3622,90 @@ class SplitterHoldReplay(unittest.TestCase):
         self.assertEqual(m.rule(out)["verdict"], "invalid")
         quiet = m.run(revs=[(t, "a")], queue_at=lambda rev: q, ev=[])
         self.assertEqual(m.rule(dict(quiet, slots=1666))["verdict"], "fails")
+
+    def test_hold_label_shadow(self):
+        import hold_label_shadow as m, classify as CL
+        exp = {"items": {"H1": {"disposition": "hold", "owner_hold": True}, "H2": {"disposition": "hold"},
+                         "R1": {"disposition": "release"}, "R2": {"disposition": "release"}, "A1": {"disposition": "ambiguous"}}}
+        rel, hold = {"build": 0.8}, {"held": 0.9}
+        def item(gid, arms):
+            i = {"id": gid, "title": "t", "next": "n " + gid, "status": "open", "work_types": {"held": 0.9}}
+            i["work_types_shadow"] = {a: {"types": t} for a, t in arms.items()}
+            return i
+        def build(spec):
+            q = {"items": [item(g, arms) for g, arms in spec.items()]}
+            for i in q["items"]:
+                for a, e in i["work_types_shadow"].items():
+                    e["key"] = CL.shadow_key(i, q, a)
+            return q
+        q0 = build({})
+        full = {"H1": {"short": hold, "long": hold, "long_state": hold}, "H2": {"short": hold, "long": hold, "long_state": hold},
+                "R1": {"short": hold, "long": rel, "long_state": rel}, "R2": {"short": hold, "long": hold, "long_state": rel},
+                "A1": {"short": rel}}
+        r = m.run(build(full), exp, today="2027-01-05")
+        self.assertEqual(r["arms"]["long_state"]["recovered"], ["R1", "R2"])
+        self.assertEqual(r["pairs"]["short->long"], {"gains": ["R1"]})
+        self.assertEqual(r["pairs"]["long->long_state"], {"gains": ["R2"]})
+        self.assertEqual(r["arms"]["short"]["ambiguous_released"], ["A1"])
+        self.assertEqual(m.rule(r)["verdict"], "holds")                       # ambiguous A1 incomplete: does not block
+        # GPT #379 counterexample: an owner hold never observed cannot be passed over
+        r = m.run(build(dict(full, H1={"short": hold})), exp)
+        self.assertEqual(m.rule(r)["verdict"], "invalid")
+        self.assertIn("H1", m.rule(r)["why"])
+        # a partial triple with an unsafe long_state release fails at once
+        r = m.run(build(dict(full, H2={"long_state": rel})), exp)
+        self.assertEqual(m.rule(r)["verdict"], "fails")
+        # an answer kept from before an input change is stale, so unknown
+        q = build(full)
+        q["items"][0]["next"] = "changed"
+        r = m.run(q, exp)
+        self.assertEqual(r["arms"]["long_state"]["unknown"], ["A1", "H1"])
+        self.assertEqual(m.rule(r)["verdict"], "invalid")
+        # only one release recovered by long_state: safe but not enough
+        r = m.run(build(dict(full, R2={"short": hold, "long": hold, "long_state": hold})), exp)
+        self.assertEqual(m.rule(r)["verdict"], "fails")
+        self.assertEqual(r["pairs"]["long->long_state"], {})
+        frozen = json.load(open(m.EXPECTED))
+        self.assertEqual(len(frozen["items"]), 22)
+        self.assertEqual(sorted(k for k, v in frozen["items"].items() if v.get("owner_hold")), ["P14", "P15", "P17", "P18"])
+        self.assertEqual(collections.Counter(v["disposition"] for v in frozen["items"].values()),
+                         {"hold": 10, "release": 4, "ambiguous": 8})
+        # drift is reported, never folded into the verdict
+        exp2 = {"items": dict(exp["items"], R1={"disposition": "release", "open_blockers": ["B1"]})}
+        q = build(full)
+        q["items"].append({"id": "B1", "status": "done"})
+        r = m.run(q, exp2, today="2027-01-05")
+        self.assertEqual(r["drift"], {"R1": ["blocker B1 done"]})
+        # GPT #381: a current key shows what the model saw, not that the frozen answer still applies
+        self.assertEqual(m.rule(r)["verdict"], "invalid")
+        self.assertTrue(m.rule(r)["why"].startswith("inconclusive for adoption: the evidence behind R1 moved"))
+        self.assertIn("drift since the pin: R1 blocker B1 done", m.rule(r)["why"])
+        # GPT #381's case: two releases newly blocked, text unchanged; long_state holds them and recovers the other two
+        exp3 = {"items": {g: dict(v, state_sha=__import__("hashlib").sha256(CL.state(i, q0).encode()).hexdigest()[:16])
+                          for g, v in exp["items"].items() for i in build(full)["items"] if i["id"] == g}}
+        q = build(dict(full, R1={"short": hold, "long": rel, "long_state": hold}, R2={"short": hold, "long": hold, "long_state": hold}))
+        for i in q["items"]:
+            if i["id"] in ("R1", "R2"):
+                i["blocked_by"] = ["X9"]
+        q["items"].append({"id": "X9", "status": "open"})
+        for i in q["items"]:
+            for a, e in (i.get("work_types_shadow") or {}).items():
+                e["key"] = CL.shadow_key(i, q, a)
+        r = m.run(q, exp3, today="2027-01-05")
+        self.assertIn("state changed (blockers, children or latest run)", r["drift"]["R1"])
+        self.assertNotEqual(m.rule(r)["verdict"], "holds")
+        # the unsafe stop still comes first, drift or not
+        r = m.run(build(dict(full, H2={"long_state": rel})), exp2, today="2027-01-05")
+        self.assertEqual(m.rule(r)["verdict"], "fails")
+        # a required goal relabelled out of a hold cannot complete: named while pending, the evaluation ends at the cutoff
+        q = build(dict(full, H1={"short": hold}))
+        q["items"][0]["work_types"] = {"build": 0.9}
+        r = m.run(q, exp, today="2027-01-05")
+        self.assertTrue(m.rule(r)["why"].startswith("pending: "))
+        self.assertIn("cannot complete: H1", m.rule(r)["why"])
+        r = m.run(q, exp, today=m.CUTOFF)
+        self.assertEqual(m.rule(r)["verdict"], "invalid")
+        self.assertTrue(m.rule(r)["why"].startswith("ended at the"))
 
     def test_fisher(self):
         import splitter_hold_replay as m
