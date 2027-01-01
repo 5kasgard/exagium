@@ -1,0 +1,17 @@
+FAILED: prop-53162388140-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 138, in <module>
+    main()
+  File "/w/train.py", line 125, in main
+    build_tree(X, y, train_idx, 0, max_depth, min_leaf, nodes)
+  File "/w/train.py", line 73, in build_tree
+    feat, thresh, gain = find_best_split(X, y, idx)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 49, in find_best_split
+    gain = parent_gini - (left_cnt[mask] / n) * gini(left_p) - (right_cnt[mask] / n) * gini(right_p)
+                                                ^^^^^^^^^^^^
+  File "/w/train.py", line 18, in gini
+    if p <= 0 or p >= 1:
+       ^^^^^^
+ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()
+
