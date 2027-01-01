@@ -1,0 +1,54 @@
+# Fallback reviewer (owner 2027-01-01 "Add the fallback"; gate/fallback_review.py says what it does). When gpt, or the
+# agent check, has given no verdict on a pull request head that would otherwise merge through the evidence gate, it first
+# sends the silent reviewer a fresh request; if there is still no answer, free models from two other companies review the
+# diff in its place (waits and models in .github/merge-policy.json). The stand-in verdict goes to Forge Mail under its
+# own name (sender `fallback`, with its models), where gpt and Claude see it and can overturn it.
+# Identity: this workflow's GitHub OIDC token (audience forge-mail), checked against this repo and this file on main
+# (fabric/mail/worker.js /bridge/fallback). Keys: the existing free-pool keys only (router/engines.py refuses paid
+# models). It writes nothing to the repository. worker/PAUSE stops it.
+name: fallback-review
+on:
+  # No pull_request triggers: this job holds model keys and an OIDC identity, and reads untrusted diffs as data only.
+  schedule:
+    - cron: "12,42 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "1 = decide and log, call no model and record nothing"
+        required: false
+        default: "0"
+permissions:
+  contents: read
+concurrency:
+  group: fallback-review
+  cancel-in-progress: false
+jobs:
+  review:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: read
+      actions: read
+      issues: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+      - name: stand in for a silent reviewer
+        shell: bash   # -eo pipefail: a crash fails the job rather than hiding behind tee
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          MAIL_URL: https://mail.exagium.xyz
+          DRY_RUN: ${{ inputs.dry_run == '1' && '1' || '0' }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -f worker/PAUSE ]; then echo "worker/PAUSE is set: paused"; exit 0; fi
+          python3 -I gate/fallback_review.py | tee -a "$GITHUB_STEP_SUMMARY"

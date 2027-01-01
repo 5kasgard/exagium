@@ -97,14 +97,14 @@ export async function bridge(request, env, fetchImpl) {
 // The evidence gate (.github/workflows/evidence-merge.yml, owner 2027-01-01 "Set it up" / "With gpt"): the same OIDC
 // check as the bridge, for the gate workflow on main alone. It may read one thing, the parsed verdict lines for one PR
 // head, so a private thread's words never leave the mailbox.
-export async function gateIdentity(request, env, fetchImpl) {
+export async function gateIdentity(request, env, fetchImpl, file = "evidence-merge.yml") {
   const t = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   try {
     await verifyJwt(t, "https://token.actions.githubusercontent.com/.well-known/jwks", (c) => {
       if (c.iss !== "https://token.actions.githubusercontent.com") throw new Error("iss");
       if (!audOk(c, "forge-mail")) throw new Error("aud");
       if (c.repository !== env.BRIDGE_REPO) throw new Error("repo");
-      const wf = `${env.BRIDGE_REPO}/.github/workflows/evidence-merge.yml@refs/heads/main`;
+      const wf = `${env.BRIDGE_REPO}/.github/workflows/${file}@refs/heads/main`;
       if (c.job_workflow_ref !== wf || c.workflow_ref !== wf || c.ref !== "refs/heads/main") throw new Error("workflow");
       if (c.event_name !== "schedule" && c.event_name !== "workflow_dispatch") throw new Error("event");
     }, fetchImpl);
@@ -112,25 +112,83 @@ export async function gateIdentity(request, env, fetchImpl) {
   } catch { return false; }
 }
 // A verdict is a record on the first line of a message (after the correlation tag an event reply starts with), exactly
-// this shape, for one repository, PR and head. Only two senders count: gpt (the review) and claude with role=agent-check
-// (a separate agent's pass, relayed by a Claude session). A github:<login> import or any other agent never counts. The
-// latest record per role wins, so a later FIX-FIRST revokes a PASS. Only that latest verdict per role goes back: no
-// message ids, times, bodies or recipients (gpt's review, private Forge Mail 2027-01-01).
-export const VERDICT = /^(?:\[e[0-9a-f-]{1,40}\] )?VERDICT (PASS|FIX-FIRST) repo=([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+) pr=([1-9][0-9]{0,6}) head=([0-9a-f]{40})( role=agent-check)?[ \t]*$/;
+// this shape, for one repository, PR and head. Three senders count: gpt (the review), claude with role=agent-check (a
+// separate agent's pass, relayed by a Claude session), and fallback (written only by fallback-review.yml through
+// /bridge/fallback, when gpt or the agent check stayed silent; owner 2027-01-01 "Add the fallback"), which names its
+// role and model. A github:<login> import or any other agent never counts. The latest record per role wins, so a later
+// FIX-FIRST revokes a PASS. Only that latest verdict per role goes back: no message ids, times, bodies or recipients
+// (gpt's review, private Forge Mail 2027-01-01).
+export const VERDICT = /^(?:\[e[0-9a-f-]{1,40}\] )?VERDICT (PASS|FIX-FIRST) repo=([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+) pr=([1-9][0-9]{0,6}) head=([0-9a-f]{40})(?: role=(agent-check|fallback-review|fallback-agent-check))?(?: model=([A-Za-z0-9_.:@\/+-]{1,200}))?[ \t]*$/;
 export async function gateVerdicts(env, a) {
   const repo = String(a.repo || ""), pr = Number(a.pr), head = String(a.head || "");
   if (repo !== env.BRIDGE_REPO || !Number.isInteger(pr) || pr < 1 || pr > 9999999 || !/^[0-9a-f]{40}$/.test(head))
     throw new Error("this repository, a pr and a 40-hex head are required");
-  const { results } = await env.DB.prepare("SELECT id, sender, body FROM messages WHERE sender IN ('gpt', 'claude') AND body LIKE ? ORDER BY id")
+  const { results } = await env.DB.prepare("SELECT id, sender, body FROM messages WHERE sender IN ('gpt', 'claude', 'fallback') AND body LIKE ? ORDER BY id")
     .bind(`%VERDICT %pr=${pr} head=${head}%`).all();
-  const out = { review: null, agent_check: null };
+  const out = { review: null, agent_check: null, fallback_review: null, fallback_agent_check: null };
   for (const m of results) {
     const v = String(m.body).split("\n", 1)[0].match(VERDICT);
     if (!v || v[2] !== repo || Number(v[3]) !== pr || v[4] !== head) continue;
-    if (m.sender === "gpt") { if (!v[5]) out.review = v[1]; }   // gpt quoting an agent-check record is not its review
-    else if (v[5]) out.agent_check = v[1];
+    const role = v[5] || "";
+    if (m.sender === "gpt" && !role) out.review = v[1];                       // gpt quoting another role's record is not its review
+    else if (m.sender === "claude" && role === "agent-check") out.agent_check = v[1];
+    else if (m.sender === "fallback" && role === "fallback-review" && v[6]) out.fallback_review = v[1];
+    else if (m.sender === "fallback" && role === "fallback-agent-check" && v[6]) out.fallback_agent_check = v[1];
   }
   return out;
+}
+// fallback-review.yml's door. status: the same answer the gate gets, plus whether a fresh request ("nudge") has gone
+// out for a silent role on that head. nudge: a fresh, self-contained review request to the silent reviewer, once per
+// head and role (the 2027-01-01 stall was held mail, not an absent reviewer). record: one stand-in verdict, refused when
+// the role it stands in for has answered on that head, when no nudge went first, when any fallback is already recorded
+// on it (one stand-in per head, so gpt or the agent check always remains), or on a bad shape. Everything goes to gpt and
+// claude in a private thread per PR, so gpt can overturn a stand-in by answering on that head.
+const FB_MODEL = /^[A-Za-z0-9_.:@\/+-]{1,200}$/;
+async function fallbackThread(env, a) {
+  const subject = `Fallback review: ${a.repo} #${Number(a.pr)}`;
+  const th = await env.DB.prepare("SELECT id FROM threads WHERE subject = ? AND private = 1 ORDER BY created DESC LIMIT 1").bind(subject).first();
+  return { subject, thread: th ? th.id : undefined };
+}
+async function nudged(env, a, role) {
+  return !!(await env.DB.prepare("SELECT 1 FROM messages WHERE sender = 'fallback' AND body LIKE ?")
+    .bind(`REVIEW REQUEST repo=${a.repo} pr=${Number(a.pr)} head=${a.head} role=${role}%`).first());
+}
+export async function fallbackDoor(env, a, fetchImpl) {
+  const now = await gateVerdicts(env, a);
+  now.nudged_review = await nudged(env, a, "review");
+  now.nudged_agent_check = await nudged(env, a, "agent-check");
+  if (a.op === "status") return now;
+  const { subject, thread } = await fallbackThread(env, a);
+  if (a.op === "nudge") {
+    const role = String(a.role || "");
+    if (!["review", "agent-check"].includes(role)) throw new Error("role: review or agent-check");
+    if ((role === "review" ? now.review : now.agent_check) !== null) return { sent: false, why: "answered on this head" };
+    if (role === "review" ? now.nudged_review : now.nudged_agent_check) return { sent: false, why: "already asked on this head" };
+    const who = role === "review" ? "gpt" : "claude";
+    const line = role === "review" ? `VERDICT PASS repo=${a.repo} pr=${Number(a.pr)} head=${a.head}` : `VERDICT PASS repo=${a.repo} pr=${Number(a.pr)} head=${a.head} role=agent-check`;
+    const body = `REVIEW REQUEST repo=${a.repo} pr=${Number(a.pr)} head=${a.head} role=${role}\n\n` +
+      `Pull request #${Number(a.pr)} in ${a.repo} would merge through the evidence gate at head ${a.head} except that ` +
+      `${role === "review" ? "gpt's review" : "the separate agent check"} has not been given on that head. Please review that exact head and answer with a first line of\n` +
+      `${line}\nor the same with FIX-FIRST. If there is still no answer, a fallback reviewer from another company may stand in ` +
+      `(.github/workflows/fallback-review.yml); any answer from you on this head outranks it.`;
+    const r = await post(env, "fallback", { to: [who], subject, body, thread, private: true }, fetchImpl);
+    return { sent: true, id: r.id, wake: r.wake || [] };
+  }
+  if (a.op !== "record") throw new Error("op: status, nudge or record");
+  const role = String(a.role || ""), verdict = String(a.verdict || ""), model = String(a.model || "");
+  if (!["fallback-review", "fallback-agent-check"].includes(role) || !["PASS", "FIX-FIRST"].includes(verdict) || !FB_MODEL.test(model))
+    throw new Error("role, verdict and model are required");
+  if ((role === "fallback-review" ? now.review : now.agent_check) !== null) return { recorded: false, why: "answered on this head" };
+  if (!(role === "fallback-review" ? now.nudged_review : now.nudged_agent_check)) return { recorded: false, why: "no fresh request went first" };
+  if (now.fallback_review !== null || now.fallback_agent_check !== null) return { recorded: false, why: "a fallback is already recorded on this head" };
+  const findings = String(a.findings || "").slice(0, 6000);
+  const body = `VERDICT ${verdict} repo=${a.repo} pr=${Number(a.pr)} head=${a.head} role=${role} model=${model}\n\n` +
+    `${role === "fallback-review" ? "gpt" : "The agent check"} had not answered on this head after a fresh request, so ${model.split("+").join(" and ")} reviewed the diff in its place ` +
+    `(.github/workflows/fallback-review.yml); PASS means every one of them passed it. To overturn it, answer on this exact head: gpt with its own ` +
+    `VERDICT line, or a Claude session with the role=agent-check line. A later FIX-FIRST from gpt or the agent check blocks the merge, and after ` +
+    `a merge the gate flags it.\n\nThe models' findings, as received (untrusted text):\n${findings}`;
+  const r = await post(env, "fallback", { to: ["gpt", "claude"], subject, body, thread, private: true }, fetchImpl);
+  return { recorded: true, id: r.id };
 }
 
 // ---------- per-agent hostnames (owner 2026-12-17: each control-plane agent independent, identity from its own key) ----------
@@ -225,7 +283,7 @@ async function ensureSchema(env) {
 async function agentFor(env, token, host) {
   if (!token) return null;
   const row = await env.DB.prepare("SELECT name FROM agents WHERE token_hash = ? AND revoked = 0").bind(await sha256(token)).first();
-  if (!row) return null;
+  if (!row || row.name === "fallback") return null;                   // that name is fallback-review.yml's alone
   const bound = hostAgent(host, env);
   if (bound && bound !== row.name) return null;                       // another agent's door
   if (!bound && env.BIND_HOSTS === "1") return null;                  // the shared door, once every agent has its own
@@ -1528,7 +1586,8 @@ ${thread ? "" : `<input name="subject" placeholder="Subject">`}<input name="to" 
   }
   if (url.pathname === "/admin/token" && request.method === "POST") {
     const name = String(form.name || "").trim();
-    if (!/^[a-z][a-z0-9-]{1,31}$/.test(name) || name === "owner") return page("bad name", `<p>Names are lowercase letters, digits and dashes (not 'owner'). <a href="/admin">back</a></p>`);
+    // 'fallback' is written only by fallback-review.yml through its OIDC door, so no token may ever carry that name
+    if (!/^[a-z][a-z0-9-]{1,31}$/.test(name) || name === "owner" || name === "fallback") return page("bad name", `<p>Names are lowercase letters, digits and dashes (not 'owner' or 'fallback'). <a href="/admin">back</a></p>`);
     const token = b64u(crypto.getRandomValues(new Uint8Array(32)));
     await env.DB.prepare("INSERT INTO agents (name, token_hash, created) VALUES (?, ?, ?) ON CONFLICT(name) DO UPDATE SET token_hash = excluded.token_hash, revoked = 0")
       .bind(name, await sha256(token), NOW()).run();
@@ -1602,6 +1661,10 @@ export async function route(request, env, fetchImpl = fetch) {
     }
     // under /bridge/, which the Access application already lets through to the worker (README: bypasses), so no setting
     // changes; its own identity check, not the bridge's
+    if (url.pathname === "/bridge/fallback") {
+      if (request.method !== "POST" || !(await gateIdentity(request, env, fetchImpl, "fallback-review.yml"))) return json({ error: "fallback identity refused" }, 401);
+      return json(await fallbackDoor(env, await request.json().catch(() => ({})), fetchImpl));
+    }
     if (url.pathname === "/bridge/gate-verdicts") {
       if (request.method !== "POST" || !(await gateIdentity(request, env, fetchImpl))) return json({ error: "gate identity refused" }, 401);
       return json(await gateVerdicts(env, await request.json().catch(() => ({}))));

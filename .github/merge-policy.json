@@ -19,7 +19,26 @@
     "(^|/)(SKILL|AGENTS|CLAUDE|AIM|README|CONTRACT|PLAN)\\.md$",
     "\\.(sh|yml|yaml|toml|js|mjs|ts|cjs)$"
   ],
-  "required_jobs": ["unit", "workflow-audit"],
-  "closure_skip_workflows": ["tests.yml"],
-  "max_files": 100
+  "required_jobs": [
+    "unit",
+    "workflow-audit"
+  ],
+  "closure_skip_workflows": [
+    "tests.yml"
+  ],
+  "max_files": 100,
+  "fallback": {
+    "_why": "router/review/fallback-eval-20270101: on 12 heads gpt blocked, Nemotron 3 Ultra alone passed 6 and Llama 4 Scout alone 7; both together passed 3. So one model from each company must answer, and the stand-in passes only if all do. wait_hours from the 2026-12-19..2027-01-01 mail: 50% of gpt's answers came within 1 h, 53% within 2 h.",
+    "wait_hours": 2,
+    "standin_hours": 2,
+    "models": [
+      [
+        "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+        "openrouter:nvidia/nemotron-3.5-super-vl:free"
+      ],
+      [
+        "cloudflare:@cf/meta/llama-4-scout-17b-16e-instruct"
+      ]
+    ]
+  }
 }

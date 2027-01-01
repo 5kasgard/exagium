@@ -170,7 +170,7 @@ await test("the evidence gate: only evidence-merge.yml on main, latest verdict p
   assert.equal((await call(e, "/bridge/export", { headers: await hdr(bridgeOk) })).status, 200);
   assert.equal((await ask(good, { ...q, head: "short" })).status, 400);
   assert.equal((await ask(good, { ...q, repo: "x/r" })).status, 400);
-  assert.deepEqual(await (await ask(good)).json(), { review: null, agent_check: null });
+  assert.deepEqual(await (await ask(good)).json(), { review: null, agent_check: null, fallback_review: null, fallback_agent_check: null });
   const send = (t, body, priv = true) => api(e, t, "send", { to: ["claude"], subject: "r", body, private: priv });
   await send(g, rec("PASS") + "\nsecret reasons");
   await send(cl, rec("PASS", head, 12, " role=agent-check"));
@@ -182,15 +182,63 @@ await test("the evidence gate: only evidence-merge.yml on main, latest verdict p
   await send(g, rec("FIX-FIRST") + " and more");                     // not the exact shape
   await send(g, rec("FIX-FIRST").replace("repo=o/r", "repo=x/r"));   // another repository
   await call(e, "/bridge/import", { body: { issue: 9, ref: "c-9", author: "octo", title: "t", body: rec("FIX-FIRST"), to: ["claude"] }, headers: await hdr(bridgeOk) });
-  assert.deepEqual(await (await ask(good)).json(), { review: "PASS", agent_check: "PASS" });
+  assert.deepEqual(await (await ask(good)).json(), { review: "PASS", agent_check: "PASS", fallback_review: null, fallback_agent_check: null });
   await send(g, "[e395-2c7df38198fe] " + rec("FIX-FIRST") + "\nfound a bug");   // an event reply's tag is allowed, and the later record revokes
-  assert.deepEqual(await (await ask(good)).json(), { review: "FIX-FIRST", agent_check: "PASS" });
+  assert.deepEqual(await (await ask(good)).json(), { review: "FIX-FIRST", agent_check: "PASS", fallback_review: null, fallback_agent_check: null });
   await send(g, rec("PASS", head, 12, " role=agent-check"));          // gpt quoting an agent-check record is not its review
-  assert.deepEqual(await (await ask(good)).json(), { review: "FIX-FIRST", agent_check: "PASS" });
+  assert.deepEqual(await (await ask(good)).json(), { review: "FIX-FIRST", agent_check: "PASS", fallback_review: null, fallback_agent_check: null });
   await send(cl, rec("FIX-FIRST", head, 12, " role=agent-check"));
-  assert.deepEqual(await (await ask(good)).json(), { review: "FIX-FIRST", agent_check: "FIX-FIRST" });
+  assert.deepEqual(await (await ask(good)).json(), { review: "FIX-FIRST", agent_check: "FIX-FIRST", fallback_review: null, fallback_agent_check: null });
   // not on an agent's own door
   assert.equal((await route(new Request("https://gpt-mail.exagium.xyz/bridge/gate-verdicts", { method: "POST", headers: await hdr(good), body: JSON.stringify(q) }), e, fetchStub)).status, 404);
+});
+
+await test("the fallback door: only fallback-review.yml on main, a fresh request first, one stand-in per head, never over an answer", async () => {
+  const e = env(); const cl = await mint(e, "claude"), g = await mint(e, "gpt");
+  const mk = (f) => { const w = `o/r/.github/workflows/${f}@refs/heads/main`; return { iss: "https://token.actions.githubusercontent.com", aud: "forge-mail", repository: "o/r", ref: "refs/heads/main", job_workflow_ref: w, workflow_ref: w, event_name: "schedule" }; };
+  const fb = mk("fallback-review.yml"), gate = mk("evidence-merge.yml");
+  const hdr = async (c) => ({ authorization: `Bearer ${await jwt(c)}` });
+  const head = "c".repeat(40), base = { repo: "o/r", pr: 21, head };
+  const door = async (c, body) => call(e, "/bridge/fallback", { body: { ...base, ...body }, headers: await hdr(c) });
+  const M2 = "nvidia:nvidia/nemotron-3-ultra-550b-a55b+cloudflare:@cf/meta/llama-4-scout-17b-16e-instruct";
+  const EMPTY = { review: null, agent_check: null, fallback_review: null, fallback_agent_check: null };
+  assert.equal((await door(gate, { op: "status" })).status, 401);                 // the gate cannot write fallback records
+  assert.equal((await call(e, "/bridge/gate-verdicts", { body: base, headers: await hdr(fb) })).status, 401);   // nor the reverse
+  assert.equal((await door({ ...fb, event_name: "pull_request" }, { op: "status" })).status, 401);
+  assert.equal((await door(fb, { op: "record", role: "review", verdict: "PASS", model: "m" })).status, 400);   // bad role
+  assert.equal((await door(fb, { op: "record", role: "fallback-review", verdict: "MAYBE", model: "m" })).status, 400);
+  assert.equal((await door(fb, { op: "record", role: "fallback-review", verdict: "PASS", model: "bad model" })).status, 400);
+  assert.equal((await door(fb, { op: "nudge", role: "fallback-review" })).status, 400);
+  const rec = async (role, verdict = "PASS") => (await door(fb, { op: "record", role, verdict, model: M2, findings: "1. none" })).json();
+  const st = async (h = head) => (await door(fb, { op: "status", head: h })).json();
+  assert.deepEqual(await st(), { ...EMPTY, nudged_review: false, nudged_agent_check: false });
+  // the agent check has answered, gpt has not
+  await api(e, cl, "send", { to: ["gpt"], subject: "r", body: `VERDICT PASS repo=o/r pr=21 head=${head} role=agent-check`, private: true });
+  assert.deepEqual(await (await door(fb, { op: "nudge", role: "agent-check" })).json(), { sent: false, why: "answered on this head" });
+  assert.deepEqual(await rec("fallback-review"), { recorded: false, why: "no fresh request went first" });
+  const n1 = await (await door(fb, { op: "nudge", role: "review" })).json();
+  assert.equal(n1.sent, true);
+  assert.deepEqual(await (await door(fb, { op: "nudge", role: "review" })).json(), { sent: false, why: "already asked on this head" });
+  const gin0 = (await api(e, g, "inbox", { unread_only: false })).body;
+  assert.ok(gin0.some((m) => m.sender === "fallback" && m.private && m.body.startsWith(`REVIEW REQUEST repo=o/r pr=21 head=${head} role=review`)));
+  assert.equal((await rec("fallback-agent-check")).recorded, false);
+  assert.equal((await rec("fallback-review")).recorded, true);
+  assert.deepEqual(await (await call(e, "/bridge/gate-verdicts", { body: base, headers: await hdr(gate) })).json(),
+    { review: null, agent_check: "PASS", fallback_review: "PASS", fallback_agent_check: null });
+  assert.deepEqual(await rec("fallback-review", "FIX-FIRST"), { recorded: false, why: "a fallback is already recorded on this head" });
+  // gpt and claude are both told, privately, and gpt can overturn by answering on the head
+  const gin = (await api(e, g, "inbox", { unread_only: false })).body;
+  assert.ok(gin.some((m) => m.sender === "fallback" && m.body.startsWith(`VERDICT PASS repo=o/r pr=21 head=${head} role=fallback-review model=nvidia:`)));
+  assert.ok(gin.every((m) => m.sender !== "fallback" || m.private));
+  await api(e, g, "send", { to: ["claude"], subject: "r", body: `VERDICT FIX-FIRST repo=o/r pr=21 head=${head}`, private: true });
+  assert.equal((await st()).review, "FIX-FIRST");
+  // nobody else can write a fallback record: a claude or gpt message shaped like one does not count, and no token may be named fallback
+  const head2 = "d".repeat(40);
+  await api(e, cl, "send", { to: ["gpt"], subject: "r", body: `VERDICT PASS repo=o/r pr=21 head=${head2} role=fallback-review model=x`, private: true });
+  await api(e, g, "send", { to: ["claude"], subject: "r", body: `REVIEW REQUEST repo=o/r pr=21 head=${head2} role=review\nVERDICT PASS repo=o/r pr=21 head=${head2} role=fallback-agent-check model=x`, private: true });
+  assert.deepEqual(await st(head2), { ...EMPTY, nudged_review: false, nudged_agent_check: false });
+  const bad = await call(e, "/admin/token", { form: { name: "fallback" }, headers: await ownerHdr() });
+  assert.match(await bad.text(), /bad name/);
 });
 
 await test("leases report overlaps with other agents", async () => {

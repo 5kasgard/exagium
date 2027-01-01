@@ -206,6 +206,35 @@ class Loop(unittest.TestCase):
         self.assertEqual([c for c in calls if c[0] != "GET"], [])
 
 
+class Fallback(Decide):
+    """A fallback verdict fills only a silent role, never outranks gpt or the agent check, and never stands alone."""
+    def test_a_fallback_fills_only_a_silent_role(self):
+        fr = {"fallback_review": "PASS"}
+        self.assertEqual(world(verdicts=dict(fr, agent_check="PASS"))[0], "merge")
+        self.assertEqual(world(verdicts=dict(fr, agent_check="PASS"))[2]["fallback"], "review")
+        self.assertEqual(world(verdicts={"review": "PASS", "fallback_agent_check": "PASS"})[2]["fallback"], "agent_check")
+        self.assertEqual(world(verdicts={"review": "PASS", "agent_check": "PASS"})[2]["fallback"], None)
+
+    def test_a_real_verdict_always_outranks_the_fallback(self):
+        self.refused("FIX-FIRST", verdicts={"review": "FIX-FIRST", "fallback_review": "PASS", "agent_check": "PASS"})
+        self.refused("FIX-FIRST", verdicts={"review": "PASS", "agent_check": "FIX-FIRST", "fallback_agent_check": "PASS"})
+        self.refused("FIX-FIRST", verdicts={"fallback_review": "FIX-FIRST", "agent_check": "PASS"})
+        self.assertEqual(world(verdicts={"review": "PASS", "fallback_review": "FIX-FIRST", "agent_check": "PASS"})[0], "merge")
+
+    def test_a_fallback_never_stands_alone(self):
+        self.refused("none", verdicts={"fallback_review": "PASS", "fallback_agent_check": "PASS"})
+        self.refused("none", verdicts={"fallback_review": "PASS"})
+
+    def test_overturned_merges_are_found(self):
+        marks = [("review", H), ("agent_check", M)]
+        table = {H: {"review": "FIX-FIRST"}, M: {"agent_check": "PASS"}}
+        self.assertEqual(E.overturned(marks, table.get), [("review", H)])
+        self.assertEqual(E.overturned([("review", H)], lambda h: {"review": "PASS"}), [])
+        self.assertEqual(E.overturned([("agent_check", M)], lambda h: {"agent_check": "FIX-FIRST"}), [("agent_check", M)])
+        body = f"<!-- evidence-gate fallback=review head={H} -->\nMerged by"
+        self.assertEqual([m.groups() for m in E.MARK.finditer(body)], [("review", H)])
+
+
 class TestsRunCalls(unittest.TestCase):
     """The URLs tests_run reads: the branch name is encoded, closed PRs from the branch are asked for, and base changes
     come from both the timeline and the events list."""
@@ -303,7 +332,8 @@ class LiveRepository(unittest.TestCase):
         self.assertEqual(sorted(on), ["schedule", "workflow_dispatch"])   # never a pull_request trigger on a public repo
         self.assertEqual(w["permissions"], {"contents": "read"})
         self.assertEqual(w["jobs"]["gate"]["permissions"],
-                         {"contents": "write", "pull-requests": "write", "checks": "read", "actions": "read", "id-token": "write"})
+                         {"contents": "write", "pull-requests": "write", "checks": "read", "actions": "read", "issues": "write",
+                          "id-token": "write"})
         self.assertNotIn("secrets", text)
 
 

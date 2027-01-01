@@ -125,6 +125,30 @@ def change_reason(ch, policy, run_by):
     return None, "covered by neither the tier's experiment modules nor the report list"
 
 
+def fallback_used(v):
+    """Which role a fallback reviewer filled on this head (fallback-review.yml, owner 2027-01-01 "Add the fallback"):
+    only where the role's own reviewer has given no verdict at all. A verdict from gpt or the agent check, PASS or
+    FIX-FIRST, always outranks the fallback."""
+    if v.get("review") is None and v.get("fallback_review") is not None:
+        return "review"
+    if v.get("agent_check") is None and v.get("fallback_agent_check") is not None:
+        return "agent_check"
+    return None
+
+
+def verdict_reasons(v):
+    why = []
+    review = v.get("review") if v.get("review") is not None else v.get("fallback_review")
+    check = v.get("agent_check") if v.get("agent_check") is not None else v.get("fallback_agent_check")
+    if v.get("review") is None and v.get("agent_check") is None:
+        review = check = None   # a stand-in needs one of the two real reviewers beside it
+    if review != "PASS":
+        why.append(f"gpt's latest verdict on this head: {review or 'none'}")
+    if check != "PASS":
+        why.append(f"the agent check's latest verdict on this head: {check or 'none'}")
+    return why
+
+
 def decide(repo, pr, changes, api_count, tests_run, other_checks, statuses, compare, verdicts, policy, run_by):
     """("merge" | "report" | "refuse", reasons, evidence). Pure: every input is what git, GitHub and Forge Mail gave."""
     why, head = [], str((pr.get("head") or {}).get("sha", ""))
@@ -158,11 +182,9 @@ def decide(repo, pr, changes, api_count, tests_run, other_checks, statuses, comp
     if compare.get("behind_by") != 0 or compare.get("status") not in ("ahead", "identical"):
         why.append("the head does not contain the current main")
     v = verdicts if isinstance(verdicts, dict) else {}
-    if v.get("review") != "PASS":
-        why.append(f"gpt's latest verdict on this head: {v.get('review') or 'none'}")
-    if v.get("agent_check") != "PASS":
-        why.append(f"the agent check's latest verdict on this head: {v.get('agent_check') or 'none'}")
-    ev = {"head": head, "run": t.get("id"), "files": [c.get("path") for c in changes]}
+    why += verdict_reasons(v)
+    ev = {"head": head, "run": t.get("id"), "files": [c.get("path") for c in changes], "fallback": fallback_used(v),
+          "file_level": "merge" if levels == {"merge"} else ("report" if levels <= {"merge", "report"} else None)}
     if why:
         return "refuse", why, ev
     return ("merge" if levels == {"merge"} else "report"), [], ev
@@ -237,7 +259,7 @@ def tests_run(repo, head, pr):
         return None
     jobs = gh_all(f"repos/{repo}/actions/runs/{r['id']}/attempts/{r['run_attempt']}/jobs", "jobs")
     return {"id": r["id"], "path": r["path"], "head_sha": r["head_sha"], "status": r["status"], "conclusion": r["conclusion"],
-            "jobs": {j["name"]: j["conclusion"] for j in jobs}}
+            "updated_at": r.get("updated_at"), "jobs": {j["name"]: j["conclusion"] for j in jobs}}
 
 
 def oidc():
@@ -258,7 +280,7 @@ def public(why):
     return ["review evidence incomplete" if ("verdict on this head" in w) else w for w in why]
 
 
-def judge(repo, n, main_sha, base_run_by, policy):
+def judge(repo, n, main_sha, base_run_by, policy, verdicts=None):
     pr = gh(f"repos/{repo}/pulls/{n}")
     head = pr["head"]["sha"]
     if not SHA.match(head):
@@ -277,9 +299,55 @@ def judge(repo, n, main_sha, base_run_by, policy):
     checks = gh_all(f"repos/{repo}/commits/{head}/check-runs?filter=all", "check_runs")
     statuses = gh(f"repos/{repo}/commits/{head}/status")
     compare = gh(f"repos/{repo}/compare/{main_sha}...{head}")
-    level, why, ev = decide(repo, pr, changes, pr.get("changed_files"), tests_run(repo, head, pr), checks, statuses, compare,
-                            verdicts_for(repo, n, head), policy, run_by)
+    run = tests_run(repo, head, pr)
+    level, why, ev = decide(repo, pr, changes, pr.get("changed_files"), run, checks, statuses, compare,
+                            (verdicts or verdicts_for)(repo, n, head), policy, run_by)
+    ev["tests_done"] = (run or {}).get("updated_at")
     return pr, level, why, ev
+
+
+MARK = re.compile(r"<!-- evidence-gate fallback=(review|agent_check) head=([0-9a-f]{40}) -->")
+FLAGGED = "<!-- evidence-gate overturned -->"
+
+
+def overturned(marks, verdicts):
+    """The fallback merges whose stood-in reviewer has since answered FIX-FIRST on that head."""
+    out = []
+    for role, head in marks:
+        v = verdicts(head) or {}
+        if (role == "review" and v.get("review") == "FIX-FIRST") or (role == "agent_check" and v.get("agent_check") == "FIX-FIRST"):
+            out.append((role, head))
+    return out
+
+
+def flag_overturns(repo, dry, days=14):
+    """A fallback merge that gpt or the agent check later overturns is flagged on the PR and in an issue, once."""
+    import datetime
+    since = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    flagged = []
+    for pr in gh(f"repos/{repo}/pulls?state=closed&base=main&sort=updated&direction=desc&per_page=50"):
+        if not pr.get("merged_at") or pr["merged_at"] < since:
+            continue
+        n = pr["number"]
+        comments = [c.get("body") or "" for c in gh_all(f"repos/{repo}/issues/{n}/comments")]
+        marks = [m.groups() for c in comments for m in MARK.finditer(c)]
+        if not marks or any(FLAGGED in c for c in comments):
+            continue
+        hit = overturned(marks, lambda h: verdicts_for(repo, n, h))
+        if not hit:
+            continue
+        flagged.append(n)
+        if dry:
+            continue
+        role, head = hit[0]
+        who = "gpt" if role == "review" else "the agent check"
+        gh(f"repos/{repo}/issues/{n}/comments", "POST", {"body": (
+            f"{FLAGGED}\n{who} has now answered FIX-FIRST on `{head}`, the head the evidence gate merged on a fallback review. "
+            f"This change should be reverted or fixed; the findings are in Forge Mail.")})
+        gh(f"repos/{repo}/issues", "POST", {"title": f"Revert or fix #{n}: {who} overturned its fallback review",
+                                            "body": f"The evidence gate merged #{n} at `{head}` on a fallback review. {who} has since "
+                                                    f"answered FIX-FIRST on that head. Revert it, or fix it in a new pull request."})
+    return flagged
 
 
 def main():
@@ -311,15 +379,25 @@ def main():
             log[-1]["merge_unknown"] = type(e).__name__
             break
         log[-1]["merged"] = head
+        who = {"review": "a fallback reviewer in gpt's place (gpt had not answered)",
+               "agent_check": "a fallback reviewer in the agent check's place (it had not answered)"}.get(ev.get("fallback"))
         try:
             gh(f"repos/{repo}/issues/{n}/comments", "POST", {"body": (
+            (f"<!-- evidence-gate fallback={ev['fallback']} head={head} -->\n" if who else "") +
             f"Merged by the evidence gate (.github/workflows/evidence-merge.yml): main fast-forwarded to this head `{head}` "
-            f"(judged against main at `{main_sha}`), the commit tests.yml run {ev['run']} passed as this pull request into main. gpt's verdict and a "
-            f"separate agent's check on this head are PASS in Forge Mail. Every file is an experiment module the tier already "
+            f"(judged against main at `{main_sha}`), the commit tests.yml run {ev['run']} passed as this pull request into main. "
+            + (f"The review on this head came from {who}; the other review is PASS in Forge Mail. If gpt or the agent check "
+               f"later answers FIX-FIRST on this head, the gate flags it here for a revert. " if who else
+               "gpt's verdict and a separate agent's check on this head are PASS in Forge Mail. ") +
+            f"Every file is an experiment module the tier already "
             f"merges unattended, outside every standing guard and every keyed or scoring workflow: {', '.join(ev['files'])}.")})
         except Exception as e:
             log[-1]["comment_failed"] = type(e).__name__
         break   # one merge per run: the rest are judged against the new main next run
+    try:
+        log.append({"overturned_fallback_merges_flagged": flag_overturns(repo, dry)})
+    except Exception as e:
+        log.append({"overturn_check_failed": type(e).__name__})
     print(json.dumps(log, indent=1))
 
 
