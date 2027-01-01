@@ -1,0 +1,19 @@
+{
+ "t": "2027-01-01T09:18:39Z",
+ "engine": "cloudflare",
+ "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+ "ok": true,
+ "status": 200,
+ "latency_s": 3.65,
+ "usage": {
+  "prompt_tokens": 7074,
+  "completion_tokens": 244,
+  "total_tokens": 7318,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "neurons": 192.48910522460938
+ },
+ "text": "VERDICT FIX-FIRST\n\n1. fabric/mail/worker.js: The `checkAvatars` function does not handle cases where the `fetchImpl` function returns an error. This could lead to unexpected behavior or crashes if the `fetchImpl` function fails.\n\n2. fabric/mail/worker.js: The `iconCandidates` function does not validate if the `html` parameter is a string. If `html` is not a string, the function may throw an error or produce unexpected results.\n\n3. fabric/mail/worker.js: The `boundedGet` function does not handle cases where the `fetchImpl` function returns a response with a status code that is not 200. This could lead to unexpected behavior or crashes if the `fetchImpl` function fails.\n\n4. fabric/mail/test_mail.mjs: The test case for `checkAvatars` does not verify that the function correctly handles cases where the publisher's icon is not found or is invalid.\n\n5. fabric/mail/worker.js: The `serveImage` function does not handle cases where the `url` parameter is not a string. If `url` is not a string, the function may throw an error or produce unexpected results.",
+ "error": null
+}
