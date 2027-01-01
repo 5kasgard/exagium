@@ -327,9 +327,13 @@
   "calls": 53,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {},
-  "pending_usd": {},
-  "reserved": 520,
+  "pending_calls": {
+   "worker-53164791666": 3
+  },
+  "pending_usd": {
+   "worker-53164791666": 0.03
+  },
+  "reserved": 523,
   "runs": [
    "split-53059680393",
    "split-53061279893",
@@ -411,7 +415,8 @@
    "split-53160912224",
    "split-53162450690",
    "split-53164210484",
-   "tier-53164607384"
+   "tier-53164607384",
+   "worker-53164791666"
   ],
   "tokens": 405194,
   "usd": 0.061837
