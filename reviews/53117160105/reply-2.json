@@ -1,0 +1,31 @@
+{
+ "t": "2027-01-01T09:10:38Z",
+ "engine": "groq",
+ "model": "openai/gpt-oss-120b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 3.97,
+ "usage": {
+  "queue_time": 0.232103809,
+  "prompt_tokens": 5386,
+  "prompt_time": 0.13627407,
+  "completion_tokens": 2244,
+  "completion_time": 3.545438352,
+  "total_tokens": 7630,
+  "total_time": 3.681712422,
+  "completion_tokens_details": {
+   "reasoning_tokens": 2161
+  }
+ },
+ "finish": "stop",
+ "text": "VERDICT FIX-FIRST\n1. counter/count.py:466 \u2013 Accesses `rec[\"verdict\"][\"stdout_identical\"]` without checking whether the key exists, causing a `KeyError` when rechecking records created before the `stdout_identical` field was added. The code should treat a missing field as equivalent to `False` or handle the absence gracefully.",
+ "limits": {
+  "x-ratelimit-limit-requests": "100",
+  "x-ratelimit-limit-tokens": "8000",
+  "x-ratelimit-remaining-requests": "96",
+  "x-ratelimit-remaining-tokens": "2306",
+  "x-ratelimit-reset-requests": "57m36s",
+  "x-ratelimit-reset-tokens": "42.705s"
+ },
+ "error": null
+}

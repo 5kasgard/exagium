@@ -1,0 +1,23 @@
+{
+ "t": "2027-01-01T09:09:30Z",
+ "engine": "nvidia",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 68.36,
+ "usage": {
+  "prompt_tokens": 5804,
+  "completion_tokens": 7014,
+  "total_tokens": 12818,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 6709
+  }
+ },
+ "finish": "stop",
+ "text": "VERDICT PASS\n\nNo concrete defects found. The changes correctly implement guards against treating unmeasured or incompletely measured runs as results across three components:\n\n1. **counter/count.py**: Adds `stdout_identical` check so records with differing output between reps are rejected (code 2) and recounts with differing output return diff (code 1), matching the README's \"same counts, processes and output\" promise.\n\n2. **experiments/packet_pilot.py**: Rewrites `rule()` to return \"invalid\" (not \"fails\") for runs with missing arms, error fields, zero proposals/calls, negative or non-integer counts, or impossible ratios (valid>proposals, correct>calls). The `run()` helper `_count` now rejects bool and negative values, dropping bad rows instead of summing them. Tests cover all boundaries.\n\n3. **runner/proposals/judge.py**: Introduces `log_evidence()` and changes missing/empty dev.json entries from implicit failures to \"not scored\" with preserved log evidence, while still honoring a candidate's own FAILED line. Tests verify the three distinct \"not scored\" reasons and the log capture.\n\nAll new tests pass and existing behavior is preserved. The probabilistic test in `test_count.py` (1/256\u2075 flake probability) is acceptable for a randomized output check. No bugs, bypasses, races, or security issues identified.",
+ "limits": {},
+ "error": null
+}
