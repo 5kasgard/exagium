@@ -126483,7 +126483,7 @@
    "id": "K738",
    "title": "transfer/decide.py: main() exits 3 on an unexpected exception, with a test beside MeterTimeout.test_main_timeout_exits_3",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2027-01-01T13:29:53Z",
@@ -126783,6 +126783,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2027-01-01T17:22:46Z",
+     "worker": "tier-claude-haiku-5-5-run53172431448",
+     "result": "tier: failed after its retry, parked for a smaller split; last: transfer/decide.py: an earlier edit changed the text this edit replaces",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
