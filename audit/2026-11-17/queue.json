@@ -123159,7 +123159,7 @@
    "id": "K727",
    "title": "P20a-1g: Pure join of graded attempts with per-call costs, keyed by the attempt id that router/bench4/attempt.py writes",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P20",
    "generated_at": "2027-01-01T00:35:49Z",
@@ -123480,16 +123480,30 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/53078470395",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/53078470395",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "router/workers/test_workers.py rc 1"
+     ],
+     "worker": "worker-53078470395",
+     "at": "2027-01-01T03:10:00Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "71f82789b0f86a58",
-   "work_types_at": "2027-01-01T01:18:50Z",
-   "claimed_by": "worker-53078470395",
-   "claimed_at": "2027-01-01T02:53:46Z",
-   "lease_until": "2027-01-01T04:53:46Z"
+   "work_types_at": "2027-01-01T01:18:50Z"
   },
   {
    "id": "K728",
