@@ -122649,7 +122649,7 @@
    "id": "K725",
    "title": "Outside compare: read the child's own run() self-report from the out dir run_one.py writes (pure, no subprocess)",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-31T23:46:19Z",
@@ -122961,6 +122961,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2027-01-01T01:46:54Z",
+     "worker": "tier-claude-haiku-5-5-run53071200835",
+     "result": "tier: one retry, told why: reviewer: reject: self_record hard‑codes telemetry file name and field names instead of reading run_one.py to obtain them as required",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
