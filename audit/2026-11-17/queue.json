@@ -123525,7 +123525,7 @@
    "id": "K728",
    "title": "experiment: label-tree baseline verdict on dev for optdigits, text, adult, anomaly",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q104",
    "generated_at": "2027-01-01T02:30:23Z",
@@ -123624,7 +123624,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2027-01-01T03:12:51Z",
+     "worker": "generator-run53080358985",
+     "result": "decision model p=0.014; controls 0.997/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K729",
