@@ -110,6 +110,17 @@ class MeterTimeout(unittest.TestCase):
                     runpy.run_path(meter.__file__, run_name="__main__")
             self.assertEqual(cm.exception.code, 3)
 
+    def test_decide_fails_with_exit_3(self):
+        """decide.py: an unreadable result is a failure (exit 3), not a verdict (K738, G1-F060)."""
+        import runpy
+        decide = os.path.join(os.path.dirname(meter.__file__), "decide.py")
+        with tempfile.TemporaryDirectory() as t:
+            bad = os.path.join(t, "r.json")
+            open(bad, "w").write("{}")   # no "problems" key: main() raises KeyError
+            with mock.patch.object(sys, "argv", ["decide.py", bad]), self.assertRaises(SystemExit) as cm:
+                runpy.run_path(decide, run_name="__main__")
+        self.assertEqual(cm.exception.code, 3)
+
 
 class CPExports(unittest.TestCase):
     """families exports the CP predictor and serializer; the predictor's lowest-class rule holds with a default."""
