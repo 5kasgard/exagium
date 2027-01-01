@@ -6,6 +6,25 @@ import backlog as B  # noqa: E402
 import transitions as T  # noqa: E402
 
 
+class TestParkedReason(unittest.TestCase):
+    def test_parked_reason_field(self):
+        # Item with parked_reason 'x' returns 'x'
+        item = {"id": "K1", "parked_reason": "x"}
+        self.assertEqual(B.parked_reason(item), "x")
+
+        # Item without the key returns None
+        item = {"id": "K2"}
+        self.assertIsNone(B.parked_reason(item))
+
+        # Item with empty string returns None
+        item = {"id": "K3", "parked_reason": ""}
+        self.assertIsNone(B.parked_reason(item))
+
+        # Item with whitespace-only string returns None
+        item = {"id": "K4", "parked_reason": "   "}
+        self.assertIsNone(B.parked_reason(item))
+
+
 def item(i, status, **k):
     return dict({"id": i, "title": i, "status": status, "kind": "test", "needs": "free", "touches": ["x"],
                  "filed_at": "2026-11-20T00:00:00Z"}, **k)

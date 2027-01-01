@@ -63,6 +63,12 @@ def since(i):
     return None
 
 
+def parked_reason(i):
+    """The parked reason if it is a non-empty string, else None. Pure."""
+    pr = i.get("parked_reason")
+    return pr if isinstance(pr, str) and pr.strip() else None
+
+
 def parked_at(i):
     """When the item was parked: its last run that moved it to parked, else its last run, else when it was filed."""
     rs = i.get("runs") or []
