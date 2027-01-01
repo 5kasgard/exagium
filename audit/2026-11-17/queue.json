@@ -126097,7 +126097,7 @@
    "id": "K737",
    "title": "Outside compare: read the child's own run() self-report from the file run_one.py writes (pure, no subprocess)",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-01T10:39:28Z",
@@ -126409,6 +126409,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2027-01-01T13:07:59Z",
+     "worker": "tier-claude-haiku-5-5-run53142650829",
+     "result": "tier: one retry, told why: reviewer: reject: self_record’s validation logic incorrectly rejects valid telemetry and does not exactly match the structure written by run_one, so the new tests would fail",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
