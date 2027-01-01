@@ -1,6 +1,7 @@
 """Agreement between a run's own telemetry (run_one.Telemetry) and the outside measurement of the same run (run_outside.measure).
 agree() is a pure function; no experiment is run from here (K559)."""
 from statistics import median
+import json
 import os
 import run_outside
 
@@ -12,6 +13,37 @@ PLAN = ("Per run: the self-report's run()-only CPU must be at most the outside p
         "wrapper overhead is not below 1% of 180 s (1.8 s); holds otherwise.")
 SELF_KEYS = ("wall_s", "self_cpu_user_s", "self_cpu_system_s")   # run_one.Telemetry.FIELDS, checked in test_experiments.py
 OUT_KEYS = ("wall_s", "user_s", "sys_s")                        # run_outside.measure()
+
+
+def self_record(out_dir):
+    """Pure reader (K730) of the run's own telemetry from run_one.py's verdict.json beside result.json:
+    {"telemetry": {"wall_s", "self_cpu_user_s", "self_cpu_system_s", "unavailable": {...}}, ...}.
+    Returns {"wall_s", "user_s", "sys_s"} with each reading the number written, or None with its reason
+    under that reading's own key in "reasons"; never 0 for an unreadable reading."""
+    rec = {"wall_s": None, "user_s": None, "sys_s": None, "reasons": {}}
+    why = rec["reasons"]
+    try:
+        with open(os.path.join(out_dir, "verdict.json")) as f:
+            data = json.load(f)
+    except OSError as e:
+        why["wall_s"] = why["user_s"] = why["sys_s"] = f"missing file: {type(e).__name__}"
+        return rec
+    except ValueError as e:
+        why["wall_s"] = why["user_s"] = why["sys_s"] = f"bad JSON: {type(e).__name__}"
+        return rec
+    t = data.get("telemetry") if isinstance(data, dict) else None
+    if not isinstance(t, dict):
+        why["wall_s"] = why["user_s"] = why["sys_s"] = f"telemetry absent: {type(t).__name__}"
+        return rec
+    for key, field in (("wall_s", "wall_s"), ("user_s", "self_cpu_user_s"), ("sys_s", "self_cpu_system_s")):
+        v = t.get(field)
+        if _num(v):
+            rec[key] = v
+        else:
+            why[key] = f"{field} absent" if field not in t else f"{field} not numeric: {v!r}"
+            if field in (t.get("unavailable") or {}):
+                why[key] += f": {t['unavailable'][field]}"
+    return rec
 
 
 def _num(x):

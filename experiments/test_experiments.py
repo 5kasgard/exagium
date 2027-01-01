@@ -3629,5 +3629,46 @@ class SplitterHoldReplay(unittest.TestCase):
         self.assertEqual(m.fisher_greater(0, 3, 3, 0), 1.0)
 
 
+class SelfRecord(unittest.TestCase):
+    # Field names copied from run_one.Telemetry.FIELDS as verdict.json writes them (main(): meta["telemetry"] = clock.stop(...)).
+    FIXTURE = {"version": 1, "scope": "run() only", "run": "returned", "wall_s": 1.5, "self_cpu_user_s": 0.4,
+               "self_cpu_system_s": 0.2, "waited_children_cpu_user_s": None, "waited_children_cpu_system_s": None,
+               "unavailable": {"waited_children_cpu_user_s": "SIGCHLD is ignored: the kernel does not count children"}}
+
+    def write(self, obj):
+        d = tempfile.mkdtemp()
+        json.dump(obj, open(os.path.join(d, "verdict.json"), "w"))
+        return d
+
+    def test_good_record(self):
+        import outside_compare as m
+        r = m.self_record(self.write({"verdict": {"verdict": "holds"}, "telemetry": self.FIXTURE}))
+        self.assertEqual((r["wall_s"], r["user_s"], r["sys_s"]), (1.5, 0.4, 0.2))
+
+    def test_missing_file(self):
+        import outside_compare as m
+        r = m.self_record(tempfile.mkdtemp())
+        self.assertIsNone(r["wall_s"])
+        self.assertIn("missing file", r["reasons"]["wall_s"])
+
+    def test_corrupt_file(self):
+        import outside_compare as m
+        d = tempfile.mkdtemp()
+        open(os.path.join(d, "verdict.json"), "w").write("{not json")
+        r = m.self_record(d)
+        self.assertIsNone(r["wall_s"])
+        self.assertIn("bad JSON", r["reasons"]["wall_s"])
+
+    def test_field_absent_or_non_dict(self):
+        import outside_compare as m
+        r = m.self_record(self.write({"telemetry": {"wall_s": 1.0}}))
+        self.assertIsNone(r["user_s"])
+        self.assertIn("absent", r["reasons"]["user_s"])
+        r = m.self_record(self.write({"telemetry": 7}))
+        self.assertIn("telemetry absent", r["reasons"]["wall_s"])
+        r = m.self_record(self.write([1]))
+        self.assertIn("telemetry absent", r["reasons"]["wall_s"])
+
+
 if __name__ == "__main__":
     unittest.main()
