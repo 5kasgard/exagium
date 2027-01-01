@@ -21497,7 +21497,34 @@
    },
    "work_types_key": "94d25ac701b817c2",
    "work_types_at": "2026-12-07T10:50:14Z",
-   "split_tried": "2026-12-03T09:01:10Z"
+   "split_tried": "2026-12-03T09:01:10Z",
+   "work_types_shadow": {
+    "short": {
+     "types": {
+      "already_done": 0.938,
+      "experiment": 0.216
+     },
+     "key": "7dbc4a5d5854bcde",
+     "at": "2027-01-01T06:39:14Z",
+     "calls": 1,
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "rev": "9a67581683"
+    },
+    "long": {
+     "types": {
+      "experiment": 0.806,
+      "owner_action": 0.429,
+      "sandbox_or_workflow": 0.296,
+      "code_change": 0.263,
+      "build": 0.209
+     },
+     "key": "d28f331843bc49d1",
+     "at": "2027-01-01T06:39:14Z",
+     "calls": 1,
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "rev": "9a67581683"
+    }
+   }
   },
   {
    "id": "P5d",
@@ -23629,6 +23656,31 @@
      "calls": 2,
      "model": "perplexity/pplx-decider-v1.3:free",
      "rev": "3b978335d4"
+    },
+    "long": {
+     "types": {
+      "experiment": 0.899,
+      "literature": 0.623,
+      "owner_action": 0.407,
+      "sandbox_or_workflow": 0.402
+     },
+     "key": "2dfa243c2faa3285",
+     "at": "2027-01-01T06:39:13Z",
+     "calls": 1,
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "rev": "9a67581683"
+    },
+    "long_state": {
+     "types": {
+      "experiment": 0.87,
+      "literature": 0.649,
+      "code_change": 0.209
+     },
+     "key": "6820bb66aadc1aa8",
+     "at": "2027-01-01T06:39:13Z",
+     "calls": 1,
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "rev": "9a67581683"
     }
    }
   },
