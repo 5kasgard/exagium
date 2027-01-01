@@ -1,0 +1,9 @@
+FAILED: prop-53074496870-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 116, in <module>
+    main()
+  File "/w/train.py", line 93, in main
+    grad_W = xb.T @ g + L2 * W     # (F, C) -> transpose to (C, F)
+             ~~~~~~~~~^~~~~~~~
+ValueError: operands could not be broadcast together with shapes (10,2) (2,10) 
+
