@@ -124032,7 +124032,7 @@
    "id": "K732",
    "title": "transfer/decide.py: exit 3 on an unexpected exception in its __main__ entry, with a test beside MeterTimeout.test_main_timeout_exits_3",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2027-01-01T02:30:23Z",
@@ -124235,6 +124235,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The new test patches decide.main on the imported module, but runpy.run_path re-executes decide.py in a fresh namespace that defines its own main , so the mock never applies and the test would run the real main() instead of raising RuntimeError. The decide.py change also uses sys without any visible import and prints a message the item did not specify, and the test's driving mechanism may not match"
+     ],
+     "at": "2027-01-01T03:41:11Z",
+     "worker": "tier-claude-haiku-5-5-run53083452579",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #1064 not merged: files a person merges, or not the item's own: transfer/decide.py, transfer/test_fetch.py; model verdict: reject; model: The new test patches `decide.main` on the imported module, but `runpy.run_path` re-executes decide.py in a fresh namespace that defines its own `main`, so the mock never applies and the test would run the re",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ]
   }
