@@ -12,7 +12,7 @@ Pipeline, the generator's pattern (worker/generate.py):
 4. born "proposed"; the decision model (another family) gates them with two frozen controls, as the generator does.
 Nothing the model writes is executed here; a sub-item's code runs only in the code job's no-secrets test job.
 """
-import hashlib, json, os, re, subprocess, sys
+import copy, hashlib, json, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -357,6 +357,20 @@ def evidence(parent, q):
     return verified, lines
 
 
+def same_goal(q, parent):
+    """Bind a decision to the full objective and routing, including text beyond the prompt excerpt."""
+    rows = [i for i in q["items"] if i["id"] == parent["id"]]
+    if len(rows) != 1:
+        return False
+    current = rows[0]
+    return (all(current.get(k) == parent.get(k) for k in ("title", "next", "status", "split_tried",
+                                                        "code", "research", "targets", "experiment", "parked_reason"))
+            and failed_leaf(current) == failed_leaf(parent)
+            and Q.feedback_route(current) == Q.feedback_route(parent)
+            and all([i.get("status") for i in q["items"] if i["id"] == b] == ["done"]
+                    for b in current.get("blocked_by", [])))
+
+
 def close_achieved(wt, found, decide_fn):
     """found: [(goal, evidence lines, model's why)]. A goal is closed only when a decision model of another family than
     the splitter says yes with both known-answer controls right (the same gate the sub-items pass)."""
@@ -373,11 +387,12 @@ def close_achieved(wt, found, decide_fn):
     closed = []
     if not ok:   # no judgement (outage, garbage, a control wrong): nothing closes
         return closed
-    for k, (g, (ver, _), why) in enumerate(found):
+    for k, (g, (ver, lines), why) in enumerate(found):
         if ps[3 + k] >= 0.5:
             reason = (f"achieved by its sub-items (verified: {', '.join(ver)}); splitter: {why[:300]}; decision model "
                       f"p={ps[3 + k]:.3f}, controls {ps[0]:.3f}/{ps[1]:.3f}/{ps[2]:.3f} (yes/no/partly)")
-            if Q.move(wt, f"split-{os.environ.get('GITHUB_RUN_ID', 'local')}", g["id"], "achieved", reason[:800]) == 0:
+            if Q.move(wt, f"split-{os.environ.get('GITHUB_RUN_ID', 'local')}", g["id"], "achieved", reason[:800],
+                      precondition=lambda q: same_goal(q, g) and evidence(g, q) == (ver, lines)) == 0:
                 closed.append(g["id"])
     return closed
 
@@ -411,8 +426,13 @@ def recently_tried(i, q=None):
     return dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(t.replace("Z", "+00:00")) < dt.timedelta(days=RETRY_DAYS)
 
 
+def child_snapshot(q, pid):
+    """Do not put a cooldown after an outcome the splitter never saw."""
+    return formulation_digest([i for i in q["items"] if i.get("split_from") == pid])
+
+
 def mark_tried(wt, ids, feedbacks=None, abstained=()):
-    """Record an unsuccessful formulation only against the evidence offered."""
+    """Run supplies id -> (original goal, child snapshot). Legacy callers can still pass an id set."""
     if not ids:
         return
     feedbacks = feedbacks or {}
@@ -423,6 +443,10 @@ def mark_tried(wt, ids, feedbacks=None, abstained=()):
         for i in q["items"]:
             if i["id"] not in ids:
                 continue
+            if isinstance(ids, dict):
+                goal, children = ids[i["id"]]
+                if not same_goal(q, goal) or child_snapshot(q, i["id"]) != children:
+                    continue
             offered = feedbacks.get(i["id"])
             if offered is not None:
                 if owner_feedback(q, i) != offered:
@@ -935,9 +959,10 @@ def run(wt, repo, out, ask=None, decide_fn=None):
             if feedback and ((live and os.environ.get("EXAGIUM_HELD_FEEDBACK") != "1")
                              or not round_available(candidate, feedback)):
                 continue
-            parents.append(candidate)
+            parents.append(copy.deepcopy(candidate))
             if len(parents) == MAX_PARENTS:
                 break
+        attempts = {p["id"]: (p, child_snapshot(q, p["id"])) for p in parents}
         observations = E.for_parents(q, {p["id"] for p in parents}, repo, refresh=live)
         for iid, observation in observations.items():
             # Exact recorded inputs, not a claim they are true or used in the final decision.
@@ -952,7 +977,7 @@ def run(wt, repo, out, ask=None, decide_fn=None):
                              observations[ref["item"]].get("status") == "recorded" and
                              "data" in observations[ref["item"]]]
                 if len(available) != len(feedback["events"]):
-                    mark_tried(wt, {parent["id"]}, {parent["id"]: feedback})
+                    mark_tried(wt, {parent["id"]: attempts[parent["id"]]}, {parent["id"]: feedback})
                     log.append({"parent": parent["id"], "ok": False, "why": "owner-held feedback unavailable"})
                     continue
                 feedbacks[parent["id"]] = feedback
@@ -1069,6 +1094,7 @@ def run(wt, repo, out, ask=None, decide_fn=None):
         # a goal judged not achieved (or not judged) waits for new evidence like any other: no re-ask every run
         # (fresh_outcome() re-opens it when a sub-item finishes) (review 2026-12-16)
         no_work = tried | {g["id"] for g, _, _ in achieved if g["id"] not in closed}
+        no_work = {pid: attempts[pid] for pid in no_work}
         if feedbacks:
             mark_tried(wt, no_work, feedbacks, abstained)
         else:
@@ -1089,6 +1115,9 @@ def run(wt, repo, out, ask=None, decide_fn=None):
             q = Q.load(wt)
             # Never enqueue an earlier independent-work plan after an owner hold,
             # the parent revision, or the authorising observation has changed.
+            if any(not same_goal(q, p) for p, _ in subs):
+                log.append({"gate": "goal changed before enqueue"})
+                break
             special = {p["id"] for p, _ in subs if p["id"] in feedbacks}
             if any(len([i for i in q["items"] if i["id"] == pid]) != 1 or
                    owner_feedback(q, next(i for i in q["items"] if i["id"] == pid)) != feedbacks[pid]
