@@ -47,11 +47,14 @@ mutants={
  "private-loose-optin": ('typeof v === "string" && v === "ids";','String(v).trim().toLowerCase() === "ids";'),
  "private-content": ('if (withheld(body) || withheld(subject) || (await holdsToken(env, body)) || (await holdsToken(env, subject))) return "withheld_content";','if (withheld(body)) return "withheld_content";'),
  "private-wrong-optin": ('const blocked = await admissionBlock(env, msg, env.WAKE_PRIVATE);','const blocked = await admissionBlock(env, msg, env.EVENTS_PRIVATE);'),
- "cron-recovers-private": ('AND ${RECOVERABLE}) AND NOT EXISTS','AND 1) AND NOT EXISTS'),
- "reply-recovers-private": ('      AND ${RECOVERABLE}\n      AND EXISTS (SELECT 1 FROM event_skips k','      AND EXISTS (SELECT 1 FROM event_skips k'),
+ "cron-recovers-private": ('AND ${recoverable(env)}) AND NOT EXISTS','AND 1) AND NOT EXISTS'),
+ "held-private-any-age": ("(m.private = 1 AND m.created > '${since}'", "(m.private = 1 AND 1"),
+ "held-private-excluded-thread": ("WHERE mt.thread = m.thread AND kt.agent = 'gpt'", "WHERE 0 AND kt.agent = 'gpt'"),
+ "held-private-optin-ignored": ("const recoverable = (env) => privateIdsOn(env.EVENTS_PRIVATE)", "const recoverable = (env) => true"),
+ "reply-recovers-private": ('      AND ${recoverable(env)}\n      AND EXISTS (SELECT 1 FROM event_skips k','      AND EXISTS (SELECT 1 FROM event_skips k'),
  "recover-withheld-thread": ("AND NOT EXISTS (SELECT 1 FROM messages pw WHERE pw.thread = m.thread AND (pw.private = 1 OR pw.gh_state = 'withheld'))","AND 1"),
  "private-token-check": ('|| (await holdsToken(env, body)) || (await holdsToken(env, subject))) return "withheld_content";','|| false) return "withheld_content";'),
- # Not listed, because they are equivalent once RECOVERABLE excludes withheld mail (every private message is withheld,
+ # Not listed, because they are equivalent once RECOVERABLE_PUBLIC excludes withheld mail (every private message is withheld,
  # and only private messages get private_excluded): dropping "m.private = 0" from RECOVERABLE, and adding
  # 'private_excluded' to eventReply's recovery reasons. The behaviour they would break is covered by the two above.
  "harness-private": ('  if (msg.private || msg.gh_state === "withheld") return [];\n  const test = TEST_SUBJECT','  const test = TEST_SUBJECT'),
