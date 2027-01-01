@@ -1,0 +1,12 @@
+FAILED: prop-53154138358-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 219, in <module>
+    main()
+  File "/w/train.py", line 141, in main
+    logits, conv, pooled = forward(xb, W1, b1, W2, b2)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 42, in forward
+    s += x[:, idx] * W1[f, k]
+                     ~~^^^^^^
+IndexError: index 3 is out of bounds for axis 0 with size 3
+
