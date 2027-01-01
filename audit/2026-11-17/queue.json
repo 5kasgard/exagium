@@ -122617,7 +122617,7 @@
    "id": "K725",
    "title": "Outside compare: read the child's own run() self-report from the out dir run_one.py writes (pure, no subprocess)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-31T23:46:19Z",
@@ -122913,16 +122913,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/53057526140",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/53057526140",
+     "edits": 0,
+     "kind": "rejected",
+     "why": [
+      "reviewer: reject: self_record hard‑codes telemetry file name and field names instead of reading run_one.py to obtain them as required"
+     ],
+     "worker": "worker-53057526140",
+     "at": "2027-01-01T00:06:02Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.991
    },
    "work_types_key": "88ed8bc785f3a04b",
-   "work_types_at": "2026-12-31T23:46:30Z",
-   "claimed_by": "worker-53057526140",
-   "claimed_at": "2026-12-31T23:47:57Z",
-   "lease_until": "2027-01-01T01:47:57Z"
+   "work_types_at": "2026-12-31T23:46:30Z"
   },
   {
    "id": "K726",
