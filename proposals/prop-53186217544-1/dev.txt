@@ -1,0 +1,12 @@
+FAILED: prop-53186217544-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 140, in <module>
+    main()
+  File "/w/train.py", line 75, in main
+    F = compute_features(X)  # (n, 16)
+        ^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 35, in compute_features
+    f[:, 2] = ((x - m) ** 3).mean(axis=1) / (std ** 3)
+    ~^^^^^^
+ValueError: could not broadcast input array from shape (4000,4000) into shape (4000,)
+
