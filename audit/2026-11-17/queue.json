@@ -127479,6 +127479,38 @@
      "to": "open"
     }
    ]
+  },
+  {
+   "id": "R259",
+   "title": "What are the established software engineering patterns for implementing pure, side-effect-free accessor functions that safely retrieve optional string fields fr",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K741",
+   "generated_at": "2027-01-01T19:02:31Z",
+   "research": {
+    "question": "What are the established software engineering patterns for implementing pure, side-effect-free accessor functions that safely retrieve optional string fields from dictionaries and return None when the key is absent or empty?",
+    "queries": [
+     "Python pure function optional dictionary accessor pattern",
+     "defensive programming missing dictionary key empty string None Python",
+     "Pythonic non-empty string validation before returning dictionary value",
+     "side-effect-free getter functions immutable data access best practices"
+    ]
+   },
+   "touches": [
+    "research/cards/R259.md"
+   ],
+   "refs": [
+    "queue K741",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K741. Why: Published guidance on safe optional field access and pure functions will ensure the new parked_reason helper follows established conventions without mutating parked_at, lane, or callers.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": null
   }
  ],
  "batches": [
