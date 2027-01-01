@@ -121874,7 +121874,7 @@
    "id": "K721",
    "title": "Stop the greedy loop at the reference's stopping point without re-scoring finished candidates",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K688",
    "generated_at": "2026-12-31T20:22:39Z",
@@ -122022,6 +122022,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2027-01-01T02:09:46Z",
+     "worker": "drain-script-run53073266377",
+     "result": "closed by rule: failed sub-item of K688 (parent live); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The change adds nb offset to rule heads (using nb + c) which deviates from the reference representation and will produce different predictions, breaking the SameRules tests.",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
