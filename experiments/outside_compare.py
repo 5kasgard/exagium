@@ -1,6 +1,7 @@
 """Agreement between a run's own telemetry (run_one.Telemetry) and the outside measurement of the same run (run_outside.measure).
 agree() is a pure function; no experiment is run from here (K559)."""
 from statistics import median
+import json
 import os
 import run_outside
 
@@ -66,6 +67,29 @@ def pair_runs(outside_recs, self_recs):
 MIN_PAIRS = 20
 OVERHEAD_LIMIT_S = 0.01 * 180   # 1% of the 180 s run: 1.8 s
 NOT_BUILT = "telemetry-off runner not built"
+
+
+def self_record(out_dir):
+    """Read child's run() self-report from verdict.json written by run_one.py.
+    Returns {wall_s, self_cpu_user_s, self_cpu_system_s} as numbers, or null-with-reason dict for unreadable fields. Never 0 for unreadable."""
+    path = os.path.join(out_dir, "verdict.json")
+    keys = SELF_KEYS
+    try:
+        with open(path) as f:
+            v = json.load(f)
+    except FileNotFoundError:
+        return {k: {"unavailable": "missing file"} for k in keys}
+    except (json.JSONDecodeError, OSError) as e:
+        return {k: {"unavailable": f"cannot read: {e}"} for k in keys}
+    if not isinstance(v, dict):
+        return {k: {"unavailable": "verdict.json is not a dict"} for k in keys}
+    t = v.get("telemetry")
+    if not isinstance(t, dict):
+        return {k: {"unavailable": "telemetry missing or not a dict"} for k in keys}
+    unavail = t.get("unavailable") if isinstance(t.get("unavailable"), dict) else {}
+    def ok(x):
+        return isinstance(x, (int, float)) and not isinstance(x, bool) and x == x and x >= 0
+    return {k: t[k] if ok(t.get(k)) else {"unavailable": unavail.get(k, "missing or non-numeric")} for k in keys}
 
 
 BARE_ARGV = ["python3", "-I", "-c", "pass"]

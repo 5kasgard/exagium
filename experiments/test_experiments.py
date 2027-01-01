@@ -3713,5 +3713,41 @@ class SplitterHoldReplay(unittest.TestCase):
         self.assertEqual(m.fisher_greater(0, 3, 3, 0), 1.0)
 
 
+class OutsideCompareSelfRecord(unittest.TestCase):
+    def test_self_record_reads_fixture(self):
+        import outside_compare
+        with tempfile.TemporaryDirectory() as d:
+            v = {"telemetry": {"version": 1, "scope": "run() only", "run": "returned",
+                               "wall_s": 1.23, "self_cpu_user_s": 0.45, "self_cpu_system_s": 0.06,
+                               "waited_children_cpu_user_s": 0.0, "waited_children_cpu_system_s": 0.0,
+                               "unavailable": {}}}
+            json.dump(v, open(os.path.join(d, "verdict.json"), "w"))
+            r = outside_compare.self_record(d)
+            self.assertEqual(r["wall_s"], 1.23)
+            self.assertEqual(r["self_cpu_user_s"], 0.45)
+            self.assertEqual(r["self_cpu_system_s"], 0.06)
+
+    def test_self_record_missing_and_bad(self):
+        import outside_compare
+        with tempfile.TemporaryDirectory() as d:
+            r = outside_compare.self_record(d)
+            for k in ("wall_s", "self_cpu_user_s", "self_cpu_system_s"):
+                self.assertEqual(r[k], {"unavailable": "missing file"})
+        with tempfile.TemporaryDirectory() as d:
+            json.dump([1], open(os.path.join(d, "verdict.json"), "w"))
+            r = outside_compare.self_record(d)
+            for k in ("wall_s", "self_cpu_user_s", "self_cpu_system_s"):
+                self.assertEqual(r[k], {"unavailable": "verdict.json is not a dict"})
+
+    def test_self_record_keys_in_run_one(self):
+        import outside_compare, run_one
+        with open(os.path.join(HERE, "run_one.py")) as f:
+            s = f.read()
+        self.assertIn('"verdict.json"', s)
+        self.assertIn('"unavailable"', s)
+        for k in ("wall_s", "self_cpu_user_s", "self_cpu_system_s"):
+            self.assertIn(k, run_one.Telemetry.FIELDS)
+        self.assertEqual(outside_compare.SELF_KEYS, ("wall_s", "self_cpu_user_s", "self_cpu_system_s"))
+
 if __name__ == "__main__":
     unittest.main()
