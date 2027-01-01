@@ -1,0 +1,9 @@
+FAILED: prop-53131393771-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 162, in <module>
+    main()
+  File "/w/train.py", line 131, in main
+    demb[:, p:p+K, :] += dconv_out[:, p, :] @ conv_w.transpose(2, 0, 1)
+                         ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 3 is different from 16)
+

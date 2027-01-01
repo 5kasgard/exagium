@@ -1,0 +1,9 @@
+FAILED: prop-53131393771-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 125, in <module>
+    main()
+  File "/w/train.py", line 94, in main
+    drelu = dpooled[:, :, None] * (relu_out > 0)  # (batch, num_filters, d)
+            ~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (64,8,1) (64,64,8) 
+
