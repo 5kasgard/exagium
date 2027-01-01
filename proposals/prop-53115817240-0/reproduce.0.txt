@@ -1,0 +1,12 @@
+FAILED: prop-53115817240-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 171, in <module>
+    main()
+  File "/w/train.py", line 86, in main
+    Z = extract_features(X)
+        ^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 35, in extract_features
+    feats.append(np.sum(np.abs(dx) > 3.0, axis=1, keepdimsTrue=True) / 63.0)  # spike count rate
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: sum() got an unexpected keyword argument 'keepdimsTrue'
+
