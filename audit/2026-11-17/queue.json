@@ -122706,7 +122706,7 @@
    "id": "K725",
    "title": "Outside compare: read the child's own run() self-report from the out dir run_one.py writes (pure, no subprocess)",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-31T23:46:19Z",
@@ -123052,6 +123052,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The _class_name helper is broken ( type(e).__dict__ has no __name__ entry, so it raises KeyError inside the except handler for any unreadable JSON), and the test fixture writes telemetry under verdict.json rather than the separate file the item requires, so the requested format is not verified."
+     ],
+     "at": "2027-01-01T02:21:19Z",
+     "worker": "tier-claude-haiku-5-5-run53074979231",
+     "result": "tier (claude-haiku-5-5): PR #1063 not merged: model verdict: reject; model: The `_class_name` helper is broken (`type(e).__dict__` has no `__name__` entry, so it raises KeyError inside the except handler for any unreadable JSON), and the test fixture writes telemetry under `verdict.json` rather than the separate file the item requires, so the requested format is not verified.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
