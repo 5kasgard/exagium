@@ -1,0 +1,9 @@
+FAILED: prop-53085343685-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 182, in <module>
+    main()
+  File "/w/train.py", line 122, in main
+    grad_fc_w = gap.T @ g + L2 * fc_w
+                            ^^
+UnboundLocalError: cannot access local variable 'L2' where it is not associated with a value
+

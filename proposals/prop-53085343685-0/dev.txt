@@ -1,0 +1,12 @@
+FAILED: prop-53085343685-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 135, in <module>
+    main()
+  File "/w/train.py", line 114, in main
+    t = train_epoch(X_tr, y_tr, params, state, t, rng, len(X_tr), d, C)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 28, in train_epoch
+    m, v = state
+    ^^^^
+ValueError: too many values to unpack (expected 2)
+
