@@ -127,7 +127,7 @@ export async function gateVerdicts(env, a) {
   for (const m of results) {
     const v = String(m.body).split("\n", 1)[0].match(VERDICT);
     if (!v || v[2] !== repo || Number(v[3]) !== pr || v[4] !== head) continue;
-    if (m.sender === "gpt") out.review = v[1];
+    if (m.sender === "gpt") { if (!v[5]) out.review = v[1]; }   // gpt quoting an agent-check record is not its review
     else if (v[5]) out.agent_check = v[1];
   }
   return out;
@@ -1600,7 +1600,9 @@ export async function route(request, env, fetchImpl = fetch) {
       try { const txt = await request.text(); a = txt.trim() ? JSON.parse(txt) : {}; } catch { return json({ error: "body must be JSON" }, 400); }
       try { return json(await t.run(env, me, a, fetchImpl)); } catch (e) { return json({ error: e.message }, 400); }
     }
-    if (url.pathname === "/gate/verdicts") {
+    // under /bridge/, which the Access application already lets through to the worker (README: bypasses), so no setting
+    // changes; its own identity check, not the bridge's
+    if (url.pathname === "/bridge/gate-verdicts") {
       if (request.method !== "POST" || !(await gateIdentity(request, env, fetchImpl))) return json({ error: "gate identity refused" }, 401);
       return json(await gateVerdicts(env, await request.json().catch(() => ({}))));
     }

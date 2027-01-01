@@ -24,7 +24,7 @@ def world(**k):
     run = {"id": 5, "path": ".github/workflows/tests.yml", "head_sha": H, "status": "completed", "conclusion": "success",
            "jobs": {"unit": "success", "workflow-audit": "success"}}
     run.update(k.pop("run", {}))
-    return E.decide(REPO, pr, changes, k.pop("api_count", len(changes)), run, k.pop("checks", []),
+    return E.decide(REPO, pr, changes, k.pop("api_count", len(changes)), run, k.pop("checks", []), k.pop("statuses", {"total_count": 0}),
                     k.pop("compare", {"status": "ahead", "behind_by": 0}),
                     k.pop("verdicts", {"review": "PASS", "agent_check": "PASS"}), POLICY, RUN_BY)
 
@@ -87,12 +87,34 @@ class Decide(unittest.TestCase):
         self.refused("job workflow-audit", run={"jobs": {"unit": "success", "workflow-audit": "skipped"}})
         self.refused("has not passed", run={"conclusion": "failure"})
         level, why, _ = E.decide(REPO, {"state": "open", "head": {"sha": H, "repo": {"full_name": REPO}}, "base": {"ref": "main"}},
-                                 [CH("experiments/x.py")], 1, None, [], {"status": "ahead", "behind_by": 0},
+                                 [CH("experiments/x.py")], 1, None, [], {}, {"status": "ahead", "behind_by": 0},
                                  {"review": "PASS", "agent_check": "PASS"}, POLICY, RUN_BY)
         self.assertEqual(level, "refuse")   # no tests.yml run at all
         self.refused("failed or is still running", checks=[{"name": "x", "head_sha": H, "status": "completed", "conclusion": "failure"}])
         self.refused("failed or is still running", checks=[{"name": "x", "head_sha": H, "status": "queued", "conclusion": None}])
         self.assertEqual(world(checks=[{"name": "x", "head_sha": M, "status": "completed", "conclusion": "failure"}])[0], "merge")
+
+    def test_commit_statuses(self):
+        self.refused("commit statuses", statuses={"total_count": 1, "state": "failure"})
+        self.refused("commit statuses", statuses={"total_count": 2, "state": "pending"})
+        self.assertEqual(world(statuses={"total_count": 1, "state": "success"})[0], "merge")
+
+    def test_only_this_prs_run_into_main_counts(self):
+        run = lambda i, n=7, base="main", ev="pull_request", h=H, t="2027-01-01T00:00:0%dZ": {
+            "id": i, "created_at": t % i, "head_sha": h, "path": ".github/workflows/tests.yml", "event": ev,
+            "pull_requests": [{"number": n, "base": {"ref": base}}]}
+        self.assertEqual(E.pick_run([run(1), run(2)], H, 7)["id"], 2)
+        # the same head as another PR into a scratch branch, with its own tests.yml: newer, yet never counts
+        self.assertEqual(E.pick_run([run(1), run(2, n=8, base="scratch")], H, 7)["id"], 1)
+        self.assertEqual(E.pick_run([run(1), run(2, base="scratch")], H, 7)["id"], 1)
+        self.assertIsNone(E.pick_run([run(1, ev="push")], H, 7))
+        self.assertIsNone(E.pick_run([run(1, h=M)], H, 7))
+        self.assertIsNone(E.pick_run([dict(run(1), path=".github/workflows/x.yml")], H, 7))
+        self.assertIsNone(E.pick_run([dict(run(1), pull_requests=[])], H, 7))
+
+    def test_private_review_outcomes_are_not_printed(self):
+        _, why, _ = world(verdicts={"review": "FIX-FIRST", "agent_check": "PASS"})
+        self.assertEqual(E.public(why), ["review evidence incomplete"])
 
     def test_head_contains_main(self):
         self.refused("contain the current main", compare={"status": "diverged", "behind_by": 2})   # main advanced
@@ -107,6 +129,60 @@ class Decide(unittest.TestCase):
         self.refused("FIX-FIRST", verdicts={"review": "PASS", "agent_check": "FIX-FIRST"})   # a revoked second review
         self.refused("none", verdicts={"error": 401})
         self.refused("none", verdicts=None)
+
+
+class Loop(unittest.TestCase):
+    """main(): which PRs are judged at all, one failure stops nothing else, one fast-forward per run, dry run merges nothing."""
+    def run_main(self, prs, judged, dry="0"):
+        import io
+        import contextlib
+        calls, seen = [], []
+        saved = {k: getattr(E, k) for k in ("gh", "gh_all", "git", "closure", "judge", "load_policy")}
+
+        def judge(repo, n, main_sha, run_by, policy):
+            seen.append(n)
+            r = judged[n]
+            if isinstance(r, Exception):
+                raise r
+            return {"number": n}, r, [], {"head": f"{n:040d}", "run": 1, "files": ["experiments/x.py"]}
+        E.gh = lambda path, method="GET", body=None: calls.append((method, path, body)) or {}
+        E.gh_all, E.git = (lambda path, key=None: prs), (lambda *a: M + "\n")
+        E.closure, E.judge, E.load_policy = (lambda *a, **k: {"x"}), judge, (lambda: POLICY)
+        env = {"REPO": REPO, "DRY_RUN": dry}
+        old = {k: os.environ.get(k) for k in env}
+        os.environ.update(env)
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                E.main()
+        finally:
+            for k, v in saved.items():
+                setattr(E, k, v)
+            for k, v in old.items():
+                os.environ.pop(k) if v is None else os.environ.__setitem__(k, v)
+        return seen, calls
+
+    def pr(self, n, **k):
+        p = {"number": n, "draft": False, "head": {"repo": {"full_name": REPO}}, "base": {"ref": "main"}}
+        p.update(k)
+        return p
+
+    def test_forks_drafts_and_other_bases_are_not_even_fetched(self):
+        prs = [self.pr(1, head={"repo": {"full_name": "fork/r"}}), self.pr(2, draft=True), self.pr(3, base={"ref": "x"}),
+               self.pr(4, head={"repo": None}), self.pr(5)]
+        seen, _ = self.run_main(prs, {5: "refuse"})
+        self.assertEqual(seen, [5])
+
+    def test_one_failure_stops_nothing_and_one_merge_per_run(self):
+        seen, calls = self.run_main([self.pr(1), self.pr(2), self.pr(3), self.pr(4)],
+                                    {1: RuntimeError("closure"), 2: "report", 3: "merge", 4: "merge"})
+        self.assertEqual(seen, [1, 2, 3, 4])
+        patches = [c for c in calls if c[0] == "PATCH"]
+        self.assertEqual(patches, [("PATCH", f"repos/{REPO}/git/refs/heads/main", {"sha": f"{3:040d}", "force": False})])
+        self.assertEqual([c[1] for c in calls if c[0] == "POST"], [f"repos/{REPO}/issues/3/comments"])
+
+    def test_dry_run_merges_nothing(self):
+        _, calls = self.run_main([self.pr(3)], {3: "merge"}, dry="1")
+        self.assertEqual([c for c in calls if c[0] != "GET"], [])
 
 
 class Diff(unittest.TestCase):

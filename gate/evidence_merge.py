@@ -122,7 +122,7 @@ def change_reason(ch, policy, run_by):
     return None, "covered by neither the tier's experiment modules nor the report list"
 
 
-def decide(repo, pr, changes, api_count, tests_run, other_checks, compare, verdicts, policy, run_by):
+def decide(repo, pr, changes, api_count, tests_run, other_checks, statuses, compare, verdicts, policy, run_by):
     """("merge" | "report" | "refuse", reasons, evidence). Pure: every input is what git, GitHub and Forge Mail gave."""
     why, head = [], str((pr.get("head") or {}).get("sha", ""))
     if not SHA.match(head):
@@ -150,6 +150,8 @@ def decide(repo, pr, changes, api_count, tests_run, other_checks, compare, verdi
         c.get("status") != "completed" or c.get("conclusion") not in ("success", "neutral", "skipped"))})
     if bad:
         why.append("a check on the head failed or is still running: " + ", ".join(bad))
+    if statuses.get("total_count") and statuses.get("state") != "success":
+        why.append(f"the head's commit statuses are {statuses.get('state')}")
     if compare.get("behind_by") != 0 or compare.get("status") not in ("ahead", "identical"):
         why.append("the head does not contain the current main")
     v = verdicts if isinstance(verdicts, dict) else {}
@@ -192,15 +194,64 @@ def git(*a):
     return subprocess.run(["git", "-C", ROOT, *a], capture_output=True, text=True, check=True).stdout
 
 
-def tests_run(repo, head):
-    runs = gh(f"repos/{repo}/actions/workflows/tests.yml/runs?head_sha={head}&per_page=20").get("workflow_runs") or []
-    runs = [r for r in runs if r.get("head_sha") == head and r.get("path") == ".github/workflows/tests.yml"]
-    if not runs:
+def pick_run(runs, head, n):
+    """tests.yml's latest pull_request run for this head as PR n into main. A run of the same head as another PR, into
+    another base, tests another merge tree with that base's tests.yml, so it never counts (separate agent check of #1068)."""
+    mine = [r for r in runs if r.get("head_sha") == head and r.get("path") == ".github/workflows/tests.yml"
+            and r.get("event") == "pull_request"
+            and any(p.get("number") == n and (p.get("base") or {}).get("ref") == "main" for p in r.get("pull_requests") or [])]
+    return max(mine, key=lambda r: (r["created_at"], r["id"])) if mine else None
+
+
+def tests_run(repo, head, n):
+    runs = gh(f"repos/{repo}/actions/workflows/tests.yml/runs?head_sha={head}&per_page=50").get("workflow_runs") or []
+    r = pick_run(runs, head, n)
+    if not r:
         return None
-    r = max(runs, key=lambda r: (r["created_at"], r["id"]))
     jobs = gh_all(f"repos/{repo}/actions/runs/{r['id']}/attempts/{r['run_attempt']}/jobs", "jobs")
     return {"id": r["id"], "path": r["path"], "head_sha": r["head_sha"], "status": r["status"], "conclusion": r["conclusion"],
             "jobs": {j["name"]: j["conclusion"] for j in jobs}}
+
+
+def oidc():
+    """A fresh token for each call: they last minutes, and one run can take longer (separate agent check of #1068)."""
+    return _req(os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=forge-mail", os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"],
+                scheme="bearer")["value"]
+
+
+def verdicts_for(repo, n, head):
+    try:
+        return _req(os.environ["MAIL_URL"].rstrip("/") + "/bridge/gate-verdicts", oidc(), "POST", {"repo": repo, "pr": n, "head": head})
+    except Exception as e:   # unreachable, refused or not JSON: no evidence
+        return {"error": type(e).__name__}
+
+
+def public(why):
+    """Actions logs on this public repo are public: a private review's outcome is not printed, only that it is missing."""
+    return ["review evidence incomplete" if ("verdict on this head" in w) else w for w in why]
+
+
+def judge(repo, n, main_sha, base_run_by, policy):
+    pr = gh(f"repos/{repo}/pulls/{n}")
+    head = pr["head"]["sha"]
+    if not SHA.match(head):
+        return pr, "refuse", ["no head sha"], {}
+    git("fetch", "--quiet", "--no-tags", "origin", f"+refs/pull/{n}/head:refs/gate/{n}")
+    if git("rev-parse", f"refs/gate/{n}").strip() != head:
+        return pr, "refuse", ["the fetched head is not the PR's head"], {}
+    changes = parse_raw(git("diff", "--raw", "-M", "--no-abbrev", "-z", main_sha, head))
+    tree = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), f"gate-{n}")
+    subprocess.run(["rm", "-rf", tree], check=True)
+    os.makedirs(tree)
+    arch = subprocess.run(["git", "-C", ROOT, "archive", head], capture_output=True, check=True).stdout
+    subprocess.run(["tar", "-x", "-C", tree], input=arch, check=True)   # the head's files, read by the scan, never run
+    run_by = base_run_by | closure(tree, policy["closure_skip"])
+    checks = gh_all(f"repos/{repo}/commits/{head}/check-runs?filter=all", "check_runs")
+    statuses = gh(f"repos/{repo}/commits/{head}/status")
+    compare = gh(f"repos/{repo}/compare/{main_sha}...{head}")
+    level, why, ev = decide(repo, pr, changes, pr.get("changed_files"), tests_run(repo, head, n), checks, statuses, compare,
+                            verdicts_for(repo, n, head), policy, run_by)
+    return pr, level, why, ev
 
 
 def main():
@@ -208,39 +259,21 @@ def main():
     policy = load_policy()
     main_sha = git("rev-parse", "HEAD").strip()
     base_run_by = closure(ROOT, policy["closure_skip"])
-    oidc = _req(os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=forge-mail", os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"],
-                scheme="bearer")["value"]
     log, merged = [], False
     for pr in sorted(gh_all(f"repos/{repo}/pulls?state=open&base=main"), key=lambda p: p["number"]):
-        if pr.get("draft"):
-            continue
         n = pr["number"]
-        pr = gh(f"repos/{repo}/pulls/{n}")
-        head = pr["head"]["sha"]
-        if not SHA.match(head):
+        # only same-repository, ready PRs into main are fetched and scanned at all (separate agent check of #1068)
+        if pr.get("draft") or ((pr.get("head") or {}).get("repo") or {}).get("full_name") != repo or (pr.get("base") or {}).get("ref") != "main":
             continue
-        git("fetch", "--quiet", "--no-tags", "origin", f"+refs/pull/{n}/head:refs/gate/{n}")
-        if git("rev-parse", f"refs/gate/{n}").strip() != head:
-            log.append({"pr": n, "level": "refuse", "why": ["the fetched head is not the PR's head"]})
-            continue
-        changes = parse_raw(git("diff", "--raw", "-M", "--no-abbrev", "-z", main_sha, head))
-        tree = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), f"gate-{n}")
-        subprocess.run(["rm", "-rf", tree], check=True)
-        os.makedirs(tree)
-        arch = subprocess.run(["git", "-C", ROOT, "archive", head], capture_output=True, check=True).stdout
-        subprocess.run(["tar", "-x", "-C", tree], input=arch, check=True)   # the head's files, read by the scan, never run
-        run_by = base_run_by | closure(tree, policy["closure_skip"])
-        checks = gh_all(f"repos/{repo}/commits/{head}/check-runs", "check_runs")
-        compare = gh(f"repos/{repo}/compare/{main_sha}...{head}")
         try:
-            verdicts = _req(os.environ["MAIL_URL"].rstrip("/") + "/gate/verdicts", oidc, "POST", {"repo": repo, "pr": n, "head": head})
-        except urllib.error.HTTPError as e:
-            verdicts = {"error": e.code}
-        level, why, ev = decide(repo, pr, changes, pr.get("changed_files"), tests_run(repo, head), checks, compare, verdicts,
-                                policy, run_by)
-        log.append({"pr": n, "level": level, "why": why[:8], "files": ev.get("files", [])[:20]})
+            pr, level, why, ev = judge(repo, n, main_sha, base_run_by, policy)
+        except Exception as e:   # one PR's failure refuses that PR and stops nothing else
+            log.append({"pr": n, "level": "refuse", "why": [f"could not be judged: {type(e).__name__}"]})
+            continue
+        log.append({"pr": n, "level": level, "why": public(why)[:8], "files": ev.get("files", [])[:20]})
         if level != "merge" or dry or merged:
             continue
+        head = ev["head"]
         try:   # fast-forward only: GitHub refuses if main moved since main_sha, so nothing untested lands
             gh(f"repos/{repo}/git/refs/heads/main", "PATCH", {"sha": head, "force": False})
         except urllib.error.HTTPError as e:
@@ -250,9 +283,9 @@ def main():
         log[-1]["merged"] = head
         gh(f"repos/{repo}/issues/{n}/comments", "POST", {"body": (
             f"Merged by the evidence gate (.github/workflows/evidence-merge.yml): main fast-forwarded from `{main_sha}` to this "
-            f"head `{head}`, the commit tests.yml run {ev['run']} passed. gpt's verdict and a separate agent's check on this head "
-            f"are PASS in Forge Mail. Every file is an experiment module the tier already merges unattended, outside every "
-            f"standing guard and every keyed or scoring workflow: {', '.join(ev['files'])}.")})
+            f"head `{head}`, the commit tests.yml run {ev['run']} passed as this pull request into main. gpt's verdict and a "
+            f"separate agent's check on this head are PASS in Forge Mail. Every file is an experiment module the tier already "
+            f"merges unattended, outside every standing guard and every keyed or scoring workflow: {', '.join(ev['files'])}.")})
     print(json.dumps(log, indent=1))
 
 

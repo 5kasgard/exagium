@@ -151,9 +151,9 @@ await test("the evidence gate: only evidence-merge.yml on main, latest verdict p
   const good = { iss: "https://token.actions.githubusercontent.com", aud: "forge-mail", repository: "o/r", ref: "refs/heads/main", job_workflow_ref: wf, workflow_ref: wf, event_name: "schedule" };
   const hdr = async (c) => ({ authorization: `Bearer ${await jwt(c)}` });
   const head = "a".repeat(40), q = { repo: "o/r", pr: 12, head };
-  const ask = async (c, body = q) => call(e, "/gate/verdicts", { body, headers: await hdr(c) });
+  const ask = async (c, body = q) => call(e, "/bridge/gate-verdicts", { body, headers: await hdr(c) });
   const rec = (v, h = head, pr = 12, tail = "") => `VERDICT ${v} repo=o/r pr=${pr} head=${h}${tail}`;
-  assert.equal((await call(e, "/gate/verdicts", { body: q })).status, 401);
+  assert.equal((await call(e, "/bridge/gate-verdicts", { body: q })).status, 401);
   const mb = "o/r/.github/workflows/mail-bridge.yml@refs/heads/main";
   assert.equal((await ask({ ...good, job_workflow_ref: mb, workflow_ref: mb })).status, 401);   // the bridge is not the gate
   const x = "o/r/.github/workflows/evidence-merge.yml@refs/heads/x";
@@ -185,10 +185,12 @@ await test("the evidence gate: only evidence-merge.yml on main, latest verdict p
   assert.deepEqual(await (await ask(good)).json(), { review: "PASS", agent_check: "PASS" });
   await send(g, "[e395-2c7df38198fe] " + rec("FIX-FIRST") + "\nfound a bug");   // an event reply's tag is allowed, and the later record revokes
   assert.deepEqual(await (await ask(good)).json(), { review: "FIX-FIRST", agent_check: "PASS" });
+  await send(g, rec("PASS", head, 12, " role=agent-check"));          // gpt quoting an agent-check record is not its review
+  assert.deepEqual(await (await ask(good)).json(), { review: "FIX-FIRST", agent_check: "PASS" });
   await send(cl, rec("FIX-FIRST", head, 12, " role=agent-check"));
   assert.deepEqual(await (await ask(good)).json(), { review: "FIX-FIRST", agent_check: "FIX-FIRST" });
   // not on an agent's own door
-  assert.equal((await route(new Request("https://gpt-mail.exagium.xyz/gate/verdicts", { method: "POST", headers: await hdr(good), body: JSON.stringify(q) }), e, fetchStub)).status, 404);
+  assert.equal((await route(new Request("https://gpt-mail.exagium.xyz/bridge/gate-verdicts", { method: "POST", headers: await hdr(good), body: JSON.stringify(q) }), e, fetchStub)).status, 404);
 });
 
 await test("leases report overlaps with other agents", async () => {
