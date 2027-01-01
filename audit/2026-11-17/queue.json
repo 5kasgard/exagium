@@ -11381,7 +11381,26 @@
      "rev": "4630dd7e76"
     },
     "long": {
-     "calls": 1
+     "types": {
+      "sandbox_or_workflow": 0.825,
+      "code_change": 0.779
+     },
+     "key": "d7376fc7c603d841",
+     "at": "2027-01-01T09:58:05Z",
+     "calls": 2,
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "rev": "06d32ba182"
+    },
+    "long_state": {
+     "types": {
+      "code_change": 0.781,
+      "sandbox_or_workflow": 0.749
+     },
+     "key": "4125bd8cb81704af",
+     "at": "2027-01-01T09:58:05Z",
+     "calls": 1,
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "rev": "06d32ba182"
     }
    }
   },
@@ -11752,7 +11771,33 @@
     "decision": 0.2
    },
    "work_types_key": "4e6a5820effd9f97",
-   "work_types_at": "2026-11-21T05:15:32Z"
+   "work_types_at": "2026-11-21T05:15:32Z",
+   "work_types_shadow": {
+    "short": {
+     "types": {
+      "owner_action": 0.875,
+      "held": 0.34,
+      "already_done": 0.331
+     },
+     "key": "15b7b631cf70264f",
+     "at": "2027-01-01T09:58:05Z",
+     "calls": 1,
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "rev": "06d32ba182"
+    },
+    "long": {
+     "types": {
+      "owner_action": 0.875,
+      "held": 0.34,
+      "already_done": 0.331
+     },
+     "key": "15b7b631cf70264f",
+     "at": "2027-01-01T09:58:05Z",
+     "calls": 1,
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "rev": "06d32ba182"
+    }
+   }
   },
   {
    "id": "Q75",
