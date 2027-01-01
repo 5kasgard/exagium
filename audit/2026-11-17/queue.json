@@ -124365,6 +124365,32 @@
    },
    "work_types_key": "09c27f3b51b61d02",
    "work_types_at": "2027-01-01T03:57:20Z"
+  },
+  {
+   "id": "K733",
+   "title": "Run experiment hold_label_shadow: do longer reads, and the goal's state, correct the classifier's hold labels without releasing a real hold? (GPT #377-#381)",
+   "kind": "test",
+   "status": "open",
+   "origin": "follow-up",
+   "filed_at": "2027-01-01T04:39:54Z",
+   "experiment": {
+    "name": "hold_label_shadow"
+   },
+   "touches": [
+    "router-runs:experiments/hold_label_shadow/"
+   ],
+   "next": "Runs experiments/hold_label_shadow.py (merged in #1036, 616fc7e); its own rule decides. It reads 'pending' until worker/classify.py's shadow pass has complete, current triples for the 10 frozen holds and 4 releases, and ends at the 2027-01-31 cutoff. Any real hold released by long_state fails it. A hold only makes a live label change arguable; that change would be its own PR.",
+   "refs": [
+    "PR #1036",
+    "Forge Mail #369 #370 #375 #377 #379 #381",
+    "K686",
+    "K687"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": []
   }
  ],
  "batches": [
