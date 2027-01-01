@@ -15,6 +15,7 @@ import unittest.mock
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build  # noqa: E402
 import query  # noqa: E402
+import pooled_parts  # noqa: E402
 import seed  # noqa: E402
 
 
@@ -313,6 +314,125 @@ class Store(unittest.TestCase):
             db = build.build(self.root, out)
             counts.append(db.execute("select count(*) from item").fetchone()[0]); db.close()
         self.assertEqual(counts[0], counts[1])
+
+
+class Pooled(unittest.TestCase):
+    """pooled_parts.pooled (P44): all parts with per-item scores together, recovered ones marked, held-out check."""
+
+    def db(self):
+        db = sqlite3.connect(":memory:")
+        db.executescript("create table item(run text, part text, task text, split text, idx int, score real);"
+                         "create table recovery(part text);")
+        rows = {"part:a": [1, 1, 1, 1, 0, 0, 0, 0], "part:prop-1-0": [0, 0, 0, 0, 1, 1, 0, 0],
+                "part:prop-2-0": [0, 0, 0, 0, 0, 0, 1, 1], "part:short": [1, 1]}
+        for part, xs in rows.items():
+            run = part.split(":")[1] if "prop-" in part else "100"
+            db.executemany("insert into item values (?,?,?,?,?,?)",
+                           ((run, part, "task:t", "dev", i, x) for i, x in enumerate(xs)))
+        db.execute("insert into item values ('200', 'part:prop-2-0', 'task:t', 'confirm', 0, 1)")
+        db.execute("insert into item values ('200', 'part:a', 'task:t', 'confirm', 0, 0)")
+        db.execute("insert into recovery values ('part:prop-2-0')")
+        return db
+
+    def test_pooled(self):
+        p = pooled_parts.pooled(self.db(), k=3, seeds=4)["task:t dev"]
+        self.assertEqual((p["parts"], p["recovered"], p["items"]), (3, 1, 8))   # the short part is left out
+        self.assertEqual(p["best_single"], {"part": "part:a", "mean": 0.5})
+        self.assertEqual((p["oracle"], p["oracle_without_recovered"]), (1.0, 0.75))
+        self.assertEqual([(g["part"], g["recovered"]) for g in p["greedy"]],
+                         [("part:a", False), ("part:prop-1-0", False), ("part:prop-2-0", True)])
+        self.assertEqual(p["greedy"][-1]["covers"], 1.0)
+        self.assertEqual(set(p["held_out_cover"]), {"best_single", "all", "without_recovered"})
+        self.assertEqual(p["left_out"], 1)
+        self.assertEqual(set(p["held_out_cost_of_dropping"]),
+                         {"recovered", "other_proposals", "recovered_minus_other_proposals"})
+        self.assertEqual(p["left_out_parts"], [{"part": "part:short", "missing": 6}])
+        # the set starts with the best single part picked on the same half, so it covers at least as much
+        self.assertGreaterEqual(p["held_out_cover"]["all"], p["held_out_cover"]["best_single"])
+
+    def test_below_floor_parts_are_left_out(self):
+        db = self.db()
+        db.execute("create table ineligible_item(run text, part text, task text, split text, idx int, score real)")
+        db.executemany("insert into ineligible_item values ('9', 'part:low', 'task:t', 'dev', ?, 1)", ((i,) for i in range(8)))
+        p = pooled_parts.pooled(db, k=3, seeds=2)["task:t dev"]
+        self.assertEqual((p["parts"], p["oracle"]), (3, 1.0))
+        self.assertNotIn("part:low", [g["part"] for g in p["greedy"]])
+
+    def test_two_disjoint_item_sets_are_unresolved(self):
+        db = sqlite3.connect(":memory:")
+        db.executescript("create table item(run text, part text, task text, split text, idx int, score real);"
+                         "create table recovery(part text);")
+        for part, ids in (("part:c", (2, 3)), ("part:a", (0, 1)), ("part:d", (2, 3)), ("part:b", (0, 1))):
+            db.executemany("insert into item values ('1', ?, 'task:t', 'dev', ?, 1)", ((part, i) for i in ids))
+        s = pooled_parts.pooled(db, k=2, seeds=1)["task:t dev"]
+        self.assertEqual((s["left_out"], s["item_sets"]), (4, [{"items": 2, "parts": 2}, {"items": 2, "parts": 2}]))
+        self.assertIn("unresolved", s)
+
+    def test_a_few_parts_with_extra_items_do_not_decide_the_split(self):
+        db = sqlite3.connect(":memory:")
+        db.executescript("create table item(run text, part text, task text, split text, idx int, score real);"
+                         "create table recovery(part text);")
+        for j in range(6):
+            db.executemany("insert into item values ('1', ?, 'task:t', 'dev', ?, ?)",
+                           ((f"part:n{j}", i, int(i == j)) for i in range(8)))
+        for j in range(2):   # two parts with one stray item id
+            db.executemany("insert into item values ('1', ?, 'task:t', 'dev', ?, 1)", ((f"part:x{j}", i) for i in range(9)))
+        s = pooled_parts.pooled(db, k=2, seeds=1)["task:t dev"]
+        self.assertIn("unresolved", s)
+        self.assertEqual(s["item_sets"], [{"items": 8, "parts": 6}, {"items": 9, "parts": 2}])
+
+    def test_an_exact_tie_is_not_a_positive_half(self):
+        """GPT #390: control cost averaged 0.3333333333333333, recovered cost 0.33333333333333337; the tie counted as
+        a positive half. Costs are exact fractions now."""
+        db = sqlite3.connect(":memory:")
+        db.executescript("create table item(run text, part text, task text, split text, idx int, score real);"
+                         "create table recovery(part text);")
+        for part, xs in (("prop-1-0", [1, 1, 0, 1, 1, 0]), ("prop-2-0", [1, 0, 1, 0, 1, 1])):
+            db.executemany("insert into item values (?,?,'task:t','dev',?,?)",
+                           ((part, "part:" + part, i, x) for i, x in enumerate(xs)))
+        db.execute("insert into recovery values ('part:prop-2-0')")
+        d = pooled_parts.pooled(db, k=2, seeds=1, draws=3)["task:t dev"]["held_out_cost_of_dropping"]
+        self.assertEqual(d["recovered"]["mean"], d["other_proposals"]["mean"])
+        pair = d["recovered_minus_other_proposals"]
+        self.assertEqual((pair["mean"], pair["above_zero"], pair["below_zero"]), (0.0, 0, 0))
+
+    def test_left_out_names_are_capped_and_say_so(self):
+        db = self.db()
+        for j in range(25):
+            db.executemany("insert into item values ('100', ?, 'task:t', 'dev', ?, 1)", ((f"part:s{j:02}", i) for i in range(2)))
+        for j in range(30):   # enough full parts that the split resolves
+            db.executemany("insert into item values ('100', ?, 'task:t', 'dev', ?, 0)", ((f"part:f{j:02}", i) for i in range(8)))
+        p = pooled_parts.pooled(db, k=2, seeds=1)["task:t dev"]
+        self.assertEqual((p["left_out"], p["left_out_parts_shown"], len(p["left_out_parts"])), (26, 20, 20))
+
+    def test_spread_of_one_has_no_sd(self):
+        p = pooled_parts.pooled(self.db(), k=3, seeds=1, draws=1)["task:t dev"]
+        self.assertIsNone(p["held_out_cost_of_dropping"]["recovered"]["sd"])
+
+    def test_recovered_only_where_the_rows_came_from_the_replay(self):
+        c = pooled_parts.pooled(self.db(), k=3, seeds=2)["task:t confirm"]
+        self.assertEqual(c["recovered"], 0)   # prop-2-0's confirm rows are from run 200, not the replay
+
+    def test_one_item_split_has_no_held_out_figures(self):
+        c = pooled_parts.pooled(self.db(), k=3, seeds=2)["task:t confirm"]   # GPT #386: held-out cover 0.0 from an empty half
+        self.assertIn("insufficient", c["held_out_cover"])
+        self.assertEqual(c["oracle"], 1.0)
+
+    def test_short_copies_do_not_choose_the_items(self):
+        """GPT #386: three copies of a 2-item part outnumbered the three 8-item parts and the query scored 2 items."""
+        db = self.db()
+        for name in ("part:short2", "part:short3"):
+            db.executemany("insert into item values ('100', ?, 'task:t', 'dev', ?, ?)", ((name, i, 1) for i in range(2)))
+        p = pooled_parts.pooled(db, k=3, seeds=2)["task:t dev"]
+        self.assertEqual((p["items"], p["parts"], p["left_out"], p["recovered"]), (8, 3, 3, 1))
+        self.assertEqual(p["best_single"], {"part": "part:a", "mean": 0.5})
+
+    def test_no_full_set_is_unresolved(self):
+        db = sqlite3.connect(":memory:")
+        db.executescript("create table item(run text, part text, task text, split text, idx int, score real);"
+                         "create table recovery(part text);")
+        db.executemany("insert into item values ('1', ?, 'task:t', 'dev', ?, 1)", (("part:a", 0), ("part:b", 1)))
+        self.assertIn("unresolved", pooled_parts.pooled(db, seeds=1)["task:t dev"])
 
 
 class OnlyProposalResults(unittest.TestCase):
