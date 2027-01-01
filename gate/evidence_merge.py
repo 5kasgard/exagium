@@ -26,6 +26,7 @@ import re
 import subprocess
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -116,6 +117,8 @@ def change_reason(ch, policy, run_by):
     if any(d.search(path) for d in policy["deny"]):
         return None, "denied by .github/merge-policy.json"
     if tier.merge_allowed(path):
+        # experiments/test_*.py stays in: 36 of the 37 history PRs at this level change it with their module, so
+        # reporting it would leave 1. A candidate's tests can shape its own CI result; gpt and the agent check read them.
         return "merge", None
     if any(a.fullmatch(path) for a in policy["report_allow"]):
         return "report", None
@@ -223,9 +226,13 @@ def base_since(pr, timeline):
 def tests_run(repo, head, pr):
     n, owner = pr["number"], repo.split("/")[0]
     runs = gh(f"repos/{repo}/actions/workflows/tests.yml/runs?head_sha={head}&per_page=100").get("workflow_runs") or []
-    from_branch = [p["number"] for p in gh_all(f"repos/{repo}/pulls?state=all&head={owner}:{pr['head']['ref']}")]
+    head_q = urllib.parse.quote(f"{owner}:{pr['head']['ref']}", safe=":/")
+    from_branch = [p["number"] for p in gh_all(f"repos/{repo}/pulls?state=all&head={head_q}")]
     with_head = [p["number"] for p in gh_all(f"repos/{repo}/commits/{head}/pulls")]
-    r = pick_run(runs, pr, repo, from_branch, with_head, base_since(pr, gh_all(f"repos/{repo}/issues/{n}/timeline")))
+    # base changes from both the timeline and the documented events list: GitHub documents them only for the latter,
+    # though today both carry them (fourth separate agent check of #1068)
+    events = gh_all(f"repos/{repo}/issues/{n}/timeline") + gh_all(f"repos/{repo}/issues/{n}/events")
+    r = pick_run(runs, pr, repo, from_branch, with_head, base_since(pr, events))
     if not r:
         return None
     jobs = gh_all(f"repos/{repo}/actions/runs/{r['id']}/attempts/{r['run_attempt']}/jobs", "jobs")

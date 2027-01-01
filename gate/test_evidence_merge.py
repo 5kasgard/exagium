@@ -20,7 +20,7 @@ def world(**k):
     pr = {"number": 7, "state": "open", "draft": False, "merged": False,
           "head": {"sha": H, "repo": {"full_name": REPO}}, "base": {"ref": "main"}}
     pr.update(k.pop("pr", {}))
-    changes = k.pop("changes", [CH("experiments/new_probe.py", "A", "000000"), CH("experiments/test_experiments.py")])
+    changes = k.pop("changes", [CH("experiments/new_probe.py", "A", "000000"), CH("experiments/queue_drift.py")])
     run = {"id": 5, "path": ".github/workflows/tests.yml", "head_sha": H, "status": "completed", "conclusion": "success",
            "jobs": {"unit": "success", "workflow-audit": "success"}}
     run.update(k.pop("run", {}))
@@ -41,6 +41,7 @@ class Decide(unittest.TestCase):
 
     def test_wider_paths_are_only_reported(self):
         self.assertEqual(world(changes=[CH("store/pooled_parts.py")])[0], "report")
+        self.assertEqual(world(changes=[CH("experiments/test_experiments.py")])[0], "merge")   # see change_reason
         self.assertEqual(world(changes=[CH("experiments/x.py"), CH("research/cards/R1.md")])[0], "report")
 
     def test_pull_request_shape(self):
@@ -203,6 +204,43 @@ class Loop(unittest.TestCase):
     def test_dry_run_merges_nothing(self):
         _, calls = self.run_main([self.pr(3)], {3: "merge"}, dry="1")
         self.assertEqual([c for c in calls if c[0] != "GET"], [])
+
+
+class TestsRunCalls(unittest.TestCase):
+    """The URLs tests_run reads: the branch name is encoded, closed PRs from the branch are asked for, and base changes
+    come from both the timeline and the events list."""
+    def test_urls_and_event_sources(self):
+        urls = []
+        T = "2027-01-01T00:00:0%dZ"
+        run = {"id": 9, "run_attempt": 2, "created_at": T % 5, "head_sha": H, "path": ".github/workflows/tests.yml",
+               "event": "pull_request", "head_branch": "a&b#c", "head_repository": {"full_name": REPO}, "status": "completed",
+               "conclusion": "success", "pull_requests": [{"number": 7, "base": {"ref": "main"}}]}
+        def gh(path, method="GET", body=None):
+            urls.append(path)
+            return {"workflow_runs": [run]}
+        def gh_all(path, key=None):
+            urls.append(path)
+            if "/pulls" in path:
+                return [{"number": 7}]
+            if path.endswith("/events"):      # the base changed after the run, seen only in the documented list
+                return [{"event": "base_ref_changed", "created_at": T % 6}]
+            if "/jobs" in path:
+                return [{"name": "unit", "conclusion": "success"}]
+            return []
+        saved = E.gh, E.gh_all
+        E.gh, E.gh_all = gh, gh_all
+        try:
+            pr = {"number": 7, "created_at": T % 1, "head": {"sha": H, "ref": "a&b#c"}}
+            self.assertIsNone(E.tests_run(REPO, H, pr))
+            self.assertIn(f"repos/{REPO}/pulls?state=all&head=o:a%26b%23c", urls)
+            self.assertIn(f"repos/{REPO}/issues/7/events", urls)
+            self.assertIn(f"repos/{REPO}/issues/7/timeline", urls)
+            run["created_at"] = T % 7
+            got = E.tests_run(REPO, H, pr)
+            self.assertEqual((got["id"], got["jobs"]), (9, {"unit": "success"}))
+            self.assertIn(f"repos/{REPO}/actions/runs/9/attempts/2/jobs", urls)
+        finally:
+            E.gh, E.gh_all = saved
 
 
 class Diff(unittest.TestCase):
