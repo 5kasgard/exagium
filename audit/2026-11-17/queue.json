@@ -126819,7 +126819,7 @@
    "id": "K739",
    "title": "Outside compare: read the child's own run() self-report from the file run_one.py writes (pure, no subprocess)",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-01T16:57:40Z",
@@ -127195,6 +127195,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The item requires reading a separate telemetry file that run_one.py writes beside verdict.json, but the diff reads verdict.json and a nested 'telemetry' key instead, and it uses an undefined SELF_KEYS. The test (c) also checks Telemetry.FIELDS rather than asserting that each key appears as a string literal in run_one.py."
+     ],
+     "at": "2027-01-01T22:32:37Z",
+     "worker": "tier-claude-haiku-5-5-run53209711214",
+     "result": "tier (claude-haiku-5-5): PR #1079 not merged: model verdict: reject; model: The item requires reading a separate telemetry file that run_one.py writes beside verdict.json, but the diff reads verdict.json and a nested 'telemetry' key instead, and it uses an undefined SELF_KEYS. The test (c) also checks Telemetry.FIELDS rather than asserting that each key appears as a string literal in run_one.py.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
