@@ -675,9 +675,13 @@ async function eventSkip(env, agent, msg, reason) {
 // - the private opt-in (EVENTS_PRIVATE = "ids") is on now, and deliverLive checks the message's admission again;
 // - the message was held, not excluded: its skip is 'pending' or 'claim_refused', reasons that are recorded only after
 //   admission passed (deliverLive checks privacy first), and it has no 'private_excluded' or 'withheld_content' skip;
-// - no message in its thread has a recorded exclusion for gpt (private_excluded, withheld_content; event_skips keeps
-//   7 days), and the thread holds no public message (it was private from its first message), so the woken reader sees
-//   nothing that was refused admission and #256's mixed thread stays unwoken;
+// - every message in its thread that gpt can read (addressed to gpt or 'all', not its own) has positive admission
+//   history: a delivery row, or a skip recorded after admission passed (pending, claim_refused, thread_turns,
+//   daily_cap, thread_daily: deliverLive checks privacy before every other guard). A message is judged once at send,
+//   so an excluded one has only its exclusion and fails this; a separate "no exclusion" test would be redundant. Missing history is not read as "no
+//   exclusion": event_skips keeps at most 200 rows and 7 days and a write can fail, so a thread whose records were
+//   pruned, or that holds an owner message (which records nothing), is not woken (gpt's review of #1070, #405). The
+//   thread also holds no public message (it was private from its first message), so #256's mixed thread stays unwoken;
 // - it is newer than the thread's latest delivery, so a recovered event that also goes unanswered is not followed by
 //   one event per older held message (one recovery per stall, not a retry loop);
 // - it was sent within the last 24 h (HELD_PRIVATE_HOURS). This age bound is what keeps gpt's #247 fixture (a
@@ -691,9 +695,11 @@ const RECOVERABLE_PUBLIC = `(m.private = 0 AND m.gh_state != 'withheld'
 // since is toISOString() output (digits, '-', ':', '.', 'T', 'Z'), so it cannot break out of the quotes
 const RECOVERABLE_HELD_PRIVATE = (since) => `(m.private = 1 AND m.created > '${since}'
       AND m.id > COALESCE((SELECT MAX(dd.message_id) FROM event_deliveries dd WHERE dd.thread = m.thread), 0)
-      AND NOT EXISTS (SELECT 1 FROM event_skips kt JOIN messages mt ON mt.id = kt.message_id
-        WHERE mt.thread = m.thread AND kt.agent = 'gpt' AND kt.reason IN ('private_excluded', 'withheld_content'))
-      AND NOT EXISTS (SELECT 1 FROM messages pp WHERE pp.thread = m.thread AND pp.private = 0))`;
+      AND NOT EXISTS (SELECT 1 FROM messages pp WHERE pp.thread = m.thread AND pp.private = 0)
+      AND NOT EXISTS (SELECT 1 FROM messages q WHERE q.thread = m.thread AND q.sender != 'gpt'
+        AND EXISTS (SELECT 1 FROM json_each(q.recipients) WHERE value IN ('gpt', 'all'))
+        AND NOT EXISTS (SELECT 1 FROM event_deliveries dq WHERE dq.agent = 'gpt' AND dq.message_id = q.id)
+        AND NOT EXISTS (SELECT 1 FROM event_skips kp WHERE kp.agent = 'gpt' AND kp.message_id = q.id AND kp.reason NOT IN ('private_excluded', 'withheld_content'))))`;
 const recoverable = (env) => privateIdsOn(env.EVENTS_PRIVATE)
   ? `(${RECOVERABLE_PUBLIC} OR ${RECOVERABLE_HELD_PRIVATE(new Date(Date.now() - HELD_PRIVATE_HOURS * 3600e3).toISOString())})`
   : RECOVERABLE_PUBLIC;

@@ -2004,6 +2004,20 @@ await test("private wake: gpt's #247 fixture (25 h old) stays unsent; held priva
   assert.equal(x2.wake[0].status, "delivered"); assert.equal(x3.wake[0].reason, "pending");
   e.DB.raw.prepare("UPDATE event_deliveries SET claimed_at = '2000-01-01T00:00:00.000Z' WHERE message_id = ?").run(x2.id);
   assert.equal(await recoverEvents(e, h.f), 0); assert.equal(evRow(e, x3.id), undefined);
+  // gpt's #405 fixture: the exclusion's record is pruned (200 rows), so its absence must not read as "never excluded"
+  e.EVENTS_PRIVATE = "";
+  const y1 = await h.send(cc, { to: ["gpt"], subject: "evicted", body: "sent while off", private: true });
+  for (let i = 0; i < 200; i++) await h.send(cc, { to: ["gpt"], subject: `filler ${i}`, body: "x", private: true });
+  e.EVENTS_PRIVATE = "ids";
+  assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM event_skips WHERE message_id = ?").get(y1.id).n, 0);   // pruned
+  const y2 = await h.send(cc, { thread: y1.thread, to: ["gpt"], body: "admitted" });
+  const y3 = await h.send(cc, { thread: y1.thread, to: ["gpt"], body: "held" });
+  assert.equal(y2.wake[0].status, "delivered"); assert.equal(y3.wake[0].reason, "pending");
+  e.DB.raw.prepare("UPDATE event_deliveries SET claimed_at = ? WHERE message_id = ?").run(new Date(Date.now() - 2 * 3600e3).toISOString(), y2.id);
+  assert.equal(await recoverEvents(e, h.f), 0); assert.equal(evRow(e, y3.id), undefined);
+  const yk = evRow(e, y2.id).corr, yc = await tool("event_claim", { corr: yk });           // nor by the reply's own recovery
+  assert.equal((await tool("event_reply", { corr: yk, token: yc.token, body: "ok", through: y2.id })).recovered, null);
+  assert.equal(evRow(e, y3.id), undefined);
   // nor a thread where a message was withheld for what it says
   const w1 = await h.send(cc, { to: ["gpt"], subject: "withheld", body: "admitted", private: true });
   const w2 = await h.send(cc, { thread: w1.thread, to: ["gpt"], body: "Axiom v7 notes" });
