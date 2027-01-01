@@ -1,6 +1,7 @@
 """Agreement between a run's own telemetry (run_one.Telemetry) and the outside measurement of the same run (run_outside.measure).
 agree() is a pure function; no experiment is run from here (K559)."""
 from statistics import median
+import json
 import os
 import run_outside
 
@@ -12,6 +13,28 @@ PLAN = ("Per run: the self-report's run()-only CPU must be at most the outside p
         "wrapper overhead is not below 1% of 180 s (1.8 s); holds otherwise.")
 SELF_KEYS = ("wall_s", "self_cpu_user_s", "self_cpu_system_s")   # run_one.Telemetry.FIELDS, checked in test_experiments.py
 OUT_KEYS = ("wall_s", "user_s", "sys_s")                        # run_outside.measure()
+SELF_FILE = "telemetry.json"   # the self-report run_one's Telemetry writes beside verdict.json (K742)
+
+
+def self_record(out_dir):
+    """Pure (K742): read the run()-only self-report that run_one writes (Telemetry fields, in telemetry.json
+    beside verdict.json). Each of wall_s and the run()-only CPU readings is a number, or null with a reason;
+    an unreadable value is never 0."""
+    rec, reasons = {k: None for k in SELF_KEYS}, {}
+    try:
+        with open(os.path.join(out_dir, SELF_FILE)) as f:
+            data = json.load(f)
+    except FileNotFoundError:
+        reasons = {k: f"missing file: no {SELF_FILE} beside verdict.json" for k in SELF_KEYS}
+    except (OSError, ValueError) as e:
+        reasons = {k: f"{SELF_FILE} unreadable: {type(e).__name__}" for k in SELF_KEYS}
+    else:
+        for k in SELF_KEYS:
+            if _num(data.get(k)) if isinstance(data, dict) else False:
+                rec[k] = data[k]
+            else:
+                reasons[k] = f"not a readable number in {SELF_FILE}: {data.get(k) if isinstance(data, dict) else type(data).__name__!r}"
+    return {**rec, "reasons": reasons}
 
 
 def _num(x):

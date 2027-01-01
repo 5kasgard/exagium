@@ -8,6 +8,23 @@ import aim_kinds  # noqa: E402
 import proposer_stall  # noqa: E402
 
 
+class OutsideCompareSelfRecord(unittest.TestCase):
+    def test_self_record_reads_run_one_output(self):
+        import outside_compare as m
+        with tempfile.TemporaryDirectory() as d:
+            t = run_one.Telemetry()          # the same writer main() uses for the self-report fields
+            t.start()
+            with open(os.path.join(d, m.SELF_FILE), "w") as f:
+                json.dump(t.stop("returned"), f)
+            rec = m.self_record(d)
+            for k in m.SELF_KEYS:
+                self.assertIsInstance(rec[k], (int, float))
+            self.assertEqual(rec["reasons"], {})
+            empty = m.self_record(os.path.join(d, "nowhere"))
+            self.assertTrue(all(empty[k] is None for k in m.SELF_KEYS))
+            self.assertTrue(all(empty["reasons"][k] for k in m.SELF_KEYS))
+
+
 class ToolGapScan(unittest.TestCase):
     def test_run_and_rule_speak_the_runner_s_words(self):
         import tool_gap_scan as m
