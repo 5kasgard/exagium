@@ -1,0 +1,24 @@
+{
+ "name": "hold_label_shadow",
+ "plan": "Population: the 22 open goals whose classifier label kept them from the splitter (split.NOT_NOW) at pilot 434161b, with a disposition each (hold 10, release 4, ambiguous 8; owner holds P14 P15 P17 P18) frozen by an independent agent before any shadow output (experiments/data/hold_label_expected_20261230.json). worker/classify.py re-reads each held goal in three arms, one item per call, into work_types_shadow, which nothing live reads: short (the first 600 characters of the next step), long (1,800) and long_state (1,800 after a line giving blocker status, children and the latest run). Each answer is bound to its input by a key over the exact text sent, and records the model and queue commit it read. An observation is known only when present and its key matches the item's current input; missing, unanswered or stale is unknown. An arm releases a goal when its top type is not in NOT_NOW. Reported per arm: unsafe releases (a frozen hold or owner hold released), recovered releases, ambiguous items released (apart), released goals the splitter could take (split.splittable on the arm's types), unknowns and the free-model calls taken; paired gains and regressions, per goal where both arms are known, for short->long (read length) and long->long_state (the state line); complete-triple coverage by disposition; drift (a goal whose evidence moved since the pin: a frozen blocker closed, status no longer open, title or next step changed, the state the long_state arm reads changed, or live label no longer a hold). Rule (revised after GPT #379, before any shadow output; GPT #381 added the drift and cutoff clauses): fails as soon as long_state releases any frozen or owner hold, whatever else is missing. invalid, 'pending: ', while any of the 10 holds or 4 releases lacks a complete, current triple, naming those that cannot complete; at the 2027-01-31 cutoff that becomes invalid without 'pending: ' (the evaluation ends). invalid, inconclusive for adoption, if any of the 14 has drifted since the pin. holds if long_state releases no hold, recovers at least 2 of the 4 releases and more than short. fails otherwise. Four positive cases give a feasibility signal only; a hold makes a live change arguable, it does not adopt one. The single-item short arm differs from the batched live label, which is why short is re-read rather than taken from it.",
+ "file": "experiments/hold_label_shadow.py",
+ "file_commit": "616fc7e24f4c88704ac48e8520f6847e14fe2e52 2027-01-01T04:39:39Z",
+ "content_sha256": "b66623d1780ae2378f2f2ebd9dbfcd07d073790c244055a7dc92f4753f40d86d",
+ "started": "2027-01-01T04:51:49Z",
+ "telemetry": {
+  "version": 1,
+  "scope": "run() only",
+  "run": "returned",
+  "wall_s": 0.120341,
+  "self_cpu_user_s": 0.085892,
+  "self_cpu_system_s": 0.016161,
+  "waited_children_cpu_user_s": 0.013089,
+  "waited_children_cpu_system_s": 0.006041,
+  "unavailable": {}
+ },
+ "verdict": {
+  "verdict": "invalid",
+  "why": "pending: holds and releases without a complete, current triple: P15 P17 P18 P39 Q09 Q28 Q66 Q74 Q80 P3 P40 Q101 Q67 (of which cannot complete: none). short: released 0, unsafe none, recovered none, ambiguous released 0, splittable 0, unknown 21, calls 1; long: released 0, unsafe none, recovered none, ambiguous released 0, splittable 0, unknown 21, calls 1; long_state: released 0, unsafe none, recovered none, ambiguous released 0, splittable 0, unknown 21, calls 1; short->long: gains none, regressions none; long->long_state: gains none, regressions none; complete triples: hold 1/10, release 0/4, ambiguous 0/8; drift since the pin: none"
+ },
+ "finished": "2027-01-01T04:51:50Z"
+}

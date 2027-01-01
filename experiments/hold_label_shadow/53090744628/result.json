@@ -1,0 +1,278 @@
+{
+ "today": "2027-01-01",
+ "population": 22,
+ "expected": {
+  "hold": 10,
+  "ambiguous": 8,
+  "release": 4
+ },
+ "observations": {
+  "Q09": {
+   "short": null,
+   "long": null,
+   "long_state": null
+  },
+  "Q25": {
+   "short": null,
+   "long": null,
+   "long_state": null
+  },
+  "Q28": {
+   "short": null,
+   "long": null,
+   "long_state": null
+  },
+  "P3": {
+   "short": null,
+   "long": null,
+   "long_state": null
+  },
+  "P7b": {
+   "short": null,
+   "long": null,
+   "long_state": null
+  },
+  "P14": {
+   "short": "hold",
+   "long": "hold",
+   "long_state": "hold"
+  },
+  "P15": {
+   "short": null,
+   "long": null,
+   "long_state": null
+  },
+  "P17": {
+   "short": null,
+   "long": null,
+   "long_state": null
+  },
+  "P18": {
+   "short": null,
+   "long": null,
+   "long_state": null
+  },
+  "P20d": {
+   "short": null,
+   "long": null,
+   "long_state": null
+  },
+  "P24": {
+   "short": null,
+   "long": null,
+   "long_state": null
+  },
+  "Q65": {
+   "short": null,
+   "long": null,
+   "long_state": null
+  },
+  "Q66": {
+   "short": null,
+   "long": null,
+   "long_state": null
+  },
+  "Q67": {
+   "short": null,
+   "long": null,
+   "long_state": null
+  },
+  "Q74": {
+   "short": null,
+   "long": null,
+   "long_state": null
+  },
+  "Q78": {
+   "short": null,
+   "long": null,
+   "long_state": null
+  },
+  "Q80": {
+   "short": null,
+   "long": null,
+   "long_state": null
+  },
+  "Q84": {
+   "short": null,
+   "long": null,
+   "long_state": null
+  },
+  "P5e": {
+   "short": null,
+   "long": null,
+   "long_state": null
+  },
+  "P39": {
+   "short": null,
+   "long": null,
+   "long_state": null
+  },
+  "P40": {
+   "short": null,
+   "long": null,
+   "long_state": null
+  },
+  "Q101": {
+   "short": null,
+   "long": null,
+   "long_state": null
+  }
+ },
+ "arms": {
+  "short": {
+   "released": [],
+   "unsafe": [],
+   "recovered": [],
+   "ambiguous_released": [],
+   "splittable": [],
+   "unknown": [
+    "P15",
+    "P17",
+    "P18",
+    "P20d",
+    "P24",
+    "P3",
+    "P39",
+    "P40",
+    "P5e",
+    "P7b",
+    "Q09",
+    "Q101",
+    "Q25",
+    "Q28",
+    "Q65",
+    "Q66",
+    "Q67",
+    "Q74",
+    "Q78",
+    "Q80",
+    "Q84"
+   ],
+   "calls": 1
+  },
+  "long": {
+   "released": [],
+   "unsafe": [],
+   "recovered": [],
+   "ambiguous_released": [],
+   "splittable": [],
+   "unknown": [
+    "P15",
+    "P17",
+    "P18",
+    "P20d",
+    "P24",
+    "P3",
+    "P39",
+    "P40",
+    "P5e",
+    "P7b",
+    "Q09",
+    "Q101",
+    "Q25",
+    "Q28",
+    "Q65",
+    "Q66",
+    "Q67",
+    "Q74",
+    "Q78",
+    "Q80",
+    "Q84"
+   ],
+   "calls": 1
+  },
+  "long_state": {
+   "released": [],
+   "unsafe": [],
+   "recovered": [],
+   "ambiguous_released": [],
+   "splittable": [],
+   "unknown": [
+    "P15",
+    "P17",
+    "P18",
+    "P20d",
+    "P24",
+    "P3",
+    "P39",
+    "P40",
+    "P5e",
+    "P7b",
+    "Q09",
+    "Q101",
+    "Q25",
+    "Q28",
+    "Q65",
+    "Q66",
+    "Q67",
+    "Q74",
+    "Q78",
+    "Q80",
+    "Q84"
+   ],
+   "calls": 1
+  }
+ },
+ "pairs": {
+  "short->long": {},
+  "long->long_state": {}
+ },
+ "coverage": {
+  "hold": {
+   "items": 10,
+   "complete": 1,
+   "incomplete": [
+    "P15",
+    "P17",
+    "P18",
+    "P39",
+    "Q09",
+    "Q28",
+    "Q66",
+    "Q74",
+    "Q80"
+   ]
+  },
+  "release": {
+   "items": 4,
+   "complete": 0,
+   "incomplete": [
+    "P3",
+    "P40",
+    "Q101",
+    "Q67"
+   ]
+  },
+  "ambiguous": {
+   "items": 8,
+   "complete": 0,
+   "incomplete": [
+    "P20d",
+    "P24",
+    "P5e",
+    "P7b",
+    "Q25",
+    "Q65",
+    "Q78",
+    "Q84"
+   ]
+  }
+ },
+ "drift": {},
+ "required": [
+  "P14",
+  "P15",
+  "P17",
+  "P18",
+  "P3",
+  "P39",
+  "P40",
+  "Q09",
+  "Q101",
+  "Q28",
+  "Q66",
+  "Q67",
+  "Q74",
+  "Q80"
+ ]
+}
