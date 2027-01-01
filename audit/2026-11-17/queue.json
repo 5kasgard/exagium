@@ -904,7 +904,19 @@
     "status": "waiting on the owner",
     "why": "status written without a structured event (before the 2026-11-20 render check, or born in this state); the run log is folded from here (P37b)"
    },
-   "aged_from": "2026-11-25T22:00:00Z"
+   "aged_from": "2026-11-25T22:00:00Z",
+   "work_types_shadow": {
+    "short": {
+     "types": {
+      "owner_action": 0.996
+     },
+     "key": "4aadddb318b15d5a",
+     "at": "2027-01-01T11:58:37Z",
+     "calls": 1,
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "rev": "9a2854b4ef"
+    }
+   }
   },
   {
    "id": "Q30",
@@ -3065,7 +3077,42 @@
     "status": "waiting on the owner",
     "why": "status written without a structured event (before the 2026-11-20 render check, or born in this state); the run log is folded from here (P37b)"
    },
-   "aged_from": "2026-11-25T22:00:00Z"
+   "aged_from": "2026-11-25T22:00:00Z",
+   "work_types_shadow": {
+    "short": {
+     "types": {
+      "held": 0.992,
+      "owner_action": 0.249
+     },
+     "key": "0c80856f44dbd974",
+     "at": "2027-01-01T11:58:36Z",
+     "calls": 1,
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "rev": "9a2854b4ef"
+    },
+    "long": {
+     "types": {
+      "held": 0.992,
+      "owner_action": 0.249
+     },
+     "key": "0c80856f44dbd974",
+     "at": "2027-01-01T11:58:37Z",
+     "calls": 1,
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "rev": "9a2854b4ef"
+    },
+    "long_state": {
+     "types": {
+      "held": 0.986,
+      "build": 0.252
+     },
+     "key": "d041d1889df10db5",
+     "at": "2027-01-01T11:58:37Z",
+     "calls": 1,
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "rev": "9a2854b4ef"
+    }
+   }
   },
   {
    "kind": "doc",
