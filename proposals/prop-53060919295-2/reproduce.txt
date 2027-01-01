@@ -1,0 +1,9 @@
+FAILED: prop-53060919295-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 147, in <module>
+    main()
+  File "/w/train.py", line 120, in main
+    grad_x_emb[b, e, l + kk - pad] += row[e * K + kk]
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+IndexError: index 64 is out of bounds for axis 2 with size 64
+
