@@ -124915,7 +124915,7 @@
    "id": "K734",
    "title": "transfer/decide.py: main() exits 3 on an unexpected exception, with a test beside MeterTimeout.test_main_timeout_exits_3",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2027-01-01T07:37:39Z",
@@ -125109,16 +125109,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/53109283485",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/53109283485",
+     "edits": 0,
+     "kind": "rejected",
+     "why": [
+      "reviewer: reject: The change moves the original main logic into a new _main() function and does not add the required import sys, violating the instruction not to create a new function and to ensure sys is imported."
+     ],
+     "worker": "worker-53109283485",
+     "at": "2027-01-01T08:08:11Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.995
    },
    "work_types_key": "0c0680cd4dc322b7",
-   "work_types_at": "2027-01-01T07:50:53Z",
-   "claimed_by": "worker-53109283485",
-   "claimed_at": "2027-01-01T07:52:40Z",
-   "lease_until": "2027-01-01T09:52:40Z"
+   "work_types_at": "2027-01-01T07:50:53Z"
   }
  ],
  "batches": [
