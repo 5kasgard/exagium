@@ -43,3 +43,32 @@ contract failed for that kind of task: record it.
 **Limits.** Fixed output bound per task; one checker call per split; no per-item time limit; the SAT task is easy;
 weights reproduce across x86 hosts only with the kernel pinned (ARM untested); in confine mode the counter's run has
 the filter but not the rlimits.
+
+
+**Opt-in native source construction (experimental).** [The predeclared scope and controls](proposals/NATIVE_CONSTRUCTION_PLAN.md)
+cover a no-provider producer that uses task-card contracts and compatible historical dev records to make source variants.
+It does not change the paid proposer trial. It freezes a lineage, comparators, code hashes and native input identities;
+a separate run invokes the existing reproduce/evaluate commands only after revalidation. One eligible mutation
+operator is implemented, not general program synthesis. Historical records may be incompatible; abstention is expected.
+No fresh task utility is asserted by construction alone. The [fixed historical replay](proposals/HISTORICAL_CONSTRUCTION_RESULT.md)
+found 9 freezes across 24 verified historical records, but only 3 distinct changed-source identities (5 task/variant pairs).
+11 records had changed contracts, 3 SAT records had no applicable mutation, and one anomaly record had no eligible
+reference. The existing jail refused this host and valgrind was absent; none of the generated code was run.
+
+```sh
+python3 -I runner/proposals/native_construct.py freeze --task drift \
+  --evidence runner/results/2026-12-03-k144/dryrun-dev-drift.json \
+  --variants 1 --out /tmp/drift-construction
+# Only if status=frozen, with the exact manifest_sha256 printed by freeze:
+python3 -I runner/proposals/native_construct.py run --out /tmp/drift-construction \
+  --manifest-sha MANIFEST_SHA --data /tmp/built
+```
+
+The `--source-root` option can name a previous construction's candidates directory along with that run's dev evidence.
+This makes a new lineage possible, not a guarantee of improvement or authorization to adapt on a reused dev set.
+
+The [fixed historical source recovery](proposals/HISTORICAL_RECOVERY_RESULT.md) matched all nine missing source rows,
+restoring nine archival references. The three previously abstaining SAT records then freeze the same variant from
+an old inference implementation that predates the F124 bounds check. **These recovered historical candidates are
+archival evidence only; do not dispatch or admit them.** Exact source identity and compatible recorded task inputs
+are not current semantic, safety or authority qualification. No generated source was executed or scored.
