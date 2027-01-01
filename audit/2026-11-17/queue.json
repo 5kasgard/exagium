@@ -124092,7 +124092,7 @@
    "id": "K730",
    "title": "Pure reader of the child's own run() self-report from its out dir, in outside_compare.py",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-01T02:30:23Z",
@@ -124473,16 +124473,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/53105818187",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/53105818187",
+     "edits": 0,
+     "kind": "rejected",
+     "why": [
+      "reviewer: reject: self_record reads verdict.json with invented field names and returns nested {value,reason} dicts, but the task required reading the exact telemetry file written by run_one.py (a separate file) and using its true field names, so the implementation does not match the specification."
+     ],
+     "worker": "worker-53105818187",
+     "at": "2027-01-01T07:34:19Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.987
    },
    "work_types_key": "2e70dec0b8153215",
-   "work_types_at": "2027-01-01T03:57:20Z",
-   "claimed_by": "worker-53105818187",
-   "claimed_at": "2027-01-01T07:19:17Z",
-   "lease_until": "2027-01-01T09:19:17Z"
+   "work_types_at": "2027-01-01T03:57:20Z"
   },
   {
    "id": "K731",
