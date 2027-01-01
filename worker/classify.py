@@ -7,8 +7,10 @@ three job types cannot hold the work; "if it can't break it down into the vast t
 TYPES is an open list: a type is added when items fit none of them (an item with no type at p >= 0.5 is a 'misfit',
 listed in the output so the list can grow). Each item gets `work_types` {type: p} and `work_types_at`; nothing else
 about the item changes. Items are re-judged only when their title or next step changed (`work_types_key`).
-A call is used only if both controls come out right; else nothing is written."""
+A call is used only if both controls come out right. Each judgement is bound to the exact title and next it saw;
+changed, ambiguous, terminal or already-current items are skipped on every compare-and-push retry."""
 import hashlib, json, os, sys
+from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -72,7 +74,12 @@ def run(wt, out, max_items=12, decide_fn=None):
     decide_fn = decide_fn or (lambda pairs: G.decide(pairs, calls, ask=ASK, label="QUESTION"))
     try:
         Q.sync(wt)
-        items = todo(Q.load(wt), max_items)
+        q = Q.load(wt)
+        counts = Counter(i["id"] for i in q["items"])
+        # Preserve the precise offered input before calling the decision model.
+        items = [{"id": i["id"], "title": i["title"], "next": i.get("next", "")}
+                 for i in todo(q, max_items) if counts[i["id"]] == 1]
+        offered = {i["id"]: (i["title"], i["next"], key(i)) for i in items}
         got = {}
         for s in range(0, len(items), PER_CALL):
             r = judge(items[s:s + PER_CALL], decide_fn)
@@ -81,19 +88,45 @@ def run(wt, out, max_items=12, decide_fn=None):
             log.append({"items": [i["id"] for i in items[s:s + PER_CALL]], "ok": r is not None})
         if not got:
             print("classify: nothing judged"); return 0
+        persisted, skipped = [], {}
+        write_status = "push_failed"
         for _ in range(Q.TRIES):
             Q.sync(wt)
             q = Q.load(wt)
+            by = {}
             for i in q["items"]:
-                if i["id"] in got:
-                    i["work_types"] = {t: p for t, p in sorted(got[i["id"]].items(), key=lambda kv: -kv[1]) if p >= 0.2}
-                    i["work_types_key"], i["work_types_at"] = key(i), Q.iso(Q.now())
+                by.setdefault(i["id"], []).append(i)
+            applied, skipped = [], {}
+            for iid, scores in got.items():
+                matches = by.get(iid, [])
+                if len(matches) != 1:
+                    skipped[iid] = "missing_or_ambiguous"
+                    continue
+                i = matches[0]
+                title, nxt, input_key = offered[iid]
+                if i.get("status") in ("done", "parked"):
+                    skipped[iid] = "terminal"
+                elif (i["title"], i.get("next", "")) != (title, nxt) or key(i) != input_key:
+                    skipped[iid] = "input_changed"
+                elif i.get("work_types_key") == input_key:
+                    skipped[iid] = "already_current"
+                else:
+                    i["work_types"] = {t: p for t, p in sorted(scores.items(), key=lambda kv: -kv[1]) if p >= 0.2}
+                    i["work_types_key"], i["work_types_at"] = input_key, Q.iso(Q.now())
+                    applied.append(iid)
+            if not applied:
+                write_status = "nothing_current"
+                break
             Q.save(wt, q)
-            if Q.commit_push(wt, f"classify: work types for {', '.join(sorted(got))}"):
+            if Q.commit_push(wt, f"classify: work types for {', '.join(sorted(applied))}"):
+                persisted = sorted(applied)
+                write_status = "persisted"
                 break
         misfit = [k for k, v in got.items() if max(v.values()) < 0.5]
-        log.append({"judged": got, "misfit": misfit})
-        print(f"classify: {len(got)} judged; misfits (no type at 0.5): {misfit}")
+        log.append({"judged": got, "misfit": misfit, "persisted": persisted,
+                    "write_skipped": skipped, "write_status": write_status})
+        print(f"classify: {len(got)} judged, {len(persisted)} persisted, {len(skipped)} skipped; "
+              f"write={write_status}; misfits (no type at 0.5): {misfit}")
         for k, v in got.items():
             print(f"  {k}: " + ", ".join(f"{t} {p:.2f}" for t, p in sorted(v.items(), key=lambda kv: -kv[1]) if p >= 0.5))
         return 0
