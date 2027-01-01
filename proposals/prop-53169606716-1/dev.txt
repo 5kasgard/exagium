@@ -1,0 +1,12 @@
+FAILED: prop-53169606716-1 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 137, in <module>
+    main()
+  File "/w/train.py", line 87, in main
+    cols = im2col(x, kh, kw, pad)          # (B*64, 9)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 38, in im2col
+    cols[:, :, :, :, i, j] = x_pad[:, :, i:i+H, j:j+W]
+    ~~~~^^^^^^^^^^^^^^^^^^
+ValueError: could not broadcast input array from shape (64,1,8,8) into shape (64,8,8,1)
+
