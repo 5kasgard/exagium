@@ -126097,7 +126097,7 @@
    "id": "K737",
    "title": "Outside compare: read the child's own run() self-report from the file run_one.py writes (pure, no subprocess)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-01T10:39:28Z",
@@ -126417,6 +126417,14 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2027-01-01T13:09:47Z",
+     "worker": "worker-53142838830",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -126424,7 +126432,10 @@
     "analysis": 0.452
    },
    "work_types_key": "626347adf7134ca7",
-   "work_types_at": "2027-01-01T10:53:27Z"
+   "work_types_at": "2027-01-01T10:53:27Z",
+   "claimed_by": "worker-53142838830",
+   "claimed_at": "2027-01-01T13:09:47Z",
+   "lease_until": "2027-01-01T15:09:47Z"
   }
  ],
  "batches": [
