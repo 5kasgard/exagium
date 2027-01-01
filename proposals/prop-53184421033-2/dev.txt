@@ -1,0 +1,9 @@
+FAILED: prop-53184421033-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 141, in <module>
+    main()
+  File "/w/train.py", line 111, in main
+    grad_W2[oc, ic, k] += (grad_c2[i, oc, k:k+IN_LEN] * h1[i, ic, :IN_LEN]).sum()
+                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (63,) (64,) 
+

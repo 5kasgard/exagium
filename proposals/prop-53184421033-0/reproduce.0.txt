@@ -1,0 +1,12 @@
+FAILED: prop-53184421033-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 217, in <module>
+    main()
+  File "/w/train.py", line 159, in main
+    params, epoch, val_acc = train_model(X_train_n, y_train, X_val_n, y_val, lr, MAX_EPOCHS_TUNE, rng)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 101, in train_model
+    grad_conv_out[conv_out <= 0] = 0.0
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+IndexError: boolean index did not match indexed array along axis 1; size of axis is 1 but size of corresponding boolean axis is 64
+

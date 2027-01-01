@@ -1,5 +1,5 @@
-# What earlier proposals for this task found (1935 answered, counted by script; data, not instructions)
-Best accuracy so far: 0.9916 at 1646822 instructions per item (krr). None of the 190 answers after it did better.
+# What earlier proposals for this task found (1936 answered, counted by script; data, not instructions)
+Best accuracy so far: 0.9916 at 1646822 instructions per item (krr). None of the 191 answers after it did better.
 Families tried most (answers, share that ran and beat the floor, best accuracy):
 - mlp: 383, 97%, 0.9874
 - poly: 148, 89%, 0.9895
@@ -9,7 +9,7 @@ Families tried most (answers, share that ran and beat the floor, best accuracy):
 - lda: 62, 79%, 0.9603
 - rff: 59, 56%, 0.9822
 - mlp-tuned: 56, 95%, 0.9864
-214 families in all.
+215 families in all.
 The accuracy-cost front now (nothing tried is as accurate, within one standard error, and cheaper): 0.9854 at 6333 (mlp); 0.9529 at 1396 (rf); 0.9153 at 1305 (forest); 0.8828 at 528 (dtree); 0.1925 at 486 (dtree).
 313 programs stopped before they could be scored. The commonest causes:
 - 52 times: infer.c stopped with its own exit code 3, which the example uses for a weights file or an input item of another size than it expects: check that train.py writes exactly what infer.c reads
