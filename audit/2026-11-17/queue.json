@@ -122254,7 +122254,7 @@
    "id": "K723",
    "title": "Pure reader of the child's own run() self-report, from the out dir run_one.py writes",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-31T23:01:25Z",
@@ -122543,6 +122543,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2027-01-01T00:09:22Z",
+     "worker": "drain-script-run53059680393",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.334; controls 0.995/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -122550,7 +122558,7 @@
    "id": "K724",
    "title": "outside_compare.run(n): paired outside and self-report records of the calibration no-op",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-31T23:01:25Z",
@@ -122610,6 +122618,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2027-01-01T00:09:22Z",
+     "worker": "drain-script-run53059680393",
+     "result": "closed by rule: rejected at the generator gate; last: derived decision: declared successful-closure prerequisite failed",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
