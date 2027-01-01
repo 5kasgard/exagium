@@ -1,0 +1,9 @@
+FAILED: prop-53147854874-1 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 117, in <module>
+    main()
+  File "/w/train.py", line 90, in main
+    gh *= (conv > 0).astype(np.float32)                         # (b, H, 64)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: non-broadcastable output operand with shape (64,16,1) doesn't match the broadcast shape (64,16,64)
+
