@@ -1,0 +1,8 @@
+<!-- nvidia nvidia/nemotron-3-ultra-550b-a55b status=200 latency=102.65s -->
+
+VERDICT FIX-FIRST
+1. fabric/mail/worker.js:1065 — The scheduled handler calls `checkAvatars(env).catch(() => 0)`, swallowing all errors. If `checkAvatars` throws after claiming the day via `INSERT INTO avatar_runs` (line ~200), the day is marked complete but no avatar work is done; subsequent runs that day return early because the day is already claimed, silently losing a full day of avatar checking.
+2. fabric/mail/worker.js:210 — The `budget` object (16 requests, 6 MiB) is shared across all agents in a single `checkAvatars` run. Early agents can exhaust the budget, causing later agents to receive "temp" errors that increment their `fails` counters; after three such days they are marked "lost" and fall back to discs even though their icons were never checked.
+3. fabric/mail/worker.js:355 — `persona()` is now async and performs a DB lookup for every message sent to the Discord feed. Under high feed volume this adds latency and database load per message; no caching or batching is implemented.
+4. fabric/mail/test_mail.mjs:1000 — The test "avatars: one run spends at most 16 requests and bounded bytes" only asserts the total request count ≤ 16; it does not verify that all configured agents were processed or that budget exhaustion doesn't incorrectly mark agents as failed.
+5. fabric/mail/worker.js:200 — The day is claimed (`INSERT INTO avatar_runs`) before any avatar work begins. A crash or timeout after this point (e.g., network error on the first fetch) leaves the day claimed with zero work done, and the error is swallowed by the scheduled handler's catch (finding 1).
