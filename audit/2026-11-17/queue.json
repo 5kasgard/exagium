@@ -9356,6 +9356,14 @@
      "worker": "chat-claude-20261121",
      "result": "parked for a smaller split (2026-11-21 rule: a code item rejected on its merits after its retry is cut smaller by the splitter, with this outcome shown to it); the reason is in the last run",
      "outcome": "park"
+    },
+    {
+     "at": "2027-01-01T17:25:38Z",
+     "worker": "claude-opus-5-5",
+     "result": "owner-only: keyed-merge: PR #1074 fixes G1-F060 (transfer/ is built into the scoring jobs). Do not split again: the 11 children failed because an in-place wrap of main()'s body re-indents ~103 lines, over the 80-line merge gate; #1074 wraps at __main__ as meter.py does (15+/1-).",
+     "outcome": "park",
+     "from": "parked",
+     "to": "parked"
     }
    ],
    "parked_reason": "resplit: no parent",
