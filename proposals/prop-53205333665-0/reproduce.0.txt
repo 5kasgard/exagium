@@ -1,0 +1,11 @@
+FAILED: prop-53205333665-0 on text: train.py exited 1:
+Precomputing n-gram buckets...
+Training 7500 steps...
+Step 0, loss 4.1754
+Traceback (most recent call last):
+  File "/w/train.py", line 153, in <module>
+    main()
+  File "/w/train.py", line 127, in main
+    gemb[bucket] += dh * cnt
+ValueError: operands could not be broadcast together with shapes (32,) (64,) (32,) 
+
