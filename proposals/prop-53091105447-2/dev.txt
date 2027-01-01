@@ -1,0 +1,9 @@
+FAILED: prop-53091105447-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 163, in <module>
+    main()
+  File "/w/train.py", line 129, in main
+    grad_conv_w = grad_conv_w.reshape(C, K, E) + L2 * conv_w
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (16,3,8) (16,8,3) 
+
