@@ -1,0 +1,15 @@
+FAILED: prop-53065293026-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 212, in <module>
+    main()
+  File "/w/train.py", line 154, in main
+    loss, grads = loss_and_grad(Xb, yb)
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 78, in loss_and_grad
+    logits, cache = forward(X)
+                    ^^^^^^^^^^
+  File "/w/train.py", line 59, in forward
+    emb_out = emb[X]  # advanced indexing
+              ~~~^^^
+IndexError: index 123 is out of bounds for axis 0 with size 64
+
