@@ -1,0 +1,23 @@
+{
+ "t": "2027-01-01T09:10:23Z",
+ "engine": "nvidia",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 80.92,
+ "usage": {
+  "prompt_tokens": 3423,
+  "completion_tokens": 9325,
+  "total_tokens": 12748,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 8885
+  }
+ },
+ "finish": "stop",
+ "text": "VERDICT FIX-FIRST\n1. runner/proposals/recover.py:247-261 \u2014 The `verify` function filters the proposal's own records into `mine = [k for k in od if k.startswith(f\"{name}-n\")]` but never checks that `mine` is non-empty. If the original run has no records matching `{name}-n*` (e.g., the proposal name passed to `verify` doesn't match the record prefix, or the proposal truly has no records), then `mine = []`, making `incomplete`, `missing`, and `differ` all empty. The record-comparison gate passes, and verification proceeds to stream checks. This contradicts the docstring: \"A proposal with no original records cannot be verified and is never written ('unverified')\". The stream verification may then fail with an exception (caught, returning \"failed\") or, if a baseline record is accidentally used, incorrectly succeed. In either case the explicit \"unverified\" handling is absent.\n2. runner/proposals/recover.py:262-265 \u2014 `other_records` only reports records that exist in the original run (`od`). Records present only in the replay (`nd` but not `od`) are silently omitted from `equal`/`differ`/`missing`. The docstring claims baselines' records \"are compared and reported\", but extra records in the replay are not reported.\n3. runner/proposals/test_proposals.py:1670-1674 \u2014 The test `test_a_baseline_that_comes_out_differently_does_not_decide` uses proposal names (\"baseline\", \"sibling\", \"own0differs\", \"nobaseline\") that do not match the record prefix (`self.NAME` = \"prop-1-01\"). This makes `mine` empty in those subtests, yet the test expects `\"verified\"`. This masks the defect in finding 1; the test should either use a matching name or expect a failure when the proposal has no own records in the original run.",
+ "limits": {},
+ "error": null
+}
