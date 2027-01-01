@@ -127484,7 +127484,7 @@
    "id": "R259",
    "title": "What are the established software engineering patterns for implementing pure, side-effect-free accessor functions that safely retrieve optional string fields fr",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K741",
    "generated_at": "2027-01-01T19:02:31Z",
@@ -127510,7 +127510,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": null
+   "batch": null,
+   "runs": [
+    {
+     "at": "2027-01-01T19:02:34Z",
+     "worker": "generator-run53184373380",
+     "result": "decision model p=0.440; controls 0.979/0.003",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
