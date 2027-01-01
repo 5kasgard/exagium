@@ -70706,7 +70706,7 @@
    "id": "K411",
    "title": "Run experiment tier_recheck_rule (K408)",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "K408",
    "generated_at": "2026-12-23T01:04:03Z",
@@ -70801,6 +70801,14 @@
      "outcome": "invalid",
      "from": "scheduled",
      "to": "escalated"
+    },
+    {
+     "at": "2027-01-01T05:30:16Z",
+     "worker": "drain-script-run53094475767",
+     "result": "run again, 7 days later: its data are still being collected; last: experiment tier_recheck_rule: invalid: pending: need 40 labelled rows, have 0 (https://github.com/5kasgard/exagium/actions/runs/51731075309; router-runs experiments/tier_recheck_rule/51731075309)",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
