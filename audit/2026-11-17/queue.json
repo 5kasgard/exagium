@@ -70743,7 +70743,7 @@
    "id": "K411",
    "title": "Run experiment tier_recheck_rule (K408)",
    "kind": "test",
-   "status": "scheduled",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "K408",
    "generated_at": "2026-12-23T01:04:03Z",
@@ -70854,6 +70854,14 @@
      "outcome": "dispatch",
      "from": "open",
      "to": "scheduled"
+    },
+    {
+     "at": "2027-01-01T05:32:30Z",
+     "worker": "experiment-run53094818593",
+     "result": "experiment tier_recheck_rule: invalid: pending: need 40 labelled rows, have 0 (https://github.com/5kasgard/exagium/actions/runs/53094818593; router-runs experiments/tier_recheck_rule/53094818593)",
+     "outcome": "invalid",
+     "from": "scheduled",
+     "to": "escalated"
     }
    ],
    "work_types": {
