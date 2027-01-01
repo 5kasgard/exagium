@@ -127918,7 +127918,7 @@
    "id": "K743",
    "title": "Outside compare: run(n) collects paired outside and self-report records of the calibration no-op through run_outside.run_one",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-01T22:44:30Z",
@@ -127952,7 +127952,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2027-01-01T22:44:35Z",
+     "worker": "generator-run53210886786",
+     "result": "decision model p=0.956; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
