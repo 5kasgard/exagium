@@ -129180,17 +129180,18 @@
    "id": "R262",
    "title": "What is the Wilson score interval formula for a binomial proportion, and how is it applied to compute a confidence interval for a success rate in published work",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K746",
    "generated_at": "2027-01-02T06:52:37Z",
    "research": {
-    "question": "What is the Wilson score interval formula for a binomial proportion, and how is it applied to compute a confidence interval for a success rate in published work?",
+    "question": "What is the closed-form Wilson score interval for a binomial proportion, in terms of the observed proportion, sample size n, and z critical value?",
     "queries": [
-     "Wilson score interval binomial proportion formula",
-     "Wilson interval confidence interval success rate calculation",
-     "binomial proportion confidence interval Wilson method software engineering",
-     "Wilson score interval small sample proportion Wikipedia"
+     "Wilson score interval closed form formula",
+     "Wilson score interval z critical value",
+     "Wilson interval zero successes bound",
+     "Wilson score interval versus Wald coverage",
+     "Brown Cai DasGupta binomial interval estimation"
     ]
    },
    "touches": [
@@ -129264,13 +129265,32 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2027-01-02T10:00:12Z",
+     "worker": "tier-claude-haiku-5-5-run53281553833",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The sources do contain the Wilson formula, but the two extracted claims failed only on verbatim abstract matching, so a narrower formula-focused question with targeted queries should recover citable statements.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
     "literature": 0.995
    },
    "work_types_key": "f3ad415dfc04bb26",
-   "work_types_at": "2027-01-02T07:17:05Z"
+   "work_types_at": "2027-01-02T07:17:05Z",
+   "research_history": [
+    {
+     "question": "What is the Wilson score interval formula for a binomial proportion, and how is it applied to compute a confidence interval for a success rate in published work?",
+     "queries": [
+      "Wilson score interval binomial proportion formula",
+      "Wilson interval confidence interval success rate calculation",
+      "binomial proportion confidence interval Wilson method software engineering",
+      "Wilson score interval small sample proportion Wikipedia"
+     ]
+    }
+   ]
   },
   {
    "id": "K748",
