@@ -1,0 +1,42 @@
+{
+ "name": "prop-53330203998-0",
+ "task": "optdigits",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "extracted": true,
+ "extract": "extracted",
+ "reproduced": true,
+ "valid": true,
+ "beats_linear": true,
+ "arm": "history",
+ "assignment": {
+  "arm": "history",
+  "history_sha256": "247d85a110a22d95e6d8df94c73e32a242db8bde9d5a9db1d4097461a90cbc83",
+  "policy": "history-trial 2026-12-25"
+ },
+ "attempts": [
+  {
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "status": 200,
+   "latency_s": 116.65,
+   "usage": null
+  }
+ ],
+ "n_attempts": 1,
+ "mean": 0.9874476987447699,
+ "se": 0.003602608273920071,
+ "ir_per_item": 178820.2489539749,
+ "ns_per_item": 14061.352161785217,
+ "over_floor": 0.8943514644351465,
+ "over_floor_se": 0.010056332052639415,
+ "ir_per_item_with_startup": 178963.78974895398,
+ "ns_per_item_with_startup": 14856.809623430961,
+ "over_linear": 0.02615062761506276,
+ "over_linear_se": 0.005371908949223715,
+ "refs": {
+  "label-linear": {
+   "mean": 0.9612970711297071,
+   "se": 0.006241644648946413,
+   "ir_per_item": 5058.639121338912
+  }
+ }
+}
