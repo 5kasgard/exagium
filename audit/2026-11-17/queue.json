@@ -128991,7 +128991,7 @@
    "id": "R261",
    "title": "How do software systems reliably parse self-reported execution metrics (wall time, user CPU, system CPU) written by a child process to a JSON sidecar file, and ",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K744",
    "generated_at": "2027-01-02T06:52:37Z",
@@ -129017,7 +129017,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2027-01-02T06:52:40Z",
+     "worker": "generator-run53262324273",
+     "result": "decision model p=0.538; controls 0.986/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "R262",
