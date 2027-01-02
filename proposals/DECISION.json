@@ -2,12 +2,12 @@
  "verdict": "CONTINUE",
  "why": "4 of 4 arms active (window 864)",
  "tasks": [
+  "optdigits",
   "anomaly",
-  "anomaly",
-  "anomaly"
+  "adult"
  ],
  "window": 864,
- "seed": "propose-53253467433",
+ "seed": "propose-53254889673",
  "arms": {
   "adult": {
    "proposals": 1744,
@@ -18,7 +18,7 @@
    "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard"
   },
   "anomaly": {
-   "proposals": 2552,
+   "proposals": 2555,
    "hits": 27,
    "hits_last_window": 3,
    "last_hit": 2549,
