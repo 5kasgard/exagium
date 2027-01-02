@@ -3713,5 +3713,25 @@ class SplitterHoldReplay(unittest.TestCase):
         self.assertEqual(m.fisher_greater(0, 3, 3, 0), 1.0)
 
 
+class RegisterQueueJoin(unittest.TestCase):
+    def test_missing_path_returns_missing(self):
+        import subprocess as sp
+        from unittest import mock
+        import register_queue_join as m
+        with mock.patch("subprocess.run", side_effect=sp.CalledProcessError(128, ["git"])):
+            self.assertEqual(m.run(), {"missing": True})
+
+    def test_blob_prefix_mismatch_returns_missing(self):
+        import subprocess as sp
+        from unittest import mock
+        import register_queue_join as m
+        calls = iter(BLOBS := m.BLOBS)
+        def fake(cmd, **k):
+            self.assertEqual(cmd[:2], ["git", "rev-parse"])
+            return mock.Mock(returncode=0, stdout="deadbeef0000\n")
+        with mock.patch("subprocess.run", side_effect=fake):
+            self.assertEqual(m.run(), {"missing": True})
+
+
 if __name__ == "__main__":
     unittest.main()

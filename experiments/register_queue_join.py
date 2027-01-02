@@ -1,4 +1,4 @@
-"""Q103 step 1: skeleton for the read-only join of the findings register and the queue. The measure is not written yet."""
+"""Q103 step 2: git-verified load of the findings register and the queue at the pilot commit. The measure is not written yet."""
 
 PLAN = ("Measure, read-only, over audit/findings/register.jsonl and audit/2026-11-17/queue.json at pilot commit "
         "aeb7af1049e80e0502136eda77f78de36c7c1782. "
@@ -14,9 +14,37 @@ PLAN = ("Measure, read-only, over audit/findings/register.jsonl and audit/2026-1
         "otherwise fails, listing the counts that differ.")
 
 
+COMMIT = "aeb7af1049e80e0502136eda77f78de36c7c1782"
+BLOBS = {"audit/findings/register.jsonl": "6efb1bdf5a90",
+         "audit/2026-11-17/queue.json": "6bc7dedbee90"}
+
+
+def load(commit=COMMIT):
+    """(queue dict, findings list) at the pinned commit, or None when a blob hash does not match."""
+    import json, os, subprocess
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for path, prefix in BLOBS.items():
+        blob = subprocess.run(["git", "rev-parse", f"{commit}:{path}"], cwd=root,
+                              capture_output=True, text=True, check=True)
+        if not blob.stdout.strip().startswith(prefix):
+            return None
+    show = lambda p: subprocess.run(["git", "show", f"{commit}:{p}"], cwd=root,
+                                    capture_output=True, text=True, check=True).stdout
+    q = json.loads(show("audit/2026-11-17/queue.json"))
+    reg = [json.loads(l) for l in show("audit/findings/register.jsonl").splitlines() if l.strip()]
+    return q, reg
+
+
 def run():
-    # The measure is not written yet: the runner gets no counts to judge.
-    return {"missing": True}
+    # The measure is not written yet: only the git-verified rows are returned.
+    try:
+        got = load()
+    except Exception:
+        return {"missing": True}
+    if got is None:
+        return {"missing": True}
+    q, reg = got
+    return {"queue": q, "findings": reg}
 
 
 def rule(r):
