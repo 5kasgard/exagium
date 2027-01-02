@@ -1,0 +1,9 @@
+FAILED: prop-53274342777-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 143, in <module>
+    main()
+  File "/w/train.py", line 122, in main
+    w0, w, v = train_ffm(X_tr, y_tr, d, **cfg, rng=rng)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: train_ffm() got an unexpected keyword argument 'LR'
+
