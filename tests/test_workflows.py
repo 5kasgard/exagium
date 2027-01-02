@@ -678,7 +678,7 @@ class PremergeExecution(unittest.TestCase):
     3. worker.yml's land job runs its helpers from a copy of its own commit taken before the draft's edits are applied."""
     ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
     # (workflow, job) -> why it may still start Python without -I. Keep it empty unless a call cannot work under -I.
-    ALLOW = {("worker.yml", "claim"): "rewritten in a parallel PR of the same access-layout change; remove this entry with it"}
+    ALLOW = {}
     SECRET = re.compile(r"secrets\s*(\.|\[)|secrets:\s*inherit")
     # an interpreter as a shell command word: python, python3, python3.12, a path ending in /bin/python*, or "$PY";
     # `docker run --entrypoint python3 IMAGE` runs inside the container and is left out
