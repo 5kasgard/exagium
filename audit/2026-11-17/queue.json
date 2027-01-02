@@ -129089,17 +129089,17 @@
    "id": "R261",
    "title": "How do software systems reliably parse self-reported execution metrics (wall time, user CPU, system CPU) written by a child process to a JSON sidecar file, and ",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K744",
    "generated_at": "2027-01-02T06:52:37Z",
    "research": {
-    "question": "How do software systems reliably parse self-reported execution metrics (wall time, user CPU, system CPU) written by a child process to a JSON sidecar file, and what error-handling patterns are used when the file is missing or malformed?",
+    "question": "How do LLM-serving or benchmarking harnesses record child-process wall time and CPU time, and how do they handle missing or invalid measurement output?",
     "queries": [
-     "self-reported child process telemetry JSON sidecar file parsing",
-     "wall time user CPU system CPU telemetry JSON file error handling",
-     "reading malformed or missing JSON telemetry files null default pattern",
-     "parent process child process resource usage sidecar file best practices"
+     "benchmark harness child process CPU time measurement",
+     "getrusage wait4 resource usage child process",
+     "LLM inference benchmark latency CPU measurement methodology",
+     "benchmarking reproducibility self-reported runtime metrics"
     ]
    },
    "touches": [
@@ -129149,13 +129149,32 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2027-01-02T10:00:05Z",
+     "worker": "tier-claude-haiku-5-5-run53281553833",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The one source read (THROVEX) is an LLM-serving orchestration paper that does not address sidecar-file parsing, so the original question needs narrowing to measurement methods that published benchmarking work might actually cover.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
     "literature": 0.996
    },
    "work_types_key": "1708ede0fe06aaee",
-   "work_types_at": "2027-01-02T07:17:05Z"
+   "work_types_at": "2027-01-02T07:17:05Z",
+   "research_history": [
+    {
+     "question": "How do software systems reliably parse self-reported execution metrics (wall time, user CPU, system CPU) written by a child process to a JSON sidecar file, and what error-handling patterns are used when the file is missing or malformed?",
+     "queries": [
+      "self-reported child process telemetry JSON sidecar file parsing",
+      "wall time user CPU system CPU telemetry JSON file error handling",
+      "reading malformed or missing JSON telemetry files null default pattern",
+      "parent process child process resource usage sidecar file best practices"
+     ]
+    }
+   ]
   },
   {
    "id": "R262",
