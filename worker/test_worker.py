@@ -4458,6 +4458,41 @@ class NoHumanTrend(unittest.TestCase):
         ])
 
 
+class ProposerRowMatchesReadme(unittest.TestCase):
+    """K746: proposer_row renders the exact README line 111 format from board() output."""
+
+    def test_proposer_row_matches_readme_line_111(self):
+        import proposer_board as PB
+
+        # Fixture: 10 proposals, 7 unique (3 duplicates of design A),
+        # 5 valid unique, 3 beat label-linear.
+        designs = [
+            {"train": b"A", "infer": b"A", "valid": True, "beat_label_linear": True},   # x3
+            {"train": b"A", "infer": b"A", "valid": True, "beat_label_linear": True},
+            {"train": b"A", "infer": b"A", "valid": True, "beat_label_linear": True},
+            {"train": b"B", "infer": b"B", "valid": True, "beat_label_linear": True},   # x1
+            {"train": b"C", "infer": b"C", "valid": True, "beat_label_linear": False},  # x1
+            {"train": b"D", "infer": b"D", "valid": True, "beat_label_linear": False},  # x1
+            {"train": b"E", "infer": b"E", "valid": False, "beat_label_linear": False}, # x2
+            {"train": b"E", "infer": b"E", "valid": False, "beat_label_linear": False},
+            {"train": b"F", "infer": b"F", "valid": False, "beat_label_linear": False}, # x1
+            {"train": b"G", "infer": b"G", "valid": True, "beat_label_linear": True},   # x1
+        ]
+
+        board_out = PB.board(designs)
+        # board_out: proposals=10, unique=7, valid=5, beat_label_linear=3
+        row = PB.proposer_row(board_out)
+
+        # Expected README line 111 format for these counts.
+        # Valid rate = 5/7 = 71.4%, Wilson 95% CI ≈ [35.9%, 91.8%]
+        # Calls per valid = 10/5 = 2.0, first-20 KEEP = min(5,20) = 5
+        expected = (
+            "| [`runner/proposals/`](runner/proposals/) | 10 | "
+            "5 (71.4% [35.9%, 91.8%]) | 3 | 2.0 | 5 |"
+        )
+        self.assertEqual(row, expected)
+
+
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)
