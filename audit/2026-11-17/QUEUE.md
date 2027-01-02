@@ -163,8 +163,10 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q101 | - | K591 | B9 | worker/test_worker.py |
 | Q101 | - | K645 | B3 | worker/test_worker.py |
 | Q101 | - | K680 | B3 | worker/test_worker.py |
+| Q101 | - | K756 | B3 | worker/test_worker.py |
 | K591 | B9 | K645 | B3 | worker/test_worker.py |
 | K591 | B9 | K680 | B3 | worker/test_worker.py |
+| K591 | B9 | K756 | B3 | worker/test_worker.py |
 
 ## Batches (related items done together)
 
@@ -181,11 +183,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K755 | B3 |  | minor | medium | fix | Outside compare: read the child's own run() self-report from the file run_one.py writes (pure, no subprocess) | Before writing any code, read experiments/run_one.py main() and class Telemetry to find the exact file name that main() writes beside verdict.json and the exact keys and nesting of its contents (including how an unreadable value is marked). Do not guess these names. Add a pure function self_record(out_dir) to outside_compare.py that reads that file and returns the run()-only wall_s and CPU seconds, or None with a reason for each reading it cannot take, never 0. Add one test in experiments/test_experiments.py that builds the file through the same writer main() uses (as experiments/test_run_telemetry.py does, with a Telemetry whose start() and stop() are called), then checks that self_record returns those values, and that a missing file gives None with a reason. Do not change rule(), run() or any existing test. | queue Q105; worker/split.py |
+| K756 | B3 |  | minor | medium | fix | Doc job renders the README proposer row from proposer_board.py's real outputs, with a failing-then-passing test | Read board() and any other public functions in worker/proposer_board.py and use only the keys they actually return; do not guess them. In worker/doc_job.py, add a pure function proposer_row(board_out, leaderboard_meta) that returns the full README.md line 111 proposer row: the proposals count, the valid count with its rate and Wilson 95% interval, the beat-label-linear count, calls per valid, and the first-20 KEEP count with its valid count, in the same text format as README.md line 111. Deduplicated counts come from proposer_board.py, and the function must not hard-code any number. Add a test in worker/test_worker.py, in a new TestProposerRow class: build a fixture of designs that includes duplicate identical designs, and assert that proposer_row() returns the exact string that the same counts produce in README.md line 111's format. The test must fail before this change (the function does not exist yet, so the import raises) and pass after it. Do not edit README.md or any other file. | queue G21; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (77)
 
@@ -318,12 +321,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P16 | B9 |  | none | high | build | Consume external outputs: published results as baselines, open-weight models as parts or tasks, published methods as patterns, all behind our checkers and meters | OWNER-ONLY: owner-hold (owner, 2026-11-19: do not start until they say). Owner, 2026-11-19: add to the queue only; the owner is working out how to frame part of this request, so do not start until they say. Scope as discussed: closed systems (AlphaEvolve) enter as published results a candidate must beat on our checker; open weights (AlphaFold2, open models) as parts or task domains; open re-implementations of evolve loops as the proposer pattern. Do not rebuild what others do better; adapt their outputs. The sandbox stays a safety boundary for generated code: hardened, never subverted. | chat 2026-11-19 (ten-ability map plus abilities 11 and 12); project doc claude/forge-next-item-2026-11-18.md |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Proposed by the generator (a gate with known-answer controls decides; P27) (2)
+## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K681 | B3 |  | minor | medium | fix | Digest: facts() takes moves and lease expiries from run records and drops the commit-subject regex | In worker/digest.py, facts() gets its move count and lease-expiry count from moves_from_runs over the run records. Remove the regex that parses moves and lease expiries from the output of git log --format=%h %s, around digest.py line 48. Keep the git log call and the 'Commits on main' line exactly as they are. In worker/test_worker.py, update the existing Digest test that counted moves from commit subjects so it builds the same events as run records. Add one test in class Digest that puts a 'moved' commit subject with no matching run record into the git output and asserts that facts() reports zero moves, so the subject path is shown to be gone. Run python3 -m unittest worker/test_worker.py and confirm it passes. (blocked by K680) | queue G7; worker/split.py |
-| K756 | B3 |  | minor | medium | fix | Doc job renders the README proposer row from proposer_board.py's real outputs, with a failing-then-passing test | Read board() and any other public functions in worker/proposer_board.py and use only the keys they actually return; do not guess them. In worker/doc_job.py, add a pure function proposer_row(board_out, leaderboard_meta) that returns the full README.md line 111 proposer row: the proposals count, the valid count with its rate and Wilson 95% interval, the beat-label-linear count, calls per valid, and the first-20 KEEP count with its valid count, in the same text format as README.md line 111. Deduplicated counts come from proposer_board.py, and the function must not hard-code any number. Add a test in worker/test_worker.py, in a new TestProposerRow class: build a fixture of designs that includes duplicate identical designs, and assert that proposer_row() returns the exact string that the same counts produce in README.md line 111's format. The test must fail before this change (the function does not exist yet, so the import raises) and pass after it. Do not edit README.md or any other file. | queue G21; worker/split.py |
 
 ## Parked (81)
 

@@ -131063,7 +131063,7 @@
    "id": "K756",
    "title": "Doc job renders the README proposer row from proposer_board.py's real outputs, with a failing-then-passing test",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2027-01-02T14:50:35Z",
@@ -131294,7 +131294,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2027-01-02T14:50:37Z",
+     "worker": "generator-run53312254383",
+     "result": "decision model p=0.914; controls 0.987/0.003",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
