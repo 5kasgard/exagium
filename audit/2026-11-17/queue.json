@@ -131095,7 +131095,7 @@
    "id": "K756",
    "title": "Doc job renders the README proposer row from proposer_board.py's real outputs, with a failing-then-passing test",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2027-01-02T14:50:35Z",
@@ -131367,6 +131367,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/1094",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/53318420502",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-53318420502",
+     "at": "2027-01-02T15:54:43Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -131375,10 +131393,7 @@
     "analysis": 0.248
    },
    "work_types_key": "1dbe58031abfa607",
-   "work_types_at": "2027-01-02T14:50:49Z",
-   "claimed_by": "worker-53318420502",
-   "claimed_at": "2027-01-02T15:38:39Z",
-   "lease_until": "2027-01-02T17:38:39Z"
+   "work_types_at": "2027-01-02T14:50:49Z"
   }
  ],
  "batches": [
