@@ -128670,7 +128670,7 @@
    "id": "K746",
    "title": "Pure proposer README row renderer in worker/proposer_board.py, keyed to board()'s real return keys",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2027-01-02T06:35:34Z",
@@ -128872,7 +128872,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2027-01-02T06:35:38Z",
+     "worker": "generator-run53260058047",
+     "result": "decision model p=0.657; controls 0.991/0.004",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K747",
