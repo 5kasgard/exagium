@@ -127638,7 +127638,7 @@
    "id": "K742",
    "title": "Outside compare: read the child's own run() self-report from the file run_one.py writes (pure, no subprocess)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-01T22:44:30Z",
@@ -127996,6 +127996,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2027-01-02T02:57:42Z",
+     "worker": "drain-script-run53238645828",
+     "result": "closed by rule: failed sub-item of Q105 (parent live); last: tier (claude-haiku-5-5): PR #1083 not merged: model verdict: reject; model: The self-report filename `telemetry.json` is asserted rather than checked against run_one.py's writer, and the test writes the file itself from `t.stop()` instead of through main()'s writer, so a name or field drift would go undetected.; parked for a smaller spli",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
