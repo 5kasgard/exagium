@@ -47,3 +47,22 @@ def board(designs: list[dict]) -> dict:
         "valid": len(valid_unique),
         "beat_label_linear": len(beat_linear),
     }
+
+
+def render_proposer_row(board: dict) -> str:
+    """Render the proposer board row for README.md line 111 format."""
+    from runner.proposals.judge import wilson
+    proposals = board["proposals"]
+    unique = board["unique"]
+    valid = board["valid"]
+    beat = board["beat_label_linear"]
+    # Wilson interval for valid/unique (deduped board)
+    if unique > 0:
+        lo, hi = wilson(valid, unique, 1.96)
+        wilson_str = f"{valid} ({lo:.0%}-{hi:.0%})"
+    else:
+        wilson_str = "0 (0%-0%)"
+    # calls per valid and first-20 KEEP count not tracked in board; use 0
+    calls_per_valid = 0.0
+    keep_count = 0
+    return f"| [`runner/proposals/`](runner/proposals/) | {proposals} | {wilson_str} | {beat} | {calls_per_valid:.1f} | {keep_count} |"

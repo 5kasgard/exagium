@@ -4420,6 +4420,28 @@ class Canary3Ok(unittest.TestCase):
         self.assertFalse(G3.ok("E2", before, after, "merged"))
 
 
+class ProposerBoardRow(unittest.TestCase):
+    """K754: proposer board row renderer matches README line 111 exactly."""
+
+    def test_proposer_row_matches_readme_line_111(self):
+        # 6 total proposals, 4 unique (2 duplicates), 3 valid, 2 beat label-linear
+        designs = [
+            {"train": b"a", "infer": b"x", "valid": True, "beat_label_linear": True},
+            {"train": b"a", "infer": b"x", "valid": True, "beat_label_linear": True},  # duplicate
+            {"train": b"b", "infer": b"y", "valid": True, "beat_label_linear": False},
+            {"train": b"c", "infer": b"z", "valid": True, "beat_label_linear": True},
+            {"train": b"d", "infer": b"w", "valid": False, "beat_label_linear": False},
+            {"train": b"d", "infer": b"w", "valid": False, "beat_label_linear": False},  # duplicate
+        ]
+        b = PB.board(designs)
+        row = PB.render_proposer_row(b)
+        # Expected: proposals=6, unique=4, valid=3, beat=2, Wilson for 3/4, calls=0.0, keep=0
+        from runner.proposals.judge import wilson
+        lo, hi = wilson(3, 4, 1.96)
+        expected = f"| [`runner/proposals/`](runner/proposals/) | 6 | 3 ({lo:.0%}-{hi:.0%}) | 2 | 0.0 | 0 |"
+        self.assertEqual(row, expected)
+
+
 class CitationFollow(unittest.TestCase):
     """K378: pure picker of cited works from an OpenAlex record (worker/citations.py)."""
 
