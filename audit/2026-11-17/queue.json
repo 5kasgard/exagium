@@ -128730,7 +128730,7 @@
    "id": "K746",
    "title": "Pure proposer README row renderer in worker/proposer_board.py, keyed to board()'s real return keys",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2027-01-02T06:35:34Z",
@@ -129010,16 +129010,30 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/53267261181",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/53267261181",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "worker/test_worker.py rc 1: test_proposer_row_matches_readme_line_111: AssertionError: False is not true"
+     ],
+     "worker": "worker-53267261181",
+     "at": "2027-01-02T07:55:16Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.991
    },
    "work_types_key": "3e2e5bf8dad667af",
-   "work_types_at": "2027-01-02T06:35:47Z",
-   "claimed_by": "worker-53267261181",
-   "claimed_at": "2027-01-02T07:39:40Z",
-   "lease_until": "2027-01-02T09:39:40Z"
+   "work_types_at": "2027-01-02T06:35:47Z"
   },
   {
    "id": "K747",
