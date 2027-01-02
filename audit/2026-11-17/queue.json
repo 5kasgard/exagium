@@ -129492,7 +129492,7 @@
    "id": "K748",
    "title": "Q103 step 2: git-verified loader for the register and the queue, with missing and blob-mismatch tests",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2027-01-02T09:41:17Z",
@@ -129723,6 +129723,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The returned keys \"queue\" and \"findings\" are not shown to match what test_pinned_commit_loads reads, as the item requires, and the new test contains a stray, unused calls = iter(BLOBS := m.BLOBS) line, so the change cannot be confirmed to do exactly what was asked."
+     ],
+     "at": "2027-01-02T10:39:16Z",
+     "worker": "tier-claude-haiku-5-5-run53285679252",
+     "result": "tier (claude-haiku-5-5): PR #1088 not merged: model verdict: reject; model: The returned keys \"queue\" and \"findings\" are not shown to match what test_pinned_commit_loads reads, as the item requires, and the new test contains a stray, unused `calls = iter(BLOBS := m.BLOBS)` line, so the change cannot be confirmed to do exactly what was asked.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
