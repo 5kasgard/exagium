@@ -1,0 +1,25 @@
+/home/runner/work/exagium/exagium/runner/candidates/prop-53267788597-2/infer.c: uses M_PI, which -std=c11 hides; compiled again with -DM_PI=3.14159265358979323846
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-53267788597-2/infer.c does not compile in the jail:
+/w/infer.c: In function 'extract_features':
+/w/infer.c:124:10: warning: type defaults to 'int' in declaration of 'ar_error' [-Wimplicit-int]
+  124 |     auto ar_error = [&](int order) {
+      |          ^~~~~~~~
+/w/infer.c:124:21: error: expected expression before '[' token
+  124 |     auto ar_error = [&](int order) {
+      |                     ^
+/w/infer.c:124:36: error: expected ',' or ';' before '{' token
+  124 |     auto ar_error = [&](int order) {
+      |                                    ^
+/w/infer.c:159:21: error: called object 'ar_error' is not a function or function pointer
+  159 |     feat[fidx++] = (ar_error(2) - feat_mean[fidx]) / feat_std[fidx];
+      |                     ^~~~~~~~
+/w/infer.c:124:10: note: declared here
+  124 |     auto ar_error = [&](int order) {
+      |          ^~~~~~~~
+/w/infer.c:160:21: error: called object 'ar_error' is not a function or function pointer
+  160 |     feat[fidx++] = (ar_error(4) - feat_mean[fidx]) / feat_std[fidx];
+      |                     ^~~~~~~~
+/w/infer.c:124:10: note: declared here
+  124 |     auto ar_error = [&](int order) {
+      |          ^~~~~~~~
+

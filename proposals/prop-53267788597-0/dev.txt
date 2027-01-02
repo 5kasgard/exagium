@@ -1,0 +1,9 @@
+FAILED: prop-53267788597-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 108, in <module>
+    main()
+  File "/w/train.py", line 55, in main
+    scores = bias[None, :] + sum(tables[j, :, xb[:, j]].T for j in range(d))
+             ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (1,2) (2,256) 
+
