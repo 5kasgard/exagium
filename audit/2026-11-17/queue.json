@@ -129296,7 +129296,7 @@
    "id": "K748",
    "title": "Q103 step 2: git-verified loader for the register and the queue, with missing and blob-mismatch tests",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2027-01-02T09:41:17Z",
@@ -129490,6 +129490,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: run() returns computed counts (items/findings/pilot_commit) instead of the parsed rows under the keys test_pinned_commit_loads reads, which the item explicitly requires, and the diff never checks those keys."
+     ],
+     "at": "2027-01-02T10:00:22Z",
+     "worker": "tier-claude-haiku-5-5-run53281553833",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #1087 not merged: model verdict: reject; model: run() returns computed counts (items/findings/pilot_commit) instead of the parsed rows under the keys test_pinned_commit_loads reads, which the item explicitly requires, and the diff never checks those keys.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ]
   },
