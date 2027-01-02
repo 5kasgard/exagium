@@ -129748,7 +129748,7 @@
    "id": "K749",
    "title": "Q103 step 3: Scope A classification counts over the loaded data, returned by run()",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2027-01-02T09:41:17Z",
@@ -129792,7 +129792,24 @@
     "analysis": 0.79
    },
    "work_types_key": "902531fd017b08c1",
-   "work_types_at": "2027-01-02T10:22:59Z"
+   "work_types_at": "2027-01-02T10:22:59Z",
+   "runs": [
+    {
+     "derived_from": [
+      {
+       "item": "K748",
+       "ordinal": 6,
+       "sha256": "0de8ae31ff6aeba35a695ea908b71ef8e7813f059dd7ff666d886fbaaf9fd657"
+      }
+     ],
+     "at": "2027-01-02T10:46:31Z",
+     "worker": "generator-run53285684714",
+     "result": "derived decision: declared successful-closure prerequisite failed",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K750",
