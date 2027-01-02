@@ -1,0 +1,9 @@
+FAILED: prop-53331912965-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 162, in <module>
+    main()
+  File "/w/train.py", line 131, in main
+    grad_W_conv += patch.T @ grad_h[:, p, :]  # (KERNEL, N_FILTERS)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: operands could not be broadcast together with shapes (8,5) (5,8) (8,5) 
+
