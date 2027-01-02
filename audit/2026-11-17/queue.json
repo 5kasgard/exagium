@@ -130405,7 +130405,7 @@
    "id": "K754",
    "title": "Make proposer_board's README row renderer match README line 111 and its test pass",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2027-01-02T10:22:48Z",
@@ -130721,6 +130721,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The renderer hardcodes calls_per_valid=0.0 and keep_count=0 instead of deriving them from board()'s keys as the item requires, and the test asserts those same placeholder values, so the row does not match README line 111 and the test does not verify it."
+     ],
+     "at": "2027-01-02T14:44:25Z",
+     "worker": "tier-claude-haiku-5-5-run53312245966",
+     "result": "tier (claude-haiku-5-5): PR #1092 not merged: files a person merges, or not the item's own: worker/proposer_board.py, worker/test_worker.py; model verdict: reject; model: The renderer hardcodes calls_per_valid=0.0 and keep_count=0 instead of deriving them from board()'s keys as the item requires, and the test asserts those same placeholder values, so the row does not match README line 111 and the test does not verify it.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
