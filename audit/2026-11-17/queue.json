@@ -128016,7 +128016,7 @@
    "id": "K743",
    "title": "Outside compare: run(n) collects paired outside and self-report records of the calibration no-op through run_outside.run_one",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-01T22:44:30Z",
@@ -128124,16 +128124,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/53237140057",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/53237140057",
+     "edits": 0,
+     "kind": "rejected",
+     "why": [
+      "reviewer: reject: The change adds a new pair structure and omits the required use of pair_runs() and agree(), breaking existing rule() integration."
+     ],
+     "worker": "worker-53237140057",
+     "at": "2027-01-02T03:14:47Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.99
    },
    "work_types_key": "63a6f6d1f83232c7",
-   "work_types_at": "2027-01-01T22:44:44Z",
-   "claimed_by": "worker-53237140057",
-   "claimed_at": "2027-01-02T02:42:39Z",
-   "lease_until": "2027-01-02T04:42:39Z"
+   "work_types_at": "2027-01-01T22:44:44Z"
   },
   {
    "id": "R260",
