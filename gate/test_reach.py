@@ -360,6 +360,197 @@ class FeedsAndComputedReads(unittest.TestCase):
             r.close()
 
 
+PROPOSE_PY = """
+import importlib.util, os, sqlite3
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+def store_context():
+    sb_path = os.path.join(ROOT, "store", "build.py")
+    spec_b = importlib.util.spec_from_file_location("_b", sb_path)
+    SB = importlib.util.module_from_spec(spec_b)
+    spec_b.loader.exec_module(SB)
+    db = sqlite3.connect(":memory:")
+    SB.ingest_lineage(db, ROOT)
+    SB.ingest_compositions(db, ROOT)
+    return db
+print(store_context())
+"""
+
+BUILD_PY = """
+import glob, json, os
+def ingest_lineage(db, repo):
+    patterns = (os.path.join(repo, "distill", "*", "lineage.json"),
+                os.path.join(repo, "runner", "candidates", "*", "lineage.json"))
+    for pat in patterns:
+        for f in sorted(glob.glob(pat)):
+            db.execute("select ?", (open(f).read(),))
+def ingest_compositions(db, repo):
+    for f in sorted(glob.glob(os.path.join(repo, "compose", "*", "lineage.json"))):
+        db.execute("select ?", (json.load(open(f)),))
+"""
+
+CALLER_PY = """
+import os
+import lib.loader as L
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+print(L.take(os.path.join(ROOT, "compose", "adult", "lineage.json")))
+"""
+
+TAIL_PY = """
+import glob, os, pathlib
+def read_cards(root):
+    return [open(p).read() for p in glob.glob(os.path.join(root, "research", "cards", "*.md"))]
+def provenance(root_path):
+    cards_dir = pathlib.Path(root_path) / "facts" / "notes"
+    return [p.read_text() for p in cards_dir.glob("*.md")]
+"""
+
+WALK_PY = """
+import os, sys
+def scrub(p):
+    for d, _, names in os.walk(p):
+        for n in names:
+            print(open(os.path.join(d, n)).read())
+scrub(sys.argv[1])
+"""
+
+PARSE_WALK_PY = """
+import ast, os, sys
+def imports(repo):
+    out = {}
+    for root, dirs, names in os.walk(repo):
+        for n in names:
+            if n.endswith(".py"):
+                tree = ast.parse(open(os.path.join(root, n)).read())
+                out[n] = [a.name for x in ast.walk(tree) if isinstance(x, ast.Import) for a in x.names]
+    return out
+print(imports(sys.argv[1]))
+"""
+
+
+class FailClosed(unittest.TestCase):
+    """Where the tool cannot trace where a computed read points, it fails closed (reach/3)."""
+
+    def keyed(self, cmd):
+        return wf("{contents: read}", [cmd], env={"K": "${{ secrets.K }}"})
+
+    def test_propose_into_store_build_reads_compose_lineage(self):
+        r = Repo({".github/workflows/propose.yml": self.keyed("python3 runner/proposals/propose.py"),
+                  "runner/proposals/propose.py": PROPOSE_PY, "store/build.py": BUILD_PY,
+                  "compose/adult/lineage.json": "{}\n", "distill/optdigits/lineage.json": "{}\n",
+                  "runner/candidates/mlp/lineage.json": "{}\n", "compose/README.md": "r\n", "elsewhere/x.json": "{}\n"})
+        try:
+            m = r.map()
+            c = {f: v["class"] for f, v in m["files"].items()}
+            self.assertEqual(c["store/build.py"], "keyed-exec", m["files"]["store/build.py"]["why"])
+            self.assertEqual(c["compose/adult/lineage.json"], "keyed-read", m["files"]["compose/adult/lineage.json"]["why"])
+            self.assertEqual(c["distill/optdigits/lineage.json"], "keyed-read")
+            self.assertEqual(c["runner/candidates/mlp/lineage.json"], "keyed-read")
+            self.assertEqual(c["compose/README.md"], "unknown")          # directly in the literal prefix: a gap
+            self.assertEqual(c["elsewhere/x.json"], "free")
+            self.assertEqual(r.route({"compose/adult/lineage.json": "[]\n"})["route"], "keyed")
+            self.assertEqual(r.route({"compose/new/lineage.json": "[]\n"}, branch="n")["route"], "keyed")
+        finally:
+            r.close()
+
+    def test_a_call_into_another_module_is_followed_with_the_bound_root(self):
+        # the callee opens its parameter; only the caller's binding says which file it is
+        r = Repo({".github/workflows/k.yml": self.keyed("python3 app/caller.py"), "app/caller.py": CALLER_PY,
+                  "lib/loader.py": "import json\ndef take(path):\n    return json.load(open(path))\n",
+                  "compose/adult/lineage.json": "{}\n", "elsewhere/x.json": "{}\n"})
+        try:
+            m = r.map()
+            f = m["files"]["compose/adult/lineage.json"]
+            self.assertEqual(f["class"], "keyed-read", f["why"])
+            self.assertIn("via take(...)", f["why"])
+            self.assertEqual(m["files"]["elsewhere/x.json"]["class"], "free")
+        finally:
+            r.close()
+
+    def test_an_unresolved_root_keeps_its_literal_tail(self):
+        r = Repo({".github/workflows/k.yml": self.keyed("python3 t/cards.py"), "t/cards.py": TAIL_PY,
+                  "research/cards/R1.md": "c\n", "deep/research/cards/R2.md": "c\n", "research/cards/index.json": "{}\n",
+                  "facts/notes/n.md": "n\n", "other/notes/n.md": "n\n", "elsewhere/a.md": "a\n"})
+        try:
+            m = r.map()
+            c = {f: v["class"] for f, v in m["files"].items()}
+            self.assertEqual(c["research/cards/R1.md"], "keyed-read", m["files"]["research/cards/R1.md"]["why"])
+            self.assertEqual(c["deep/research/cards/R2.md"], "keyed-read")        # **/<tail>
+            self.assertEqual(c["research/cards/index.json"], "unknown")           # the tail's literal prefix is a gap
+            self.assertEqual(c["facts/notes/n.md"], "keyed-read")                 # a pathlib chain from a parameter
+            self.assertEqual(c["other/notes/n.md"], "free")
+            self.assertEqual(c["elsewhere/a.md"], "free")
+            self.assertIn("research/cards/*.md", m["reach_globs"])
+            self.assertIn("**/research/cards/*.md", m["reach_globs"])
+        finally:
+            r.close()
+
+    def test_an_unresolved_walk_makes_free_files_unknown(self):
+        r = Repo({".github/workflows/k.yml": self.keyed("python3 t/scrub.py ."), "t/scrub.py": WALK_PY, "notes/n.md": "n\n"})
+        try:
+            m = r.map()
+            self.assertEqual(m["files"]["notes/n.md"]["class"], "unknown")
+            self.assertIn("unresolved walk", m["files"]["notes/n.md"]["why"])
+            self.assertEqual(r.route({"notes/new.md": "n\n"})["route"], "unknown")
+        finally:
+            r.close()
+        # a walk whose function only parses what it reads covers nothing
+        r = Repo({".github/workflows/k.yml": self.keyed("python3 t/imports.py ."), "t/imports.py": PARSE_WALK_PY, "notes/n.md": "n\n"})
+        try:
+            m = r.map()
+            self.assertEqual(m["files"]["notes/n.md"]["class"], "free")
+            self.assertIn("unresolved walk (parse-only)", {g["kind"] for g in m["gaps"]})
+        finally:
+            r.close()
+
+    def test_a_directory_named_on_a_run_line_is_keyed_read(self):
+        keyed = wf("{contents: write}", ["tar czf /tmp/x.tgz data && python3 t/up.py  # the runner keeps notes",
+                                          "echo \"configs\""])
+        feed = FEED_WF.replace("python3 b/make.py", "cp -r fixtures out/")
+        r = Repo({".github/workflows/k.yml": keyed, ".github/workflows/feed.yml": feed, "t/up.py": "pass\n",
+                  "data/in.json": "{}\n", "data/sub/deep.json": "{}\n", "fixtures/a.json": "{}\n", "configs/c.json": "{}\n",
+                  "notes/n.md": "n\n"})
+        try:
+            m = r.map()
+            c = {f: v["class"] for f, v in m["files"].items()}
+            self.assertEqual(c["data/in.json"], "keyed-read", m["files"]["data/in.json"]["why"])
+            self.assertEqual(c["data/sub/deep.json"], "keyed-read")
+            self.assertEqual(c["fixtures/a.json"], "keyed-read")        # named by an unkeyed artifact producer
+            self.assertEqual(c["configs/c.json"], "free")               # a word in an echo names nothing
+            self.assertEqual(c["notes/n.md"], "free")                   # nor does a shell comment
+            self.assertEqual(r.route({"data/new.json": "{}\n"})["route"], "keyed")
+        finally:
+            r.close()
+
+    def test_a_file_that_hits_the_resolver_cap_is_a_gap_over_its_folder(self):
+        src = "import os\nROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))\n" + "".join(
+            f"def f{i}(d=ROOT):\n    return open(os.path.join(d, 'cap', 'x{i}.json')).read()\n" for i in range(40))
+        r = Repo({".github/workflows/k.yml": self.keyed("python3 capped/k.py"), "capped/k.py": src,
+                  "capped/data.json": "{}\n", "notes/n.md": "n\n"})
+        old = reach.RESOLVE_CAP
+        try:
+            reach.RESOLVE_CAP = 50
+            m = r.map()
+            self.assertIn("resolver cap", {g["kind"] for g in m["gaps"]})
+            self.assertEqual(m["files"]["capped/data.json"]["class"], "unknown", m["files"]["capped/data.json"]["why"])
+            self.assertIn("resolver cap", m["files"]["capped/data.json"]["why"])
+        finally:
+            reach.RESOLVE_CAP = old
+            r.close()
+
+    def test_a_very_deep_expression_is_an_unparsed_gap_not_a_crash(self):
+        deep = "import os\nROOT = os.path.dirname(os.path.abspath(__file__))\nX = ROOT" + " + 'a'" * 1000 + "\nprint(open(X).read())\n"
+        r = Repo({".github/workflows/k.yml": self.keyed("python3 deep/k.py"), "deep/k.py": "pass\n", "deep/data.json": "{}\n"})
+        try:
+            out = r.route({"deep/k.py": deep})
+            self.assertEqual(out["route"], "keyed")
+            m = r.map(r.git("rev-parse", "pr"))
+            self.assertIn("unparsed", {g["kind"] for g in m["gaps"]})
+            self.assertEqual(m["files"]["deep/data.json"]["class"], "unknown")
+        finally:
+            r.close()
+
+
 class Summary(unittest.TestCase):
     def test_markdown_in_a_path_is_escaped(self):
         s = reach._md("a|b`[x](http://e.invalid)<img>")

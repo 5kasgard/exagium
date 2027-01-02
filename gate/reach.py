@@ -15,7 +15,23 @@ open/Path/glob reads, computed paths rooted at a repo-root expression (os.path.j
 parameter default or an argparse --option default, followed into module functions three calls deep; literal parts kept,
 each unknown part '*'), JS imports, built or deployed directories, the on.push / on.pull_request `paths` filters of a
 workflow with a keyed job, and artifacts or job outputs that an unkeyed job hands to a keyed one (with what that job reads).
-C sources that keyed code takes in are keyed-exec when keyed code calls a C compiler.
+C sources that keyed code takes in are keyed-exec when keyed code calls a C compiler. Directories named on a `run:` line of
+a keyed job, or of an unkeyed job whose artifact or outputs a keyed job takes in (`tar czf x.tgz data`, `cp -r data ...`),
+make every file under them keyed-read. A call into another module that keyed code loads (an import alias, or
+module_from_spec(spec_from_file_location(.., <path>))) with a root argument bound to a resolved path is followed into the
+callee with that binding, two modules deep.
+
+Where the tool cannot trace where a computed read points, it fails closed:
+  - a join or pathlib chain whose root is unresolved (a parameter with no rooted default, a value bound elsewhere, the
+    working directory) keeps its literal tail: it reaches `<tail>` at the repo root and `**/<tail>` at any depth, unknown
+    parts '*', and the tail's longest literal prefix folder (wherever it occurs) is a gap. A pattern with no literal
+    part reaches nothing and is recorded as a gap that covers no folder.
+  - an os.walk, glob, listdir, scandir or Path.glob/rglob/iterdir whose root is unresolved and has no literal tail, or
+    that walks the whole repository, is an "unresolved walk": every file that would otherwise be free is unknown. A walk
+    whose function only parses what it reads (every open/read feeds ast.parse or compile, and nothing there runs code)
+    is "parse-only" and covers nothing: what leaves it is names resolved against the tree, not file text.
+  - resolver work is capped per file (RESOLVE_CAP evaluations, RESOLVE_SECONDS as a backstop); a file that hits the cap,
+    or that the parser or resolver cannot take (SyntaxError, RecursionError), is a gap that covers its own folder.
 
 Scope: "keyed" and "free" are about GitHub Actions jobs in .github/workflows only. Code run outside Actions with keys is not
 modelled: the Forge boxes, the MCP host (fabric/mcp/forge_mcp.py and what it runs), Vercel and Cloudflare builds started by
@@ -37,6 +53,10 @@ that shadows the standard library, a dependency change in a deploy directory, a 
 raises the route to at least keyed. The policy (the reservations) is read from the base revision and applied to both
 sides, so a PR cannot loosen the rule it is judged by. Head files are read with `git cat-file`, never checked out, and
 no head code is run: Python is parsed with ast, YAML with yaml.safe_load.
+
+What runs: `route` never runs head code; it executes only the policy revision's worker/workflow_guard.py (the base, or
+--policy-rev). `--json --rev X` (the map of one revision) executes X's own worker/workflow_guard.py to read its
+reservations, so run it only on a revision you would run anyway (main, or a commit you trust).
 """
 import ast
 import fnmatch
@@ -47,9 +67,10 @@ import os
 import re
 import subprocess
 import sys
+import time
 import warnings
 
-POLICY_VERSION = "reach/2 (2027-01-02)"
+POLICY_VERSION = "reach/3 (2027-01-02)"
 ORDER = ["free", "unknown", "keyed-read", "keyed-exec", "guard"]      # strictness, low to high
 ROUTE_OF = {"free": "free", "unknown": "unknown", "keyed-read": "keyed", "keyed-exec": "keyed", "guard": "guard"}
 ROUTES = ["free", "unknown", "keyed", "guard"]
@@ -74,7 +95,13 @@ BUILD_TOOLS = re.compile(r"\b(npm|npx|wrangler|vercel|node|pnpm|yarn|docker|moda
 # Gaps that make the files directly in their folder unknown: code loaded, run or read through a computed name. A computed
 # sys.path entry is listed but covers nothing: imports are resolved against every top-level folder anyway.
 GAP_COVERS_DIR = {"dynamic import", "dynamic load", "subprocess computed", "directory read computed",
-                  "unparsed", "dynamic js import", "test discovery", "computed path"}
+                  "unparsed", "dynamic js import", "test discovery", "computed path", "computed path, unresolved root",
+                  "resolver cap"}
+# Gaps that make every otherwise-free file unknown: a walk the tool cannot bound.
+GAP_COVERS_REPO = {"unresolved walk"}
+RESOLVE_CAP = 200000      # LooseEval evaluations per file (and per cross-module entry) before the file is a gap
+RESOLVE_SECONDS = 30.0    # a backstop only: the evaluation count is what normally stops a runaway file
+XDEPTH = 2                # modules followed across by a call with a bound root
 DEP_FILES = re.compile(r"(^|/)(package(-lock)?\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|requirements[\w.-]*\.txt|"
                        r"constraints[\w.-]*\.txt|pyproject\.toml|poetry\.lock|uv\.lock|Pipfile(\.lock)?|setup\.(py|cfg)|go\.(mod|sum)|"
                        r"Cargo\.(toml|lock)|Gemfile(\.lock)?|Dockerfile|deno\.(json|lock))$")
@@ -205,8 +232,13 @@ def subst(tok, env, depth=0):
     return VARREF.sub(rep, tok), lead
 
 
-def scan_shell(T, text, bases, src, gaps, env=None, strip=()):
-    """Files and directories named in shell text, resolved against bases ('' = repo root)."""
+NOT_PATH_CMD = re.compile(r"^\s*(echo|printf|git\s+(commit|tag|log|show)|gh\s|curl\s|test\s+-z)\b")
+
+
+def scan_shell(T, text, bases, src, gaps, env=None, strip=(), named=None):
+    """Files and directories named in shell text, resolved against bases ('' = repo root). With `named` (a set), every
+    directory named in the text is added to it: a multi-part one anywhere, a one-word one when it is an argument of a
+    command (not inside quotes, not in echo/printf or a commit message)."""
     env = dict(env or {})
     for m in re.finditer(r"""(?m)(?:^|[;&|]\s*|\bexport\s+|echo\s+["']?)([A-Za-z_][A-Za-z_0-9]*)=["']?([^"'\s;>]+)""", text):
         env.setdefault(m.group(1), m.group(2))
@@ -279,6 +311,14 @@ def scan_shell(T, text, bases, src, gaps, env=None, strip=()):
                 continue
             if c in T.fileset:
                 files.add(c); break
+            if c in T.dirs and named is not None:
+                multi = "/" in t.strip("/") or t.endswith("/")
+                seg = re.split(r"[\n;&|]", text[:mt.start()])[-1]
+                line_ = text[:mt.start()].split("\n")[-1]
+                if re.search(r"(^|\s)#", line_):
+                    pass      # a shell comment names nothing the job works on
+                elif multi or not (NOT_PATH_CMD.match(seg) or seg.count('"') % 2 or seg.count("'") % 2 or not seg.strip()):
+                    named.add(c)
             if c in T.dirs and ("/" in t.strip("/") or t.endswith("/")):
                 dirs.add(c); break
     return files, dirs, bases
@@ -356,24 +396,60 @@ COMPILER = re.compile(r"""["'](?:gcc|cc|clang|tcc|c99)["']|(?:^|[\s;&|(])(?:gcc|
 C_SRC = (".c", ".h", ".cc", ".cpp")
 
 
+class CapHit(Exception):
+    """Resolver work for one file (or one cross-module entry) passed RESOLVE_CAP evaluations or RESOLVE_SECONDS."""
+
+
+class Budget:
+    def __init__(self, cap=None, seconds=None):
+        self.n, self.cap = 0, RESOLVE_CAP if cap is None else cap
+        self.seconds = RESOLVE_SECONDS if seconds is None else seconds
+        self.t0 = time.monotonic()
+
+    def tick(self):
+        self.n += 1
+        if self.n > self.cap or (self.n % 1024 == 0 and time.monotonic() - self.t0 > self.seconds):
+            raise CapHit(f"{self.n} evaluations")
+
+
+TMP_FN = re.compile(r"(^|\.)(mkdtemp|gettempdir|TemporaryDirectory|mkstemp|NamedTemporaryFile|expanduser|home)$")
+
+
+def tail_core(s):
+    """The literal tail of a path relative to an unknown root: leading unknown segments (and anything before a '..')
+    dropped, so it starts with a literal segment. None when no segment is literal."""
+    segs = s.split("/")
+    if ".." in segs:
+        segs = segs[len(segs) - segs[::-1].index(".."):]
+    segs = [x for x in segs if x not in ("", ".")]
+    i = next((k for k, x in enumerate(segs) if not GLOBCH.search(x)), None)
+    return None if i is None else "/".join(segs[i:])
+
+
+def has_literal(pat):
+    return any(x and x not in (".", "..") and not GLOBCH.search(x) for x in pat.split("/"))
+
+
 class LooseEval(PyEval):
-    """Path expressions with unknown parts kept as '*': os.path.join / pathlib chains rooted at a repo-root expression
-    (__file__, a module or local name built from it, a parameter default, an argparse --option default read back as
-    `<args>.option`), with literal parts kept and each unknown part '*' (an f-string with unknowns is '*' within its
-    segment). ('path', pattern) is rooted; ('str', s) is not."""
-    def __init__(self, path, env, attrs):
-        self.path, self.env, self.attrs = path, env, attrs
+    """Path expressions with unknown parts kept as '*'. ('path', p): rooted at a repo-root expression (__file__, a module
+    or local name built from it, a parameter default, an argparse --option default read back as `<args>.option`, a value
+    bound by a caller). ('tail', p): relative to a root the tool cannot resolve (a parameter, the working directory, a
+    value bound elsewhere), literal parts kept. ('abs', p): outside the repository (an absolute literal, a temp dir, ~).
+    ('str', s): a string, '*' where unknown (an f-string with unknowns is '*' within its segment)."""
+    def __init__(self, path, env, attrs, budget=None):
+        self.path, self.env, self.attrs, self.budget = path, env, attrs, budget
 
     def lv(self, n):
+        if self.budget is not None:
+            self.budget.tick()
         v = self.ev(n)
         if v is not None:
-            return v
+            return ("abs", v[1]) if v[0] == "str" and v[1].startswith(("/", "~")) else v
         if isinstance(n, ast.Name):
             return self.env.get(n.id, STAR)
         if isinstance(n, ast.Attribute):
             if n.attr == "parent":
-                b = self.lv(n.value)
-                return ("path", os.path.dirname(b[1])) if b[0] == "path" else STAR
+                return self.dirname(self.lv(n.value))
             if isinstance(n.value, ast.Name) and n.attr in self.attrs:
                 return self.attrs[n.attr]
             return STAR
@@ -388,17 +464,18 @@ class LooseEval(PyEval):
             return ("str", re.sub(r"\*+", "*", "".join(parts)))
         if isinstance(n, ast.Call):
             fn = _fn(n)
+            if TMP_FN.search(fn):
+                return ("abs", "/tmp/*")
             if fn in ("os.path.join", "join") or fn.endswith(".joinpath"):
                 args = ([self.lv(n.func.value)] if fn.endswith(".joinpath") else []) + \
                        [STAR if isinstance(a, ast.Starred) else self.lv(a) for a in n.args]
                 return self.join(args)
             if fn in ("os.path.abspath", "os.path.realpath", "str", "os.path.normpath", "pathlib.Path", "Path", "os.fspath") and len(n.args) == 1:
                 return self.lv(n.args[0])
-            if fn.endswith((".resolve", ".absolute", ".expanduser")):
+            if fn.endswith((".resolve", ".absolute")):
                 return self.lv(n.func.value)
             if fn in ("os.path.dirname", "dirname") and len(n.args) == 1:
-                b = self.lv(n.args[0])
-                return ("path", os.path.dirname(b[1])) if b[0] == "path" else STAR
+                return self.dirname(self.lv(n.args[0]))
             if fn.endswith(".format") and const_str(n.func.value) is not None:
                 return ("str", re.sub(r"\{[^{}]*\}", "*", n.func.value.value))
             return STAR
@@ -407,124 +484,271 @@ class LooseEval(PyEval):
             if isinstance(n.op, ast.Div):
                 return self.join([a, b])
             if isinstance(n.op, ast.Add) and b[0] == "str":
-                return (a[0], a[1] + b[1]) if a[0] == "path" or a != STAR else STAR
+                if a == STAR and b == STAR:
+                    return STAR
+                return (a[0], re.sub(r"\*+", "*", a[1] + b[1]))
             if isinstance(n.op, ast.Mod) and const_str(n.left) is not None:
                 return ("str", re.sub(r"%[-#0 +]*\d*(?:\.\d+)?[sdirfxXeEgGc]", "*", n.left.value))
         return STAR
 
     @staticmethod
+    def dirname(b):
+        if b[0] in ("path", "abs"):
+            return (b[0], os.path.dirname(b[1]))
+        if b[0] == "tail" and "/" in b[1]:
+            return ("tail", os.path.dirname(b[1]))
+        return STAR
+
+    @staticmethod
     def join(args):
-        if not args or args[0][0] != "path":
+        """os.path.join / pathlib '/': rooted when a part is rooted, outside the repo when a part is absolute, else a tail
+        relative to an unknown root (the first part, literal or '*', starts it)."""
+        if not args:
             return STAR
-        p = args[0][1]
-        for a in args[1:]:
-            p = a[1] if a[0] == "path" else os.path.join(p, a[1])
-        q = norm(p)
-        return ("path", q) if q is not None else STAR
+        kind, p = None, ""
+        for k, s in args:
+            if k in ("path", "abs"):
+                kind, p = k, s
+            elif s.startswith(("/", "~")) and k == "str":
+                kind, p = "abs", s
+            elif kind is None:
+                kind, p = "tail", s
+            else:
+                p = p + "/" + s if p else s
+        if kind == "path":
+            q = norm(p)
+            return ("path", q) if q is not None else STAR
+        return (kind, p)
 
 
-def _scopes(t, parent):
-    """Every function of a module: {name: node} for module-level ones, and the innermost function of each node."""
-    top = {n.name: n for n in t.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
-
-    def owner(node):
-        cur = parent.get(id(node))
-        while cur is not None and not isinstance(cur, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
-            cur = parent.get(id(cur))
-        return cur
-    return top, owner
+PARSE_FN = re.compile(r"^(ast\.parse|compile|parse)$")
+RUNS_FN = re.compile(r"(^|\.)(exec|eval|import_module|__import__|exec_module|spec_from_file_location|run_path|run_module|"
+                     r"load_module|run|call|check_call|check_output|Popen|system|popen|execv\w*|execl\w*)$")
+CONTENT_FN = re.compile(r"(^|\.)(open|read_text|read_bytes|load|loads|safe_load|load_all|loadtxt|genfromtxt|read_csv|read_json|"
+                        r"fromfile|copy|copy2|copyfile|copytree|ZipFile|TarFile)$")
+WALK_FN = re.compile(r"^(os\.walk|walk|os\.listdir|listdir|os\.scandir|scandir|glob\.glob|glob\.iglob)$")
 
 
-def computed_paths(path, t, parent, module_env):
-    """Reads and runs through computed paths rooted at a repo-root expression: [(kind, pattern, line, detail)].
-    Function scopes see their parameter defaults and their own simple assignments; a call to a module-level function
-    with a rooted argument is followed into that function with the argument bound (three calls deep)."""
-    top, owner = _scopes(t, parent)
-    menv = dict(module_env)
-    for node in t.body:      # module names again, loosely, so ROOT = dirname(HERE) style chains with unknowns count
-        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
-            v = LooseEval(path, menv, {}).lv(node.value)
-            if v[0] == "path":
-                menv[node.targets[0].id] = v
-    attrs, calls_in = {}, {}
-    nodes = list(ast.walk(t))
-    for node in nodes:
-        if isinstance(node, ast.Call):
-            calls_in.setdefault(owner(node), []).append(node)
+class Scopes:
+    """Reads and runs through computed paths in one module: [(kind, pattern, line, detail, how)] with how 'root' (rooted
+    at a repo-root expression), 'tail' (an unresolved root with a literal tail), 'walk' (a walk that cannot be bounded)
+    or 'walk-parse' (the same, parse-only). Function scopes see their parameter defaults, their own simple assignments,
+    `with ... as name`, and loop names over a literal tuple or list; a call to a module-level function with a rooted
+    argument is followed into that function with the argument bound (three calls deep). Calls into another module with
+    a rooted argument are collected in xcalls for the caller to follow."""
+    def __init__(self, path, t, parent, module_env, budget):
+        self.path, self.t, self.budget = path, t, budget
+        self.top = {n.name: n for n in t.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+        self.parent = parent
+        self.nodes, self.own_of, self.by_owner = [], {}, {}
+        stack = [(t, None)]      # one pass: the innermost function (or lambda) of every node
+        while stack:
+            node, fn = stack.pop()
+            self.nodes.append(node)
+            self.own_of[id(node)] = fn
+            self.by_owner.setdefault(fn, []).append(node)
+            inner = node if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)) else fn
+            stack.extend((c, inner) for c in reversed(list(ast.iter_child_nodes(node))))
+        self.owner = lambda node: self.own_of.get(id(node))
+        menv = dict(module_env)
+        for node in t.body:      # module names again, loosely, so ROOT = dirname(HERE) style chains with unknowns count
+            if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+                v = LooseEval(path, menv, {}, budget).lv(node.value)
+                if v[0] in ("path", "tail", "abs"):
+                    menv[node.targets[0].id] = v
+        self.menv, self.attrs, self.calls_in = menv, {}, {}
+        self.mod_alias = {}      # local name -> ("mod", dotted, level): a module this file imports
+        for node in self.nodes:
+            if isinstance(node, ast.Call):
+                self.calls_in.setdefault(self.owner(node), []).append(node)
+            elif isinstance(node, ast.Import):
+                for a in node.names:
+                    if a.asname:
+                        self.mod_alias[a.asname] = ("mod", a.name, 0)
+                    else:
+                        self.mod_alias.setdefault(a.name.split(".")[0], ("mod", a.name.split(".")[0], 0))
+            elif isinstance(node, ast.ImportFrom):
+                for a in node.names:
+                    if a.name != "*":
+                        self.mod_alias.setdefault(a.asname or a.name, ("mod", ((node.module + ".") if node.module else "") + a.name, node.level))
+        # argparse: ap.add_argument("--ledger", default=<rooted path>) is read back as <args>.ledger
+        for node in self.nodes:
+            if isinstance(node, ast.Call) and _fn(node).endswith(".add_argument") and node.args:
+                flag = const_str(node.args[0])
+                kw = {k.arg: k.value for k in node.keywords if k.arg}
+                if flag and flag.startswith("--") and "default" in kw:
+                    v = LooseEval(path, self.fenv(self.owner(node), {})[0], self.attrs, budget).lv(kw["default"])
+                    dest = const_str(kw["dest"]) if "dest" in kw else flag[2:].replace("-", "_")
+                    if v[0] == "path" and dest:
+                        self.attrs[dest] = v
+        self.out, self.seen, self.done, self.xcalls = [], set(), set(), []
+        self._parse_only = {}
+        self.sites, self.sites_ok, self.bound_walks = {}, set(), set()     # calls to each module function; bound ones
 
-    def fenv(fn, bound):
-        env = dict(menv)
-        if fn is None or isinstance(fn, ast.Lambda):
-            return env
-        a = fn.args
-        pos = a.posonlyargs + a.args
-        for arg, d in list(zip(pos[len(pos) - len(a.defaults):], a.defaults)) + \
-                [(x, d) for x, d in zip(a.kwonlyargs, a.kw_defaults) if d is not None]:
-            v = LooseEval(path, menv, attrs).lv(d)
-            if v[0] == "path":
-                env[arg.arg] = v
+    def owned(self, fn):
+        return [n for n in self.by_owner.get(fn, []) if n is not fn]
+
+    def fenv(self, fn, bound):
+        """(env, loop names -> element nodes, module names -> spec path) for one function scope."""
+        env = dict(self.menv)
+        mods, specs, multi = {}, {}, {}
+        if fn is not None and not isinstance(fn, ast.Lambda):
+            a = fn.args
+            pos = a.posonlyargs + a.args
+            for arg, d in list(zip(pos[len(pos) - len(a.defaults):], a.defaults)) + \
+                    [(x, d) for x, d in zip(a.kwonlyargs, a.kw_defaults) if d is not None]:
+                v = LooseEval(self.path, self.menv, self.attrs, self.budget).lv(d)
+                if v[0] == "path":
+                    env[arg.arg] = v
         for k, v in bound.items():
             env[k] = v
-        assigned = set()
-        for node in ast.walk(fn):
-            if isinstance(node, (ast.Assign, ast.AnnAssign)) and owner(node) is fn:
+        if isinstance(fn, ast.Lambda):
+            return env, multi, mods
+        own = self.owned(fn)
+        E = LooseEval(self.path, env, self.attrs, self.budget)
+        assigned, lists = set(bound), {}
+        for node in own:
+            if isinstance(node, (ast.Assign, ast.AnnAssign)):
                 tg = node.targets if isinstance(node, ast.Assign) else [node.target]
                 if len(tg) == 1 and isinstance(tg[0], ast.Name) and node.value is not None and tg[0].id not in assigned:
-                    v = LooseEval(path, env, attrs).lv(node.value)
-                    if v[0] == "path":
-                        env[tg[0].id] = v
-                        assigned.add(tg[0].id)
-        return env
-    # argparse: ap.add_argument("--ledger", default=<rooted path>) is read back as <args>.ledger
-    for node in nodes:
-        if isinstance(node, ast.Call) and _fn(node).endswith(".add_argument") and node.args:
-            flag = const_str(node.args[0])
-            kw = {k.arg: k.value for k in node.keywords if k.arg}
-            if flag and flag.startswith("--") and "default" in kw:
-                v = LooseEval(path, fenv(owner(node), {}), attrs).lv(kw["default"])
-                dest = const_str(kw["dest"]) if "dest" in kw else flag[2:].replace("-", "_")
-                if v[0] == "path" and dest:
-                    attrs[dest] = v
-    out, seen = [], set()
+                    name, val = tg[0].id, node.value
+                    if isinstance(val, (ast.Tuple, ast.List)):
+                        lists[name] = val.elts
+                    if isinstance(val, ast.Call) and _fn(val).endswith("spec_from_file_location") and len(val.args) > 1:
+                        specs[name] = E.lv(val.args[1])
+                    elif isinstance(val, ast.Call) and _fn(val).endswith("module_from_spec") and val.args and \
+                            isinstance(val.args[0], ast.Name) and val.args[0].id in specs:
+                        mods[name] = ("file", specs[val.args[0].id])
+                    v = E.lv(val)
+                    if v[0] in ("path", "tail", "abs"):
+                        env[name] = v
+                        assigned.add(name)
+            elif isinstance(node, (ast.With, ast.AsyncWith)):
+                for it in node.items:
+                    if isinstance(it.optional_vars, ast.Name) and it.optional_vars.id not in assigned:
+                        v = E.lv(it.context_expr)
+                        if v[0] in ("path", "tail", "abs"):
+                            env[it.optional_vars.id] = v
+        if fn is not None:      # a module-level tuple of paths iterated in a function
+            for node in self.t.body:
+                if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name) \
+                        and isinstance(node.value, (ast.Tuple, ast.List)):
+                    lists.setdefault(node.targets[0].id, node.value.elts)
+        for node in own:
+            if isinstance(node, (ast.For, ast.AsyncFor, ast.comprehension)) and isinstance(node.target, ast.Name):
+                it = node.iter
+                if isinstance(it, ast.Call) and _fn(it) in ("sorted", "list", "tuple", "reversed") and it.args:
+                    it = it.args[0]
+                elts = it.elts if isinstance(it, (ast.Tuple, ast.List)) else lists.get(it.id) if isinstance(it, ast.Name) else None
+                if elts and len(elts) <= 64 and node.target.id not in env:
+                    multi[node.target.id] = elts
+        return env, multi, mods
 
-    def rec(kind, v, node, detail=""):
+    def parse_only(self, fn):
+        """A walk's scope only parses what it reads: it calls ast.parse or compile, every content read sits inside such a
+        call, and nothing in it runs code."""
+        key = id(fn)
+        if key not in self._parse_only:
+            calls = self.calls_in.get(fn, [])
+            ok = any(PARSE_FN.match(_fn(c)) for c in calls)
+            for c in calls:
+                f = _fn(c)
+                if RUNS_FN.search(f) and not PARSE_FN.match(f):
+                    ok = False
+                if ok and CONTENT_FN.search(f) and not WALK_FN.match(f):
+                    cur, inside = self.parent.get(id(c)), False
+                    while cur is not None and cur is not fn and not isinstance(cur, ast.stmt):
+                        if isinstance(cur, ast.Call) and PARSE_FN.match(_fn(cur)):
+                            inside = True
+                            break
+                        cur = self.parent.get(id(cur))
+                    ok = ok and inside
+            self._parse_only[key] = ok
+        return self._parse_only[key]
+
+    def rec(self, kind, v, node, detail=""):
+        detail = detail or _unparse(node)
         if v[0] == "path" and v[1]:
-            key = (kind, v[1], node.lineno)
-            if key not in seen:
-                seen.add(key)
-                out.append((kind, v[1], node.lineno, detail or ast.unparse(node)[:160]))
+            item = (kind, v[1], node.lineno, detail, "root")
+        elif v[0] == "tail" or (v[0] == "str" and ("/" in v[1] or "*" in v[1]) and v != STAR):
+            t = tail_core(v[1])
+            if not t:
+                return
+            item = (kind, t, node.lineno, detail, "tail")
+        else:
+            return
+        if item[:3] + (item[4],) not in self.seen:
+            self.seen.add(item[:3] + (item[4],))
+            self.out.append(item)
 
-    def scan(fn, bound, depth):
-        E = LooseEval(path, fenv(fn, bound), attrs)
-        for c in calls_in.get(fn, []):
+    def walk(self, v, suffix, node, fn, bound=False):
+        """A directory walk or glob: rooted or tail patterns as reads; an unbounded one as a walk."""
+        if v[0] == "abs":
+            return
+        if v[0] == "path":
+            pat = (v[1] + suffix) if v[1] else suffix.lstrip("/")
+            if has_literal(pat):
+                return self.rec("read", ("path", pat), node)
+        elif v[0] in ("tail", "str") and v != STAR:
+            t = tail_core(v[1] + suffix)
+            if t:
+                return self.rec("read", ("tail", t), node)
+        if bound:
+            self.bound_walks.add(node.lineno)      # unbounded even with the caller's values bound
+        how = "walk-parse" if self.parse_only(fn) else "walk"
+        key = ("walk", "", node.lineno, how)
+        if key not in self.seen:
+            self.seen.add(key)
+            name = fn.name if fn is not None and self.top.get(getattr(fn, "name", None)) is fn else None
+            self.out.append(("read", "", node.lineno, _unparse(node), how, name))
+
+    def vals(self, E, multi, n):
+        if isinstance(n, ast.Name) and n.id in multi:
+            return [E.lv(e) for e in multi[n.id]]
+        return [E.lv(n)]
+
+    def scan(self, fn, bound, depth):
+        env, multi, mods = self.fenv(fn, bound)
+        E = LooseEval(self.path, env, self.attrs, self.budget)
+        bd = depth > 0
+        for c in self.calls_in.get(fn, []):
             f = _fn(c)
-            if re.search(r"(^|\.)(glob|iglob)$", f) and f.startswith("glob") and c.args:
-                rec("read", E.lv(c.args[0]), c)
-            elif f in ("os.listdir", "os.scandir", "listdir", "scandir") and c.args:
-                d = E.lv(c.args[0])
-                rec("read", ("path", d[1] + "/*") if d[0] == "path" and d[1] else d, c)
-            elif f in ("os.walk", "walk") and c.args:
-                d = E.lv(c.args[0])
-                rec("read", ("path", d[1] + "/**") if d[0] == "path" and d[1] else d, c)
-            elif isinstance(c.func, ast.Attribute) and c.func.attr in ("glob", "rglob", "iterdir"):
+            if f in ("walk", "listdir", "scandir", "glob", "iglob"):      # bare names count only when imported from os/glob
+                src_ = self.mod_alias.get(f)
+                f = src_[1] if src_ and src_[1] in ("os." + f, "glob." + f) else f
+            if f in ("glob.glob", "glob.iglob") and c.args:
+                for v in self.vals(E, multi, c.args[0]):
+                    self.walk(v, "", c, fn, bd)
+            elif f in ("os.listdir", "os.scandir"):
+                for v in (self.vals(E, multi, c.args[0]) if c.args else [STAR]):
+                    self.walk(v, "/*", c, fn, bd)
+            elif f == "os.walk" and c.args:
+                for v in self.vals(E, multi, c.args[0]):
+                    self.walk(v, "/**", c, fn, bd)
+            elif isinstance(c.func, ast.Attribute) and c.func.attr in ("glob", "rglob", "iterdir") and \
+                    not (isinstance(c.func.value, ast.Name) and c.func.value.id == "glob"):
                 b = E.lv(c.func.value)
-                if b[0] == "path" and b[1]:
-                    a0 = E.lv(c.args[0])[1] if c.args else "*"
-                    rec("read", ("path", b[1] + "/" + ("**/" if c.func.attr == "rglob" else "") + a0), c)
+                a0 = E.lv(c.args[0]) if c.args else ("str", "*")
+                a0 = a0[1] if a0[0] == "str" else "*"
+                self.walk(b, "/" + ("**/" if c.func.attr == "rglob" else "") + a0, c, fn, bd)
             elif EXEC_FN.search(f):
-                for a in c.args[:1]:
+                args = c.args[1:2] if f.endswith("spec_from_file_location") else c.args[:1]
+                for a in args:
                     for i, e in enumerate(a.elts if isinstance(a, (ast.List, ast.Tuple)) else [a]):
                         if not isinstance(e, ast.Starred):
-                            v = E.lv(e)      # the program and any script it runs; the other arguments are its data
-                            rec("exec" if i == 0 or v[1].endswith(CODE_EXT) else "read", v, c)
+                            for v in self.vals(E, multi, e):      # the program and any script it runs; the rest is its data
+                                self.rec("exec" if i == 0 or v[1].endswith(CODE_EXT) else "read", v, c)
             elif READ_FN.search(f) and c.args:
                 if re.search(r"(^|\.)open$", f):
                     mode = const_str(c.args[1]) if len(c.args) > 1 else next((const_str(k.value) for k in c.keywords if k.arg == "mode"), None)
                     if mode and re.search(r"[wax]", mode) and "+" not in mode:
                         continue      # a file it writes, not one it takes in
-                rec("read", E.lv(c.args[0]), c)
-            if isinstance(c.func, ast.Name) and c.func.id in top and depth < 3:
-                g = top[c.func.id]
+                for v in self.vals(E, multi, c.args[0]):
+                    self.rec("read", v, c)
+            if isinstance(c.func, ast.Name) and c.func.id in self.top:
+                self.sites.setdefault(c.func.id, set()).add(id(c))
+            if isinstance(c.func, ast.Name) and c.func.id in self.top and depth < 3:
+                g = self.top[c.func.id]
                 pos = [x.arg for x in g.args.posonlyargs + g.args.args]
                 b = {}
                 for name, a in zip(pos, c.args):
@@ -534,28 +758,172 @@ def computed_paths(path, t, parent, module_env):
                     if k.arg:
                         b[k.arg] = E.lv(k.value)
                 if any(v[0] == "path" for v in b.values()):
+                    self.sites_ok.add(id(c))
                     key = (g.name, tuple(sorted(b.items())))
-                    if key not in done:
-                        done.add(key)
-                        scan(g, {k: v for k, v in b.items()}, depth + 1)
-    done = set()
-    for fn in [None] + [n for n in nodes if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]:
-        scan(fn, {}, 0)
-    return out
+                    if key not in self.done:
+                        self.done.add(key)
+                        self.scan(g, b, depth + 1)
+            elif isinstance(c.func, ast.Attribute) and isinstance(c.func.value, ast.Name):
+                target = mods.get(c.func.value.id) or self.mod_alias.get(c.func.value.id)
+                if target:
+                    pos_v = [STAR if isinstance(a, ast.Starred) else E.lv(a) for a in c.args]
+                    kw_v = {k.arg: E.lv(k.value) for k in c.keywords if k.arg}
+                    if any(v[0] == "path" for v in pos_v + list(kw_v.values())):
+                        self.xcalls.append((target, c.func.attr, tuple(pos_v), tuple(sorted(kw_v.items())), c.lineno))
+
+    def run_all(self):
+        for fn in [None] + [n for n in self.nodes if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]:
+            self.scan(fn, {}, 0)
+        return self.settle(self.out), self.xcalls
+
+    def settle(self, out):
+        """An unbounded walk in a module-level function every one of whose calls in this module binds a rooted value, and
+        that is bounded under each binding, is 'walk-bound': the caller (py_deps) keeps it an unresolved walk unless no
+        other file names the function."""
+        res = []
+        for it in out:
+            if len(it) == 6:
+                kind, pat, line, txt, how, name = it
+                sites = self.sites.get(name) if name else None
+                if how == "walk" and sites and sites <= self.sites_ok and line not in self.bound_walks:
+                    how = "walk-bound:" + name
+                it = (kind, pat, line, txt, how)
+            res.append(it)
+        return res
+
+    def entry(self, name, pos, kw):
+        """What module-level function `name` reads when called with these values bound to its parameters."""
+        g = self.top.get(name)
+        if g is None:
+            return [], []
+        params = [x.arg for x in g.args.posonlyargs + g.args.args]
+        b = dict(zip(params, pos))
+        b.update({k: v for k, v in kw if k in params or k in [x.arg for x in g.args.kwonlyargs]})
+        b = {k: v for k, v in b.items() if v != STAR}
+        if not any(v[0] == "path" for v in b.values()):
+            return [], []
+        self.out, self.seen, self.done, self.xcalls = [], set(), set(), []
+        self.scan(g, b, 1)
+        return [it[:5] for it in self.out], self.xcalls
+
+
+def _unparse(node, n=160):
+    try:
+        return ast.unparse(node)[:n]
+    except (RecursionError, ValueError):
+        return f"<line {getattr(node, 'lineno', '?')}: too deep to print>"
+
+
+def computed_paths(path, t, parent, module_env, gaps):
+    """Scopes(...).run_all() under this file's resolver budget; a cap hit is a gap that covers the file's folder."""
+    try:
+        S = Scopes(path, t, parent, module_env, Budget())
+        return S.run_all()
+    except CapHit as e:
+        gaps.append({"kind": "resolver cap", "line": 1, "detail": f"resolver stopped after {e}; computed reads not traced"})
+    except RecursionError:
+        gaps.append({"kind": "unparsed", "line": 1, "detail": "an expression too deep to resolve (RecursionError)"})
+    return [], []
+
+
+XSCOPES, XPARSED = {}, {}
+
+
+def cross_reads(T, callee, name, pos, kw, depth, gaps):
+    """Computed reads of callee's module-level function `name` with the caller's bound values, and the calls it makes in
+    turn (to XDEPTH modules): [(item, file)]."""
+    k = (T.key(callee), name, pos, kw)
+    if k in XSCOPES:
+        return XSCOPES[k]
+    res = []
+    XSCOPES[k] = res      # a cycle reads what is found so far
+    try:
+        S = XPARSED.get(T.key(callee))
+        if S is None:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                t = ast.parse(T.read(callee))
+            parent = {}
+            for n in ast.walk(t):
+                for c in ast.iter_child_nodes(n):
+                    parent[id(c)] = n
+            S = XPARSED[T.key(callee)] = Scopes(callee, t, parent, PyEval(callee, t).env, Budget())
+        S.budget = Budget()
+        out, xcalls = S.entry(name, pos, kw)
+    except CapHit as e:
+        gaps.append({"file": callee, "line": 1, "kind": "resolver cap", "dir": os.path.dirname(callee),
+                     "detail": f"following {name}(...) stopped after {e}"})
+        return res
+    except (SyntaxError, ValueError, RecursionError, MemoryError):
+        gaps.append({"file": callee, "line": 1, "kind": "unparsed", "dir": os.path.dirname(callee),
+                     "detail": f"following {name}(...): did not parse or resolve"})
+        return res
+    res.extend((it, callee) for it in out)
+    if depth < XDEPTH:
+        for target, fname, p2, k2, line in xcalls:
+            for f2 in sorted(resolve_target(T, callee, target)):
+                res.extend(cross_reads(T, f2, fname, p2, k2, depth + 1, gaps))
+    return res
+
+
+def resolve_target(T, path, target):
+    """The files a module alias names: a spec_from_file_location path, or an import resolved from path's folder, the
+    repo root and every top-level folder (the repo's sys.path.insert forms)."""
+    if target[0] == "file":
+        v = target[1]
+        return {v[1]} & T.fileset if v[0] == "path" else set()
+    _, mod, level = target
+    parts = mod.split(".") if mod else []
+    fdir = os.path.dirname(path)
+    if level:
+        base = fdir
+        for _ in range(level - 1):
+            base = os.path.dirname(base)
+        bases = [base]
+    elif parts and parts[0] in STDLIB:
+        return set()
+    else:
+        bases = [fdir, ""] + T.tops
+    hits = set()
+    for b in bases:
+        for c in ("/".join([b] + parts) + ".py", "/".join([b] + parts + ["__init__.py"])):
+            c = norm(c.lstrip("/"))
+            if c in T.fileset and c != path:
+                hits.add(c)
+        if hits:
+            break
+    return hits
+
+
+def _empty_facts():
+    return {"imports": [], "loads": [], "sys_path": [], "literals": [], "paths": [], "globs": [], "gaps": [],
+            "loop_attrs": set(), "loop_names": set(), "hosts": set(), "computed": [], "xcalls": [], "dynamic_loader": False,
+            "compiles": False, "refs": set()}
 
 
 def py_facts(path, src):
-    """What one Python file says, from its own text: imports, loads, literal paths with the context they are used in,
-    globs, sys.path entries, names it iterates into a run, and the gaps a static reading cannot close."""
-    F = {"imports": [], "loads": [], "sys_path": [], "literals": [], "paths": [], "globs": [], "gaps": [],
-         "loop_attrs": set(), "loop_names": set(), "hosts": set()}
+    """What one Python file says, from its own text (see _py_facts). A file the parser or the resolver cannot take
+    (SyntaxError, RecursionError on a very deep expression, MemoryError) is an 'unparsed' gap over its folder."""
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             t = ast.parse(src)
     except (SyntaxError, ValueError, RecursionError, MemoryError):
+        F = _empty_facts()
         F["gaps"].append({"kind": "unparsed", "line": 1, "detail": "did not parse; its imports are unknown"})
         return F
+    try:
+        return _py_facts(path, src, t)
+    except (RecursionError, MemoryError) as e:
+        F = _empty_facts()
+        F["gaps"].append({"kind": "unparsed", "line": 1, "detail": f"too deep to resolve ({type(e).__name__}); its imports are unknown"})
+        return F
+
+
+def _py_facts(path, src, t):
+    """Imports, loads, literal paths with the context they are used in, globs, sys.path entries, names it iterates into a
+    run, computed reads, calls into other modules with a bound root, and the gaps a static reading cannot close."""
+    F = _empty_facts()
     E = PyEval(path, t)
     fdir = os.path.dirname(path)
     parent = {}
@@ -628,7 +996,7 @@ def py_facts(path, src):
         if isinstance(node, ast.Call) and _fn(node) in ("sys.path.insert", "sys.path.append"):
             arg = node.args[-1] if node.args else None
             v = E.ev(arg) if arg is not None else None
-            F["sys_path"].append((node.lineno, norm(v[1]) if v else None, ast.unparse(node)[:160]))
+            F["sys_path"].append((node.lineno, norm(v[1]) if v else None, _unparse(node)))
         if isinstance(node, ast.Import):
             for a in node.names:
                 F["imports"].append((a.name, 0, node.lineno))
@@ -643,7 +1011,7 @@ def py_facts(path, src):
                 if s_:
                     F["imports"].append((s_, 0, node.lineno))
                 else:
-                    F["gaps"].append({"kind": "dynamic import", "line": node.lineno, "detail": ast.unparse(node)[:160]})
+                    F["gaps"].append({"kind": "dynamic import", "line": node.lineno, "detail": _unparse(node)})
             elif fn.endswith("spec_from_file_location") or fn in ("runpy.run_path", "runpy.run_module", "exec", "execfile"):
                 a = node.args[1] if fn.endswith("spec_from_file_location") and len(node.args) > 1 else (node.args[0] if node.args else None)
                 v = E.ev(a) if a is not None else None
@@ -651,9 +1019,9 @@ def py_facts(path, src):
                 if v:
                     cand = norm(v[1]) if v[0] == "path" else norm(os.path.join(fdir, v[1]))
                 literal_exec = fn == "exec" and node.args and isinstance(node.args[0], ast.Constant)
-                F["loads"].append((cand, node.lineno, fn, literal_exec, ast.unparse(node)[:160]))
+                F["loads"].append((cand, node.lineno, fn, literal_exec, _unparse(node)))
             elif re.search(r"(subprocess\.(run|call|check_call|check_output|Popen)|os\.(system|popen|exec\w*))$", fn):
-                txt = ast.unparse(node)
+                txt = _unparse(node, None)
                 argv = node.args[0] if node.args else None
                 literal = argv is not None and (const_str(argv) is not None or (isinstance(argv, (ast.List, ast.Tuple)) and all(const_str(e) is not None for e in argv.elts)))
                 if not literal and re.search(r"python|sys\.executable|\.py\b|\bnode\b|bash|\bsh\b|\.sh\b|unittest", txt):
@@ -695,14 +1063,21 @@ def py_facts(path, src):
                     a0 = const_str(node.args[0]) if node.args else ""
                     if v and v[0] == "path":
                         spec = ("attr", v[1], a0 or "*", fn.endswith("rglob"))
-                F["globs"].append((spec, node.lineno, ast.unparse(node)[:160]))
+                F["globs"].append((spec, node.lineno, _unparse(node)))
+    for node in nodes:     # names another file could call: attributes, from-imports, identifier strings (getattr)
+        if isinstance(node, ast.Attribute):
+            F["refs"].add(node.attr)
+        elif isinstance(node, ast.ImportFrom):
+            F["refs"] |= {a.name for a in node.names}
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str) and node.value.isidentifier():
+            F["refs"].add(node.value)
     F["dynamic_loader"] = bool(re.search(r"import_module|spec_from_file_location|exec_module|run_path|\.load\(", src))
-    F["computed"] = computed_paths(path, t, parent, E.env)
+    F["computed"], F["xcalls"] = computed_paths(path, t, parent, E.env, F["gaps"])
     F["compiles"] = bool(COMPILER.search(src))
     return F
 
 
-def py_deps(T, path, sys_dirs, loop_attrs):
+def py_deps(T, path, sys_dirs, loop_attrs, refs=frozenset()):
     """dep -> (kind, how) with kind exec/read/named, and the gaps, for one file of one revision."""
     k = T.key(path)
     F = FACTS.get(k)
@@ -804,34 +1179,71 @@ def py_deps(T, path, sys_dirs, loop_attrs):
                 pat = d + "/" + ("**/" if spec[3] else "") + spec[2]
         if pat:
             hits = T.tree(pat[:-3]) if pat.endswith("/**") else T.match(pat)
-            for h in hits:
+            for h in sorted(hits):
                 k_ = "exec" if (h.endswith(".py") and F["dynamic_loader"]) else "read"
                 add(h, k_, f"glob {pat} ({path}:{line})")
             globs.append(pat)
         else:
             gaps.append({"file": path, "line": line, "kind": "directory read computed", "dir": fdir, "detail": txt})
-    for kind, pat, line, txt in F.get("computed", []):
-        # a computed path rooted at a repo-root expression: its literal parts name the files it can reach
+    items = [(it, path, "") for it in F.get("computed", [])]
+    for target, fname, pos, kw, line in F.get("xcalls", []):
+        # a call into another module with a bound root: what the callee reads with that binding is read here too
+        for callee in sorted(resolve_target(T, path, target)):
+            for it, f2 in cross_reads(T, callee, fname, pos, kw, 1, gaps):
+                items.append((it, f2, f" via {fname}(...) called at {path}:{line}"))
+    apply_computed(T, items, add, gaps, globs, F["dynamic_loader"], refs)
+    return out, gaps, own, globs
+
+
+def apply_computed(T, items, add, gaps, globs, dynamic_loader, refs=frozenset()):
+    """Computed reads and runs [((kind, pattern, line, detail, how), file, via)] into deps, reach globs and gaps. refs: the
+    names any Python file of the tree uses as an attribute, imports by name or spells as a string."""
+    for (kind, pat, line, txt, how), f, via in items:
+        if how.startswith("walk-bound:"):
+            name = how.split(":", 1)[1]
+            if name in refs:
+                how = "walk"      # another file can call it with a root of its own
+            else:
+                gaps.append({"file": f, "line": line, "dir": None, "detail": f"{txt}{via} (in {name}, bound by every caller)",
+                             "kind": "bounded walk"})
+                continue
+        def put(hits, shown):
+            for h in sorted(hits):
+                k_ = "exec" if kind == "exec" or (h.endswith(".py") and dynamic_loader) else "read"
+                add(h, k_, f"computed path {shown} [{k_}] ({f}:{line}){via}")
+        if how in ("walk", "walk-parse"):
+            gaps.append({"file": f, "line": line, "dir": None, "detail": txt + via,
+                         "kind": "unresolved walk" if how == "walk" else "unresolved walk (parse-only)"})
+            continue
         parts = pat.split("/")
         i = next((k for k, x in enumerate(parts) if GLOBCH.search(x)), len(parts))
         prefix = "/".join(parts[:i])
-        if i == len(parts):
-            k_ = "exec" if kind == "exec" else "read"
-            add(pat, k_, f"computed path {pat} [{k_}] ({path}:{line})")
+        if how == "root":
+            if i == len(parts):
+                put({pat} & T.fileset, pat)
+                continue
+            if not has_literal(pat):
+                gaps.append({"file": f, "line": line, "kind": "computed path at repo root", "dir": None, "detail": f"{pat}: {txt}{via}"})
+                continue
+            hits = set(T.match(pat))
+            if "**/" in pat:
+                hits |= T.match(pat.replace("**/", ""))
+            put(hits, pat)
+            globs.append(pat)
+            if prefix:
+                gaps.append({"file": f, "line": line, "kind": "computed path", "dir": prefix, "detail": f"{pat}: {txt}{via}"})
             continue
-        if not prefix:
-            gaps.append({"file": path, "line": line, "kind": "computed path at repo root", "dir": None,
-                         "detail": f"{pat}: {txt}"})
-            continue
-        hits = set(T.match(pat))
-        if "**/" in pat:
-            hits |= T.match(pat.replace("**/", ""))
-        for h in hits:
-            k_ = "exec" if kind == "exec" or (h.endswith(".py") and F["dynamic_loader"]) else "read"
-            add(h, k_, f"computed path {pat} [{k_}] ({path}:{line})")
-        globs.append(pat)
-        gaps.append({"file": path, "line": line, "kind": "computed path", "dir": prefix, "detail": f"{pat}: {txt}"})
-    return out, gaps, own, globs
+        # how == "tail": the root is unresolved; the literal tail is reached at the repo root and at any depth
+        pats = [pat, "**/" + pat]
+        hits = set()
+        for g in pats:
+            hits |= T.match(g) | (T.match(g.replace("**/", "")) if "**/" in g else set())
+        put(hits, "{" + ", ".join(pats) + "}")
+        globs.extend(pats)
+        if i < len(parts) and prefix:
+            for d in sorted(x for x in T.dirs if x == prefix or x.endswith("/" + prefix)):
+                gaps.append({"file": f, "line": line, "kind": "computed path, unresolved root", "dir": d,
+                             "detail": f"{{{pat}, **/{pat}}}: {txt}{via}"})
 
 
 def js_deps(T, path):
@@ -1006,7 +1418,8 @@ def workflow_jobs(T, y, gaps, spend_prefixes):
             w = load_yaml(y, T, rel) or {}
         except Exception as e:
             gaps.append({"file": rel, "kind": "unparsed workflow", "dir": None, "detail": str(e)[:160]})
-            jobs.append({"workflow": rel, "job": "*", "keyed": ["unparsed"], "entries": {}, "build_dirs": set(), "uploads": [], "needs": [], "outputs_used": False})
+            jobs.append({"workflow": rel, "job": "*", "keyed": ["unparsed"], "entries": {}, "build_dirs": set(), "run_dirs": {},
+                         "uploads": [], "needs": [], "outputs_used": False})
             continue
         if not isinstance(w, dict):
             continue
@@ -1038,7 +1451,7 @@ def workflow_jobs(T, y, gaps, spend_prefixes):
             if job.get("uses"):
                 reasons.append("reusable workflow")
             jwd = ((job.get("defaults") or {}).get("run") or {}).get("working-directory") or wdefault
-            entries, build_dirs, strip = {}, set(), []
+            entries, build_dirs, strip, run_dirs = {}, set(), [], {}
             for st in steps:
                 wv = st.get("with") or {}
                 if "actions/checkout" in str(st.get("uses", "")) and wv.get("path") and not wv.get("repository") and \
@@ -1052,24 +1465,32 @@ def workflow_jobs(T, y, gaps, spend_prefixes):
                     env_acc.setdefault(m.group(1), m.group(2))
                 wd = st.get("working-directory") or jwd
                 bases = [b for b in ([norm(str(wd))] if wd and "${{" not in str(wd) and norm(str(wd)) is not None else []) if b] + [""]
-                txt = "\n".join(([str(st["run"])] if "run" in st else []) + [str(v) for v in (st.get("with") or {}).values()])
-                f_, d_, bb = scan_shell(T, txt, bases, rel, gaps, env=senv, strip=strip)
-                for x in f_:
+                f_, d_, bb = set(), set(), bases
+                if "run" in st:
+                    named = set()
+                    f_, d_, bb = scan_shell(T, str(st["run"]), bases, rel, gaps, env=senv, strip=strip, named=named)
+                    for d in sorted(named):
+                        run_dirs.setdefault(d, f"{rel}:{jname} step {i} names {d}/ on a run line")
+                wtxt = "\n".join(str(v) for v in (st.get("with") or {}).values())
+                if wtxt:
+                    f2, d2, _ = scan_shell(T, wtxt, bases, rel, gaps, env=senv, strip=strip)
+                    f_, d_ = f_ | f2, d_ | d2
+                for x in sorted(f_):
                     entries.setdefault(x, f"{rel}:{jname} step {i} ({(st.get('name') or str(st.get('run', '')))[:40]!r})")
                 if "run" in st and BUILD_TOOLS.search(str(st["run"])):
                     build_dirs |= {b for b in bb if b}
-                for d in d_:
+                for d in sorted(d_):
                     if "run" in st and re.search(r"(rsync|cp\s+-r|scp|wrangler|vercel|deploy|tar|zip|python3?\s+-m\s+(unittest|pytest))[^\n]*" + re.escape(d.split("/")[-1]), str(st["run"])):
                         build_dirs.add(d)
             if rel == ".github/workflows/review.yml" and jname == "review":
-                for x in T.tree("router/review"):
+                for x in sorted(T.tree("router/review")):
                     entries.setdefault(x, "review.yml prompt allowlist router/review/**")
-            for b in build_dirs:
-                for x in T.tree(b):
+            for b in sorted(build_dirs):
+                for x in sorted(T.tree(b)):
                     if not (x.endswith(".md") or os.path.basename(x).startswith("test_")):
                         entries.setdefault(x, f"{rel}:{jname} builds, deploys or tests {b}/")
             for la in local_actions:
-                for x in T.tree(la):
+                for x in sorted(T.tree(la)):
                     entries.setdefault(x, f"local action {la}")
                 for a in ("action.yml", "action.yaml"):
                     txt = T.read(f"{la}/{a}")
@@ -1085,7 +1506,7 @@ def workflow_jobs(T, y, gaps, spend_prefixes):
                                 entries.setdefault(c, "local action main")
                         for s in runs.get("steps") or []:
                             f_, _, _ = scan_shell(T, str((s or {}).get("run", "")), [la, ""], f"{la}/{a}", gaps)
-                            for x in f_:
+                            for x in sorted(f_):
                                 entries.setdefault(x, f"local action {la} step")
             if isinstance(job.get("uses"), str) and job["uses"].startswith("./"):
                 c = norm(job["uses"][2:].split("@")[0])
@@ -1100,7 +1521,7 @@ def workflow_jobs(T, y, gaps, spend_prefixes):
                 if wv.get("run-id"):
                     gaps.append({"file": rel, "kind": "artifact from another run", "dir": None, "detail": f"{jname}: run-id {wv.get('run-id')}"})
             jobs.append({"workflow": rel, "job": jname, "keyed": reasons, "secrets": secrets, "write": write, "oidc": oidc,
-                         "spend": spend, "entries": entries, "build_dirs": build_dirs, "uploads": uploads,
+                         "spend": spend, "entries": entries, "build_dirs": build_dirs, "run_dirs": run_dirs, "uploads": uploads,
                          "downloads": bool(downloads), "needs": needs, "outputs_used": bool(re.search(r"needs\.[\w-]+\.outputs", full)),
                          "triggers": sorted(map(str, on)) if isinstance(on, (dict, list)) else [str(on)],
                          "path_filters": path_filters(on)})
@@ -1115,21 +1536,23 @@ def analyze(T, policy=None):
     gaps = []
     jobs = workflow_jobs(T, y, gaps, prefixes)
     # names any file iterates into a run (a string list run as tests elsewhere: code_job.CI_TESTS -> queue_ops.main_red)
-    loop_attrs, sys_dirs = set(), set()
+    loop_attrs, sys_dirs, refs = set(), set(), set()
     for f in T.files:
         if f.endswith(".py"):
             k = T.key(f)
             if k not in FACTS:
                 FACTS[k] = py_facts(f, T.read(f))
             loop_attrs |= FACTS[k]["loop_attrs"]
-    cache = {}
+            refs |= FACTS[k]["refs"]
+    cache, pyglobs = {}, {}
 
     def deps(p):
         if p in cache:
             return cache[p]
         if p.endswith(".py"):
-            out, g, own, _ = py_deps(T, p, sys_dirs, loop_attrs)
+            out, g, own, gl = py_deps(T, p, sys_dirs, loop_attrs, refs)
             sys_dirs.update(own)
+            pyglobs[p] = gl
         elif p.endswith((".sh", ".bash")):
             g = []
             f_, _, _ = scan_shell(T, T.read(p), [os.path.dirname(p), ""], p, g)
@@ -1163,7 +1586,7 @@ def analyze(T, policy=None):
                 def mark(f, how):
                     if f not in level or lvl < level[f]:
                         level[f], via[f] = lvl, how
-                for e, how in j["entries"].items():
+                for e, how in sorted(j["entries"].items()):
                     k = "exec" if (e.endswith(CODE_EXT) or "builds" in how or "action" in how or "reusable" in how) else "read"
                     if k in ok:
                         mark(e, f"{tag}: {how}")
@@ -1188,6 +1611,15 @@ def analyze(T, policy=None):
         for f in [f for f, lv in level.items() if lv == 1 and f.endswith(C_SRC)]:
             level[f], via[f] = 0, f"{via[f]}; a C source, and keyed code compiles C ({cc[0]})"
     # artifacts and job outputs an unkeyed job hands to a keyed one: what the producer runs, and what it reads, is keyed-read
+    # directories a keyed job names on a run line: everything under them is what the job works on
+    run_dirs = {}
+    for j in jobs:
+        if j["keyed"]:
+            for d, how in sorted(j.get("run_dirs", {}).items()):
+                run_dirs.setdefault(d, how)
+                for f in sorted(T.tree(d)):
+                    if f not in level or level[f] > 1:
+                        level[f], via[f] = 1, how
     by = {(j["workflow"], j["job"]): j for j in jobs}
     fed = {}
     for j in jobs:
@@ -1198,18 +1630,22 @@ def analyze(T, policy=None):
             if not p or p["keyed"] or not (p["uploads"] or j.get("outputs_used")):
                 continue
             seen = {e for e in p["entries"]}
-            todo = [e for e in seen if e.endswith(CODE_EXT)]
+            todo = sorted((e for e in seen if e.endswith(CODE_EXT)), reverse=True)
             read = {}
+            for d, how in sorted(p.get("run_dirs", {}).items()):
+                for f in sorted(T.tree(d)):
+                    read.setdefault(f, f"named on a run line of unkeyed {p['workflow']}:{p['job']} ({how})")
+                run_dirs.setdefault(d, f"a run line of unkeyed {p['workflow']}:{p['job']}, which feeds keyed {j['job']}")
             while todo:
                 q = todo.pop()
                 out_, g_ = deps(q)
                 live_gaps.extend(g_)      # a computed read in the producer feeds the keyed job too
-                for d, (k, how) in out_.items():
+                for d, (k, how) in sorted(out_.items()):
                     if k == "exec" and d not in seen:
                         seen.add(d); todo.append(d)
                     elif k == "read":
                         read.setdefault(d, how)      # taken in as data: keyed-read, not run, not scanned as code
-            for f in seen:
+            for f in sorted(seen):
                 fed.setdefault(f, f"produced by unkeyed {p['workflow']}:{p['job']} for keyed {j['job']}")
             for f, how in read.items():
                 fed.setdefault(f, f"read by unkeyed {p['workflow']}:{p['job']} into what keyed {j['job']} takes in: {how}")
@@ -1225,12 +1661,16 @@ def analyze(T, policy=None):
             filtered.setdefault(f, how)
     uniq = {}
     for g in live_gaps:
-        uniq.setdefault((g["file"], g.get("line"), g["kind"], g.get("detail")), g)
+        uniq.setdefault((g["file"], g.get("line"), g["kind"], g.get("detail"), g.get("dir")), g)
     live_gaps = list(uniq.values())
-    gap_dirs = {}
+    live_gaps.sort(key=lambda g: (g["kind"], g["file"], g.get("line") or 0, str(g.get("detail")), str(g.get("dir"))))
+    gap_dirs, repo_gap = {}, None
     for g in live_gaps:
         if g["kind"] in GAP_COVERS_DIR and g.get("dir") is not None:
             gap_dirs.setdefault(g["dir"], f"{g['kind']} at {g['file']}:{g.get('line', '?')}")
+        if g["kind"] in GAP_COVERS_REPO and repo_gap is None:
+            n = sum(1 for x in live_gaps if x["kind"] in GAP_COVERS_REPO)
+            repo_gap = f"{g['kind']} at {g['file']}:{g.get('line', '?')} ({g['detail'][:80]})" + (f" and {n - 1} more" if n > 1 else "")
     files = {}
     names = ["keyed-exec", "keyed-read", "unknown"]
     for f in T.files:
@@ -1247,32 +1687,29 @@ def analyze(T, policy=None):
             files[f] = {"class": "unknown", "why": "named in keyed code, use not traced: " + via[f]}
         elif os.path.dirname(f) in gap_dirs:
             files[f] = {"class": "unknown", "why": "in a gap folder: " + gap_dirs[os.path.dirname(f)]}
+        elif repo_gap:
+            files[f] = {"class": "unknown", "why": "keyed code walks files it cannot bound: " + repo_gap}
         else:
             files[f] = {"class": "free", "why": "not reached, in no gap folder"}
-    reach_globs = sorted({p for p in _globs(T, cache)} | {b.rstrip("/") + "/**" for j in jobs if j["keyed"] for b in j["build_dirs"]} | set(filt))
+    reach_globs = sorted({g for p in cache for g in pyglobs.get(p, []) if g and has_literal(g)} | {b.rstrip("/") + "/**" for j in jobs if j["keyed"] for b in j["build_dirs"]} | set(filt))
     return {"rev": getattr(T, "commit", None) or "working tree", "files": files, "jobs": jobs, "gaps": live_gaps,
-            "gap_dirs": gap_dirs, "reach_globs": reach_globs, "spend_pools": pools, "policy": policy}
-
-
-def _globs(T, cache):
-    out = set()
-    for p in cache:
-        if p.endswith(".py"):
-            F = FACTS.get(T.key(p))
-            for spec, _, _ in (F or {}).get("globs", []):
-                if spec and spec[0] == "glob":
-                    out.add(norm(spec[2]) if spec[1] == "path" else norm(os.path.join(os.path.dirname(p), spec[2])))
-            for _, pat, _, _ in (F or {}).get("computed", []):
-                if GLOBCH.search(pat) and GLOBCH.search(pat.split("/")[0]) is None:
-                    out.add(pat)
-    return {g for g in out if g}
+            "gap_dirs": gap_dirs, "repo_gap": repo_gap, "run_dirs": run_dirs, "reach_globs": reach_globs, "spend_pools": pools,
+            "policy": policy}
 
 
 def class_of_new(M, path):
-    """A path absent from a revision: unknown if a keyed glob or a keyed build/deploy folder would take it in, else None."""
+    """A path absent from a revision: unknown if a keyed glob, a keyed build/deploy folder, a keyed run-line folder or a
+    gap folder would take it in, or an unresolved walk takes in every file; else None."""
     for g in M["reach_globs"]:
         if fnmatch.fnmatchcase(path, g) or (g.endswith("/**") and path.startswith(g[:-2])):
             return {"class": "unknown", "why": f"new path under keyed glob {g}"}
+    for d, how in sorted(M.get("run_dirs", {}).items()):
+        if path.startswith(d + "/"):
+            return {"class": "unknown", "why": f"new path under {how}"}
+    if os.path.dirname(path) in M["gap_dirs"]:
+        return {"class": "unknown", "why": "new path in a gap folder: " + M["gap_dirs"][os.path.dirname(path)]}
+    if M.get("repo_gap"):
+        return {"class": "unknown", "why": "new path; " + M["repo_gap"]}
     return None
 
 
@@ -1440,7 +1877,8 @@ def map_json(repo, rev=None):
             "keyed_jobs": [{"job": f"{j['workflow']}:{j['job']}", "why": j["keyed"], "secrets": j.get("secrets", []),
                             "write": j.get("write", []), "spend": j.get("spend", [])} for j in M["jobs"] if j["keyed"]],
             "unkeyed_jobs": [f"{j['workflow']}:{j['job']}" for j in M["jobs"] if not j["keyed"]],
-            "spend_pools": M["spend_pools"], "gap_dirs": M["gap_dirs"], "reach_globs": M["reach_globs"],
+            "spend_pools": M["spend_pools"], "gap_dirs": M["gap_dirs"], "repo_gap": M["repo_gap"], "run_dirs": M["run_dirs"],
+            "reach_globs": M["reach_globs"],
             "gaps": sorted(({k: g.get(k) for k in ("file", "line", "kind", "dir", "detail")} for g in M["gaps"]),
                            key=lambda g: (g["kind"], g["file"], g["line"] or 0, g["detail"])),
             "files": M["files"]}
