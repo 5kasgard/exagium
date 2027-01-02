@@ -129961,7 +129961,7 @@
    "id": "K752",
    "title": "Outside compare: read the child's own run() self-report from the file run_one.py writes (pure, no subprocess)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-02T10:22:48Z",
@@ -130324,6 +130324,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2027-01-02T14:50:11Z",
+     "worker": "drain-script-run53312254383",
+     "result": "closed by rule: failed sub-item of Q105 (parent live); last: tier (claude-haiku-5-5): PR #1091 not merged: model verdict: reject; model: The diff uses SELF_KEYS without defining it, the verdict.json filename and the 'telemetry' nesting are never shown to match run_one.main(), and the test hand-writes the file instead of using run_one's writer, so the change cannot be verified against the item's re",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -130337,7 +130345,7 @@
    "id": "K753",
    "title": "Outside compare: run() collects 20 paired calibration runs (outside record and self-report) and gives the experiment verdict",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-02T10:22:48Z",
@@ -130398,6 +130406,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2027-01-02T14:50:11Z",
+     "worker": "drain-script-run53312254383",
+     "result": "closed by rule: rejected at the generator gate; last: derived decision: declared successful-closure prerequisite failed",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -130405,7 +130421,7 @@
    "id": "K754",
    "title": "Make proposer_board's README row renderer match README line 111 and its test pass",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2027-01-02T10:22:48Z",
@@ -130732,6 +130748,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2027-01-02T14:50:11Z",
+     "worker": "drain-script-run53312254383",
+     "result": "closed by rule: failed sub-item of G21 (parent live); last: tier (claude-haiku-5-5): PR #1092 not merged: files a person merges, or not the item's own: worker/proposer_board.py, worker/test_worker.py; model verdict: reject; model: The renderer hardcodes calls_per_valid=0.0 and keep_count=0 instead of deriving them from board()'s keys as the item requires, and the test asserts those same placeholde",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
