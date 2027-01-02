@@ -130768,7 +130768,7 @@
    "id": "K755",
    "title": "Outside compare: read the child's own run() self-report from the file run_one.py writes (pure, no subprocess)",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-02T14:38:45Z",
@@ -131082,6 +131082,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff guesses the file name (verdict.json), the nesting (a 'telemetry' object), the 'unavailable' marker and the SELF_KEYS names instead of reading them from run_one.main() and Telemetry as the next step requires, and the test writes its own JSON rather than using main()'s writer."
+     ],
+     "at": "2027-01-02T15:56:36Z",
+     "worker": "tier-claude-haiku-5-5-run53320709048",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #1093 not merged: model verdict: reject; model: The diff guesses the file name (verdict.json), the nesting (a 'telemetry' object), the 'unavailable' marker and the SELF_KEYS names instead of reading them from run_one.main() and Telemetry as the next step requires, and the test writes its own JSON rather than using main()'s writer.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
