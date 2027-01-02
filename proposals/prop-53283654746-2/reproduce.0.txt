@@ -1,0 +1,12 @@
+FAILED: prop-53283654746-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 211, in <module>
+    main()
+  File "/w/train.py", line 165, in main
+    grads = backward(logits, yb, cache)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 110, in backward
+    grad_fc_w = grad_hidden.T @ cache[1] + L2 * fc_w
+                ~~~~~~~~~~~~~~^~~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 60 is different from 64)
+

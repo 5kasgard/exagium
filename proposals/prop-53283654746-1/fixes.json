@@ -1,0 +1,13 @@
+[
+ {
+  "rule": "arange-row-index",
+  "version": 3,
+  "line": 41,
+  "col": 27,
+  "insert": "[:, None]",
+  "sha256_before": "ae101c36d4c42db0525a2505d6969d3dcb51a52b0fc22ba176252e152fce454c",
+  "sha256_after": "b2b6368a73351ad50f979ad34b1dee9c7496360be61c2b19a52c0560a59f9fcf",
+  "before": "X = zscore[np.arange(d), X_bytes.T].T  # (N, d)",
+  "after": "X = zscore[np.arange(d)[:, None], X_bytes.T].T  # (N, d)"
+ }
+]
