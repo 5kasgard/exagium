@@ -230,6 +230,143 @@ class Edges(unittest.TestCase):
             r.close()
 
 
+FEED_WF = (WF_HEAD + "permissions: {contents: read}\njobs:\n"
+           "  build:\n    runs-on: ubuntu-24.04\n    steps:\n      - run: python3 b/make.py\n"
+           "      - uses: actions/upload-artifact@0000000000000000000000000000000000000000\n        with: {name: out, path: out}\n"
+           "  push:\n    needs: build\n    runs-on: ubuntu-24.04\n    permissions: {contents: write}\n    steps:\n"
+           "      - uses: actions/download-artifact@0000000000000000000000000000000000000000\n        with: {name: out}\n"
+           "      - run: git push\n")
+
+REC_PY = """
+import argparse, os, re
+def _listdir(ledger, sub, pattern):
+    d = os.path.join(ledger, sub)
+    return [os.path.join(d, n) for n in sorted(os.listdir(d)) if pattern.fullmatch(n)]
+def ingest(a):
+    d = os.path.join(a.ledger, "inbox")
+    for n in sorted(os.listdir(d)):
+        print(open(os.path.join(d, n)).read())
+def anchors(a):
+    for p in _listdir(a.ledger, "anchors", re.compile(r".*")):
+        print(open(p, "rb").read())
+def main():
+    here = os.path.dirname(os.path.abspath(__file__))
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--ledger", default=os.path.join(here, "..", "ledger"))
+    a = ap.parse_args()
+    ingest(a); anchors(a)
+"""
+
+ARMS_PY = """
+import glob, os
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+def table(task, root=ROOT):
+    return sorted(glob.glob(os.path.join(root, "runner", "results", "**", f"dev-{task}.txt"), recursive=True))
+print(table("x"))
+"""
+
+CC_PY = """
+import glob, os, subprocess
+HERE = os.path.dirname(os.path.abspath(__file__))
+for d in glob.glob(os.path.join(HERE, "cands", "*")):
+    subprocess.run(["gcc", "-o", "/tmp/x", os.path.join(d, "infer.c")])
+"""
+
+
+class FeedsAndComputedReads(unittest.TestCase):
+    """Regressions from the FIX-FIRST reviews of PR #1082: files that keyed jobs consume, labelled free before."""
+
+    def test_a_file_an_unkeyed_producer_reads_into_a_keyed_artifact_is_keyed_read(self):
+        # a read-only build copies data/in.json into the artifact `out`; a contents-write job downloads `out`
+        r = Repo({".github/workflows/feed.yml": FEED_WF, "data/in.json": "{}\n", "data/other.json": "{}\n",
+                  "b/make.py": "import os, shutil\nos.makedirs('out', exist_ok=True)\nshutil.copy('data/in.json', 'out/in.json')\n"})
+        try:
+            m = r.map()
+            self.assertEqual(m["files"]["data/in.json"]["class"], "keyed-read", m["files"]["data/in.json"]["why"])
+            self.assertEqual(m["files"]["data/other.json"]["class"], "free")
+            self.assertEqual(r.route({"data/in.json": "[]\n"})["route"], "keyed")
+        finally:
+            r.close()
+
+    def test_computed_reads_rooted_at_an_argparse_default_reach_the_folder_they_name(self):
+        # record/record.py: --ledger defaults to <here>/../ledger; ingest lists <ledger>/inbox; check-anchors lists
+        # <ledger>/anchors through a helper function
+        r = Repo({".github/workflows/rec.yml": wf("{contents: write}", ["python3 -I tool/rec.py"]), "tool/rec.py": REC_PY,
+                  "ledger/inbox/a.json": "{}\n", "ledger/anchors/000001.sigstore.json": "{}\n", "elsewhere/b.json": "{}\n"})
+        try:
+            c = r.cls()
+            self.assertEqual(c["ledger/inbox/a.json"], "keyed-read")
+            self.assertEqual(c["ledger/anchors/000001.sigstore.json"], "keyed-read")
+            self.assertEqual(c["elsewhere/b.json"], "free")
+            self.assertEqual(r.route({"ledger/inbox/zz-test.json": "{}\n"})["route"], "keyed")
+            self.assertEqual(r.route({"ledger/anchors/000001.sigstore.json": "[]\n"}, branch="a")["route"], "keyed")
+        finally:
+            r.close()
+
+    def test_a_glob_rooted_at_a_parameter_default_is_a_reach_glob_and_its_prefix_a_gap(self):
+        # runner/proposals/arms.py: table(task, root=ROOT) globs <root>/runner/results/**/dev-<task>.txt
+        r = Repo({".github/workflows/p.yml": wf("{contents: read}", ["python3 runner/proposals/arms.py"], env={"K": "${{ secrets.K }}"}),
+                  "runner/proposals/arms.py": ARMS_PY, "runner/results/2026/ci/dev-adult.txt": "1\n", "runner/results/dev-top.txt": "1\n",
+                  "runner/results/notes.md": "n\n", "runner/results/2026/ci/other.json": "{}\n", "elsewhere/dev-adult.txt": "1\n"})
+        try:
+            m = r.map()
+            c = {f: v["class"] for f, v in m["files"].items()}
+            self.assertEqual(c["runner/results/2026/ci/dev-adult.txt"], "keyed-read")
+            self.assertEqual(c["runner/results/dev-top.txt"], "keyed-read")      # ** also matches no folder
+            self.assertEqual(c["runner/results/notes.md"], "unknown")            # directly in the literal prefix: a gap
+            self.assertEqual(c["elsewhere/dev-adult.txt"], "free")
+            self.assertIn("runner/results/**/dev-*.txt", m["reach_globs"])
+            self.assertEqual(r.route({"runner/results/2026/ci/dev-adult.txt": "2\n"})["route"], "keyed")
+        finally:
+            r.close()
+
+    def test_path_filters_of_a_keyed_workflow_are_reach_globs(self):
+        keyed = ("on:\n  push:\n    branches: [main]\n    paths: [\"inbox/**\"]\n  pull_request:\n    paths: [\"queue/*.json\", \"!queue/skip.json\"]\n"
+                 "permissions: {contents: write}\njobs:\n  a:\n    runs-on: ubuntu-24.04\n    steps:\n      - run: echo hi\n")
+        clean = ("on:\n  push:\n    paths: [\"docs/**\"]\npermissions: {contents: read}\njobs:\n  a:\n    runs-on: ubuntu-24.04\n"
+                 "    steps:\n      - run: echo hi\n")
+        r = Repo({".github/workflows/k.yml": keyed, ".github/workflows/c.yml": clean, "inbox/a.json": "{}\n",
+                  "queue/q.json": "{}\n", "docs/d.md": "d\n"})
+        try:
+            m = r.map()
+            c = {f: v["class"] for f, v in m["files"].items()}
+            self.assertEqual(c["inbox/a.json"], "keyed-read")
+            self.assertIn("path filter", m["files"]["inbox/a.json"]["why"])
+            self.assertEqual(c["queue/q.json"], "keyed-read")
+            self.assertEqual(c["docs/d.md"], "free")                                 # an unkeyed workflow's filter
+            self.assertEqual(r.route({"inbox/new.json": "{}\n"})["route"], "keyed")
+        finally:
+            r.close()
+
+    def test_a_computed_path_with_no_literal_prefix_reads_no_file(self):
+        src = "import os, sys\nROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))\nprint(open(os.path.join(ROOT, sys.argv[1])).read())\n"
+        r = Repo({".github/workflows/k.yml": wf("{contents: write}", ["python3 t/k.py"]), "t/k.py": src, "notes/n.md": "n\n"})
+        try:
+            m = r.map()
+            self.assertEqual(m["files"]["notes/n.md"]["class"], "free")
+            self.assertIn("computed path at repo root", {g["kind"] for g in m["gaps"]})
+        finally:
+            r.close()
+
+    def test_c_sources_compiled_by_keyed_code_are_keyed_exec(self):
+        r = Repo({".github/workflows/k.yml": wf("{contents: write}", ["python3 r/run.py"]), "r/run.py": CC_PY,
+                  "r/cands/a/infer.c": "int main(){return 0;}\n", "r/cands/a/README.md": "r\n"})
+        try:
+            c = r.cls()
+            self.assertEqual(c["r/cands/a/infer.c"], "keyed-exec")
+            self.assertEqual(c["r/cands/a/README.md"], "keyed-read")
+        finally:
+            r.close()
+
+
+class Summary(unittest.TestCase):
+    def test_markdown_in_a_path_is_escaped(self):
+        s = reach._md("a|b`[x](http://e.invalid)<img>")
+        for ch in "[]()<|":
+            self.assertNotIn(ch, s.replace("\\" + ch, ""))
+
+
 class Routes(unittest.TestCase):
     def setUp(self):
         self.r = Repo(dict(BASIC, **{"dyn/loader.py": "import importlib, sys\nimportlib.import_module(sys.argv[1])\n", "dyn/p.py": "pass\n",

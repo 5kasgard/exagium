@@ -11,6 +11,7 @@ name: merge-gate
 on:
   pull_request_target:   # zizmor: ignore[dangerous-triggers] base code only: the head is fetched as objects, never checked out or run; read-only token, no keys
     types: [opened, synchronize, reopened]
+    branches: [main]
 permissions:
   contents: read
 concurrency:

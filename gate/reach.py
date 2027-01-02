@@ -11,8 +11,15 @@ A job is keyed if it holds a secret (secrets.* in the job, its steps, the workfl
 billed-compute key), has `id-token: write` (OIDC), or calls a reusable workflow. What keyed jobs run is followed to a fixed
 point: run lines, Python imports (with the repo's sys.path.insert forms), runpy / spec_from_file_location / import_module
 on literals, literal subprocess calls, string test paths iterated into a run (worker/code_job.py CI_TESTS), literal
-open/Path/glob reads, JS imports, built or deployed directories, and artifacts or job outputs that an unkeyed job hands to a
-keyed one.
+open/Path/glob reads, computed paths rooted at a repo-root expression (os.path.join / pathlib chains from __file__, a
+parameter default or an argparse --option default, followed into module functions three calls deep; literal parts kept,
+each unknown part '*'), JS imports, built or deployed directories, the on.push / on.pull_request `paths` filters of a
+workflow with a keyed job, and artifacts or job outputs that an unkeyed job hands to a keyed one (with what that job reads).
+C sources that keyed code takes in are keyed-exec when keyed code calls a C compiler.
+
+Scope: "keyed" and "free" are about GitHub Actions jobs in .github/workflows only. Code run outside Actions with keys is not
+modelled: the Forge boxes, the MCP host (fabric/mcp/forge_mcp.py and what it runs), Vercel and Cloudflare builds started by
+their own hooks, and anything run by hand. "free" means no keyed Actions job reaches the file, nothing more.
 
 Each tracked file gets exactly one class, strictest first:
   guard       the repo's own reservations, read from the policy revision (never copied here): workflow_guard.needs_owner
@@ -21,7 +28,8 @@ Each tracked file gets exactly one class, strictest first:
   keyed-exec  run by a keyed job
   keyed-read  read as data or prompt by keyed code, or produced by an unkeyed job whose output a keyed job takes in
   unknown     a literal path in keyed code whose use was not traced, or a file directly in a folder where keyed code
-              loads, runs or reads through a computed name (a gap); fails closed
+              loads, runs or reads through a computed name (a gap: the reading file's own folder, and the longest literal
+              prefix folder of a computed path); fails closed
   free        positive evidence only: not reached and not in a gap directory
 A PR's route is the strictest class of its changed files on BOTH revisions (guard > keyed > unknown > free); a capability
 delta (new secret reference, a write scope, spend or pause markers, a risky trigger, a new or unpinned action, a module
@@ -41,7 +49,7 @@ import subprocess
 import sys
 import warnings
 
-POLICY_VERSION = "reach/1 (2027-01-02)"
+POLICY_VERSION = "reach/2 (2027-01-02)"
 ORDER = ["free", "unknown", "keyed-read", "keyed-exec", "guard"]      # strictness, low to high
 ROUTE_OF = {"free": "free", "unknown": "unknown", "keyed-read": "keyed", "keyed-exec": "keyed", "guard": "guard"}
 ROUTES = ["free", "unknown", "keyed", "guard"]
@@ -66,7 +74,7 @@ BUILD_TOOLS = re.compile(r"\b(npm|npx|wrangler|vercel|node|pnpm|yarn|docker|moda
 # Gaps that make the files directly in their folder unknown: code loaded, run or read through a computed name. A computed
 # sys.path entry is listed but covers nothing: imports are resolved against every top-level folder anyway.
 GAP_COVERS_DIR = {"dynamic import", "dynamic load", "subprocess computed", "directory read computed",
-                  "unparsed", "dynamic js import", "test discovery"}
+                  "unparsed", "dynamic js import", "test discovery", "computed path"}
 DEP_FILES = re.compile(r"(^|/)(package(-lock)?\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|requirements[\w.-]*\.txt|"
                        r"constraints[\w.-]*\.txt|pyproject\.toml|poetry\.lock|uv\.lock|Pipfile(\.lock)?|setup\.(py|cfg)|go\.(mod|sum)|"
                        r"Cargo\.(toml|lock)|Gemfile(\.lock)?|Dockerfile|deno\.(json|lock))$")
@@ -342,6 +350,198 @@ EXEC_FN = re.compile(r"(^|\.)(run|call|check_call|check_output|Popen|system|pope
 READ_FN = re.compile(r"(^|\.)(open|read_text|read_bytes|load|loads|safe_load|load_all|loadtxt|genfromtxt|read_csv|read_json|glob|iglob|rglob|listdir|scandir|walk|iterdir|copy|copy2|copyfile|copytree|file_digest|fromfile|parse|ZipFile|TarFile|tarfile\.open)$")
 PATHISH_FN = re.compile(r"^(os\.path\.(join|abspath|normpath|realpath)|join|str|Path|pathlib\.Path|PurePath|f)$")
 FACTS = {}
+STAR = ("str", "*")
+GLOBCH = re.compile(r"[*?\[]")
+COMPILER = re.compile(r"""["'](?:gcc|cc|clang|tcc|c99)["']|(?:^|[\s;&|(])(?:gcc|clang|tcc)\s""", re.M)
+C_SRC = (".c", ".h", ".cc", ".cpp")
+
+
+class LooseEval(PyEval):
+    """Path expressions with unknown parts kept as '*': os.path.join / pathlib chains rooted at a repo-root expression
+    (__file__, a module or local name built from it, a parameter default, an argparse --option default read back as
+    `<args>.option`), with literal parts kept and each unknown part '*' (an f-string with unknowns is '*' within its
+    segment). ('path', pattern) is rooted; ('str', s) is not."""
+    def __init__(self, path, env, attrs):
+        self.path, self.env, self.attrs = path, env, attrs
+
+    def lv(self, n):
+        v = self.ev(n)
+        if v is not None:
+            return v
+        if isinstance(n, ast.Name):
+            return self.env.get(n.id, STAR)
+        if isinstance(n, ast.Attribute):
+            if n.attr == "parent":
+                b = self.lv(n.value)
+                return ("path", os.path.dirname(b[1])) if b[0] == "path" else STAR
+            if isinstance(n.value, ast.Name) and n.attr in self.attrs:
+                return self.attrs[n.attr]
+            return STAR
+        if isinstance(n, ast.JoinedStr):
+            parts = []
+            for x in n.values:
+                if isinstance(x, ast.Constant):
+                    parts.append(str(x.value))
+                else:
+                    v = self.lv(x.value)
+                    parts.append(v[1] if v[0] == "str" else "*")
+            return ("str", re.sub(r"\*+", "*", "".join(parts)))
+        if isinstance(n, ast.Call):
+            fn = _fn(n)
+            if fn in ("os.path.join", "join") or fn.endswith(".joinpath"):
+                args = ([self.lv(n.func.value)] if fn.endswith(".joinpath") else []) + \
+                       [STAR if isinstance(a, ast.Starred) else self.lv(a) for a in n.args]
+                return self.join(args)
+            if fn in ("os.path.abspath", "os.path.realpath", "str", "os.path.normpath", "pathlib.Path", "Path", "os.fspath") and len(n.args) == 1:
+                return self.lv(n.args[0])
+            if fn.endswith((".resolve", ".absolute", ".expanduser")):
+                return self.lv(n.func.value)
+            if fn in ("os.path.dirname", "dirname") and len(n.args) == 1:
+                b = self.lv(n.args[0])
+                return ("path", os.path.dirname(b[1])) if b[0] == "path" else STAR
+            if fn.endswith(".format") and const_str(n.func.value) is not None:
+                return ("str", re.sub(r"\{[^{}]*\}", "*", n.func.value.value))
+            return STAR
+        if isinstance(n, ast.BinOp):
+            a, b = self.lv(n.left), self.lv(n.right)
+            if isinstance(n.op, ast.Div):
+                return self.join([a, b])
+            if isinstance(n.op, ast.Add) and b[0] == "str":
+                return (a[0], a[1] + b[1]) if a[0] == "path" or a != STAR else STAR
+            if isinstance(n.op, ast.Mod) and const_str(n.left) is not None:
+                return ("str", re.sub(r"%[-#0 +]*\d*(?:\.\d+)?[sdirfxXeEgGc]", "*", n.left.value))
+        return STAR
+
+    @staticmethod
+    def join(args):
+        if not args or args[0][0] != "path":
+            return STAR
+        p = args[0][1]
+        for a in args[1:]:
+            p = a[1] if a[0] == "path" else os.path.join(p, a[1])
+        q = norm(p)
+        return ("path", q) if q is not None else STAR
+
+
+def _scopes(t, parent):
+    """Every function of a module: {name: node} for module-level ones, and the innermost function of each node."""
+    top = {n.name: n for n in t.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+
+    def owner(node):
+        cur = parent.get(id(node))
+        while cur is not None and not isinstance(cur, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+            cur = parent.get(id(cur))
+        return cur
+    return top, owner
+
+
+def computed_paths(path, t, parent, module_env):
+    """Reads and runs through computed paths rooted at a repo-root expression: [(kind, pattern, line, detail)].
+    Function scopes see their parameter defaults and their own simple assignments; a call to a module-level function
+    with a rooted argument is followed into that function with the argument bound (three calls deep)."""
+    top, owner = _scopes(t, parent)
+    menv = dict(module_env)
+    for node in t.body:      # module names again, loosely, so ROOT = dirname(HERE) style chains with unknowns count
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            v = LooseEval(path, menv, {}).lv(node.value)
+            if v[0] == "path":
+                menv[node.targets[0].id] = v
+    attrs, calls_in = {}, {}
+    nodes = list(ast.walk(t))
+    for node in nodes:
+        if isinstance(node, ast.Call):
+            calls_in.setdefault(owner(node), []).append(node)
+
+    def fenv(fn, bound):
+        env = dict(menv)
+        if fn is None or isinstance(fn, ast.Lambda):
+            return env
+        a = fn.args
+        pos = a.posonlyargs + a.args
+        for arg, d in list(zip(pos[len(pos) - len(a.defaults):], a.defaults)) + \
+                [(x, d) for x, d in zip(a.kwonlyargs, a.kw_defaults) if d is not None]:
+            v = LooseEval(path, menv, attrs).lv(d)
+            if v[0] == "path":
+                env[arg.arg] = v
+        for k, v in bound.items():
+            env[k] = v
+        assigned = set()
+        for node in ast.walk(fn):
+            if isinstance(node, (ast.Assign, ast.AnnAssign)) and owner(node) is fn:
+                tg = node.targets if isinstance(node, ast.Assign) else [node.target]
+                if len(tg) == 1 and isinstance(tg[0], ast.Name) and node.value is not None and tg[0].id not in assigned:
+                    v = LooseEval(path, env, attrs).lv(node.value)
+                    if v[0] == "path":
+                        env[tg[0].id] = v
+                        assigned.add(tg[0].id)
+        return env
+    # argparse: ap.add_argument("--ledger", default=<rooted path>) is read back as <args>.ledger
+    for node in nodes:
+        if isinstance(node, ast.Call) and _fn(node).endswith(".add_argument") and node.args:
+            flag = const_str(node.args[0])
+            kw = {k.arg: k.value for k in node.keywords if k.arg}
+            if flag and flag.startswith("--") and "default" in kw:
+                v = LooseEval(path, fenv(owner(node), {}), attrs).lv(kw["default"])
+                dest = const_str(kw["dest"]) if "dest" in kw else flag[2:].replace("-", "_")
+                if v[0] == "path" and dest:
+                    attrs[dest] = v
+    out, seen = [], set()
+
+    def rec(kind, v, node, detail=""):
+        if v[0] == "path" and v[1]:
+            key = (kind, v[1], node.lineno)
+            if key not in seen:
+                seen.add(key)
+                out.append((kind, v[1], node.lineno, detail or ast.unparse(node)[:160]))
+
+    def scan(fn, bound, depth):
+        E = LooseEval(path, fenv(fn, bound), attrs)
+        for c in calls_in.get(fn, []):
+            f = _fn(c)
+            if re.search(r"(^|\.)(glob|iglob)$", f) and f.startswith("glob") and c.args:
+                rec("read", E.lv(c.args[0]), c)
+            elif f in ("os.listdir", "os.scandir", "listdir", "scandir") and c.args:
+                d = E.lv(c.args[0])
+                rec("read", ("path", d[1] + "/*") if d[0] == "path" and d[1] else d, c)
+            elif f in ("os.walk", "walk") and c.args:
+                d = E.lv(c.args[0])
+                rec("read", ("path", d[1] + "/**") if d[0] == "path" and d[1] else d, c)
+            elif isinstance(c.func, ast.Attribute) and c.func.attr in ("glob", "rglob", "iterdir"):
+                b = E.lv(c.func.value)
+                if b[0] == "path" and b[1]:
+                    a0 = E.lv(c.args[0])[1] if c.args else "*"
+                    rec("read", ("path", b[1] + "/" + ("**/" if c.func.attr == "rglob" else "") + a0), c)
+            elif EXEC_FN.search(f):
+                for a in c.args[:1]:
+                    for i, e in enumerate(a.elts if isinstance(a, (ast.List, ast.Tuple)) else [a]):
+                        if not isinstance(e, ast.Starred):
+                            v = E.lv(e)      # the program and any script it runs; the other arguments are its data
+                            rec("exec" if i == 0 or v[1].endswith(CODE_EXT) else "read", v, c)
+            elif READ_FN.search(f) and c.args:
+                if re.search(r"(^|\.)open$", f):
+                    mode = const_str(c.args[1]) if len(c.args) > 1 else next((const_str(k.value) for k in c.keywords if k.arg == "mode"), None)
+                    if mode and re.search(r"[wax]", mode) and "+" not in mode:
+                        continue      # a file it writes, not one it takes in
+                rec("read", E.lv(c.args[0]), c)
+            if isinstance(c.func, ast.Name) and c.func.id in top and depth < 3:
+                g = top[c.func.id]
+                pos = [x.arg for x in g.args.posonlyargs + g.args.args]
+                b = {}
+                for name, a in zip(pos, c.args):
+                    if not isinstance(a, ast.Starred):
+                        b[name] = E.lv(a)
+                for k in c.keywords:
+                    if k.arg:
+                        b[k.arg] = E.lv(k.value)
+                if any(v[0] == "path" for v in b.values()):
+                    key = (g.name, tuple(sorted(b.items())))
+                    if key not in done:
+                        done.add(key)
+                        scan(g, {k: v for k, v in b.items()}, depth + 1)
+    done = set()
+    for fn in [None] + [n for n in nodes if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]:
+        scan(fn, {}, 0)
+    return out
 
 
 def py_facts(path, src):
@@ -497,6 +697,8 @@ def py_facts(path, src):
                         spec = ("attr", v[1], a0 or "*", fn.endswith("rglob"))
                 F["globs"].append((spec, node.lineno, ast.unparse(node)[:160]))
     F["dynamic_loader"] = bool(re.search(r"import_module|spec_from_file_location|exec_module|run_path|\.load\(", src))
+    F["computed"] = computed_paths(path, t, parent, E.env)
+    F["compiles"] = bool(COMPILER.search(src))
     return F
 
 
@@ -608,6 +810,27 @@ def py_deps(T, path, sys_dirs, loop_attrs):
             globs.append(pat)
         else:
             gaps.append({"file": path, "line": line, "kind": "directory read computed", "dir": fdir, "detail": txt})
+    for kind, pat, line, txt in F.get("computed", []):
+        # a computed path rooted at a repo-root expression: its literal parts name the files it can reach
+        parts = pat.split("/")
+        i = next((k for k, x in enumerate(parts) if GLOBCH.search(x)), len(parts))
+        prefix = "/".join(parts[:i])
+        if i == len(parts):
+            k_ = "exec" if kind == "exec" else "read"
+            add(pat, k_, f"computed path {pat} [{k_}] ({path}:{line})")
+            continue
+        if not prefix:
+            gaps.append({"file": path, "line": line, "kind": "computed path at repo root", "dir": None,
+                         "detail": f"{pat}: {txt}"})
+            continue
+        hits = set(T.match(pat))
+        if "**/" in pat:
+            hits |= T.match(pat.replace("**/", ""))
+        for h in hits:
+            k_ = "exec" if kind == "exec" or (h.endswith(".py") and F["dynamic_loader"]) else "read"
+            add(h, k_, f"computed path {pat} [{k_}] ({path}:{line})")
+        globs.append(pat)
+        gaps.append({"file": path, "line": line, "kind": "computed path", "dir": prefix, "detail": f"{pat}: {txt}"})
     return out, gaps, own, globs
 
 
@@ -761,6 +984,21 @@ def perm_write(perms):
     return ["?"], False
 
 
+def path_filters(on):
+    """The on.push / on.pull_request / on.pull_request_target `paths` globs of a workflow (negations dropped: a keyed
+    workflow's filter only ever widens what counts as its input)."""
+    out = set()
+    if isinstance(on, dict):
+        for ev in ("push", "pull_request", "pull_request_target"):
+            spec = on.get(ev)
+            ps = spec.get("paths") if isinstance(spec, dict) else None
+            for g in ([ps] if isinstance(ps, str) else ps or []):
+                g = str(g).strip()
+                if g and not g.startswith("!"):
+                    out.add(g[2:] if g.startswith("./") else g)
+    return sorted(out)
+
+
 def workflow_jobs(T, y, gaps, spend_prefixes):
     jobs = []
     for rel in [f for f in T.files if re.match(r"^\.github/workflows/[^/]+\.ya?ml$", f)]:
@@ -864,7 +1102,8 @@ def workflow_jobs(T, y, gaps, spend_prefixes):
             jobs.append({"workflow": rel, "job": jname, "keyed": reasons, "secrets": secrets, "write": write, "oidc": oidc,
                          "spend": spend, "entries": entries, "build_dirs": build_dirs, "uploads": uploads,
                          "downloads": bool(downloads), "needs": needs, "outputs_used": bool(re.search(r"needs\.[\w-]+\.outputs", full)),
-                         "triggers": sorted(map(str, on)) if isinstance(on, (dict, list)) else [str(on)]})
+                         "triggers": sorted(map(str, on)) if isinstance(on, (dict, list)) else [str(on)],
+                         "path_filters": path_filters(on)})
     return jobs
 
 
@@ -942,12 +1181,13 @@ def analyze(T, policy=None):
                         if k == "exec" or (k == "named" and d.endswith(CODE_EXT)):
                             todo.append(d)      # a file only read is not run: its own imports are not followed
     # gaps that count: in workflows, in keyed-exec files
-    live_gaps = [g for g in gaps] + [g for p in sorted(followed) for g in deps(p)[1]]
-    gap_dirs = {}
-    for g in live_gaps:
-        if g["kind"] in GAP_COVERS_DIR and g.get("dir") is not None:
-            gap_dirs.setdefault(g["dir"], f"{g['kind']} at {g['file']}:{g.get('line', '?')}")
-    # artifacts and job outputs an unkeyed job hands to a keyed one: what the producer runs is keyed-read
+    live_gaps = gaps + [g for p in sorted(followed) for g in deps(p)[1]]
+    # C sources that keyed code takes in are compiled and run when keyed code calls a C compiler (runner/jail.py)
+    cc = [p for p in sorted(followed) if p.endswith((".py", ".sh", ".bash")) and COMPILER.search(T.read(p) or "")]
+    if cc:
+        for f in [f for f, lv in level.items() if lv == 1 and f.endswith(C_SRC)]:
+            level[f], via[f] = 0, f"{via[f]}; a C source, and keyed code compiles C ({cc[0]})"
+    # artifacts and job outputs an unkeyed job hands to a keyed one: what the producer runs, and what it reads, is keyed-read
     by = {(j["workflow"], j["job"]): j for j in jobs}
     fed = {}
     for j in jobs:
@@ -959,13 +1199,38 @@ def analyze(T, policy=None):
                 continue
             seen = {e for e in p["entries"]}
             todo = [e for e in seen if e.endswith(CODE_EXT)]
+            read = {}
             while todo:
                 q = todo.pop()
-                for d, (k, _) in deps(q)[0].items():
+                out_, g_ = deps(q)
+                live_gaps.extend(g_)      # a computed read in the producer feeds the keyed job too
+                for d, (k, how) in out_.items():
                     if k == "exec" and d not in seen:
                         seen.add(d); todo.append(d)
+                    elif k == "read":
+                        read.setdefault(d, how)      # taken in as data: keyed-read, not run, not scanned as code
             for f in seen:
                 fed.setdefault(f, f"produced by unkeyed {p['workflow']}:{p['job']} for keyed {j['job']}")
+            for f, how in read.items():
+                fed.setdefault(f, f"read by unkeyed {p['workflow']}:{p['job']} into what keyed {j['job']} takes in: {how}")
+    # the on.push / on.pull_request `paths` filters of a workflow with a keyed job: the files it is started for
+    filt = {}
+    for j in jobs:
+        if j["keyed"]:
+            for g in j.get("path_filters", []):
+                filt.setdefault(g, f"path filter {g} of {j['workflow']} (keyed job {j['job']})")
+    filtered = {}
+    for g, how in sorted(filt.items()):
+        for f in T.match(g) | (T.match(g.replace("**/", "")) if "**/" in g else set()):
+            filtered.setdefault(f, how)
+    uniq = {}
+    for g in live_gaps:
+        uniq.setdefault((g["file"], g.get("line"), g["kind"], g.get("detail")), g)
+    live_gaps = list(uniq.values())
+    gap_dirs = {}
+    for g in live_gaps:
+        if g["kind"] in GAP_COVERS_DIR and g.get("dir") is not None:
+            gap_dirs.setdefault(g["dir"], f"{g['kind']} at {g['file']}:{g.get('line', '?')}")
     files = {}
     names = ["keyed-exec", "keyed-read", "unknown"]
     for f in T.files:
@@ -976,13 +1241,15 @@ def analyze(T, policy=None):
             files[f] = {"class": names[level[f]], "why": via[f]}
         elif f in fed:
             files[f] = {"class": "keyed-read", "why": fed[f]}
+        elif f in filtered:
+            files[f] = {"class": "keyed-read", "why": filtered[f]}
         elif f in level:
             files[f] = {"class": "unknown", "why": "named in keyed code, use not traced: " + via[f]}
         elif os.path.dirname(f) in gap_dirs:
             files[f] = {"class": "unknown", "why": "in a gap folder: " + gap_dirs[os.path.dirname(f)]}
         else:
             files[f] = {"class": "free", "why": "not reached, in no gap folder"}
-    reach_globs = sorted({p for p in _globs(T, cache)} | {b.rstrip("/") + "/**" for j in jobs if j["keyed"] for b in j["build_dirs"]})
+    reach_globs = sorted({p for p in _globs(T, cache)} | {b.rstrip("/") + "/**" for j in jobs if j["keyed"] for b in j["build_dirs"]} | set(filt))
     return {"rev": getattr(T, "commit", None) or "working tree", "files": files, "jobs": jobs, "gaps": live_gaps,
             "gap_dirs": gap_dirs, "reach_globs": reach_globs, "spend_pools": pools, "policy": policy}
 
@@ -995,6 +1262,9 @@ def _globs(T, cache):
             for spec, _, _ in (F or {}).get("globs", []):
                 if spec and spec[0] == "glob":
                     out.add(norm(spec[2]) if spec[1] == "path" else norm(os.path.join(os.path.dirname(p), spec[2])))
+            for _, pat, _, _ in (F or {}).get("computed", []):
+                if GLOBCH.search(pat) and GLOBCH.search(pat.split("/")[0]) is None:
+                    out.add(pat)
     return {g for g in out if g}
 
 
@@ -1177,7 +1447,9 @@ def map_json(repo, rev=None):
 
 
 def _md(s):
-    return str(s).replace("|", "\\|").replace("`", "'").replace("\n", " ")[:300]
+    """A value safe inside a markdown table cell: no column break, code span, link, image or HTML from a path or detail."""
+    s = str(s)[:300].replace("\\", "\\\\").replace("`", "'").replace("\n", " ")     # cut first: never half an escape
+    return re.sub(r"([|\[\]()<])", r"\\\1", s)
 
 
 def summary(out):
