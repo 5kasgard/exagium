@@ -131117,7 +131117,7 @@
    "id": "K756",
    "title": "Doc job renders the README proposer row from proposer_board.py's real outputs, with a failing-then-passing test",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2027-01-02T14:50:35Z",
@@ -131418,6 +131418,14 @@
      "outcome": "redo",
      "from": "review",
      "to": "open"
+    },
+    {
+     "at": "2027-01-02T16:04:59Z",
+     "worker": "worker-53321232149",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -131426,7 +131434,10 @@
     "analysis": 0.248
    },
    "work_types_key": "1dbe58031abfa607",
-   "work_types_at": "2027-01-02T14:50:49Z"
+   "work_types_at": "2027-01-02T14:50:49Z",
+   "claimed_by": "worker-53321232149",
+   "claimed_at": "2027-01-02T16:04:59Z",
+   "lease_until": "2027-01-02T18:04:59Z"
   }
  ],
  "batches": [
