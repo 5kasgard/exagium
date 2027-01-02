@@ -1,0 +1,9 @@
+FAILED: prop-53225454812-1 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 222, in <module>
+    main()
+  File "/w/train.py", line 80, in main
+    x_emb = emb[xb]            # uses uint8 indexing, safe 0-255
+            ~~~^^^^
+IndexError: index 24 is out of bounds for axis 0 with size 14
+
