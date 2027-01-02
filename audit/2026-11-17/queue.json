@@ -128101,7 +128101,7 @@
    "id": "R260",
    "title": "What are established conventions for pairing externally measured wall-clock records with self-reported values on the same experimental trial, and how should a m",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "K743",
    "generated_at": "2027-01-01T23:45:43Z",
@@ -128149,11 +128149,25 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/53228643309",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/53228643309",
+     "edits": 0,
+     "kind": "no claims",
+     "why": [
+      "no claim survived both checks; the card was not written",
+      "stages: sources 2, reader_claims 2, script_dropped 2, script_kept 0, checker_kept 0"
+     ],
+     "worker": "worker-53228643309",
+     "at": "2027-01-02T01:26:30Z",
+     "lost_lease": false,
+     "outcome": "no_claims",
+     "from": "in progress",
+     "to": "escalated"
     }
-   ],
-   "claimed_by": "worker-53228643309",
-   "claimed_at": "2027-01-02T01:22:11Z",
-   "lease_until": "2027-01-02T03:22:11Z"
+   ]
   }
  ],
  "batches": [
