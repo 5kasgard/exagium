@@ -129252,6 +129252,288 @@
    },
    "work_types_key": "f3ad415dfc04bb26",
    "work_types_at": "2027-01-02T07:17:05Z"
+  },
+  {
+   "id": "K748",
+   "title": "Q103 step 2: git-verified loader for the register and the queue, with missing and blob-mismatch tests",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q103",
+   "generated_at": "2027-01-02T09:41:17Z",
+   "formulation_inputs": {
+    "kind": "split-input-v1",
+    "run": "53279451710",
+    "parent": "Q103",
+    "objective_sha256": "d1dfa12f37d0adcba835aca0c0b18aead65318625be0b4f35751aa3df85d77e4",
+    "prompt_sha256": "e02282cb67771d29478dfcd43736373e05fcab11efbc982cd29c9e83ab237618",
+    "history": [
+     {
+      "item": "K477",
+      "line_sha256": "c4ca7e7c21c83210d0b876049435a3098381860b9fa54fc4fc179eb03a5a22a7",
+      "event": {
+       "item": "K477",
+       "ordinal": 5,
+       "sha256": "c38157a3396cfa7a769e9b400cdb9a953e828f8c3a8ab6ea5f468e4206377c17"
+      }
+     },
+     {
+      "item": "K489",
+      "line_sha256": "5065e1042881f77204fcfdf26ebcaab55463e1417652ae0b32a9ec826deb1edd",
+      "event": {
+       "item": "K489",
+       "ordinal": 1,
+       "sha256": "1c51b4d2169d7003b0a927db4a658fac12a3744df5bb34616b674244d6a152bb"
+      }
+     },
+     {
+      "item": "K496",
+      "line_sha256": "46d587eb4c19f2d4cbf7f665ff11902faae0e3843e5430f6c71e3f76cded74b9",
+      "event": {
+       "item": "K496",
+       "ordinal": 4,
+       "sha256": "6bf5d0f42f51e23435a40da004d8a6683a4de97d96266bfb008c43ce97d5a05f"
+      }
+     },
+     {
+      "item": "K503",
+      "line_sha256": "7ff92cb733b6f67e430802681061cd27544b9897a36f7b5fd726af7b9bfc186d",
+      "event": {
+       "item": "K503",
+       "ordinal": 15,
+       "sha256": "eeda8408f87d1efbbeddd14d58562c390ba5d392ec46ed8cc68e8e5fcc6515ca"
+      }
+     },
+     {
+      "item": "K515",
+      "line_sha256": "0156edb6522b8f871f1ad559a5403130eceb9730c3d335478e6c00c50ed44c12",
+      "event": {
+       "item": "K515",
+       "ordinal": 9,
+       "sha256": "e21391239f542dfe7bf055069dba062ec38efb0449771f2801aa3ea79307c394"
+      }
+     },
+     {
+      "item": "K516",
+      "line_sha256": "96d5ab6f91229531d8b1ccbdc7cffdbe2999e14072fb36005152c29bae97b6f8",
+      "event": {
+       "item": "K516",
+       "ordinal": 9,
+       "sha256": "be1de6bcb3cebf12f26b82aede6326f39d7a4444267b8caeb762acfa12d3167e"
+      }
+     },
+     {
+      "item": "K517",
+      "line_sha256": "2bd4914293d03df7aa3a329efbbcabf571b8ac0358e2bddd0ec78e6302554642",
+      "event": {
+       "item": "K517",
+       "ordinal": 5,
+       "sha256": "47a3fed14937f1c17ce8b3d925378d3347fedbbb9e88d5ff07d52fbc36b27420"
+      }
+     }
+    ],
+    "artifacts": [
+     {
+      "path": "experiments/register_queue_join.py",
+      "commit": "8a717aee09b86c98f296e32ed80a69de4af85d7f",
+      "blob": "290597a40a776a27fd27bd5a769a51bfb9a878e3",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/test_worker.py",
+      "commit": "8a717aee09b86c98f296e32ed80a69de4af85d7f",
+      "blob": "608e08402dd437ef564aff7266ca8ccc8edde5c1",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/change_facts.py",
+      "commit": "8a717aee09b86c98f296e32ed80a69de4af85d7f",
+      "blob": "5c46c313b1f3cb96e62cb72422be6045be8db139",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/tier.py",
+      "commit": "8a717aee09b86c98f296e32ed80a69de4af85d7f",
+      "blob": "e66811c2e46755a1148ff98d33d8c7bbc6b9c01c",
+      "view": "python-ast"
+     },
+     {
+      "path": "runner/proposals/judge.py",
+      "commit": "8a717aee09b86c98f296e32ed80a69de4af85d7f",
+      "blob": "99ad31f18c57f3162eb2756701fe6aa00318d3cb",
+      "view": "python-ast"
+     },
+     {
+      "path": "runner/proposals/test_proposals.py",
+      "commit": "8a717aee09b86c98f296e32ed80a69de4af85d7f",
+      "blob": "6a188e06457b7f68d7fbef2dc9d18a2c74347261",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/research_job.py",
+      "commit": "8a717aee09b86c98f296e32ed80a69de4af85d7f",
+      "blob": "a17e894fc76600ab622d18b4231ea5c3c7f83ef8",
+      "view": "python-ast"
+     },
+     {
+      "path": "worker/drain.py",
+      "commit": "8a717aee09b86c98f296e32ed80a69de4af85d7f",
+      "blob": "ca0cb23196ffa46bc2b0f84ab00b50e61e013c26",
+      "view": "python-ast"
+     }
+    ],
+    "at_enqueue": {
+     "exposed_objective_matches": true,
+     "history_without_event": [],
+     "unresolved_history": [],
+     "history_changed": [],
+     "new_history_items": [],
+     "history_order_matches": true
+    }
+   },
+   "code": {
+    "files": [
+     "experiments/register_queue_join.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/graph_truth.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/register_queue_join.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In experiments/register_queue_join.py, make run() read audit/findings/register.jsonl and audit/2026-11-17/queue.json at commit aeb7af1049e80e0502136eda77f78de36c7c1782 with git (reuse the load pattern in experiments/graph_truth.py). Check `git rev-parse <commit>:<path>` starts with 6efb1bdf5a90 (register) and 6bc7dedbee90 (queue); on a CalledProcessError or a prefix mismatch return {\"missing\": true}. Otherwise return only the parsed rows under the keys that test_pinned_commit_loads in experiments/test_experiments.py reads (read that test first and match its keys exactly). Add tests in experiments/test_experiments.py for: a missing path (returns missing), and a blob prefix mismatch (returns missing). Keep the change under 80 changed lines. rule() stays an 'invalid' stub and run() gets no 'experiment' key yet.",
+   "refs": [
+    "queue Q103",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K749",
+   "title": "Q103 step 3: Scope A classification counts over the loaded data, returned by run()",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q103",
+   "generated_at": "2027-01-02T09:41:17Z",
+   "formulation_inputs_ref": {
+    "item": "K748",
+    "sha256": "612da9be4aa0bc172e9e7991f899feb114e6357fc8c575c68e9538e4c3e84c09"
+   },
+   "code": {
+    "files": [
+     "experiments/register_queue_join.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/graph_truth.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/register_queue_join.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Add a pure function in experiments/register_queue_join.py that takes the loaded rows and queue and classifies each row with status 'open' and dup_of null into exactly one class: unlinked and in Q92's id list (ids after 'Ids:' in Q92's next), unlinked and not in it, linked with none done, linked with all done, mixed. A link to an id not in the queue counts as not done and is listed on its own. Count high severity by the row's own severity and by its group's highest (low<medium<high; '?' left out). run() adds these counts to its returned dict. Add a known-answer test in experiments/test_experiments.py using a small in-memory register and queue covering each class, a '?' severity, and a missing-id link. Keep the change under 80 changed lines. rule() stays an 'invalid' stub.",
+   "refs": [
+    "queue Q103",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K748"
+   ],
+   "requires_success": [
+    "K748"
+   ],
+   "batch": "B3"
+  },
+  {
+   "id": "K750",
+   "title": "Q103 step 4: Scope B counts and rule() comparing the pinned counts, so the experiment gives a verdict",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q103",
+   "generated_at": "2027-01-02T09:41:17Z",
+   "formulation_inputs_ref": {
+    "item": "K748",
+    "sha256": "612da9be4aa0bc172e9e7991f899feb114e6357fc8c575c68e9538e4c3e84c09"
+   },
+   "code": {
+    "files": [
+     "experiments/register_queue_join.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/graph_truth.py"
+    ],
+    "new": [],
+    "lane": "auto",
+    "experiment": "register_queue_join"
+   },
+   "touches": [
+    "experiments/register_queue_join.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Add Scope B counts to run(): bracket notes on register links that differ from the queue's status (exact string), links with no note, duplicate groups (rows sharing a dup_of target) whose kept row's severity is below the group's highest, and fixed duplicates whose kept row is open. Then make rule(result) return 'invalid' if result has missing; 'holds' only if every count equals the PLAN's values (238 rows, 141 open, 133 in scope A; 42/40/38/13 (6 high)/0/0 classes; 73 notes, 11 differ; 8 no-note links; 6 groups below highest; 1 fixed duplicate with open kept row; 9 and 10 high counts); otherwise 'fails' listing the counts that differ. Add tests in experiments/test_experiments.py: a known answer for each Scope B count, a fully matching result returning holds, and one differing count returning fails. Keep the change under 80 changed lines by keeping code terse. No model or network calls; changes no status. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today.",
+   "refs": [
+    "queue Q103",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K749"
+   ],
+   "requires_success": [
+    "K749"
+   ],
+   "batch": "B3"
+  },
+  {
+   "id": "K751",
+   "title": "Run experiment register_queue_join (Q103)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q103",
+   "generated_at": "2027-01-02T09:41:17Z",
+   "experiment": {
+    "name": "register_queue_join"
+   },
+   "touches": [
+    "router-runs:experiments/register_queue_join/"
+   ],
+   "next": "Runs experiments/register_queue_join.py once K750 lands; its own rule decides.",
+   "refs": [
+    "queue K750",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K750"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
