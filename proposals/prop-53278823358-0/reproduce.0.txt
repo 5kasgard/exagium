@@ -1,0 +1,9 @@
+FAILED: prop-53278823358-0 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 246, in <module>
+    main()
+  File "/w/train.py", line 164, in main
+    best_params = {k: v.copy() for k, v in params.items()}
+                      ^^^^^^
+AttributeError: 'int' object has no attribute 'copy'
+
