@@ -86,6 +86,36 @@ def safe_new(old, new):
     return len(new) <= max(2 * len(old), len(old) + 300)
 
 
+def proposer_row(board_out: dict, leaderboard_meta: dict) -> str:
+    """Return the README.md proposer row (line 111 format) from board() output and leaderboard metadata.
+
+    board_out keys: proposals, unique, valid, beat_label_linear (from proposer_board.board).
+    leaderboard_meta keys: calls_per_valid, first20_keep, first20_valid.
+    """
+    from runner.proposals.judge import wilson
+
+    proposals = board_out["proposals"]
+    unique = board_out["unique"]
+    valid = board_out["valid"]
+    beat_linear = board_out["beat_label_linear"]
+
+    if unique > 0:
+        rate = valid / unique * 100
+        lower, upper = wilson(valid, unique, 1.96)
+        wilson_str = f"[{lower * 100:.1f}–{upper * 100:.1f}%]"
+    else:
+        rate = 0.0
+        wilson_str = "[0.0–0.0%]"
+
+    calls_per_valid = leaderboard_meta.get("calls_per_valid", 0.0)
+    first20_keep = leaderboard_meta.get("first20_keep", 0)
+    first20_valid = leaderboard_meta.get("first20_valid", 0)
+
+    return (f"| [`runner/proposals/`](runner/proposals/) | {proposals} | "
+            f"{valid} ({rate:.1f}%) {wilson_str} | {beat_linear} | "
+            f"{calls_per_valid:.1f} | {first20_keep} ({first20_valid}) |")
+
+
 def excerpts(repo, item):
     out = []
     for t in item["targets"]:

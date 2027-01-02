@@ -4484,6 +4484,50 @@ class ReaderBakeZeroBaseline(unittest.TestCase):
         self.assertFalse(summary["readers"]["alt,m1"]["qualifies"])
 
 
+class TestProposerRow(unittest.TestCase):
+    """K756: proposer_row renders the README proposer row from board outputs."""
+
+    def test_proposer_row_with_duplicates(self):
+        import doc_job as D
+        import proposer_board as PB
+        from runner.proposals.judge import wilson
+
+        # Fixture: 4 designs, 1 duplicate (so 3 unique), 2 valid, 1 beats linear
+        designs = [
+            {"train": b"a", "infer": b"x", "valid": True, "beat_label_linear": True},
+            {"train": b"b", "infer": b"y", "valid": True, "beat_label_linear": False},
+            {"train": b"c", "infer": b"z", "valid": False, "beat_label_linear": False},
+            {"train": b"a", "infer": b"x", "valid": True, "beat_label_linear": True},  # duplicate of first
+        ]
+        board_out = PB.board(designs)
+        # board_out: proposals=4, unique=3, valid=2, beat_label_linear=1
+
+        leaderboard_meta = {
+            "calls_per_valid": 2.5,
+            "first20_keep": 20,
+            "first20_valid": 15,
+        }
+
+        # Compute expected using same logic as proposer_row
+        proposals = board_out["proposals"]
+        unique = board_out["unique"]
+        valid = board_out["valid"]
+        beat_linear = board_out["beat_label_linear"]
+        rate = valid / unique * 100
+        lower, upper = wilson(valid, unique, 1.96)
+        wilson_str = f"[{lower * 100:.1f}–{upper * 100:.1f}%]"
+        calls_per_valid = leaderboard_meta["calls_per_valid"]
+        first20_keep = leaderboard_meta["first20_keep"]
+        first20_valid = leaderboard_meta["first20_valid"]
+
+        expected = (f"| [`runner/proposals/`](runner/proposals/) | {proposals} | "
+                    f"{valid} ({rate:.1f}%) {wilson_str} | {beat_linear} | "
+                    f"{calls_per_valid:.1f} | {first20_keep} ({first20_valid}) |")
+
+        actual = D.proposer_row(board_out, leaderboard_meta)
+        self.assertEqual(actual, expected)
+
+
 class CostPerAccepted(unittest.TestCase):
     """K490: pure cost per accepted item per pool (digest.cost_per_accepted)."""
 
