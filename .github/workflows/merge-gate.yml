@@ -1,0 +1,42 @@
+# merge-gate, report-only (plan v2 step 3; DESIGN-merge-rule-v4 Part 2). For each PR it computes the route the merge rule
+# would give: the strictest class (guard, keyed, unknown, unseen; "unseen" is never treated as free) of the changed files on both the base and the head, plus
+# capability changes in the diff, using gate/reach.py. It writes the result to the job summary and nothing else: no
+# status, no check, no comment, no label, no push. It is not a required check; making it one is a later, separate step.
+#
+# Trust: pull_request_target runs this file and gate/reach.py as they are on the base branch, so a PR cannot change the
+# rule it is judged by. The PR head is never checked out and none of its code runs: its commit objects are fetched and
+# read with git cat-file; Python is parsed with ast and YAML with safe_load. The token is read-only, no credential is
+# kept in .git/config, and the job holds no keys.
+name: merge-gate
+on:
+  pull_request_target:   # zizmor: ignore[dangerous-triggers] base code only: the head is fetched as objects, never checked out or run; read-only token, no keys
+    types: [opened, synchronize, reopened]
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: merge-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  merge-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0   # the base's history, for the merge-base with the head
+      - name: the gate's own tests (base code)
+        run: |
+          python3 -m unittest -v gate/test_reach.py
+      - name: route (report-only)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          for s in "$BASE_SHA" "$HEAD_SHA"; do case "$s" in *[!0-9a-f]*|"") echo "not a sha: $s"; exit 1;; esac; [ ${#s} -eq 40 ] || exit 1; done
+          git fetch -q --no-tags origin "$HEAD_SHA" || git fetch -q --no-tags origin "refs/pull/$PR/head"
+          git cat-file -e "$HEAD_SHA^{commit}"
+          python3 -I gate/reach.py route --base "$BASE_SHA" --head "$HEAD_SHA" --policy-rev HEAD --summary "$GITHUB_STEP_SUMMARY" > "$RUNNER_TEMP/route.json"
+          head -c 4000 "$RUNNER_TEMP/route.json"

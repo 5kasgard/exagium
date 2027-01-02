@@ -17,7 +17,8 @@ class Policy(unittest.TestCase):
     def test_code_guards_are_owner(self):
         for p in ("AGENTS.md", "CLAUDE.md", "worker/tier.py", "worker/transitions.py", "worker/queue_ops.py",
                   "runner/jail.py", "counter/count.py", "tests/test_workflows.py", "audit/2026-11-17/render.py",
-                  "worker/workflow_guard.py", "worker/test_workflow_guard.py"):   # the policy guards itself (review)
+                  "worker/workflow_guard.py", "worker/test_workflow_guard.py",   # the policy guards itself (review)
+                  "gate/reach.py", "gate/replay.py", "gate/test_reach.py"):      # the merge gate (plan v2 step 3)
             self.assertTrue(WG.needs_owner(p), p)
 
     def test_secret_free_workflow_self_merges(self):
@@ -29,7 +30,7 @@ class Policy(unittest.TestCase):
         self.assertFalse(WG.self_mergeable_workflow(".github/workflows/newlane.yml", SECRET))
 
     def test_control_plane_workflow_is_owner_even_without_a_secret(self):
-        for w in ("tests.yml", "worker.yml", "experiment.yml", "review.yml", "counter.yml", "loop.yml"):
+        for w in ("tests.yml", "worker.yml", "experiment.yml", "review.yml", "counter.yml", "loop.yml", "merge-gate.yml"):
             self.assertTrue(WG.needs_owner(f".github/workflows/{w}", FREE), w)
 
     def test_unreadable_or_bad_workflow_fails_closed(self):
