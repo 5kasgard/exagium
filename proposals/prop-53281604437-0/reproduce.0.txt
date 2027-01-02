@@ -1,0 +1,12 @@
+FAILED: prop-53281604437-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 120, in <module>
+    main()
+  File "/w/train.py", line 67, in main
+    patches = im2col(x)                 # (B, 64, 9)
+              ^^^^^^^^^
+  File "/w/train.py", line 28, in im2col
+    patches = np.lib.stride_tricks.sliding_window_view(xp, (kernel, kernel), axes=(2,3))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: sliding_window_view() got an unexpected keyword argument 'axes'
+
