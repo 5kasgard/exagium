@@ -1,0 +1,18 @@
+FAILED: prop-53228394321-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 159, in <module>
+    main()
+  File "/w/train.py", line 123, in main
+    _, _, _, acc = train_fm(Z, y, D, rng, idx_train, idx_val,
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 84, in train_fm
+    g_w0, g_w, g_V = fm_gradients(z, yy, w0, w, V, D, L2)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 57, in fm_gradients
+    logits = fm_forward(Z, w0, w, V, D)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 50, in fm_forward
+    inter = 0.5 * (np.sum(S**2, axis=1) - sum_sq)
+                   ~~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+ValueError: operands could not be broadcast together with shapes (64,) (64,4) 
+
