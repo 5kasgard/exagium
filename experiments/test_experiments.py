@@ -3713,5 +3713,32 @@ class SplitterHoldReplay(unittest.TestCase):
         self.assertEqual(m.fisher_greater(0, 3, 3, 0), 1.0)
 
 
+class OutsideCompareSelfRecord(unittest.TestCase):
+    def test_self_record(self):
+        import json, os, tempfile, time
+        import outside_compare
+        import run_one
+        with tempfile.TemporaryDirectory() as out_dir:
+            t = run_one.Telemetry()
+            t.start()
+            time.sleep(0.01)
+            telemetry = t.stop("returned")
+            with open(os.path.join(out_dir, "verdict.json"), "w") as f:
+                json.dump({"telemetry": telemetry}, f)
+            rec = outside_compare.self_record(out_dir)
+            for key in outside_compare.SELF_KEYS:
+                self.assertIn(key, rec)
+                self.assertIsNotNone(rec[key], rec.get("reasons", {}).get(key))
+                self.assertIsInstance(rec[key], (int, float))
+            self.assertIn("reasons", rec)
+        with tempfile.TemporaryDirectory() as out_dir:
+            rec = outside_compare.self_record(out_dir)
+            for key in outside_compare.SELF_KEYS:
+                self.assertIsNone(rec[key])
+                self.assertIn(key, rec["reasons"])
+                self.assertIsInstance(rec["reasons"][key], str)
+                self.assertTrue(rec["reasons"][key])
+
+
 if __name__ == "__main__":
     unittest.main()
