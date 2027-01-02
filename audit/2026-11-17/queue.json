@@ -128665,6 +128665,258 @@
    },
    "work_types_key": "b5d48b7a396d2d22",
    "work_types_at": "2027-01-02T06:00:55Z"
+  },
+  {
+   "id": "K746",
+   "title": "Pure proposer README row renderer in worker/proposer_board.py, keyed to board()'s real return keys",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G21",
+   "generated_at": "2027-01-02T06:35:34Z",
+   "formulation_inputs": {
+    "kind": "split-input-v1",
+    "run": "53260058047",
+    "parent": "G21",
+    "objective_sha256": "5afb6f0d8e660e8f601876c25dd43d7c98e3344ca2b65d6f640adfaa69efaa32",
+    "prompt_sha256": "4ee3481d79a4b441072f7641f414bf5280f7b9fb48c338dd91838ce62e3dfcb2",
+    "history": [
+     {
+      "item": "K283",
+      "line_sha256": "aa43ab0137574b8fd708476b3947932b173c30550e83e10981071784ee5cabd2",
+      "event": {
+       "item": "K283",
+       "ordinal": 1,
+       "sha256": "2ef037cc0b866c55f49331f8025f7f54a0052ac6572827e7a480996df6e0cc74"
+      }
+     },
+     {
+      "item": "K291",
+      "line_sha256": "9d8898e50c46cf9e4556b6d2afb50b23744c84524644641851edd887d81eaabf",
+      "event": {
+       "item": "K291",
+       "ordinal": 1,
+       "sha256": "bf0a22297aedcacaa358dff4a21183b837c6329bc793f3e982b22ed45035bd38"
+      }
+     },
+     {
+      "item": "K292",
+      "line_sha256": "ddb42cb9b6322a245e26ec6ac547ff9e0ee1518237a90c59747df34315cdab28",
+      "event": {
+       "item": "K292",
+       "ordinal": 1,
+       "sha256": "ff670aad0b2e86be2d7cf11dfaf0c0fb901925e545c6e4156aa5bd23796f9ee0"
+      }
+     },
+     {
+      "item": "K300",
+      "line_sha256": "e7a873eb6eb4bcef48d24693379bd90fbaaf4065bae473cf405812f2f3d8d0be",
+      "event": {
+       "item": "K300",
+       "ordinal": 4,
+       "sha256": "50836814a6b1934e83c23291e7c3c6ddb78d44cd58e0df6a65050d424ab1dab9"
+      }
+     },
+     {
+      "item": "K301",
+      "line_sha256": "4d7fb1af299204f847ec5dbff6cfc2e546cb8d6cab1902119fc3fcfe5a57b107",
+      "event": {
+       "item": "K301",
+       "ordinal": 1,
+       "sha256": "f9ca2e0979e46ebf3559d6f415d537486bc940fd06164942356fbdd971e023f4"
+      }
+     },
+     {
+      "item": "K353",
+      "line_sha256": "7d9cbfd017857d65bf954c9e89f7d3f2c09fbaf78097a8090820c7e29557f8b5",
+      "event": {
+       "item": "K353",
+       "ordinal": 8,
+       "sha256": "9811e921f68fac14eaa73608a170587427db1edf70c17dc9c155ac1e55fc19ad"
+      }
+     },
+     {
+      "item": "K475",
+      "line_sha256": "7e589f9cf88f192082c34aa099f24f128a4fc23c91adbd4c619732866e311ec6",
+      "event": {
+       "item": "K475",
+       "ordinal": 6,
+       "sha256": "c8a48248bd776d51d3d6c044558f133bb5b50141df2f10a954a5cf736d5e935c"
+      }
+     },
+     {
+      "item": "K485",
+      "line_sha256": "e3c78aaa61b2ba3c86cee52e697bdde39676d5b505e8ecfa134316045aa723c7",
+      "event": {
+       "item": "K485",
+       "ordinal": 8,
+       "sha256": "b9188e438128d9c962ffe5a792748fcb612f7ce223c3a3a059050933caee04fd"
+      }
+     },
+     {
+      "item": "K486",
+      "line_sha256": "a2b2d342f7abe42304d80c92a48f282a34c3673bbcb998b18fdafb99e70ccfbc",
+      "event": {
+       "item": "K486",
+       "ordinal": 4,
+       "sha256": "fb1c04b218489e0a21a991399a8bb8b91d491bb78cbb75eef0159bf381368175"
+      }
+     },
+     {
+      "item": "K487",
+      "line_sha256": "cb7aaba82928d1a855623ed6ee7e8f288fcaef2b7b7759e30c123f6e761f3ef1",
+      "event": {
+       "item": "K487",
+       "ordinal": 11,
+       "sha256": "0df73bdaa6eb618e778f034230267286151a5be2a31524dd1ecbc6c8c3882473"
+      }
+     },
+     {
+      "item": "K506",
+      "line_sha256": "d08ecaac4edc17a08dae8d887fbe5e42cf20c37fbdf3b0c6f5c7fd28d784d01b",
+      "event": {
+       "item": "K506",
+       "ordinal": 13,
+       "sha256": "50250b6d4e6a68e1ec92606f787faa646d03bdc9401e96a646888d4a5960de72"
+      }
+     },
+     {
+      "item": "K507",
+      "line_sha256": "d815fb00ed0bab9f12de3eb0c4173f616ce7f5d735e3ffe58b647d2f42f7c4c1",
+      "event": {
+       "item": "K507",
+       "ordinal": 16,
+       "sha256": "62af7a0c4cfe0cd195a2293c13d768d844d8873a92359303edb0f9a37eb59759"
+      }
+     }
+    ],
+    "artifacts": [
+     {
+      "path": "README.md",
+      "commit": "8a717aee09b86c98f296e32ed80a69de4af85d7f",
+      "blob": "3bc44bad3ced65d37a047942ebf679706ceb6595",
+      "view": "metadata-only"
+     },
+     {
+      "path": "worker/test_worker.py",
+      "commit": "8a717aee09b86c98f296e32ed80a69de4af85d7f",
+      "blob": "608e08402dd437ef564aff7266ca8ccc8edde5c1",
+      "view": "python-ast"
+     },
+     {
+      "path": "runner/candidates/label-linear/train.py",
+      "commit": "8a717aee09b86c98f296e32ed80a69de4af85d7f",
+      "blob": "517cb55450a8fe1188e5fdd6767229d859ce6414",
+      "view": "python-ast"
+     },
+     {
+      "path": "runner/candidates/label-wisard/train.py",
+      "commit": "8a717aee09b86c98f296e32ed80a69de4af85d7f",
+      "blob": "172c940b15825cb2e8cdf003bfd8212a87232ba2",
+      "view": "python-ast"
+     },
+     {
+      "path": "runner/candidates/label-kn-lut/train.py",
+      "commit": "8a717aee09b86c98f296e32ed80a69de4af85d7f",
+      "blob": "d3044b9b323c53e55531be926f1c730c96f55032",
+      "view": "python-ast"
+     },
+     {
+      "path": "runner/candidates/label-knn/train.py",
+      "commit": "8a717aee09b86c98f296e32ed80a69de4af85d7f",
+      "blob": "5b0c617fddefff78bdf574a55778e71f07f40a70",
+      "view": "python-ast"
+     },
+     {
+      "path": "runner/candidates/label-kn/train.py",
+      "commit": "8a717aee09b86c98f296e32ed80a69de4af85d7f",
+      "blob": "524656b73a2fe63a7f0e193a5d904fea53682be9",
+      "view": "python-ast"
+     },
+     {
+      "path": "runner/candidates/sat-walksat-indexed/train.py",
+      "commit": "8a717aee09b86c98f296e32ed80a69de4af85d7f",
+      "blob": "01daab26d9b1163379aca98b57ef154f41ea401a",
+      "view": "python-ast"
+     }
+    ],
+    "at_enqueue": {
+     "exposed_objective_matches": true,
+     "history_without_event": [],
+     "unresolved_history": [],
+     "history_changed": [],
+     "new_history_items": [],
+     "history_order_matches": true
+    }
+   },
+   "code": {
+    "files": [
+     "worker/proposer_board.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/proposer_board.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Read worker/proposer_board.py first and use the exact keys that board() returns. Do not guess them. Add proposer_row(board_out) to worker/proposer_board.py. It returns the full proposer row of README.md line 111 as one string, with all six cells: proposal count, valid count with rate and Wilson interval, beat label-linear count, calls per valid, and the first-20 KEEP count. Build the cell text from the same format as line 111 and use the deduped counts. In worker/test_worker.py, add a test named test_proposer_row_matches_readme_line_111. It builds a fixture with duplicate designs, calls board() on it, passes the result to proposer_row, and asserts the output equals the README.md line 111 row for those counts. The test fails now because proposer_row does not exist, and passes after the change.",
+   "refs": [
+    "queue G21",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K747",
+   "title": "Doc job rewrites the README proposer row from the rendered row on each run",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G21",
+   "generated_at": "2027-01-02T06:35:34Z",
+   "formulation_inputs_ref": {
+    "item": "K746",
+    "sha256": "f9b75c47e40c462625ae1c38eca1db73fbfdcdb7b767f9c2353dfedd8036a067"
+   },
+   "code": {
+    "files": [
+     "worker/doc_job.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/proposer_board.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/doc_job.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Read worker/doc_job.py first to see how it reads and writes README.md. Add a function in worker/doc_job.py that finds the README.md line beginning with the runner/proposals/ row and replaces it with proposer_row(board(designs)) from worker/proposer_board.py. Call it from the existing doc job run, and do not change any other README line. In worker/test_worker.py, add test_doc_job_rewrites_stale_proposer_row. It writes a temp README containing a stale proposer row, runs the replacement on a fixture of designs with duplicates, and asserts the row now equals proposer_row of the fixture's board. The test fails now because the replacement does not exist, and passes after the change.",
+   "refs": [
+    "queue G21",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [
+    "K746"
+   ],
+   "requires_success": [
+    "K746"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
