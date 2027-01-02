@@ -1,0 +1,15 @@
+FAILED: prop-53279958941-2 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 171, in <module>
+    main()
+  File "/w/train.py", line 146, in main
+    W, b, V, c = train_split(X_tr_norm, y_tr, K, epochs, rng)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 107, in train_split
+    logits, h, H = forward(xb, W, b, V, c)
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 50, in forward
+    H = np.zeros((N, K, 6, 6), np.float32)
+                     ^
+NameError: name 'K' is not defined
+
