@@ -1,0 +1,12 @@
+FAILED: prop-53320150297-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 202, in <module>
+    main()
+  File "/w/train.py", line 188, in main
+    loss, grads = loss_grad(params, xb, yb, d, C)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 91, in loss_grad
+    conv_out[:, pos, :] = np.einsum('nke,kef->nf', window, w) + b
+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~
+ValueError: operands could not be broadcast together with shapes (64,32) (3,16,32) 
+

@@ -1,0 +1,9 @@
+FAILED: prop-53320150297-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 144, in <module>
+    main()
+  File "/w/train.py", line 93, in main
+    grad_last = grad_h @ W2.T          # (B, E)
+                ~~~~~~~^~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 65 is different from 64)
+
