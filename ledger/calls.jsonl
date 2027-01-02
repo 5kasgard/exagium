@@ -25082,3 +25082,6 @@
 {"t": "2027-01-02T10:03:03Z", "engine": "nvidia", "model": "nvidia/nemotron-3-ultra-550b-a55b", "ok": true, "status": 200, "latency_s": 159.5, "usage": null, "run": "propose-53281604437"}
 {"t": "2027-01-02T10:05:42Z", "engine": "nvidia", "model": "nvidia/nemotron-3-ultra-550b-a55b", "ok": true, "status": 200, "latency_s": 106.2, "usage": null, "run": "propose-53281604437"}
 {"t": "2027-01-02T10:20:40Z", "engine": "openrouter", "model": "perplexity/pplx-decider-v1.3:free", "ok": false, "status": 429, "latency_s": 0.13, "usage": {}, "run": "worker-53282947704", "slot": "relevance"}
+{"t": "2027-01-02T10:22:28Z", "engine": "anthropic", "model": "claude-haiku-5-5", "ok": true, "status": 200, "latency_s": 12.82, "usage": {"prompt_tokens": 21513, "completion_tokens": 2488, "total_tokens": 24001, "cost": 0.003395}, "run": "split-53283549297"}
+{"t": "2027-01-02T10:22:41Z", "engine": "anthropic", "model": "claude-haiku-5-5", "ok": true, "status": 200, "latency_s": 6.05, "usage": {"prompt_tokens": 11109, "completion_tokens": 1146, "total_tokens": 12255, "cost": 0.001684}, "run": "split-53283549297"}
+{"t": "2027-01-02T10:22:47Z", "engine": "openrouter", "model": "perplexity/pplx-decider-v1.3:free", "ok": false, "status": 429, "latency_s": 0.19, "usage": {}, "run": "split-53283549297"}
