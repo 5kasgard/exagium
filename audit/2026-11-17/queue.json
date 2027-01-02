@@ -130388,7 +130388,7 @@
    "id": "K754",
    "title": "Make proposer_board's README row renderer match README line 111 and its test pass",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2027-01-02T10:22:48Z",
@@ -130643,6 +130643,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff changes board() to add four new return keys, which goes beyond changing only the renderer, and the expected row string in the test was written by the author rather than checked against README.md line 111, so it is not shown to match the line-111 format; with the item's 'when in doubt, reject' rule, this is rejected."
+     ],
+     "at": "2027-01-02T13:39:05Z",
+     "worker": "tier-claude-haiku-5-5-run53304931088",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #1090 not merged: files a person merges, or not the item's own: worker/proposer_board.py, worker/test_worker.py; model verdict: reject; model: The diff changes board() to add four new return keys, which goes beyond changing only the renderer, and the expected row string in the test was written by the author rather than checked against README.m",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
