@@ -129961,7 +129961,7 @@
    "id": "K752",
    "title": "Outside compare: read the child's own run() self-report from the file run_one.py writes (pure, no subprocess)",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-02T10:22:48Z",
@@ -130313,6 +130313,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff uses SELF_KEYS without defining it, the verdict.json filename and the 'telemetry' nesting are never shown to match run_one.main(), and the test hand-writes the file instead of using run_one's writer, so the change cannot be verified against the item's requirements."
+     ],
+     "at": "2027-01-02T13:38:54Z",
+     "worker": "tier-claude-haiku-5-5-run53304931088",
+     "result": "tier (claude-haiku-5-5): PR #1091 not merged: model verdict: reject; model: The diff uses SELF_KEYS without defining it, the verdict.json filename and the 'telemetry' nesting are never shown to match run_one.main(), and the test hand-writes the file instead of using run_one's writer, so the change cannot be verified against the item's requirements.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
