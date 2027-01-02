@@ -4,6 +4,7 @@ import collections, glob, json, os, sys, tempfile, unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import run_one  # noqa: E402
+import outside_compare  # noqa: E402
 import aim_kinds  # noqa: E402
 import proposer_stall  # noqa: E402
 
@@ -3711,6 +3712,29 @@ class SplitterHoldReplay(unittest.TestCase):
         import splitter_hold_replay as m
         self.assertAlmostEqual(m.fisher_greater(3, 0, 0, 3), 0.05, places=4)   # 1 / C(6,3)
         self.assertEqual(m.fisher_greater(0, 3, 3, 0), 1.0)
+
+
+class SelfRecord(unittest.TestCase):
+    def test_reads_run_one_telemetry_from_verdict_json(self):
+        d = tempfile.mkdtemp()
+        tel = run_one.Telemetry()
+        tel.start()
+        telemetry = tel.stop("returned")   # the same writer run_one.main() puts under verdict.json's "telemetry"
+        with open(os.path.join(d, "verdict.json"), "w") as f:
+            json.dump({"telemetry": telemetry}, f)
+        rec = outside_compare.self_record(d)
+        for k in ("wall_s", "self_cpu_user_s", "self_cpu_system_s"):
+            self.assertEqual(rec[k], telemetry[k])
+        self.assertEqual(rec["reasons"], {})
+        os.remove(os.path.join(d, "verdict.json"))
+        rec = outside_compare.self_record(d)
+        self.assertIsNone(rec["wall_s"])
+        self.assertTrue(rec["reasons"]["wall_s"])
+        with open(os.path.join(d, "verdict.json"), "w") as f:
+            f.write("{not json")
+        rec = outside_compare.self_record(d)
+        self.assertIsNone(rec["self_cpu_user_s"])
+        self.assertIn("JSON", rec["reasons"]["self_cpu_user_s"])
 
 
 if __name__ == "__main__":

@@ -1,6 +1,7 @@
 """Agreement between a run's own telemetry (run_one.Telemetry) and the outside measurement of the same run (run_outside.measure).
 agree() is a pure function; no experiment is run from here (K559)."""
 from statistics import median
+import json
 import os
 import run_outside
 
@@ -12,6 +13,31 @@ PLAN = ("Per run: the self-report's run()-only CPU must be at most the outside p
         "wrapper overhead is not below 1% of 180 s (1.8 s); holds otherwise.")
 SELF_KEYS = ("wall_s", "self_cpu_user_s", "self_cpu_system_s")   # run_one.Telemetry.FIELDS, checked in test_experiments.py
 OUT_KEYS = ("wall_s", "user_s", "sys_s")                        # run_outside.measure()
+
+
+def self_record(out_dir):
+    """K752: the run()-only telemetry run_one.py main() writes into verdict.json beside result.json
+    ("telemetry": {**Telemetry.stop: "wall_s", "self_cpu_user_s", "self_cpu_system_s", "unavailable": {...}}).
+    Pure: reads that file, returns those fields; a reading it cannot take is None with its reason, never 0."""
+    keys = SELF_KEYS
+    rec, rec["reasons"] = {k: None for k in keys}, {}
+    path = os.path.join(out_dir, "verdict.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            tel = json.load(f).get("telemetry") or {}
+    except OSError as e:
+        rec["reasons"] = {k: f"verdict.json unreadable: {type(e).__name__}" for k in keys}
+        return rec
+    except ValueError:
+        rec["reasons"] = {k: "verdict.json is not valid JSON" for k in keys}
+        return rec
+    for k in keys:
+        v = tel.get(k)
+        if _num(v):
+            rec[k] = v
+        else:
+            rec["reasons"][k] = (tel.get("unavailable") or {}).get(k) or f"{k} unreadable: {v!r}"
+    return rec
 
 
 def _num(x):
