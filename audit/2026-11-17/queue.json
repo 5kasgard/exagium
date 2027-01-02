@@ -128016,7 +128016,7 @@
    "id": "K743",
    "title": "Outside compare: run(n) collects paired outside and self-report records of the calibration no-op through run_outside.run_one",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-01T22:44:30Z",
@@ -128140,6 +128140,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2027-01-02T05:48:59Z",
+     "worker": "tier-claude-haiku-5-5-run53256098288",
+     "result": "tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The change adds a new pair structure and omits the required use of pair_runs() and agree(), breaking existing rule() integration.",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
