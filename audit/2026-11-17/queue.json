@@ -128986,6 +128986,70 @@
    },
    "work_types_key": "e754aba3d510dfcc",
    "work_types_at": "2027-01-02T06:35:47Z"
+  },
+  {
+   "id": "R261",
+   "title": "How do software systems reliably parse self-reported execution metrics (wall time, user CPU, system CPU) written by a child process to a JSON sidecar file, and ",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K744",
+   "generated_at": "2027-01-02T06:52:37Z",
+   "research": {
+    "question": "How do software systems reliably parse self-reported execution metrics (wall time, user CPU, system CPU) written by a child process to a JSON sidecar file, and what error-handling patterns are used when the file is missing or malformed?",
+    "queries": [
+     "self-reported child process telemetry JSON sidecar file parsing",
+     "wall time user CPU system CPU telemetry JSON file error handling",
+     "reading malformed or missing JSON telemetry files null default pattern",
+     "parent process child process resource usage sidecar file best practices"
+    ]
+   },
+   "touches": [
+    "research/cards/R261.md"
+   ],
+   "refs": [
+    "queue K744",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K744. Why: It establishes parsing and null-with-reason conventions for self_record before inspecting run_one.py and writing tests.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "R262",
+   "title": "What is the Wilson score interval formula for a binomial proportion, and how is it applied to compute a confidence interval for a success rate in published work",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K746",
+   "generated_at": "2027-01-02T06:52:37Z",
+   "research": {
+    "question": "What is the Wilson score interval formula for a binomial proportion, and how is it applied to compute a confidence interval for a success rate in published work?",
+    "queries": [
+     "Wilson score interval binomial proportion formula",
+     "Wilson interval confidence interval success rate calculation",
+     "binomial proportion confidence interval Wilson method software engineering",
+     "Wilson score interval small sample proportion Wikipedia"
+    ]
+   },
+   "touches": [
+    "research/cards/R262.md"
+   ],
+   "refs": [
+    "queue K746",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K746. Why: The next step must render a valid-count rate with a Wilson interval, so the exact formula and its standard use must be confirmed from published sources before implementation.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
