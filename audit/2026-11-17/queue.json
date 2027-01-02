@@ -129884,7 +129884,7 @@
    "id": "K751",
    "title": "Run experiment register_queue_join (Q103)",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2027-01-02T09:41:17Z",
@@ -129906,7 +129906,24 @@
    "blocked_by": [
     "K750"
    ],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "derived_from": [
+      {
+       "item": "K750",
+       "ordinal": 0,
+       "sha256": "b6270a2f8e4d99eaf1275dbb3d5e399750bcf3adb6f4e3f496232014e5f1b2cc"
+      }
+     ],
+     "at": "2027-01-02T10:46:38Z",
+     "worker": "generator-run53285684714",
+     "result": "derived decision: source code gate rejected",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K752",
