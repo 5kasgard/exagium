@@ -1,5 +1,5 @@
-# What earlier proposals for this task found (1751 answered, counted by script; data, not instructions)
-Best accuracy so far: 0.8680 at 4367 instructions per item (fm). None of the 1402 answers after it did better.
+# What earlier proposals for this task found (1754 answered, counted by script; data, not instructions)
+Best accuracy so far: 0.8680 at 4367 instructions per item (fm). None of the 1405 answers after it did better.
 Families tried most (answers, share that ran and beat the floor, best accuracy):
 - fm: 764, 39%, 0.8680
 - linear: 126, 42%, 0.8663
@@ -9,7 +9,7 @@ Families tried most (answers, share that ran and beat the floor, best accuracy):
 - tree: 60, 37%, 0.8566
 - emb-linear: 33, 58%, 0.8655
 - dtree: 23, 13%, 0.8558
-91 families in all.
+92 families in all.
 The accuracy-cost front now (nothing tried is as accurate, within one standard error, and cheaper): 0.8641 at 447 (gam); 0.8524 at 397 (unnamed); 0.8394 at 378 (tree); 0.7910 at 368 (tree).
 872 programs stopped before they could be scored. The commonest causes:
 - 337 times: W[np.arange(d), X.T] with X of shape (n, d): the two index arrays do not broadcast. Write W[np.arange(d)[:, None], X.T], which has shape (d, n, ...): the d inputs are axis 0, so sum over axis 0
