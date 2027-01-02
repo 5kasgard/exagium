@@ -130337,7 +130337,7 @@
    "id": "K753",
    "title": "Outside compare: run() collects 20 paired calibration runs (outside record and self-report) and gives the experiment verdict",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-02T10:22:48Z",
@@ -130382,7 +130382,24 @@
     "experiment": 0.458
    },
    "work_types_key": "8d34a85e84244243",
-   "work_types_at": "2027-01-02T11:00:51Z"
+   "work_types_at": "2027-01-02T11:00:51Z",
+   "runs": [
+    {
+     "derived_from": [
+      {
+       "item": "K752",
+       "ordinal": 6,
+       "sha256": "9bfb6c6f48a81bf71211b57c5a3ff770da8c876fc616d227957d055c835254bb"
+      }
+     ],
+     "at": "2027-01-02T14:38:29Z",
+     "worker": "generator-run53311094408",
+     "result": "derived decision: declared successful-closure prerequisite failed",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K754",
