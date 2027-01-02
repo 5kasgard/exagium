@@ -128293,7 +128293,7 @@
    "id": "K744",
    "title": "Outside compare: pure reader of the child's own run() self-report from the file run_one.py writes",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-02T06:00:44Z",
@@ -128667,6 +128667,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2027-01-02T10:00:25Z",
+     "worker": "tier-claude-haiku-5-5-run53281553833",
+     "result": "tier: failed after its retry, parked for a smaller split; last: the change is 162 changed lines; the merge gate takes at most 80: keep only what the item's next step needs (shorter code, fewer and smaller tests)",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
