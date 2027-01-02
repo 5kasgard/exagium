@@ -1,6 +1,7 @@
 """Agreement between a run's own telemetry (run_one.Telemetry) and the outside measurement of the same run (run_outside.measure).
 agree() is a pure function; no experiment is run from here (K559)."""
 from statistics import median
+import json
 import os
 import run_outside
 
@@ -11,6 +12,36 @@ PLAN = ("Per run: the self-report's run()-only CPU must be at most the outside p
         "Adoption rule (K570): invalid below 20 pairs; fails if any missing reading has no reason or the calibrated "
         "wrapper overhead is not below 1% of 180 s (1.8 s); holds otherwise.")
 SELF_KEYS = ("wall_s", "self_cpu_user_s", "self_cpu_system_s")   # run_one.Telemetry.FIELDS, checked in test_experiments.py
+
+
+def self_record(out_dir):
+    """Pure reader (K744): the run()-only wall_s, user CPU and system CPU that run_one.py wrote as its
+    "telemetry" inside verdict.json. A field it cannot read is null with a reason, never 0; a missing file,
+    non-JSON content and a non-dict value are all the same unreadable case."""
+    wanted = {k: None for k in SELF_KEYS}
+    reasons = {}
+    try:
+        with open(os.path.join(out_dir, "verdict.json"), "r") as f:
+            rec = json.load(f)
+    except (OSError, ValueError) as e:
+        rec = None
+        reasons = {k: f"verdict.json unreadable: {type(e).__name__}" for k in SELF_KEYS}
+    if not isinstance(rec, dict):
+        for k in SELF_KEYS:
+            reasons.setdefault(k, "verdict.json does not hold a dict")
+    else:
+        tel = rec.get("telemetry")
+        if not isinstance(tel, dict):
+            reasons = {k: "no telemetry dict in verdict.json" for k in SELF_KEYS}
+        else:
+            why = tel.get("unavailable") or {}
+            for k in SELF_KEYS:
+                v = tel.get(k)
+                if isinstance(v, (int, float)) and not isinstance(v, bool):
+                    wanted[k] = v
+                else:
+                    reasons[k] = why.get(k) or f"telemetry {k} unreadable: {v!r}"
+    return dict(wanted, reasons=reasons)
 OUT_KEYS = ("wall_s", "user_s", "sys_s")                        # run_outside.measure()
 
 

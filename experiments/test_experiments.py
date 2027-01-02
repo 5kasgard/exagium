@@ -3713,5 +3713,26 @@ class SplitterHoldReplay(unittest.TestCase):
         self.assertEqual(m.fisher_greater(0, 3, 3, 0), 1.0)
 
 
+class OutsideCompareSelfRecord(unittest.TestCase):
+    def test_self_record_reads_run_one_output(self):
+        import outside_compare as m
+        with tempfile.TemporaryDirectory() as d:
+            t = run_one.Telemetry()
+            t.start()
+            tel = t.stop("returned")   # run_one.main() writes this dict inside verdict.json
+            json.dump({"name": "x", "telemetry": tel}, open(os.path.join(d, "verdict.json"), "w"))
+            got = m.self_record(d)
+            self.assertEqual(set(got), {"wall_s", "self_cpu_user_s", "self_cpu_system_s", "reasons"})
+            for k in m.SELF_KEYS:
+                self.assertEqual(got[k], tel[k])
+
+    def test_self_record_missing_is_null_with_reason(self):
+        import outside_compare as m
+        with tempfile.TemporaryDirectory() as d:
+            got = m.self_record(d)
+        self.assertEqual([got[k] for k in ("wall_s", "self_cpu_user_s", "self_cpu_system_s")], [None, None, None])
+        self.assertTrue(all(got["reasons"][k] for k in ("wall_s", "self_cpu_user_s", "self_cpu_system_s")))
+
+
 if __name__ == "__main__":
     unittest.main()
