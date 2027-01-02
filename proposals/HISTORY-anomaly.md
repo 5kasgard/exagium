@@ -1,8 +1,8 @@
-# What earlier proposals for this task found (2587 answered, counted by script; data, not instructions)
-Best accuracy so far: 0.9880 at 51793 instructions per item (unnamed). None of the 825 answers after it did better.
+# What earlier proposals for this task found (2589 answered, counted by script; data, not instructions)
+Best accuracy so far: 0.9880 at 51793 instructions per item (unnamed). None of the 827 answers after it did better.
 Families tried most (answers, share that ran and beat the floor, best accuracy):
 - cnn: 384, 46%, 0.9655
-- conv: 286, 44%, 0.9645
+- conv: 287, 45%, 0.9645
 - anofeat: 95, 46%, 0.9815
 - linear: 58, 57%, 0.9695
 - resid: 53, 34%, 0.9740
