@@ -1,0 +1,27 @@
+{
+ "name": "prop-53316769024-0",
+ "task": "anomaly",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "extracted": true,
+ "extract": "not scored",
+ "reproduced": true,
+ "valid": false,
+ "beats_linear": false,
+ "arm": "history",
+ "assignment": {
+  "arm": "history",
+  "history_sha256": "84c0d2506e3535a7addc3b006a1a479e792df494848f0fb2eb6e836184c89fb2",
+  "policy": "history-trial 2026-12-25"
+ },
+ "attempts": [
+  {
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "status": 200,
+   "latency_s": 154.27,
+   "usage": null
+  }
+ ],
+ "n_attempts": 1,
+ "not_scored_why": "dev.json missing",
+ "not_scored_log": "dev.txt: first FAILED line not read as this candidate's own fault: FAILED: prop-53316769024-0: output under the counter differs from the native output"
+}

@@ -1,0 +1,9 @@
+FAILED: prop-53316769024-1 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 154, in <module>
+    main()
+  File "/w/train.py", line 139, in main
+    train_step(X_all[batch_idx], y_all[batch_idx], W_conv, b_conv, W_fc, b_fc, lr, l2, opt_state)
+                                 ^^^^^
+NameError: name 'y_all' is not defined. Did you mean: 'X_all'?
+
