@@ -1,0 +1,9 @@
+FAILED: prop-53295558476-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 84, in <module>
+    main()
+  File "/w/train.py", line 74, in main
+    W_raw = (W / sigma).astype(np.float32)
+             ~~^~~~~~~
+ValueError: operands could not be broadcast together with shapes (127,2) (127,) 
+
