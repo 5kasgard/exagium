@@ -128687,7 +128687,7 @@
    "id": "K745",
    "title": "Outside compare: run(n) collects paired outside and self-report records of the calibration no-op, rule gives the experiment verdict",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-02T06:00:44Z",
@@ -128732,7 +128732,24 @@
     "experiment": 0.59
    },
    "work_types_key": "b5d48b7a396d2d22",
-   "work_types_at": "2027-01-02T06:00:55Z"
+   "work_types_at": "2027-01-02T06:00:55Z",
+   "runs": [
+    {
+     "derived_from": [
+      {
+       "item": "K744",
+       "ordinal": 8,
+       "sha256": "1efb6f18c80708a62b3698372b4b2db202735808458f0a8dea0bd75b9a6295ca"
+      }
+     ],
+     "at": "2027-01-02T10:22:19Z",
+     "worker": "generator-run53283549297",
+     "result": "derived decision: declared successful-closure prerequisite failed",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K746",
