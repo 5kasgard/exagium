@@ -129257,7 +129257,7 @@
    "id": "K748",
    "title": "Q103 step 2: git-verified loader for the register and the queue, with missing and blob-mismatch tests",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2027-01-02T09:41:17Z",
@@ -129416,7 +129416,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2027-01-02T09:41:20Z",
+     "worker": "generator-run53279451710",
+     "result": "decision model p=0.786; controls 0.993/0.004",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K749",
