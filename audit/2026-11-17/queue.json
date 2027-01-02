@@ -128670,7 +128670,7 @@
    "id": "K746",
    "title": "Pure proposer README row renderer in worker/proposer_board.py, keyed to board()'s real return keys",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2027-01-02T06:35:34Z",
@@ -128889,16 +128889,31 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/1086",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/53260991736",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-53260991736",
+     "at": "2027-01-02T06:48:49Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.991
    },
    "work_types_key": "3e2e5bf8dad667af",
-   "work_types_at": "2027-01-02T06:35:47Z",
-   "claimed_by": "worker-53260991736",
-   "claimed_at": "2027-01-02T06:37:39Z",
-   "lease_until": "2027-01-02T08:37:39Z"
+   "work_types_at": "2027-01-02T06:35:47Z"
   },
   {
    "id": "K747",
