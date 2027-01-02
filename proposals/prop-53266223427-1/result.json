@@ -1,0 +1,25 @@
+{
+ "name": "prop-53266223427-1",
+ "task": "optdigits",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "extracted": false,
+ "extract": "not extracted: cut off by the model's output limit; missing block(s): hypothesis, python, c",
+ "reproduced": false,
+ "valid": false,
+ "beats_linear": false,
+ "arm": "history",
+ "assignment": {
+  "arm": "history",
+  "history_sha256": "823273a6bd10a0ff3564e150dee5d8fb5c4c5f72b70b8656de50fda60594539a",
+  "policy": "history-trial 2026-12-25"
+ },
+ "attempts": [
+  {
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "status": 200,
+   "latency_s": 276.67,
+   "usage": null
+  }
+ ],
+ "n_attempts": 1
+}
