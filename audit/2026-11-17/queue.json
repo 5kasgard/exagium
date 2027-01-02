@@ -129815,7 +129815,7 @@
    "id": "K750",
    "title": "Q103 step 4: Scope B counts and rule() comparing the pinned counts, so the experiment gives a verdict",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2027-01-02T09:41:17Z",
@@ -129861,7 +129861,24 @@
     "experiment": 0.599
    },
    "work_types_key": "117bf312990456cc",
-   "work_types_at": "2027-01-02T10:22:59Z"
+   "work_types_at": "2027-01-02T10:22:59Z",
+   "runs": [
+    {
+     "derived_from": [
+      {
+       "item": "K749",
+       "ordinal": 0,
+       "sha256": "16a7f8de3c1480b8e647809cfbe43889e6e803beaa6f2e557894cec3fc705b1d"
+      }
+     ],
+     "at": "2027-01-02T10:46:35Z",
+     "worker": "generator-run53285684714",
+     "result": "derived decision: declared successful-closure prerequisite failed",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K751",
