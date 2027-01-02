@@ -129961,7 +129961,7 @@
    "id": "K752",
    "title": "Outside compare: read the child's own run() self-report from the file run_one.py writes (pure, no subprocess)",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-02T10:22:48Z",
@@ -130276,6 +130276,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff uses SELF_KEYS, which is never defined or added in the shown changes, so self_record would raise NameError; the field names and verdict.json layout were also not verified against run_one.main(), and a non-object JSON value (e.g. a list) would raise AttributeError instead of returning None with a reason."
+     ],
+     "at": "2027-01-02T11:24:10Z",
+     "worker": "tier-claude-haiku-5-5-run53290360628",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #1089 not merged: model verdict: reject; model: The diff uses SELF_KEYS, which is never defined or added in the shown changes, so self_record would raise NameError; the field names and verdict.json layout were also not verified against run_one.main(), and a non-object JSON value (e.g. a list) would raise AttributeError instead of returning Non",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
