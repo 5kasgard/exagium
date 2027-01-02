@@ -129072,7 +129072,7 @@
    "id": "K747",
    "title": "Doc job rewrites the README proposer row from the rendered row on each run",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2027-01-02T06:35:34Z",
@@ -129116,7 +129116,24 @@
     "doc_change": 0.223
    },
    "work_types_key": "e754aba3d510dfcc",
-   "work_types_at": "2027-01-02T06:35:47Z"
+   "work_types_at": "2027-01-02T06:35:47Z",
+   "runs": [
+    {
+     "derived_from": [
+      {
+       "item": "K746",
+       "ordinal": 8,
+       "sha256": "6ab07f937264536b25f9015f3b5d1f1368a52a5a62328e078167744166223b6d"
+      }
+     ],
+     "at": "2027-01-02T10:22:22Z",
+     "worker": "generator-run53283549297",
+     "result": "derived decision: declared successful-closure prerequisite failed",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "R261",
