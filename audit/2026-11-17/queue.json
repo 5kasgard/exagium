@@ -128293,7 +128293,7 @@
    "id": "K744",
    "title": "Outside compare: pure reader of the child's own run() self-report from the file run_one.py writes",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-02T06:00:44Z",
@@ -128607,6 +128607,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff cannot be checked against run_one.py, which the item requires be read first: the file name 'verdict.json', the 'telemetry' and 'unavailable' keys, and the Telemetry.stop() signature used in the test are all unverified. The code also calls why.get() without checking that 'unavailable' is a dict, so a non-dict value would raise instead of returning a null with a reason."
+     ],
+     "at": "2027-01-02T06:50:49Z",
+     "worker": "tier-claude-haiku-5-5-run53262318514",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #1085 not merged: model verdict: reject; model: The diff cannot be checked against run_one.py, which the item requires be read first: the file name 'verdict.json', the 'telemetry' and 'unavailable' keys, and the Telemetry.stop() signature used in the test are all unverified. The code also calls why.get() without checking that 'unavailable' is ",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
