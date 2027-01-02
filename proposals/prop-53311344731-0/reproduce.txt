@@ -1,0 +1,12 @@
+FAILED: prop-53311344731-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 164, in <module>
+    main()
+  File "/w/train.py", line 110, in main
+    cols = im2col(x)  # (B, 9, 64)
+           ^^^^^^^^^
+  File "/w/train.py", line 63, in im2col
+    return cols.reshape(N, PATCH_SIZE, NUM_PATCHES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: cannot reshape array of size 30976 into shape (64,9,64)
+
