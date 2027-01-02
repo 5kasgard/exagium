@@ -1,0 +1,17 @@
+FAILED: prop-53257367385-2 on adult: train.py exited 1:
+Training main effects: n=26048, d=14, total_main=514
+/w/train.py:20: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+Scoring 76 candidate interactions...
+/w/train.py:110: RuntimeWarning: invalid value encountered in divide
+  g_ij = np.where(cnt > 0, g_ij / cnt, 0.0)
+Selected 12 interactions: ['7x10:0.096776', '1x10:0.089245', '3x10:0.083676', '5x10:0.077091', '6x10:0.071170', '8x10:0.063514', '3x11:0.061490', '7x11:0.054731', '9x10:0.052757', '13x11:0.052011', '13x0:0.051696', '13x10:0.048766']
+Training 12 interactions...
+Traceback (most recent call last):
+  File "/w/train.py", line 184, in <module>
+    main()
+  File "/w/train.py", line 145, in main
+    pred += inter_flat[data_off2 + ii * cj2 + jj]
+            ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: index 7751 is out of bounds for axis 0 with size 5541
+

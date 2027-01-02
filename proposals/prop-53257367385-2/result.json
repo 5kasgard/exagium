@@ -1,0 +1,26 @@
+{
+ "name": "prop-53257367385-2",
+ "task": "adult",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "extracted": true,
+ "extract": "extracted",
+ "reproduced": false,
+ "valid": false,
+ "beats_linear": false,
+ "arm": "history",
+ "assignment": {
+  "arm": "history",
+  "history_sha256": "72aed4a30111e8cb7cb6363185cedb27008e2e5f4a5bea8d7666672f39c822d2",
+  "policy": "history-trial 2026-12-25"
+ },
+ "attempts": [
+  {
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "status": 200,
+   "latency_s": 90.45,
+   "usage": null
+  }
+ ],
+ "n_attempts": 1,
+ "failed_why": "FAILED: prop-53257367385-2 on adult: train.py exited 1:"
+}
