@@ -27,7 +27,7 @@ Where the tool cannot trace where a computed read points, it fails closed:
     parts '*', and the tail's longest literal prefix folder (wherever it occurs) is a gap. A pattern with no literal
     part reaches nothing and is recorded as a gap that covers no folder.
   - an os.walk, glob, listdir, scandir or Path.glob/rglob/iterdir whose root is unresolved and has no literal tail, or
-    that walks the whole repository, is an "unresolved walk": every file that would otherwise be free is unknown. There
+    that walks the whole repository, is an "unresolved walk": every file that would otherwise be unseen is unknown. There
     are no exceptions (reach/4): a walk whose scope looks parse-only, or that every caller in its module binds to a
     root, is still an unresolved walk; the gap text says what it looks like, but syntactic proofs of either were broken
     by simple seeds (a read through a helper or a lambda, linecache, a docstring handed back, an alias, a lambda caller,
@@ -40,9 +40,12 @@ Where the tool cannot trace where a computed read points, it fails closed:
     gap over its own folder, and each walk in it is an unresolved walk. A file the parser cannot take (SyntaxError) is a
     gap over its own folder.
 
-Scope: "keyed" and "free" are about GitHub Actions jobs in .github/workflows only. Code run outside Actions with keys is not
+Scope: "keyed" and "unseen" are about GitHub Actions jobs in .github/workflows only. Code run outside Actions with keys is not
 modelled: the Forge boxes, the MCP host (fabric/mcp/forge_mcp.py and what it runs), Vercel and Cloudflare builds started by
-their own hooks, and anything run by hand. "free" means no keyed Actions job reaches the file, nothing more.
+their own hooks, and anything run by hand. "unseen" means this scan saw no keyed Actions job reach the file, nothing more.
+"unseen" is not "free" and never a merge route (reach/5, after four review rounds each found reads a static scan of
+Python can miss: inline `python -c` code, directory copies, multi-argument Path(), capped files). A file becomes free
+only when the job is made unable to read it (a keyed job that checks out only the paths it declares), not by inference.
 
 Each tracked file gets exactly one class, strictest first:
   guard       the repo's own reservations, read from the policy revision (never copied here): workflow_guard.needs_owner
@@ -53,8 +56,8 @@ Each tracked file gets exactly one class, strictest first:
   unknown     a literal path in keyed code whose use was not traced, or a file directly in a folder where keyed code
               loads, runs or reads through a computed name (a gap: the reading file's own folder, and the longest literal
               prefix folder of a computed path); fails closed
-  free        positive evidence only: not reached and not in a gap directory
-A PR's route is the strictest class of its changed files on BOTH revisions (guard > keyed > unknown > free); a capability
+  unseen      not reached and not in a gap directory as far as this scan can see; reported, never trusted
+A PR's route is the strictest class of its changed files on BOTH revisions (guard > keyed > unknown > unseen); a capability
 delta (new secret reference, a write scope, spend or pause markers, a risky trigger, a new or unpinned action, a module
 that shadows the standard library, a dependency change in a deploy directory, a new outbound host in keyed-exec code)
 raises the route to at least keyed. The policy (the reservations) is read from the base revision and applied to both
@@ -77,10 +80,10 @@ import sys
 import time
 import warnings
 
-POLICY_VERSION = "reach/4 (2027-01-03)"
-ORDER = ["free", "unknown", "keyed-read", "keyed-exec", "guard"]      # strictness, low to high
-ROUTE_OF = {"free": "free", "unknown": "unknown", "keyed-read": "keyed", "keyed-exec": "keyed", "guard": "guard"}
-ROUTES = ["free", "unknown", "keyed", "guard"]
+POLICY_VERSION = "reach/5 (2027-01-03)"
+ORDER = ["unseen", "unknown", "keyed-read", "keyed-exec", "guard"]      # strictness, low to high
+ROUTE_OF = {"unseen": "unseen", "unknown": "unknown", "keyed-read": "keyed", "keyed-exec": "keyed", "guard": "guard"}
+ROUTES = ["unseen", "unknown", "keyed", "guard"]
 STDLIB = set(sys.stdlib_module_names) | set(sys.builtin_module_names)
 
 # Reservations this design adds to the repo's own (DESIGN-merge-rule-v4 Part 1 point 6). The repo's own lists are read
@@ -1821,7 +1824,7 @@ def analyze(T, policy=None):
         elif repo_gap:
             files[f] = {"class": "unknown", "why": "keyed code walks files it cannot bound: " + repo_gap}
         else:
-            files[f] = {"class": "free", "why": "not reached, in no gap folder"}
+            files[f] = {"class": "unseen", "why": "not reached, in no gap folder"}
     reach_globs = sorted({g for p in cache for g in pyglobs.get(p, []) if g and has_literal(g)} | {b.rstrip("/") + "/**" for j in jobs if j["keyed"] for b in j["build_dirs"]} | set(filt))
     return {"rev": getattr(T, "commit", None) or "working tree", "files": files, "jobs": jobs, "gaps": live_gaps,
             "gap_dirs": gap_dirs, "repo_gap": repo_gap, "run_dirs": run_dirs, "reach_globs": reach_globs, "spend_pools": pools,
@@ -1928,9 +1931,9 @@ def deltas(y, changed, bt, ht, bmap, hmap, prefixes):
                 ref = u.split("@", 1)[1] if "@" in u else ""
                 pinned = bool(re.fullmatch(r"[0-9a-f]{40}", ref)) or (u.startswith("docker://") and "@sha256:" in u)
                 out.append({"kind": "new third-party action" if pinned else "new unpinned third-party action", "file": p, "detail": u})
-        live = [(M["files"].get(p) or {}).get("class", "free") for M in (bmap, hmap)]
+        live = [(M["files"].get(p) or {}).get("class", "unseen") for M in (bmap, hmap)]
         for kind, rx in (("paid marker", paid), ("pause guard", PAUSE_RE)):
-            if p.endswith((".md", ".txt")) or live == ["free", "free"]:
+            if p.endswith((".md", ".txt")) or live == ["unseen", "unseen"]:
                 break      # a mention in prose, or in a file no keyed job reaches on either side, spends and stops nothing
             nb, nh = len(rx.findall(bb)), len(rx.findall(hh))
             if nb != nh:
@@ -1942,7 +1945,7 @@ def deltas(y, changed, bt, ht, bmap, hmap, prefixes):
                 out.append({"kind": "new stdlib-shadowing module", "file": p, "detail": name})
         if DEP_FILES.search(p):
             d = os.path.dirname(p)
-            keyed = any((M["files"].get(p) or {}).get("class", "free") not in ("free",) for M in (bmap, hmap))
+            keyed = any((M["files"].get(p) or {}).get("class", "unseen") not in ("unseen",) for M in (bmap, hmap))
             if keyed or any(d == x or d.startswith(x + "/") for x in deploy_dirs):
                 out.append({"kind": "dependency change in a deploy or keyed directory", "file": p, "detail": d or "(root)"})
         if any((M["files"].get(p) or {}).get("class") == "keyed-exec" for M in (bmap, hmap)):
@@ -1979,13 +1982,13 @@ def route(repo, base, head, policy_rev=None):
             c = M["files"].get(p) or class_of_new(M, p)
             if c:
                 sides[side] = c
-        worst = max((c["class"] for c in sides.values()), key=ORDER.index, default="free")
+        worst = max((c["class"] for c in sides.values()), key=ORDER.index, default="unseen")
         classes[p] = {"class": worst, **{s: c["class"] for s, c in sides.items()}}
         if worst == "unknown":
             unknown[p] = "; ".join(sorted({c["why"] for c in sides.values() if c["class"] == "unknown"}))
     _, prefixes = spend_keys(pt)
     d = deltas(y, changed, bt, ht, bmap, hmap, prefixes)
-    from_classes = max((ROUTE_OF[c["class"]] for c in classes.values()), key=ROUTES.index, default="free")
+    from_classes = max((ROUTE_OF[c["class"]] for c in classes.values()), key=ROUTES.index, default="unseen")
     final = from_classes
     if d and ROUTES.index(final) < ROUTES.index("keyed"):
         final = "keyed"

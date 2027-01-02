@@ -20,7 +20,7 @@ sys.path.insert(0, HERE)
 import reach  # noqa: E402
 
 FIELDS = ["number", "merged_at", "base", "head", "route", "route_from_classes", "files", "guard", "keyed_exec", "keyed_read",
-          "unknown", "free", "delta_kinds", "unknown_files", "error", "title"]
+          "unknown", "unseen", "delta_kinds", "unknown_files", "error", "title"]
 
 
 def merged_prs(repo, since, until):
@@ -59,7 +59,7 @@ def row(repo, pr, policy_rev):
     for v in out["classes"].values():
         n[v["class"]] += 1
     r.update(route=out["route"], route_from_classes=out["route_from_classes"], files=len(out["classes"]), guard=n["guard"],
-             keyed_exec=n["keyed-exec"], keyed_read=n["keyed-read"], unknown=n["unknown"], free=n["free"],
+             keyed_exec=n["keyed-exec"], keyed_read=n["keyed-read"], unknown=n["unknown"], unseen=n["unseen"],
              delta_kinds=";".join(sorted({d["kind"] for d in out["deltas"]})),
              unknown_files=";".join(sorted(out["unknown_reasons"])[:5]), error="")
     return r

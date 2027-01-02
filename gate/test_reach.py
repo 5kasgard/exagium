@@ -134,9 +134,9 @@ class Keyed(unittest.TestCase):
             self.assertEqual(self.c[f], "keyed-exec", f)
 
     def test_unkeyed_job_leaves_its_files_free(self):
-        self.assertEqual(self.c["a/c.py"], "free")
-        self.assertEqual(self.c["a/cdep.py"], "free")
-        self.assertEqual(self.c["notes/free.md"], "free")
+        self.assertEqual(self.c["a/c.py"], "unseen")
+        self.assertEqual(self.c["a/cdep.py"], "unseen")
+        self.assertEqual(self.c["notes/free.md"], "unseen")
 
     def test_imports_are_followed_including_sys_path_insert(self):
         self.assertEqual(self.c["a/helper.py"], "keyed-exec")
@@ -156,13 +156,13 @@ class Keyed(unittest.TestCase):
     def test_the_policy_is_read_not_copied(self):
         r = Repo({"special/guarded.py": "pass\n", "other/now_guarded.py": "pass\n"})
         try:
-            self.assertEqual(r.cls()["other/now_guarded.py"], "free")
+            self.assertEqual(r.cls()["other/now_guarded.py"], "unseen")
             wg = textwrap.dedent(POLICY["worker/workflow_guard.py"]).replace("special/guarded", "other/now_guarded")
             r.write({"worker/workflow_guard.py": wg})
             r.commit("move the guard")
             c = r.cls("HEAD")
             self.assertEqual(c["other/now_guarded.py"], "guard")
-            self.assertEqual(c["special/guarded.py"], "free")
+            self.assertEqual(c["special/guarded.py"], "unseen")
         finally:
             r.close()
 
@@ -185,7 +185,7 @@ class Edges(unittest.TestCase):
             c = r.cls()
             self.assertEqual(c["pkg/test_a.py"], "keyed-exec")      # a string in CI_TESTS, run by a loop in a keyed job
             self.assertEqual(c["pkg/pkg_mod.py"], "keyed-exec")     # and what it imports
-            self.assertEqual(c["pkg/test_b.py"], "free")
+            self.assertEqual(c["pkg/test_b.py"], "unseen")
         finally:
             r.close()
 
@@ -199,8 +199,8 @@ class Edges(unittest.TestCase):
             m = r.map()
             self.assertEqual(m["files"]["dyn/plugin.py"]["class"], "unknown")
             self.assertIn("dynamic import", m["files"]["dyn/plugin.py"]["why"])
-            self.assertEqual(m["files"]["elsewhere/x.py"]["class"], "free")
-            self.assertEqual(m["files"]["dyn/sub/deep.py"]["class"], "free")     # the folder itself, not below it
+            self.assertEqual(m["files"]["elsewhere/x.py"]["class"], "unseen")
+            self.assertEqual(m["files"]["dyn/sub/deep.py"]["class"], "unseen")     # the folder itself, not below it
         finally:
             r.close()
 
@@ -284,7 +284,7 @@ class FeedsAndComputedReads(unittest.TestCase):
         try:
             m = r.map()
             self.assertEqual(m["files"]["data/in.json"]["class"], "keyed-read", m["files"]["data/in.json"]["why"])
-            self.assertEqual(m["files"]["data/other.json"]["class"], "free")
+            self.assertEqual(m["files"]["data/other.json"]["class"], "unseen")
             self.assertEqual(r.route({"data/in.json": "[]\n"})["route"], "keyed")
         finally:
             r.close()
@@ -306,7 +306,7 @@ class FeedsAndComputedReads(unittest.TestCase):
                     m = r.map()
                     self.assertFalse([g for g in m["gaps"] if g["kind"] == "unresolved walk"], m["gaps"])
                     self.assertEqual(m["files"]["data/in.json"]["class"], "keyed-read", m["files"]["data/in.json"]["why"])
-                    self.assertEqual(m["files"]["data/other.json"]["class"], "free")
+                    self.assertEqual(m["files"]["data/other.json"]["class"], "unseen")
                     self.assertEqual(r.route({"data/in.json": "[]\n"})["route"], "keyed")
                 finally:
                     r.close()
@@ -315,7 +315,7 @@ class FeedsAndComputedReads(unittest.TestCase):
         make = "from pathlib import Path\nROOT = Path(__file__).resolve().parent.parent\n(ROOT / 'data' / 'in.json').open('w').write('x')\n"
         r = Repo({".github/workflows/feed.yml": FEED_WF, "data/in.json": "{}\n", "b/make.py": make})
         try:
-            self.assertEqual(r.map()["files"]["data/in.json"]["class"], "free")
+            self.assertEqual(r.map()["files"]["data/in.json"]["class"], "unseen")
         finally:
             r.close()
 
@@ -347,7 +347,7 @@ class FeedsAndComputedReads(unittest.TestCase):
             self.assertEqual(c["runner/results/2026/ci/dev-adult.txt"], "keyed-read")
             self.assertEqual(c["runner/results/dev-top.txt"], "keyed-read")      # ** also matches no folder
             self.assertEqual(c["runner/results/notes.md"], "unknown")            # directly in the literal prefix: a gap
-            self.assertEqual(c["elsewhere/dev-adult.txt"], "free")
+            self.assertEqual(c["elsewhere/dev-adult.txt"], "unseen")
             self.assertIn("runner/results/**/dev-*.txt", m["reach_globs"])
             self.assertEqual(r.route({"runner/results/2026/ci/dev-adult.txt": "2\n"})["route"], "keyed")
         finally:
@@ -366,7 +366,7 @@ class FeedsAndComputedReads(unittest.TestCase):
             self.assertEqual(c["inbox/a.json"], "keyed-read")
             self.assertIn("path filter", m["files"]["inbox/a.json"]["why"])
             self.assertEqual(c["queue/q.json"], "keyed-read")
-            self.assertEqual(c["docs/d.md"], "free")                                 # an unkeyed workflow's filter
+            self.assertEqual(c["docs/d.md"], "unseen")                                 # an unkeyed workflow's filter
             self.assertEqual(r.route({"inbox/new.json": "{}\n"})["route"], "keyed")
         finally:
             r.close()
@@ -376,7 +376,7 @@ class FeedsAndComputedReads(unittest.TestCase):
         r = Repo({".github/workflows/k.yml": wf("{contents: write}", ["python3 t/k.py"]), "t/k.py": src, "notes/n.md": "n\n"})
         try:
             m = r.map()
-            self.assertEqual(m["files"]["notes/n.md"]["class"], "free")
+            self.assertEqual(m["files"]["notes/n.md"]["class"], "unseen")
             self.assertIn("computed path at repo root", {g["kind"] for g in m["gaps"]})
         finally:
             r.close()
@@ -479,7 +479,7 @@ class FailClosed(unittest.TestCase):
             self.assertEqual(c["distill/optdigits/lineage.json"], "keyed-read")
             self.assertEqual(c["runner/candidates/mlp/lineage.json"], "keyed-read")
             self.assertEqual(c["compose/README.md"], "unknown")          # directly in the literal prefix: a gap
-            self.assertEqual(c["elsewhere/x.json"], "free")
+            self.assertEqual(c["elsewhere/x.json"], "unseen")
             self.assertEqual(r.route({"compose/adult/lineage.json": "[]\n"})["route"], "keyed")
             self.assertEqual(r.route({"compose/new/lineage.json": "[]\n"}, branch="n")["route"], "keyed")
         finally:
@@ -495,7 +495,7 @@ class FailClosed(unittest.TestCase):
             f = m["files"]["compose/adult/lineage.json"]
             self.assertEqual(f["class"], "keyed-read", f["why"])
             self.assertIn("via take(...)", f["why"])
-            self.assertEqual(m["files"]["elsewhere/x.json"]["class"], "free")
+            self.assertEqual(m["files"]["elsewhere/x.json"]["class"], "unseen")
         finally:
             r.close()
 
@@ -510,8 +510,8 @@ class FailClosed(unittest.TestCase):
             self.assertEqual(c["deep/research/cards/R2.md"], "keyed-read")        # **/<tail>
             self.assertEqual(c["research/cards/index.json"], "unknown")           # the tail's literal prefix is a gap
             self.assertEqual(c["facts/notes/n.md"], "keyed-read")                 # a pathlib chain from a parameter
-            self.assertEqual(c["other/notes/n.md"], "free")
-            self.assertEqual(c["elsewhere/a.md"], "free")
+            self.assertEqual(c["other/notes/n.md"], "unseen")
+            self.assertEqual(c["elsewhere/a.md"], "unseen")
             self.assertIn("research/cards/*.md", m["reach_globs"])
             self.assertIn("**/research/cards/*.md", m["reach_globs"])
         finally:
@@ -549,8 +549,8 @@ class FailClosed(unittest.TestCase):
             self.assertEqual(c["data/in.json"], "keyed-read", m["files"]["data/in.json"]["why"])
             self.assertEqual(c["data/sub/deep.json"], "keyed-read")
             self.assertEqual(c["fixtures/a.json"], "keyed-read")        # named by an unkeyed artifact producer
-            self.assertEqual(c["configs/c.json"], "free")               # a word in an echo names nothing
-            self.assertEqual(c["notes/n.md"], "free")                   # nor does a shell comment
+            self.assertEqual(c["configs/c.json"], "unseen")               # a word in an echo names nothing
+            self.assertEqual(c["notes/n.md"], "unseen")                   # nor does a shell comment
             self.assertEqual(r.route({"data/new.json": "{}\n"})["route"], "keyed")
         finally:
             r.close()
@@ -581,7 +581,7 @@ class FailClosed(unittest.TestCase):
             self.assertEqual(out["route"], "keyed")
             m = r.map(r.git("rev-parse", "pr"))
             self.assertEqual([g for g in m["gaps"] if g["kind"] in ("unparsed", "resolver cap")], [])
-            self.assertEqual(m["files"]["deep/data.json"]["class"], "free")
+            self.assertEqual(m["files"]["deep/data.json"]["class"], "unseen")
         finally:
             r.close()
 
@@ -773,7 +773,7 @@ class Routes(unittest.TestCase):
         self.r.close()
 
     def test_route_is_the_strictest_class(self):
-        cases = [({"notes/free.md": "changed\n"}, "free"),
+        cases = [({"notes/free.md": "changed\n"}, "unseen"),
                  ({"notes/free.md": "c\n", "dyn/p.py": "x = 1\n"}, "unknown"),
                  ({"notes/free.md": "c\n", "dyn/p.py": "x = 1\n", "data/in.json": "[]\n"}, "keyed"),
                  ({"a/helper.py": "X = 2\n", "special/guarded.py": "x = 1\n"}, "guard")]
@@ -822,12 +822,12 @@ class Routes(unittest.TestCase):
 
     def test_a_delta_raises_a_free_route_to_keyed(self):
         out = self.r.route({"pkg/json.py": "pass\n"})
-        self.assertEqual(out["route_from_classes"], "free")
+        self.assertEqual(out["route_from_classes"], "unseen")
         self.assertEqual(out["route"], "keyed")
 
     def test_a_paid_marker_in_prose_or_an_unreached_file_is_no_delta(self):
         out = self.r.route({"notes/free.md": "set ROUTER_PAID_CALLS to spend\n", "notes/tool.py": "X = 'ROUTER_PAID_CALLS'\n"})
-        self.assertEqual((out["route"], out["deltas"]), ("free", []))
+        self.assertEqual((out["route"], out["deltas"]), ("unseen", []))
         out = self.r.route({"a/helper.py": "import os\nP = os.environ.get('ROUTER_PAID_CALLS')\n"}, branch="k")
         self.assertEqual([d["kind"] for d in out["deltas"]], ["paid marker added"])
 
@@ -866,7 +866,7 @@ class Cli(unittest.TestCase):
                                             capture_output=True, text=True, check=True).stdout)
             self.assertEqual(set(out), {"route", "route_from_classes", "base", "head", "policy_rev", "classes", "deltas",
                                         "unknown_reasons", "policy_version", "tool_sha256"})
-            self.assertEqual(out["route"], "free")
+            self.assertEqual(out["route"], "unseen")
         finally:
             r.close()
 

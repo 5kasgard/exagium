@@ -1,5 +1,5 @@
 # merge-gate, report-only (plan v2 step 3; DESIGN-merge-rule-v4 Part 2). For each PR it computes the route the merge rule
-# would give: the strictest class (guard, keyed, unknown, free) of the changed files on both the base and the head, plus
+# would give: the strictest class (guard, keyed, unknown, unseen; "unseen" is never treated as free) of the changed files on both the base and the head, plus
 # capability changes in the diff, using gate/reach.py. It writes the result to the job summary and nothing else: no
 # status, no check, no comment, no label, no push. It is not a required check; making it one is a later, separate step.
 #
