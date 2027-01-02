@@ -129319,7 +129319,7 @@
    "id": "R262",
    "title": "What is the Wilson score interval formula for a binomial proportion, and how is it applied to compute a confidence interval for a success rate in published work",
    "kind": "test",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K746",
    "generated_at": "2027-01-02T06:52:37Z",
@@ -129461,6 +129461,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2027-01-02T10:39:04Z",
+     "worker": "tier-claude-haiku-5-5-run53285679252",
+     "result": "tier: not answered, and not a null result: no source was read, also after a narrower question; last: relevance filter failed: batch 1 of 3: status 429: HTTPError: HTTP Error 429: Too Many Requests",
+     "outcome": "park",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
