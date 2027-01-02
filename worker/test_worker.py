@@ -899,12 +899,101 @@ class QueueSave(unittest.TestCase):
         import queue_ops as QO
         with tempfile.TemporaryDirectory() as wt:
             os.makedirs(os.path.join(wt, "audit", "2026-11-17"))
-            open(os.path.join(wt, QO.RENDER), "w").write("import sys\nsys.exit(1)\n")   # a render that refuses everything
+            refuse = os.path.join(wt, "refuse.py")
+            open(refuse, "w").write("import sys\nsys.exit(1)\n")   # a render that refuses everything
             p = os.path.join(wt, QO.QUEUE)
             open(p, "w").write('{"items": []}\n')
             with self.assertRaises(RuntimeError):
-                QO.save(wt, {"items": [{"id": "X1"}]})
+                QO.save(wt, {"items": [{"id": "X1"}]}, render=refuse)
             self.assertEqual(open(p).read(), '{"items": []}\n')
+
+    def test_the_queue_branch_render_is_never_run(self):
+        """Access layout 2027-01-02: save ran WT/render.py, the queue branch's copy, in jobs holding a write token. It now
+        runs main's copy (RENDER_PATH); the queue branch's copy is only compared, and a drift is logged."""
+        import contextlib, io
+        import queue_ops as QO
+        self.assertEqual(QO.RENDER_PATH, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), QO.RENDER))
+        self.assertTrue(os.path.isfile(QO.RENDER_PATH))   # main carries the checker
+        with tempfile.TemporaryDirectory() as wt, tempfile.TemporaryDirectory() as main:
+            os.makedirs(os.path.join(wt, "audit", "2026-11-17"))
+            marker = os.path.join(wt, "ran")
+            open(os.path.join(wt, QO.RENDER), "w").write(f"open({marker!r}, 'w').write('x')\nraise SystemExit(1)\n")
+            ok = os.path.join(main, "render.py")
+            open(ok, "w").write("print('rendered')\n")
+            open(os.path.join(wt, QO.QUEUE), "w").write('{"items": []}\n')
+            err = io.StringIO()
+            with unittest.mock.patch.object(QO, "RENDER_PATH", ok), contextlib.redirect_stderr(err):
+                QO.save(wt, {"items": [{"id": "X1"}]})
+            self.assertFalse(os.path.exists(marker))
+            self.assertEqual(open(os.path.join(wt, QO.QUEUE_MD)).read(), "rendered\n")
+            self.assertIn("differs from main's", err.getvalue())
+
+
+class MainRedResult(unittest.TestCase):
+    """Access layout 2027-01-02: worker.yml's claim job holds a write token, so the shared checks (which load every
+    experiment module) run in a read-only job, and claim reads their result through a closed schema."""
+    HEAD = "a" * 40
+
+    def read(self, obj, head=None):
+        import queue_ops as QO
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "r.json")
+            open(p, "w").write(obj if isinstance(obj, str) else json.dumps(obj))
+            return QO.read_main_red(p, head or self.HEAD)
+
+    def test_valid_results(self):
+        self.assertEqual(self.read({"head": self.HEAD, "main_red": False, "failing": []}), [])
+        self.assertEqual(self.read({"head": self.HEAD, "main_red": True, "failing": ["worker/test_worker.py"]}), ["worker/test_worker.py"])
+
+    def test_refused_results(self):
+        import queue_ops as QO
+        ok = {"head": self.HEAD, "main_red": False, "failing": []}
+        bad = [dict(ok, extra=1), {"head": self.HEAD, "main_red": False}, dict(ok, head="b" * 40), dict(ok, head=self.HEAD.upper()),
+               dict(ok, head=1), dict(ok, main_red=0), dict(ok, main_red="false"), dict(ok, main_red=True),
+               dict(ok, failing=["worker/test_worker.py"]), dict(ok, main_red=True, failing="worker/test_worker.py"),
+               dict(ok, main_red=True, failing=["../x/test_a.py"]), dict(ok, main_red=True, failing=["worker/run.py"]),
+               dict(ok, main_red=True, failing=["worker/test_a.py", "worker/test_a.py"]), dict(ok, main_red=True, failing=[1]),
+               [ok], "not json", '{"head": "' + self.HEAD + '", "main_red": false, "failing": []' + " " * QO.RESULT_MAX_BYTES + "}"]
+        for b in bad:
+            with self.subTest(b=str(b)[:80]), self.assertRaises(RuntimeError):
+                self.read(b)
+        with self.assertRaises(RuntimeError):
+            QO.read_main_red("/nonexistent/r.json", self.HEAD)
+
+    def test_cli_claim_runs_no_tests(self):
+        """The claim CLI refuses to start without the result file, and with it never calls main_red."""
+        import queue_ops as QO
+        with unittest.mock.patch.object(QO, "main_red", side_effect=AssertionError("main_red ran in the claim job")), \
+                unittest.mock.patch.object(QO, "claim", return_value=0) as cl:
+            with self.assertRaises(RuntimeError):
+                QO.main(["claim", "wt", "worker-1", "out.json", "doc,code"])
+            with tempfile.TemporaryDirectory() as d:
+                p = os.path.join(d, "r.json")
+                json.dump({"head": QO.head(), "main_red": True, "failing": ["worker/test_transitions.py"]}, open(p, "w"))
+                self.assertEqual(QO.main(["claim", "wt", "worker-1", "out.json", "doc,code", "--main-red-result", p]), 0)
+        args, kw = cl.call_args
+        self.assertEqual(args, ("wt", "worker-1", "out.json", ["doc", "code"]))
+        self.assertEqual(kw["check"](), ["worker/test_transitions.py"])
+
+    def test_claim_default_is_fail_closed(self):
+        import queue_ops as QO
+        items, red = QO.gate_code([MainRedGate.code, MainRedGate.doc], QO.not_checked)
+        self.assertEqual([i["id"] for i in items], ["D"])
+        self.assertTrue(red)
+
+    def test_main_red_skips_known_green_and_writes_the_schema(self):
+        import queue_ops as QO
+        import code_job
+        ran = []
+        def run(cmd, **kw):
+            ran.append(cmd[-1])
+            return unittest.mock.Mock(returncode=1 if cmd[-1] == "facts/test_check.py" else 0)
+        with tempfile.TemporaryDirectory() as d, unittest.mock.patch.object(QO.subprocess, "run", side_effect=run), \
+                unittest.mock.patch.object(QO, "head", return_value=self.HEAD):
+            p = os.path.join(d, "r.json")
+            self.assertEqual(QO.write_main_red(p, known_green=["worker/test_worker.py"]), ["facts/test_check.py"])
+            self.assertEqual(QO.read_main_red(p, self.HEAD), ["facts/test_check.py"])
+        self.assertEqual(ran, [t for t in code_job.CI_TESTS if t != "worker/test_worker.py"])
 
 
 class Ledger(unittest.TestCase):
