@@ -128008,7 +128008,7 @@
    "id": "K743",
    "title": "Outside compare: run(n) collects paired outside and self-report records of the calibration no-op through run_outside.run_one",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-01T22:44:30Z",
@@ -128100,6 +128100,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2027-01-02T02:40:15Z",
+     "worker": "tier-claude-haiku-5-5-run53236936710",
+     "result": "tier: one retry, told why: experiments/outside_compare.py: a block ended before its >>>>>>> REPLACE line (or its text holds a line starting '<<<<<<< SEARCH'), so it was not used; send every block whole",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
