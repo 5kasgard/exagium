@@ -131095,7 +131095,7 @@
    "id": "K756",
    "title": "Doc job renders the README proposer row from proposer_board.py's real outputs, with a failing-then-passing test",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2027-01-02T14:50:35Z",
@@ -131343,6 +131343,22 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/53313754637",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/53313754637",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "worker/test_worker.py rc 1: test_proposer_row_with_duplicates: AssertionError: '| [ [27 chars]proposals/) | 4 | 2 (66.7%) [20.8–93.9%] | 1 | 2.5 | 20 (15) |' != '| [ [27 chars]proposals/) | 4 | 2 (66.7%) [38.4–88.2%] | 1 | 2.5 | 20 (15) |'"
+     ],
+     "worker": "worker-53313754637",
+     "at": "2027-01-02T15:14:26Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -131351,10 +131367,7 @@
     "analysis": 0.248
    },
    "work_types_key": "1dbe58031abfa607",
-   "work_types_at": "2027-01-02T14:50:49Z",
-   "claimed_by": "worker-53313754637",
-   "claimed_at": "2027-01-02T15:00:33Z",
-   "lease_until": "2027-01-02T17:00:33Z"
+   "work_types_at": "2027-01-02T14:50:49Z"
   }
  ],
  "batches": [
