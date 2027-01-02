@@ -25058,3 +25058,6 @@
 {"t": "2027-01-02T09:41:16Z", "engine": "openrouter", "model": "perplexity/pplx-decider-v1.3:free", "ok": true, "status": 200, "latency_s": 0.34, "usage": {"input_tokens": 631, "output_tokens": 3, "cost": 0, "is_byok": false, "cost_details": {"upstream_inference_cost": 0, "upstream_inference_prompt_cost": 0, "upstream_inference_completions_cost": 0}}, "run": "split-53279451710"}
 {"t": "2027-01-02T09:41:29Z", "engine": "openrouter", "model": "perplexity/pplx-decider-v1.3:free", "ok": false, "status": 429, "latency_s": 0.2, "usage": {}, "run": "classify-53279451710"}
 {"t": "2027-01-02T09:41:29Z", "engine": "openrouter", "model": "perplexity/pplx-decider-v1.3:free", "ok": false, "status": 429, "latency_s": 0.12, "usage": {}, "run": "classify-53279451710"}
+{"t": "2027-01-02T09:33:04Z", "engine": "nvidia", "model": "nvidia/nemotron-3-ultra-550b-a55b", "ok": true, "status": 200, "latency_s": 135.7, "usage": null, "run": "propose-53278823358"}
+{"t": "2027-01-02T09:35:20Z", "engine": "nvidia", "model": "nvidia/nemotron-3-ultra-550b-a55b", "ok": true, "status": 200, "latency_s": 82.5, "usage": null, "run": "propose-53278823358"}
+{"t": "2027-01-02T09:36:43Z", "engine": "nvidia", "model": "nvidia/nemotron-3-ultra-550b-a55b", "ok": true, "status": 200, "latency_s": 70.02, "usage": null, "run": "propose-53278823358"}
