@@ -128293,7 +128293,7 @@
    "id": "K744",
    "title": "Outside compare: pure reader of the child's own run() self-report from the file run_one.py writes",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-02T06:00:44Z",
@@ -128675,6 +128675,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2027-01-02T10:34:30Z",
+     "worker": "drain-script-run53284017832",
+     "result": "closed by rule: failed sub-item of Q105 (parent live); last: tier: failed after its retry, parked for a smaller split; last: the change is 162 changed lines; the merge gate takes at most 80: keep only what the item's next step needs (shorter code, fewer and smaller tests)",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -128687,7 +128695,7 @@
    "id": "K745",
    "title": "Outside compare: run(n) collects paired outside and self-report records of the calibration no-op, rule gives the experiment verdict",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-02T06:00:44Z",
@@ -128748,6 +128756,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2027-01-02T10:34:30Z",
+     "worker": "drain-script-run53284017832",
+     "result": "closed by rule: rejected at the generator gate; last: derived decision: declared successful-closure prerequisite failed",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -128755,7 +128771,7 @@
    "id": "K746",
    "title": "Pure proposer README row renderer in worker/proposer_board.py, keyed to board()'s real return keys",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2027-01-02T06:35:34Z",
@@ -129060,6 +129076,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2027-01-02T10:34:30Z",
+     "worker": "drain-script-run53284017832",
+     "result": "closed by rule: failed sub-item of G21 (parent live); last: tier: failed after its retry, parked for a smaller split; last: worker/test_worker.py rc 1: test_proposer_row_matches_readme_line_111: AssertionError: False is not true",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -129072,7 +129096,7 @@
    "id": "K747",
    "title": "Doc job rewrites the README proposer row from the rendered row on each run",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2027-01-02T06:35:34Z",
@@ -129132,6 +129156,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2027-01-02T10:34:30Z",
+     "worker": "drain-script-run53284017832",
+     "result": "closed by rule: rejected at the generator gate; last: derived decision: declared successful-closure prerequisite failed",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
