@@ -182,12 +182,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (2)
+## Can run now (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K748 | B3 | 3 | minor | high | fix | Q103 step 2: git-verified loader for the register and the queue, with missing and blob-mismatch tests | In experiments/register_queue_join.py, make run() read audit/findings/register.jsonl and audit/2026-11-17/queue.json at commit aeb7af1049e80e0502136eda77f78de36c7c1782 with git (reuse the load pattern in experiments/graph_truth.py). Check `git rev-parse <commit>:<path>` starts with 6efb1bdf5a90 (register) and 6bc7dedbee90 (queue); on a CalledProcessError or a prefix mismatch return {"missing": true}. Otherwise return only the parsed rows under the keys that test_pinned_commit_loads in experiments/test_experiments.py reads (read that test first and match its keys exactly). Add tests in experiments/test_experiments.py for: a missing path (returns missing), and a blob prefix mismatch (returns missing). Keep the change under 80 changed lines. rule() stays an 'invalid' stub and run() gets no 'experiment' key yet. | queue Q103; worker/split.py |
-| R262 | B3 |  | minor | medium | test | What is the Wilson score interval formula for a binomial proportion, and how is it applied to compute a confidence interval for a success rate in published work | Worker job (research): literature card for K746. Why: The next step must render a valid-count rate with a Wilson interval, so the exact formula and its standard use must be confirmed from published sources before implementation. | queue K746; queue P27 (generator) |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (77)
 
@@ -301,13 +300,14 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | R236 | B3 |  | minor | medium | test | What are published patterns for validating deterministic experiment outputs against fixed archive/merge/keep rules while safely handling missing fields and empt | Worker job (research): literature card for K581. Why: Published validation patterns will show how to recompute per-row verdicts, enforce known row categories, and return holds/fails/invalid without raising exceptions. | queue K581; queue P27 (generator) |
 | R241 | B3 |  | minor | medium | test | How do Python subprocess wrappers reliably measure wall-clock time, CPU user/system time, peak resident memory, and distinguish normal exit codes from terminati | Worker job (research): literature card for K598. Why: The results will establish accepted patterns for resource measurement and exit-code/signal reporting that run_outside.run_one must implement when wrapping run_one.py as a measured child process. | queue K598; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (3)
+## Escalated (a check failed; the next tier takes it) (4)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K411 | B3 |  | minor | high | test | Run experiment tier_recheck_rule (K408) | Runs experiments/tier_recheck_rule.py once K410 lands; its own rule decides. | queue K410; experiments/README.md |
 | K733 |  |  | minor | medium | test | Run experiment hold_label_shadow: do longer reads, and the goal's state, correct the classifier's hold labels without releasing a real hold? (GPT #377-#381) | Runs experiments/hold_label_shadow.py (merged in #1036, 616fc7e); its own rule decides. It reads 'pending' until worker/classify.py's shadow pass has complete, current triples for the 10 frozen holds and 4 releases, and ends at the 2027-01-31 cutoff. Any real hold released by long_state fails it. A hold only makes a live label change arguable; that change would be its own PR. | PR #1036; Forge Mail #369 #370 #375 #377 #379 #381; K686; K687 |
 | R261 | B3 |  | minor | medium | test | How do software systems reliably parse self-reported execution metrics (wall time, user CPU, system CPU) written by a child process to a JSON sidecar file, and  | Worker job (research): literature card for K744. Why: It establishes parsing and null-with-reason conventions for self_record before inspecting run_one.py and writing tests. | queue K744; queue P27 (generator) |
+| R262 | B3 |  | minor | medium | test | What is the Wilson score interval formula for a binomial proportion, and how is it applied to compute a confidence interval for a success rate in published work | Worker job (research): literature card for K746. Why: The next step must render a valid-count rate with a Wilson interval, so the exact formula and its standard use must be confirmed from published sources before implementation. | queue K746; queue P27 (generator) |
 
 ## Needs the owner (7)
 

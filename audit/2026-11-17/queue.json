@@ -129245,7 +129245,7 @@
    "id": "R262",
    "title": "What is the Wilson score interval formula for a binomial proportion, and how is it applied to compute a confidence interval for a success rate in published work",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "K746",
    "generated_at": "2027-01-02T06:52:37Z",
@@ -129370,6 +129370,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/53282947704",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/53282947704",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "relevance filter failed: batch 1 of 3: status 429: HTTPError: HTTP Error 429: Too Many Requests"
+     ],
+     "worker": "worker-53282947704",
+     "at": "2027-01-02T10:21:36Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -129387,10 +129404,7 @@
       "Wilson score interval small sample proportion Wikipedia"
      ]
     }
-   ],
-   "claimed_by": "worker-53282947704",
-   "claimed_at": "2027-01-02T10:17:16Z",
-   "lease_until": "2027-01-02T12:17:16Z"
+   ]
   },
   {
    "id": "K748",
