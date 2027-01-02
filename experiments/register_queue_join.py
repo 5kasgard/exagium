@@ -1,4 +1,5 @@
-"""Q103 step 1: skeleton for the read-only join of the findings register and the queue. The measure is not written yet."""
+"""Q103 step 2: git-verified load of the findings register and the queue at the pilot commit. The measure is not written yet."""
+import json, os, subprocess
 
 PLAN = ("Measure, read-only, over audit/findings/register.jsonl and audit/2026-11-17/queue.json at pilot commit "
         "aeb7af1049e80e0502136eda77f78de36c7c1782. "
@@ -13,10 +14,33 @@ PLAN = ("Measure, read-only, over audit/findings/register.jsonl and audit/2026-1
         "Rule, fixed before the run: invalid if the measure is missing; holds only if every count equals its stated value; "
         "otherwise fails, listing the counts that differ.")
 
+COMMIT = "aeb7af1049e80e0502136eda77f78de36c7c1782"
+REGISTER = "audit/findings/register.jsonl"
+QUEUE = "audit/2026-11-17/queue.json"
+BLOB_PREFIXES = {REGISTER: "6efb1bdf5a90", QUEUE: "6bc7dedbee90"}
+
+
+def _git(args, root):
+    return subprocess.run(["git"] + args, capture_output=True, text=True, cwd=root, check=True).stdout.strip()
+
+
+def load(rev=COMMIT):
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for path, want in BLOB_PREFIXES.items():
+        if not _git(["rev-parse", f"{rev}:{path}"], root).startswith(want):
+            raise ValueError(f"blob mismatch at {path}")
+    show = lambda p: _git(["show", f"{rev}:{p}"], root)
+    q = json.loads(show(QUEUE))
+    reg = [json.loads(l) for l in show(REGISTER).splitlines() if l.strip()]
+    return q, reg, rev
+
 
 def run():
-    # The measure is not written yet: the runner gets no counts to judge.
-    return {"missing": True}
+    try:
+        q, reg, rev = load()
+    except (subprocess.CalledProcessError, ValueError):
+        return {"missing": True}
+    return {"pilot_commit": rev, "items": len(q["items"]), "findings": len(reg)}
 
 
 def rule(r):

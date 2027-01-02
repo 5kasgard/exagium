@@ -1,5 +1,5 @@
 """Every experiment file keeps the contract (experiments/README.md), and the runner turns failures into 'invalid'."""
-import collections, glob, json, os, sys, tempfile, unittest
+import collections, glob, json, os, subprocess, sys, tempfile, unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -3711,6 +3711,18 @@ class SplitterHoldReplay(unittest.TestCase):
         import splitter_hold_replay as m
         self.assertAlmostEqual(m.fisher_greater(3, 0, 0, 3), 0.05, places=4)   # 1 / C(6,3)
         self.assertEqual(m.fisher_greater(0, 3, 3, 0), 1.0)
+
+
+class RegisterQueueJoin(unittest.TestCase):
+    def test_missing_and_blob_mismatch_give_missing(self):
+        from unittest import mock
+        import register_queue_join as m
+        err = subprocess.CalledProcessError(128, "git")
+        with mock.patch("subprocess.run", side_effect=err):
+            self.assertEqual(m.run(), {"missing": True})
+        bad = mock.Mock(stdout="deadbeef0000\n")
+        with mock.patch("subprocess.run", return_value=bad):
+            self.assertEqual(m.run(), {"missing": True})
 
 
 if __name__ == "__main__":
