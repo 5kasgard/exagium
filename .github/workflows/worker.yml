@@ -2,6 +2,9 @@
 # doc fixes with exact targets (doc_job.py) and literature cards (research_job.py, queue P7).
 # Three jobs, as P5 and P8 require: `claim` (writes the queue, no keys), `draft` (keys, read-only token, runs nothing a
 # model writes), `land` (writes, no keys: checks, applies, merges or opens a PR, records usage, releases the claim).
+# `claim-tests` runs before `claim` with a read-only token and no secrets: the worker's tests and main's shared checks
+# run repo code (every experiment module, through experiments/test_experiments.py), so they stay out of the job that
+# can push (access layout 2027-01-02). `claim` reads their result from this run's artifact and runs only queue code.
 # Pause switch: a file worker/PAUSE on main stops every run before it claims anything.
 name: worker
 on:
@@ -17,7 +20,37 @@ defaults:
 env:
   WORKER: worker-${{ github.run_id }}
 jobs:
+  claim-tests:
+    # read-only, no secrets: the worker's tests and main_red (code_job.CI_TESTS) at this run's commit. The result goes to
+    # `claim` as an artifact of this run; claim checks its shape and its commit and runs none of these tests itself.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20   # test_worker.py took about 3 min and the other shared checks about 1.5 min (2027-01-02, one dev box)
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+      - name: pause switch
+        run: |
+          if [ -f worker/PAUSE ]; then echo "paused by worker/PAUSE: claim stops too"; echo "PAUSED=1" >> "$GITHUB_ENV"; fi
+      - name: tests
+        if: env.PAUSED != '1'
+        run: python3 -m unittest worker/test_worker.py
+      - name: main's shared checks (gate_code drops code items while any fails)
+        if: env.PAUSED != '1'
+        run: |
+          mkdir -p "$RUNNER_TEMP/mr"
+          python3 -I worker/queue_ops.py main-red "$RUNNER_TEMP/mr/main_red.json" --known-green worker/test_worker.py
+          cat "$RUNNER_TEMP/mr/main_red.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        if: env.PAUSED != '1'
+        with:
+          name: main-red
+          path: ${{ runner.temp }}/mr/main_red.json
   claim:
+    needs: claim-tests
+    if: ${{ !cancelled() }}   # runs when claim-tests failed too, and fails itself, so the idle job re-polls as before
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -36,9 +69,17 @@ jobs:
           # STOPPED too: the idle job (generator, Claude splitter, classifier, dispatch) starts on an empty item with
           # no stop reason, so a paused run still spent (audit 2026-11-21, R1 F4 / B F4)
           if [ -f worker/PAUSE ]; then echo "paused by worker/PAUSE"; echo "PAUSED=1" >> "$GITHUB_ENV"; echo "STOPPED=paused" >> "$GITHUB_ENV"; fi
-      - name: tests
+      - name: tests passed in claim-tests (run there, with no write token)
         if: env.PAUSED != '1'
-        run: python3 -m unittest worker/test_worker.py
+        env:
+          TESTS: ${{ needs.claim-tests.result }}
+        run: |
+          if [ "$TESTS" != success ]; then echo "::error::claim-tests ended '$TESTS': nothing is claimed"; exit 1; fi
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+        if: env.PAUSED != '1'
+        with:
+          name: main-red   # this run's artifact only (no run-id): the claim-tests job of this run, at this commit
+          path: ${{ runner.temp }}/mr
       - name: budget headroom before claiming (review N1)
         if: env.PAUSED != '1'
         run: |
@@ -71,13 +112,15 @@ jobs:
         run: |
           git config --global user.name exagium-worker; git config --global user.email worker@exagium.invalid
           git worktree add -q --detach "$RUNNER_TEMP/q" HEAD
-          rc=0; python3 -I worker/queue_ops.py claim "$RUNNER_TEMP/q" "$WORKER" "$RUNNER_TEMP/claim.json" "${TYPES:-}" || rc=$?; echo "claim exit $rc"
+          # --main-red-result: claim-tests' result, checked against this checkout's commit; queue_ops runs no tests here
+          rc=0; python3 -I worker/queue_ops.py claim "$RUNNER_TEMP/q" "$WORKER" "$RUNNER_TEMP/claim.json" "${TYPES:-}" \
+            --main-red-result "$RUNNER_TEMP/mr/main_red.json" || rc=$?; echo "claim exit $rc"
           cat "$RUNNER_TEMP/claim.json"
-          id=$(python3 -c "import json;i=json.load(open('$RUNNER_TEMP/claim.json')).get('item');print(i['id'] if i else '')")
-          typ=$(python3 -c "import json,sys;sys.path.insert(0,'worker');import queue_ops as Q;i=json.load(open('$RUNNER_TEMP/claim.json')).get('item');print(Q.job_type(i) if i else '')")
+          id=$(python3 -I -c "import json;i=json.load(open('$RUNNER_TEMP/claim.json')).get('item');print(i['id'] if i else '')")
+          typ=$(python3 -I -c "import json,sys;sys.path.insert(0,'worker');import queue_ops as Q;i=json.load(open('$RUNNER_TEMP/claim.json')).get('item');print(Q.job_type(i) if i else '')")
           echo "ITEM=$id" >> "$GITHUB_ENV"; echo "TYPE=$typ" >> "$GITHUB_ENV"
           # "code": {"free_only": true}: no paid fallback for this item (owner 2026-12-30, rediscovery test K654: Haiku wrote the draft)
-          fo=$(python3 -c "import json;i=json.load(open('$RUNNER_TEMP/claim.json')).get('item') or {};print(1 if (i.get('code') or {}).get('free_only') is True else '')")
+          fo=$(python3 -I -c "import json;i=json.load(open('$RUNNER_TEMP/claim.json')).get('item') or {};print(1 if (i.get('code') or {}).get('free_only') is True else '')")
           echo "FREE_ONLY=$fo" >> "$GITHUB_ENV"
       - name: reserve budget (1 drafter or reader call, 1 checker call; neurons projected per job type)
         if: env.ITEM != ''

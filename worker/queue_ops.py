@@ -1,7 +1,8 @@
 """Queue worker, claims and leases (queue P8). Git is the coordinator: a claim is a commit to the queue branch, and
 git refuses the second of two concurrent pushes, so two workers can't hold one item.
 
-python3 worker/queue_ops.py claim WT WORKER_ID OUT_JSON      # WT: a worktree of the queue branch
+python3 worker/queue_ops.py claim WT WORKER_ID OUT_JSON [TYPES] --main-red-result FILE   # WT: a worktree of the queue branch
+python3 worker/queue_ops.py main-red OUT_JSON [--known-green TEST ...]   # read-only job: run main's shared checks, write FILE
 python3 worker/queue_ops.py release WT WORKER_ID ITEM STATUS NOTE_JSON
 python3 worker/queue_ops.py ready WT                          # list ready items (no write)
 
@@ -13,6 +14,10 @@ Rules (P8, owner 2026-11-18; a hypothesis to measure, not a final design):
 - a lease lasts LEASE_HOURS; an expired worker lease reopens its item; a chat's claim ("chat-...") always wins and is
   never expired or taken by a worker;
 - order is the queue's own order (it is ordered by how the work actually happens).
+Access layout (2027-01-02): claim runs in worker.yml's job that holds the write token, so it runs no repo tests. The shared
+checks (code_job.CI_TESTS) run in a read-only job with no secrets (`main-red`), whose result file `claim` reads back
+through a closed schema (read_main_red). The queue is checked by main's render.py (RENDER_PATH), never by the copy on
+the queue branch: that branch takes pushes from many writers, and what it holds is data.
 Exit codes: 0 done (claim: an item was claimed, or none was ready, see OUT_JSON); 1 lost the race too often; 3 failure.
 """
 import datetime as dt, hashlib, json, os, re, subprocess, sys
@@ -22,6 +27,8 @@ import transitions as T  # noqa: E402  the only place an item's next status is d
 
 QUEUE = "audit/2026-11-17/queue.json"
 RENDER = "audit/2026-11-17/render.py"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the checkout this file runs from (main in every workflow)
+RENDER_PATH = os.path.join(ROOT, RENDER)   # main's copy; the queue branch's copy at WT/RENDER is never run
 QUEUE_MD = "audit/2026-11-17/QUEUE.md"
 BRANCH = "pilot/lgn-20261115"
 LEASE_HOURS = 2
@@ -56,17 +63,24 @@ def load(wt):
     return json.load(open(os.path.join(wt, QUEUE)))
 
 
-def save(wt, q):
+def save(wt, q, render=None):
     """Write the queue only if render.py accepts it. A refused queue is never left on disk: on 2026-12-16 a refused
     queue stayed written, a caller that did not stop on the exception committed and pushed it, and every other writer's
-    render then failed against that HEAD until it was reverted (pilot 3924a4b, reverted in 2022ffd)."""
+    render then failed against that HEAD until it was reverted (pilot 3924a4b, reverted in 2022ffd).
+    render: the checker to run, main's RENDER_PATH unless a test passes another. Until 2027-01-02 this ran WT/RENDER, the
+    copy on the queue branch, in jobs that hold a write token; that branch is not protected like main. The queue branch's
+    copy is only compared, so a drift between the two shows in the log."""
+    render = render or RENDER_PATH
+    theirs = os.path.join(wt, RENDER)
+    if os.path.isfile(theirs) and os.path.isfile(render) and open(theirs, "rb").read() != open(render, "rb").read():
+        print(f"note: {RENDER} on the queue branch differs from main's; main's is the one run", file=sys.stderr)
     p = os.path.join(wt, QUEUE)
     before = open(p).read() if os.path.exists(p) else None
     with open(p, "w") as f:
         json.dump(q, f, indent=1, ensure_ascii=False)
         f.write("\n")
     env = dict(os.environ, EXAGIUM_TRANSITIONS=os.path.join(os.path.dirname(os.path.abspath(__file__)), "transitions.py"))
-    r = subprocess.run([sys.executable, "-I", os.path.join(wt, RENDER), p], capture_output=True, text=True, env=env)
+    r = subprocess.run([sys.executable, "-I", render, p], capture_output=True, text=True, env=env)
     if r.returncode:
         if before is None:
             os.remove(p)
@@ -401,20 +415,69 @@ def event(i, actor, outcome, frm, to, result, t=None, **extra):
     return e
 
 
-def main_red(repo=None):
+def main_red(repo=None, known_green=()):
     """The shared checks every code item must pass (code_job.CI_TESTS), run on the worker's own checkout of main, the
     same way code_job runs them. Returns the failing files; [] means green. On 2026-12-01 main was red from 11:30Z to
     20:36Z (PR #271 merged with tests.yml red); 9 code attempts (K95, K102, K103) failed on those checks alone and the tier
-    then spent redo, escalate and resplit decisions on them (queue run logs; PR #275)."""
+    then spent redo, escalate and resplit decisions on them (queue run logs; PR #275).
+    It runs repo code (every experiment module's top level, through experiments/test_experiments.py), so only a job with
+    a read-only token and no secrets calls it: worker.yml's claim-tests job, through `main-red`. known_green: tests that
+    job has just passed at the same commit (worker/test_worker.py, its own step), not run twice."""
     import code_job
-    repo = repo or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    repo = repo or ROOT
     bad = []
     for t in code_job.CI_TESTS:
+        if t in known_green:
+            continue
         r = subprocess.run([sys.executable, "-m", "unittest", t], cwd=repo, capture_output=True, text=True, timeout=600,
                            env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
         if r.returncode:
             bad.append(t)
     return bad
+
+
+RESULT_KEYS = {"head", "main_red", "failing"}
+RESULT_MAX_BYTES = 65536
+TEST_PATH = re.compile(r"[\w-]+(?:/[\w-]+)*/test_[\w-]+\.py")
+SHA = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?")
+
+
+def head(repo=None):
+    """The commit this checkout is at: the test job and the claim job of one run check out the same one."""
+    return git(repo or ROOT, "rev-parse", "HEAD").stdout.strip()
+
+
+def write_main_red(out, known_green=()):
+    """The read-only job's half: run main_red here and write its result for the claim job of the same run."""
+    bad = main_red(known_green=known_green)
+    json.dump({"head": head(), "main_red": bool(bad), "failing": bad}, open(out, "w"))
+    return bad
+
+
+def read_main_red(path, want_head):
+    """The claim job's half: the result file from the read-only job, refused unless it is exactly
+    {"head": <this checkout's commit>, "main_red": bool, "failing": [test paths]} with main_red == bool(failing).
+    The file comes from a job that ran repo code, so nothing in it is run or trusted beyond these fields."""
+    try:
+        if os.path.getsize(path) > RESULT_MAX_BYTES:
+            raise ValueError("too large")
+        r = json.load(open(path))
+    except (OSError, ValueError) as e:
+        raise RuntimeError(f"main_red result unreadable: {e}")
+    if type(r) is not dict or set(r) != RESULT_KEYS:
+        raise RuntimeError(f"main_red result has keys {sorted(r) if type(r) is dict else type(r).__name__}, not {sorted(RESULT_KEYS)}")
+    if type(r["head"]) is not str or not SHA.fullmatch(r["head"]) or r["head"] != want_head:
+        raise RuntimeError(f"main_red result is for {str(r['head'])[:64]!r}, not this checkout {want_head!r}")
+    f = r["failing"]
+    if type(r["main_red"]) is not bool or type(f) is not list or len(f) > 50 or len(set(map(str, f))) != len(f) \
+            or any(type(x) is not str or not TEST_PATH.fullmatch(x) or ".." in x for x in f) or r["main_red"] != bool(f):
+        raise RuntimeError("main_red result: main_red must be a bool equal to bool(failing), failing a list of test paths")
+    return f
+
+
+def not_checked():
+    """claim's default: no result given, so main counts as red and no code item is claimed (fail closed)."""
+    return ["main not checked"]
 
 
 def gate_code(items, check):
@@ -426,10 +489,12 @@ def gate_code(items, check):
     return ([i for i in items if job_type(i) != "code"] if bad else items), bad
 
 
-def claim(wt, worker, out, types=None, check=main_red):
+def claim(wt, worker, out, types=None, check=not_checked):
     """types: job types the budget can still pay for today (None = any). A research item short of Cloudflare neurons must
     not stop doc items that run on other pools (2026-11-19 20:24Z: the worker stopped with E1-E4 ready; Q59).
-    While main is red no code item is claimed (gate_code); the failing checks are written to OUT_JSON as main_red."""
+    While main is red no code item is claimed (gate_code); the failing checks are written to OUT_JSON as main_red.
+    check: returns the failing checks; the CLI reads them from the read-only job's result (read_main_red), so claim
+    itself runs no tests. With none given, main counts as red."""
     red = None
     for attempt in range(TRIES):
         sync(wt)
@@ -545,9 +610,28 @@ def move(wt, actor, item_id, outcome, reason, allow_failed=False, **extra):
     return 1
 
 
+def _flag(a, name):
+    """Remove `name VALUE` from the argument list a; returns (VALUE or None, the rest)."""
+    if name not in a:
+        return None, a
+    k = a.index(name)
+    if k + 1 >= len(a):
+        raise RuntimeError(f"{name} needs a value")
+    return a[k + 1], a[:k] + a[k + 2:]
+
+
 def main(a):
     if a[0] == "claim":
-        return claim(a[1], a[2], a[3], a[4].split(",") if len(a) > 4 and a[4] else None)
+        path, a = _flag(a, "--main-red-result")
+        if path is None:   # the CLI never runs main_red itself: it runs in the job that holds the write token
+            raise RuntimeError("claim needs --main-red-result FILE (written by `main-red` in a read-only job)")
+        failing = read_main_red(path, head())
+        return claim(a[1], a[2], a[3], a[4].split(",") if len(a) > 4 and a[4] else None, check=lambda: failing)
+    if a[0] == "main-red":
+        known = a[a.index("--known-green") + 1:] if "--known-green" in a else []
+        bad = write_main_red(a[1], known_green=known)
+        print(f"main_red: {bad or 'green'}")
+        return 0
     if a[0] == "release":
         return release(a[1], a[2], a[3], a[4], a[5])
     if a[0] == "held":
