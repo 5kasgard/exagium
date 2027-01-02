@@ -130388,7 +130388,7 @@
    "id": "K754",
    "title": "Make proposer_board's README row renderer match README line 111 and its test pass",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2027-01-02T10:22:48Z",
@@ -130662,16 +130662,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/53305069557",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/53305069557",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "worker/test_worker.py rc 1: test_proposer_row_matches_readme_line_111: AssertionError: 0 != 6"
+     ],
+     "worker": "worker-53305069557",
+     "at": "2027-01-02T14:09:38Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "bfd426a70373714e",
-   "work_types_at": "2027-01-02T11:00:51Z",
-   "claimed_by": "worker-53305069557",
-   "claimed_at": "2027-01-02T13:44:04Z",
-   "lease_until": "2027-01-02T15:44:04Z"
+   "work_types_at": "2027-01-02T11:00:51Z"
   }
  ],
  "batches": [
