@@ -128293,7 +128293,7 @@
    "id": "K744",
    "title": "Outside compare: pure reader of the child's own run() self-report from the file run_one.py writes",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-02T06:00:44Z",
@@ -128650,16 +128650,30 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/53263346670",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/53263346670",
+     "edits": 0,
+     "kind": "no_edits",
+     "why": [
+      "the change is 162 changed lines; the merge gate takes at most 80: keep only what the item's next step needs (shorter code, fewer and smaller tests)"
+     ],
+     "worker": "worker-53263346670",
+     "at": "2027-01-02T07:10:48Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.983
    },
    "work_types_key": "785d27569b227c43",
-   "work_types_at": "2027-01-02T06:00:55Z",
-   "claimed_by": "worker-53263346670",
-   "claimed_at": "2027-01-02T07:05:56Z",
-   "lease_until": "2027-01-02T09:05:56Z"
+   "work_types_at": "2027-01-02T06:00:55Z"
   },
   {
    "id": "K745",
