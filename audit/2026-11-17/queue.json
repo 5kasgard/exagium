@@ -128101,17 +128101,18 @@
    "id": "R260",
    "title": "What are established conventions for pairing externally measured wall-clock records with self-reported values on the same experimental trial, and how should a m",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K743",
    "generated_at": "2027-01-01T23:45:43Z",
    "research": {
-    "question": "What are established conventions for pairing externally measured wall-clock records with self-reported values on the same experimental trial, and how should a missing reading be recorded with a reason while leaving the observation arm unchanged?",
+    "question": "What published validation studies pair self-reported durations or actions with externally measured times on the same trial, and how do they handle missing readings?",
     "queries": [
-     "external measurement self-report pairing same trial missing reason convention",
-     "pairing outside records and self-reports in experiments null reason",
-     "calibration no-op outside run_one self_report pair runs rule",
-     "missing reading reason code telemetry self-report experiment"
+     "self-report agreement objective measurement same trial",
+     "Bland-Altman self-reported versus measured duration",
+     "self-reported versus observed performance validity experiment",
+     "missing data reason codes experimental measurement",
+     "recall accuracy objective timing paired measures"
     ]
    },
    "touches": [
@@ -128166,6 +128167,25 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2027-01-02T02:40:01Z",
+     "worker": "tier-claude-haiku-5-5-run53236936710",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The sources only partly address the question: the evacuation paper covers self-report versus observed agreement, while the red-team telemetry doc is an internal engineering record, not a published convention for recording missing readings, so a narrower measurement-agreement question is what literat",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
+    }
+   ],
+   "research_history": [
+    {
+     "question": "What are established conventions for pairing externally measured wall-clock records with self-reported values on the same experimental trial, and how should a missing reading be recorded with a reason while leaving the observation arm unchanged?",
+     "queries": [
+      "external measurement self-report pairing same trial missing reason convention",
+      "pairing outside records and self-reports in experiments null reason",
+      "calibration no-op outside run_one self_report pair runs rule",
+      "missing reading reason code telemetry self-report experiment"
+     ]
     }
    ]
   }

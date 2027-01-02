@@ -181,9 +181,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (0)
+## Can run now (1)
 
-No open item has a job a worker can claim.
+| id | batch | unlocks | severity | value | kind | title | next | refs |
+|---|---|---|---|---|---|---|---|---|
+| R260 | B3 |  | minor | medium | test | What are established conventions for pairing externally measured wall-clock records with self-reported values on the same experimental trial, and how should a m | Worker job (research): literature card for K743. Why: The findings will confirm how run(n) should pair run_outside.run_one output with self_record output on the same out_dir, keep the fields rule() reads, encode missing readings as null with a reason, an | queue K743; queue P27 (generator) |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (77)
 
@@ -298,14 +300,13 @@ No open item has a job a worker can claim.
 | R236 | B3 |  | minor | medium | test | What are published patterns for validating deterministic experiment outputs against fixed archive/merge/keep rules while safely handling missing fields and empt | Worker job (research): literature card for K581. Why: Published validation patterns will show how to recompute per-row verdicts, enforce known row categories, and return holds/fails/invalid without raising exceptions. | queue K581; queue P27 (generator) |
 | R241 | B3 |  | minor | medium | test | How do Python subprocess wrappers reliably measure wall-clock time, CPU user/system time, peak resident memory, and distinguish normal exit codes from terminati | Worker job (research): literature card for K598. Why: The results will establish accepted patterns for resource measurement and exit-code/signal reporting that run_outside.run_one must implement when wrapping run_one.py as a measured child process. | queue K598; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (4)
+## Escalated (a check failed; the next tier takes it) (3)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K411 | B3 |  | minor | high | test | Run experiment tier_recheck_rule (K408) | Runs experiments/tier_recheck_rule.py once K410 lands; its own rule decides. | queue K410; experiments/README.md |
 | K733 |  |  | minor | medium | test | Run experiment hold_label_shadow: do longer reads, and the goal's state, correct the classifier's hold labels without releasing a real hold? (GPT #377-#381) | Runs experiments/hold_label_shadow.py (merged in #1036, 616fc7e); its own rule decides. It reads 'pending' until worker/classify.py's shadow pass has complete, current triples for the 10 frozen holds and 4 releases, and ends at the 2027-01-31 cutoff. Any real hold released by long_state fails it. A hold only makes a live label change arguable; that change would be its own PR. | PR #1036; Forge Mail #369 #370 #375 #377 #379 #381; K686; K687 |
 | K743 | B3 |  | minor | medium | fix | Outside compare: run(n) collects paired outside and self-report records of the calibration no-op through run_outside.run_one | In experiments/outside_compare.py, change run(n) so that each of n runs of the calibration no-op calls run_outside.run_one(name, out_dir) to get the outside record, then calls self_record(out_dir) from the previous step on the same out_dir, and pairs the two with the existing pair_runs() and agree() so the result feeds the existing rule(). Each pair keeps the fields rule() already reads; a missing reading stays null with its reason. Do not add any unrequested branches to run() and do not change the observer-arm behaviour. Add a test named test_run_pairs_one_run that calls run(1) and checks that the one pair has both an outside wall_s and a self-report field, each a number or null with a reason. Do not modify existing tests. | queue Q105; worker/split.py |
-| R260 | B3 |  | minor | medium | test | What are established conventions for pairing externally measured wall-clock records with self-reported values on the same experimental trial, and how should a m | Worker job (research): literature card for K743. Why: The findings will confirm how run(n) should pair run_outside.run_one output with self_record output on the same out_dir, keep the fields rule() reads, encode missing readings as null with a reason, an | queue K743; queue P27 (generator) |
 
 ## Needs the owner (7)
 
