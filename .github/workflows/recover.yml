@@ -198,7 +198,7 @@ jobs:
         run: |
           case "$TASK_IN" in optdigits|text|adult) ;; *) echo "bad task"; exit 1 ;; esac
           printf 'numpy==2.5.3 --hash=sha256:b7e18c623bb5c95acb3b3328861272816ba199fb531921c5d6d0b675f1fde9e3\n' > "$RUNNER_TEMP/np.txt"
-          python3 -m venv "$RUNNER_TEMP/venv" \
+          python3 -I -m venv "$RUNNER_TEMP/venv" \
             && "$RUNNER_TEMP/venv/bin/pip" install -q --require-hashes --only-binary :all: -r "$RUNNER_TEMP/np.txt" \
             && "$RUNNER_TEMP/venv/bin/python" -I tasks/build.py "$RUNNER_TEMP/built" --cache "$RUNNER_TEMP/dl" --only "$TASK_IN" \
             || { rm -rf "$RUNNER_TEMP/built"; echo "::warning::dataset build failed: every replay will be unverified"; }

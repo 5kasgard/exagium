@@ -16,7 +16,7 @@ SECRET = FREE + "    env:\n      K: ${{ secrets.OPENROUTER_API_KEY }}\n"
 class Policy(unittest.TestCase):
     def test_code_guards_are_owner(self):
         for p in ("AGENTS.md", "CLAUDE.md", "worker/tier.py", "worker/transitions.py", "worker/queue_ops.py",
-                  "runner/jail.py", "counter/count.py", "tests/test_workflows.py",
+                  "runner/jail.py", "counter/count.py", "tests/test_workflows.py", "audit/2026-11-17/render.py",
                   "worker/workflow_guard.py", "worker/test_workflow_guard.py",   # the policy guards itself (review)
                   "gate/reach.py", "gate/replay.py", "gate/test_reach.py"):      # the merge gate (plan v2 step 3)
             self.assertTrue(WG.needs_owner(p), p)

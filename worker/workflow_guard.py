@@ -19,6 +19,7 @@ CODE_GUARD = re.compile(
     r"|worker/(tier|transitions|queue_ops|code_job|doc_job|workflow_guard|guards?)\.py"
     r"|worker/test_workflow_guard\.py"
     r"|runner/jail\.py|counter/count\.py|tests/test_workflows\.py"
+    r"|audit/2026-11-17/render\.py"   # the queue checker every queue write runs (queue_ops.RENDER_PATH, 2027-01-02)
     r"|gate/[^\n]+)$")   # the merge gate's reach tool, replay and tests (plan v2 step 3): the rule may not judge changes to itself
 # Workflows that stay owner-only even when secret-free: they gate merges, run trusted, review, count, drive the loop,
 # or make work. Changing one unattended could weaken the very checks that make self-merge safe.

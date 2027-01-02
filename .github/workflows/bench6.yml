@@ -41,7 +41,7 @@ jobs:
         with:
           persist-credentials: false
       - name: known-answer tests
-        run: python3 -m unittest router/bench6/illusion/test_illusion.py
+        run: python3 -I router/bench6/illusion/test_illusion.py   # -I: the script inserts its own folder
       - name: sample, ask, grade
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
@@ -52,7 +52,7 @@ jobs:
           if [ "$DRY" = 1 ]; then python3 -I illusion.py ask "$GITHUB_WORKSPACE/out/sample.json" "$GITHUB_WORKSPACE/out" --dry
           else python3 -I illusion.py ask "$GITHUB_WORKSPACE/out/sample.json" "$GITHUB_WORKSPACE/out"; fi
           python3 -I illusion.py grade "$GITHUB_WORKSPACE/out/sample.json" "$GITHUB_WORKSPACE/out"
-          if [ "$DRY" = 1 ]; then python3 -c "import json,sys;r=json.load(open(sys.argv[1]));assert r['fresh']['top1']==0.5 and r['verified']['top1']==0.5, 'dry control failed';print('dry control ok')" "$GITHUB_WORKSPACE/out/RESULT.json"; fi
+          if [ "$DRY" = 1 ]; then python3 -I -c "import json,sys;r=json.load(open(sys.argv[1]));assert r['fresh']['top1']==0.5 and r['verified']['top1']==0.5, 'dry control failed';print('dry control ok')" "$GITHUB_WORKSPACE/out/RESULT.json"; fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         if: ${{ !cancelled() }}
         with:

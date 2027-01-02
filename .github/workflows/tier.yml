@@ -39,6 +39,6 @@ jobs:
           env -u CLAUDE_API_KEY timeout 300 python3 -I worker/pr_sync.py "$RUNNER_TEMP/q" || echo "pr-sync exit $?"
           rc=0; python3 -I worker/tier.py "$RUNNER_TEMP/q" "$RUNNER_TEMP/tier" || rc=$?
           python3 -I worker/ledger.py record "$RUNNER_TEMP/led" "tier-$GITHUB_RUN_ID" "$RUNNER_TEMP/tier/calls.jsonl" || echo "ledger record exit $?"
-          n=$(python3 -c "import json;r=json.load(open('$RUNNER_TEMP/tier/tier.json'));print(sum(1 for i in r.get('items',[]) if (i.get('decision') or {}).get('decision')=='redo' and i.get('rc')==0)+sum(1 for i in r.get('code_retries',[]) if i.get('redo')))" 2>/dev/null || echo 0)
+          n=$(python3 -I -c "import json;r=json.load(open('$RUNNER_TEMP/tier/tier.json'));print(sum(1 for i in r.get('items',[]) if (i.get('decision') or {}).get('decision')=='redo' and i.get('rc')==0)+sum(1 for i in r.get('code_retries',[]) if i.get('redo')))" 2>/dev/null || echo 0)
           if [ "$n" -gt 0 ]; then gh workflow run worker.yml -R "$GITHUB_REPOSITORY" --ref main && echo "sent $n item(s) back to open: worker started"; fi
           exit $rc

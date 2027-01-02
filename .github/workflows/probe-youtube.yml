@@ -16,5 +16,5 @@ jobs:
           if [ -z "$YOUTUBE_API_KEY" ]; then echo "result: secret YOUTUBE_API_KEY is missing or empty"; exit 1; fi
           code=$(curl -sS -o out.json -w '%{http_code}' -H "X-Goog-Api-Key: $YOUTUBE_API_KEY" \
             'https://www.googleapis.com/youtube/v3/videos?part=id&id=jNQXAC9IVRw')
-          python3 -c "import json,sys; d=json.load(open('out.json')); e=d.get('error',{}); print('result: http', sys.argv[1], '| items', len(d.get('items',[])), '| error', e.get('code'), (e.get('errors') or [{}])[0].get('reason'))" "$code"
+          python3 -I -c "import json,sys; d=json.load(open('out.json')); e=d.get('error',{}); print('result: http', sys.argv[1], '| items', len(d.get('items',[])), '| error', e.get('code'), (e.get('errors') or [{}])[0].get('reason'))" "$code"
           [ "$code" = 200 ]

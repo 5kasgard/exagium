@@ -72,7 +72,7 @@ jobs:
       - name: install the kaggle CLI in a venv (the runner's python3.12 refuses pip --user, PEP 668)
         if: steps.mode.outputs.live == '1'
         run: |
-          python3 -m venv "$RUNNER_TEMP/kv"
+          python3 -I -m venv "$RUNNER_TEMP/kv"
           "$RUNNER_TEMP/kv/bin/pip" install -q kaggle==2.2.5 six==1.17.0   # 2.2.5 imports six without declaring it (2026-12-08)
       - name: push to Kaggle and wait for the output
         if: steps.mode.outputs.live == '1'

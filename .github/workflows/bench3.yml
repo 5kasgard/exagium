@@ -41,7 +41,7 @@ jobs:
           KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
           left=$(curl -fsS -m 30 https://openrouter.ai/api/v1/key -H "Authorization: Bearer $KEY" \
-                 | python3 -c "import json,sys;d=json.load(sys.stdin)['data'].get('free_model_daily_requests') or {};print(d.get('remaining',-1))" || echo -1)
+                 | python3 -I -c "import json,sys;d=json.load(sys.stdin)['data'].get('free_model_daily_requests') or {};print(d.get('remaining',-1))" || echo -1)
           echo "free requests left, as the provider reports it: $left"
           if [ "$left" -lt 0 ]; then left=180; echo "allowance unreadable: planning for $left"; fi
           git fetch -q origin router-runs && git worktree add -q "$RUNNER_TEMP/rr" FETCH_HEAD
@@ -53,9 +53,9 @@ jobs:
           else
             p=$(python3 -I router/bench3/decide.py plan "$RUNNER_TEMP/rr/bench/bench3" "$left")
           fi
-          echo "$p" | python3 -c "import json,sys;p=json.load(sys.stdin);print('planned',p['n'],'of',p['open'],'open:',[(c['task'],c['arm'],c['rep']) for c in p['include']])"
-          echo "n=$(echo "$p" | python3 -c "import json,sys;print(json.load(sys.stdin)['n'])")" >> "$GITHUB_OUTPUT"
-          echo "matrix=$(echo "$p" | python3 -c "import json,sys;print(json.dumps({'include':json.load(sys.stdin)['include']}))")" >> "$GITHUB_OUTPUT"
+          echo "$p" | python3 -I -c "import json,sys;p=json.load(sys.stdin);print('planned',p['n'],'of',p['open'],'open:',[(c['task'],c['arm'],c['rep']) for c in p['include']])"
+          echo "n=$(echo "$p" | python3 -I -c "import json,sys;print(json.load(sys.stdin)['n'])")" >> "$GITHUB_OUTPUT"
+          echo "matrix=$(echo "$p" | python3 -I -c "import json,sys;print(json.dumps({'include':json.load(sys.stdin)['include']}))")" >> "$GITHUB_OUTPUT"
           echo "exit 0"
   attempt:
     needs: plan
@@ -82,7 +82,7 @@ jobs:
       - name: private grader copy, pre-fix workspace, then delete the full checkout
         run: |
           P="$RUNNER_TEMP/private"; mkdir -p "$P" "$RUNNER_TEMP/out/snaps"
-          read base fix hidden < <(python3 -c "import json;t=[x for x in json.load(open('src/router/bench/tasks.json')) if x['id']=='$B_TASK'][0];print(t['base'],t['fix'],t['hidden_test'])")
+          read base fix hidden < <(python3 -I -c "import json;t=[x for x in json.load(open('src/router/bench/tasks.json')) if x['id']=='$B_TASK'][0];print(t['base'],t['fix'],t['hidden_test'])")
           echo "FIX=$fix" >> "$GITHUB_ENV"; echo "HIDDEN=$hidden" >> "$GITHUB_ENV"; echo "P=$P" >> "$GITHUB_ENV"
           cp src/router/bench/grade.py src/router/bench3/run_agent.py src/router/bench3/measure.py src/router/scrub_key.py src/router/bench3/decide.py "src/router/bench/p2p-$fix.json" "src/router/bench/tasks/$B_TASK.md" "$P/"
           git -C src show "$fix:record/test_record.py" > "$P/fix_test.py"
@@ -98,7 +98,7 @@ jobs:
           KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
           left=$(curl -fsS -m 30 https://openrouter.ai/api/v1/key -H "Authorization: Bearer $KEY" \
-                 | python3 -c "import json,sys;d=json.load(sys.stdin)['data'].get('free_model_daily_requests') or {};print(d.get('remaining',-1))" || echo -1)
+                 | python3 -I -c "import json,sys;d=json.load(sys.stdin)['data'].get('free_model_daily_requests') or {};print(d.get('remaining',-1))" || echo -1)
           echo "free requests left: $left"; echo "LEFT=$left" >> "$GITHUB_ENV"
           if [ "$left" -ge 0 ] && [ "$left" -lt 180 ]; then
             echo '{"skipped": true, "requests_left_before": '"$left"'}' > "$RUNNER_TEMP/out/run.json"; echo "SKIP=1" >> "$GITHUB_ENV"; echo "skipped: under 180 left"
@@ -118,7 +118,7 @@ jobs:
         run: |
           curl -fsS -m 30 https://www.cloudflare.com/ips-v4 -o "$RUNNER_TEMP/cf.txt"; echo >> "$RUNNER_TEMP/cf.txt"
           ips=$(getent ahostsv4 openrouter.ai | awk '{print $1}' | sort -u | tr '\n' ' '); echo "openrouter.ai -> $ips"
-          python3 -c "import ipaddress,sys;nets=[ipaddress.ip_network(l.strip()) for l in open(sys.argv[1]) if l.strip()];ips=sys.argv[2].split();assert ips and all(any(ipaddress.ip_address(i) in n for n in nets) for i in ips),'provider address outside the allowed ranges'" "$RUNNER_TEMP/cf.txt" "$ips"
+          python3 -I -c "import ipaddress,sys;nets=[ipaddress.ip_network(l.strip()) for l in open(sys.argv[1]) if l.strip()];ips=sys.argv[2].split();assert ips and all(any(ipaddress.ip_address(i) in n for n in nets) for i in ips),'provider address outside the allowed ranges'" "$RUNNER_TEMP/cf.txt" "$ips"
           sudo iptables -N B3
           sudo iptables -A B3 -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
           sudo iptables -A B3 -p udp --dport 53 -j RETURN
@@ -146,7 +146,7 @@ jobs:
           LLM_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           OPENHANDS_SUPPRESS_BANNER: "1"
         run: |
-          rc=0; timeout 2100 "$RUNNER_TEMP/venv/bin/python" "$P/run_agent.py" "$P/$B_TASK.md" "$WS" "$RUNNER_TEMP/out" "$IMAGE" "$MAX_ITERATIONS" || rc=$?
+          rc=0; timeout 2100 "$RUNNER_TEMP/venv/bin/python" -I "$P/run_agent.py" "$P/$B_TASK.md" "$WS" "$RUNNER_TEMP/out" "$IMAGE" "$MAX_ITERATIONS" || rc=$?
           echo "AGENT_RC=$rc" >> "$GITHUB_ENV"; echo "exit $rc"
       - name: grade and measure
         if: always()
@@ -161,15 +161,15 @@ jobs:
           $G -C "$WS" diff --cached HEAD > "$O/agent.diff" 2>/dev/null || true
           all=$(sudo dmesg | grep -c 'B3DROP ' || true)
           sudo dmesg | grep 'B3DROP ' | grep -o 'DST=[0-9.]* .*DPT=[0-9]*' | sed 's/ LEN.*PROTO/ PROTO/; s/ SPT=[0-9]*//' | sort | uniq -c | sort -rn | head -20 > "$O/egress.txt" || true
-          python3 -c "import json,os;json.dump({'check_provider':os.environ.get('SEAL_OK'),'check_github':os.environ.get('SEAL_NO'),'drops':max(0,int('$all' or 0)-int(os.environ.get('CHECK_DROPS') or 0)),'top':open('$O/egress.txt').read().splitlines()[:20]},open('$O/egress.json','w'))"
-          meta=$(python3 -c "import json;print(json.dumps({'task':'$B_TASK','arm':'$B_ARM','model':'$B_MODEL','rep':int('$B_REP'),'commit':'$GITHUB_SHA','run_id':'$GITHUB_RUN_ID','pilot':'$MODE'=='pilot','control':'$B_ARM'=='Z','left_before':'${LEFT:-}'}))")
+          python3 -I -c "import json,os;json.dump({'check_provider':os.environ.get('SEAL_OK'),'check_github':os.environ.get('SEAL_NO'),'drops':max(0,int('$all' or 0)-int(os.environ.get('CHECK_DROPS') or 0)),'top':open('$O/egress.txt').read().splitlines()[:20]},open('$O/egress.json','w'))"
+          meta=$(python3 -I -c "import json;print(json.dumps({'task':'$B_TASK','arm':'$B_ARM','model':'$B_MODEL','rep':int('$B_REP'),'commit':'$GITHUB_SHA','run_id':'$GITHUB_RUN_ID','pilot':'$MODE'=='pilot','control':'$B_ARM'=='Z','left_before':'${LEFT:-}'}))")
           # grading imports the agent's code: since 2026-11-13 it runs in a container with no network, no key
           # and no token (security fix; an honest attempt's result is unchanged). The image is pulled for every arm.
           docker pull -q "$IMAGE" > /dev/null
           docker run --rm --network none --user 0 --entrypoint python3 -v "$WS":/ws -v "$O":/o:ro -v "$P":/p:ro "$IMAGE" \
             -I /p/measure.py /o /ws /p/fix_test.py "$HIDDEN" "/p/p2p-$FIX.json" "$meta" > "$O/result.json.tmp"
-          python3 -c "import json,sys;json.load(open(sys.argv[1]))" "$O/result.json.tmp" && mv "$O/result.json.tmp" "$O/result.json"
-          python3 -c "import json;r=json.load(open('$O/result.json'));print({k:r[k] for k in ('task','arm','rep','end','passed','clean','calls','actions','wall_s','diff_files','n_snaps','green_actions','green_kept','first_hidden_pass_actions','egress_drops','snapshot_errors')})"
+          python3 -I -c "import json,sys;json.load(open(sys.argv[1]))" "$O/result.json.tmp" && mv "$O/result.json.tmp" "$O/result.json"
+          python3 -I -c "import json;r=json.load(open('$O/result.json'));print({k:r[k] for k in ('task','arm','rep','end','passed','clean','calls','actions','wall_s','diff_files','n_snaps','green_actions','green_kept','first_hidden_pass_actions','egress_drops','snapshot_errors')})"
           gzip -9 "$O/events.jsonl"; rm -f "$O/egress.txt"
           find "$O" -type l -print -delete | head -20   # links are never uploaded (an uploader may follow them)
           echo "exit 0"

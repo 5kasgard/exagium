@@ -47,14 +47,14 @@ jobs:
           echo "live=$live" >> "$GITHUB_OUTPUT"
       - name: install the modal client in a venv (the runner's python3.12 refuses pip --user, PEP 668)
         run: |
-          python3 -m venv "$RUNNER_TEMP/mv"
+          python3 -I -m venv "$RUNNER_TEMP/mv"
           "$RUNNER_TEMP/mv/bin/pip" install -q modal==1.7.0
       - name: dry run (compile and import the job; Modal is not contacted)
         if: steps.mode.outputs.live == '0'
         env:
           JOB: ${{ github.event.inputs.job }}
         run: |
-          "$RUNNER_TEMP/mv/bin/python" -c "import runpy,sys; runpy.run_path(sys.argv[1], run_name='forge_dry')" "modal_lane/jobs/$JOB.py"
+          "$RUNNER_TEMP/mv/bin/python" -I -c "import runpy,sys; runpy.run_path(sys.argv[1], run_name='forge_dry')" "modal_lane/jobs/$JOB.py"
           echo '{"state": "dry"}' > out/run.json
       - name: run on Modal
         if: steps.mode.outputs.live == '1'
