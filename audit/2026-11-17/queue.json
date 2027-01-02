@@ -129492,7 +129492,7 @@
    "id": "K748",
    "title": "Q103 step 2: git-verified loader for the register and the queue, with missing and blob-mismatch tests",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2027-01-02T09:41:17Z",
@@ -129734,6 +129734,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2027-01-02T11:00:05Z",
+     "worker": "drain-script-run53287661807",
+     "result": "closed by rule: failed sub-item of Q103 (parent live); last: tier (claude-haiku-5-5): PR #1088 not merged: model verdict: reject; model: The returned keys \"queue\" and \"findings\" are not shown to match what test_pinned_commit_loads reads, as the item requires, and the new test contains a stray, unused `calls = iter(BLOBS := m.BLOBS)` line, so the change cannot be confirmed to do exactly what was as",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -129748,7 +129756,7 @@
    "id": "K749",
    "title": "Q103 step 3: Scope A classification counts over the loaded data, returned by run()",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2027-01-02T09:41:17Z",
@@ -129808,6 +129816,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2027-01-02T11:00:05Z",
+     "worker": "drain-script-run53287661807",
+     "result": "closed by rule: rejected at the generator gate; last: derived decision: declared successful-closure prerequisite failed",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -129815,7 +129831,7 @@
    "id": "K750",
    "title": "Q103 step 4: Scope B counts and rule() comparing the pinned counts, so the experiment gives a verdict",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2027-01-02T09:41:17Z",
@@ -129877,6 +129893,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2027-01-02T11:00:05Z",
+     "worker": "drain-script-run53287661807",
+     "result": "closed by rule: rejected at the generator gate; last: derived decision: declared successful-closure prerequisite failed",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -129884,7 +129908,7 @@
    "id": "K751",
    "title": "Run experiment register_queue_join (Q103)",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2027-01-02T09:41:17Z",
@@ -129922,6 +129946,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2027-01-02T11:00:05Z",
+     "worker": "drain-script-run53287661807",
+     "result": "closed by rule: rejected at the generator gate; last: derived decision: source code gate rejected",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
