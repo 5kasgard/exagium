@@ -289,6 +289,36 @@ class FeedsAndComputedReads(unittest.TestCase):
         finally:
             r.close()
 
+    def test_a_pathlib_method_read_in_the_producer_is_keyed_like_open(self):
+        # b/make.py reads data/in.json through a method on a path object; open(<same path>) is the paired control.
+        # No walk anywhere in the fixture, so the repo-wide fallback cannot hide a miss.
+        for form, expr in (("read_text", "(ROOT / 'data' / 'in.json').read_text()"),
+                           ("read_bytes", "(ROOT / 'data' / 'in.json').read_bytes().decode()"),
+                           ("path.open", "(ROOT / 'data' / 'in.json').open().read()"),
+                           ("path.open mode", "(ROOT / 'data' / 'in.json').open('r', encoding='utf-8').read()"),
+                           ("open()", "open(ROOT / 'data' / 'in.json').read()")):
+            with self.subTest(form=form):
+                make = ("from pathlib import Path\nROOT = Path(__file__).resolve().parent.parent\n"
+                        f"Path('out').write_text({expr})\n")
+                r = Repo({".github/workflows/feed.yml": FEED_WF, "data/in.json": "{}\n", "data/other.json": "{}\n",
+                          "b/make.py": make})
+                try:
+                    m = r.map()
+                    self.assertFalse([g for g in m["gaps"] if g["kind"] == "unresolved walk"], m["gaps"])
+                    self.assertEqual(m["files"]["data/in.json"]["class"], "keyed-read", m["files"]["data/in.json"]["why"])
+                    self.assertEqual(m["files"]["data/other.json"]["class"], "free")
+                    self.assertEqual(r.route({"data/in.json": "[]\n"})["route"], "keyed")
+                finally:
+                    r.close()
+
+    def test_a_path_method_opened_for_writing_is_not_a_read(self):
+        make = "from pathlib import Path\nROOT = Path(__file__).resolve().parent.parent\n(ROOT / 'data' / 'in.json').open('w').write('x')\n"
+        r = Repo({".github/workflows/feed.yml": FEED_WF, "data/in.json": "{}\n", "b/make.py": make})
+        try:
+            self.assertEqual(r.map()["files"]["data/in.json"]["class"], "free")
+        finally:
+            r.close()
+
     def test_computed_reads_rooted_at_an_argparse_default_reach_the_folder_they_name(self):
         # record/record.py: --ledger defaults to <here>/../ledger; ingest lists <ledger>/inbox; check-anchors lists
         # <ledger>/anchors through a helper function
@@ -298,7 +328,9 @@ class FeedsAndComputedReads(unittest.TestCase):
             c = r.cls()
             self.assertEqual(c["ledger/inbox/a.json"], "keyed-read")
             self.assertEqual(c["ledger/anchors/000001.sigstore.json"], "keyed-read")
-            self.assertEqual(c["elsewhere/b.json"], "free")
+            # _listdir(ledger, ...) lists a parameter: every caller here binds the ledger root, but that was a syntactic
+            # proof (reach/3) and callers this file cannot see can pass any root, so it is an unresolved walk (reach/4)
+            self.assertEqual(c["elsewhere/b.json"], "unknown")
             self.assertEqual(r.route({"ledger/inbox/zz-test.json": "{}\n"})["route"], "keyed")
             self.assertEqual(r.route({"ledger/anchors/000001.sigstore.json": "[]\n"}, branch="a")["route"], "keyed")
         finally:
@@ -494,12 +526,13 @@ class FailClosed(unittest.TestCase):
             self.assertEqual(r.route({"notes/new.md": "n\n"})["route"], "unknown")
         finally:
             r.close()
-        # a walk whose function only parses what it reads covers nothing
+        # a walk whose function looks parse-only is still an unresolved walk: the proof was syntactic (reach/4)
         r = Repo({".github/workflows/k.yml": self.keyed("python3 t/imports.py ."), "t/imports.py": PARSE_WALK_PY, "notes/n.md": "n\n"})
         try:
             m = r.map()
-            self.assertEqual(m["files"]["notes/n.md"]["class"], "free")
-            self.assertIn("unresolved walk (parse-only)", {g["kind"] for g in m["gaps"]})
+            self.assertEqual(m["files"]["notes/n.md"]["class"], "unknown")
+            walks = [g for g in m["gaps"] if g["kind"] == "unresolved walk"]
+            self.assertTrue(walks and "looks parse-only; not proven" in walks[0]["detail"], m["gaps"])
         finally:
             r.close()
 
@@ -538,16 +571,189 @@ class FailClosed(unittest.TestCase):
             reach.RESOLVE_CAP = old
             r.close()
 
-    def test_a_very_deep_expression_is_an_unparsed_gap_not_a_crash(self):
+    def test_a_very_deep_expression_resolves_in_linear_work(self):
+        # reach/3 hit RecursionError here and made the folder a gap; reach/4 evaluates children first, without deep
+        # recursion, so the chain resolves to the file it names (deep/aaa..., which does not exist)
         deep = "import os\nROOT = os.path.dirname(os.path.abspath(__file__))\nX = ROOT" + " + 'a'" * 1000 + "\nprint(open(X).read())\n"
         r = Repo({".github/workflows/k.yml": self.keyed("python3 deep/k.py"), "deep/k.py": "pass\n", "deep/data.json": "{}\n"})
         try:
             out = r.route({"deep/k.py": deep})
             self.assertEqual(out["route"], "keyed")
             m = r.map(r.git("rev-parse", "pr"))
+            self.assertEqual([g for g in m["gaps"] if g["kind"] in ("unparsed", "resolver cap")], [])
+            self.assertEqual(m["files"]["deep/data.json"]["class"], "free")
+        finally:
+            r.close()
+
+    def test_nesting_the_parser_refuses_is_an_unparsed_gap(self):
+        src = "X = " + "[" * 300 + "]" * 300 + "\n"
+        r = Repo({".github/workflows/k.yml": self.keyed("python3 deep/k.py"), "deep/k.py": src, "deep/data.json": "{}\n"})
+        try:
+            m = r.map()
             self.assertIn("unparsed", {g["kind"] for g in m["gaps"]})
             self.assertEqual(m["files"]["deep/data.json"]["class"], "unknown")
         finally:
+            r.close()
+
+    def test_a_file_the_resolver_cannot_take_keeps_its_imports_literals_and_walks(self):
+        src = "import helper, os, sys\nprint(open('data/in.json').read())\nprint(os.listdir(sys.argv[1]))\n"
+        r = Repo({".github/workflows/k.yml": self.keyed("python3 s/k.py ."), "s/k.py": src, "s/helper.py": "pass\n",
+                  "data/in.json": "{}\n", "notes/n.md": "n\n"})
+        real = reach._py_facts
+
+        def boom(path, src_, t, budget):
+            if path == "s/k.py":
+                raise RecursionError("simulated")
+            return real(path, src_, t, budget)
+        try:
+            reach.FACTS.clear()
+            reach._py_facts = boom
+            m = r.map()
+            c = {f: v["class"] for f, v in m["files"].items()}
+            kinds = {g["kind"] for g in m["gaps"]}
+            self.assertIn("unparsed", kinds)
+            self.assertIn("unresolved walk", kinds)
+            self.assertEqual(c["s/helper.py"], "keyed-exec")      # its imports are still followed
+            self.assertEqual(c["data/in.json"], "keyed-read")     # its literal names are still read
+            self.assertEqual(c["notes/n.md"], "unknown")          # its walk still covers the repo
+        finally:
+            reach._py_facts = real
+            reach.FACTS.clear()
+            r.close()
+
+ROOTED = "import os, sys\nROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))\n"
+WALKER = "    return [open(os.path.join(a, n)).read() for a, _, ns in os.walk(d) for n in ns]\n"
+
+# Seeds from the separate check of a5845ec: each fooled a "proved exception" to the unresolved-walk rule or was never
+# scanned. Every fixture has exactly one walk, so a miss cannot hide behind another file's repo-wide gap.
+SEEDS = {
+    # parse-only was fooled by ...
+    "A docstring of the parsed file": {"t/s.py": """
+import ast, os, sys
+def docs(repo):
+    out = []
+    for root, _, names in os.walk(repo):
+        for n in names:
+            out.append(ast.get_docstring(ast.parse(open(os.path.join(root, n)).read())))
+    return out
+print(docs(sys.argv[1]))
+"""},
+    "B read through a same-module helper": {"t/s.py": """
+import ast, os, sys
+def _read(p):
+    return open(p).read()
+def texts(repo):
+    out = []
+    for root, _, names in os.walk(repo):
+        for n in names:
+            src = _read(os.path.join(root, n))
+            ast.parse(src)
+            out.append(src)
+    return out
+print(texts(sys.argv[1]))
+"""},
+    "C linecache": {"t/s.py": """
+import ast, linecache, os, sys
+def lines(repo):
+    out = []
+    for root, _, names in os.walk(repo):
+        for n in names:
+            ast.parse("x = 1")
+            out.append(linecache.getlines(os.path.join(root, n)))
+    return out
+print(lines(sys.argv[1]))
+"""},
+    "D lambda reader": {"t/s.py": """
+import ast, os, sys
+rd = lambda p: open(p).read()
+def texts(repo):
+    out = []
+    for root, _, names in os.walk(repo):
+        for n in names:
+            src = rd(os.path.join(root, n))
+            ast.parse(src)
+            out.append(src)
+    return out
+print(texts(sys.argv[1]))
+"""},
+    # a lambda owner was never scanned
+    "E walk inside a lambda": {"t/s.py": """
+import os, sys
+seedE = lambda repo: [open(os.path.join(r, n)).read() for r, _, ns in os.walk(repo) for n in ns]
+print(seedE(sys.argv[1]))
+"""},
+    # bound-by-all-callers was fooled by ...
+    "F1 same-module alias": {"t/s.py": ROOTED + "def _x(d):\n" + WALKER + "_x(os.path.join(ROOT, 'data'))\ny = _x\nprint(y(sys.argv[1]))\n"},
+    "F2 lambda caller": {"t/s.py": ROOTED + "def _x(d):\n" + WALKER + "_x(os.path.join(ROOT, 'data'))\nrun = lambda: _x('.')\nprint(run())\n"},
+    "G star import": {"t/s.py": "from graph_q import *\nprint(walk_all('.'))\n",
+                      "t/graph_q.py": ROOTED + "def walk_all(d):\n" + WALKER + "walk_all(os.path.join(ROOT, 'data'))\n"},
+    "H getattr from a run line": {"t/s.py": ROOTED + "def _x(d):\n" + WALKER + "_x(os.path.join(ROOT, 'data'))\n",
+                                  "run": "cd t && python3 -c \"import s as g; getattr(g,'_x')('.')\""},
+}
+
+
+class ReviewSeeds(unittest.TestCase):
+    """reach/4: each seed must be an unresolved walk that covers the repo."""
+
+    def test_each_seed_is_an_unresolved_walk_over_the_repo(self):
+        for name, files in SEEDS.items():
+            with self.subTest(seed=name):
+                files = dict(files)
+                body = ["python3 t/s.py ."] + ([files.pop("run")] if "run" in files else [])
+                r = Repo(dict(files, **{".github/workflows/k.yml": wf("{contents: read}", body, env={"K": "${{ secrets.K }}"}),
+                                        "notes/n.md": "n\n", "data/d.json": "{}\n"}))
+                try:
+                    m = r.map()
+                    walks = [g for g in m["gaps"] if g["kind"] == "unresolved walk"]
+                    self.assertTrue(walks, m["gaps"])
+                    self.assertEqual(m["files"]["notes/n.md"]["class"], "unknown", m["files"]["notes/n.md"]["why"])
+                    self.assertIn("unresolved walk", m["files"]["notes/n.md"]["why"])
+                    self.assertEqual(r.route({"notes/new.md": "n\n"})["route"], "unknown")
+                finally:
+                    r.close()
+
+
+def deep_chains(size):
+    """About `size` bytes of 600-deep pathlib chains, the shape that took 75 s per 36 KB at a5845ec."""
+    line = "x = Path(__file__)" + ' / "a"' * 600 + "\n"
+    return "from pathlib import Path\n" + line * max(1, size // len(line))
+
+
+class WholeParseBudget(unittest.TestCase):
+    def test_a_megabyte_of_deep_chains_finishes_with_a_cap_gap(self):
+        import time
+        r = Repo({".github/workflows/k.yml": wf("{contents: read}", ["python3 deep/big.py"], env={"K": "${{ secrets.K }}"}),
+                  "deep/big.py": deep_chains(1 << 20), "deep/data.json": "{}\n", "notes/n.md": "n\n"})
+        try:
+            exe = [sys.executable, "-I", os.path.join(HERE, "reach.py"), "--json", "--repo", r.path]
+            t0 = time.monotonic()
+            out = subprocess.run(exe, capture_output=True, text=True, check=True, timeout=600).stdout
+            dt = time.monotonic() - t0
+            sys.stderr.write(f"\n[1 MB of deep chains: --json took {dt:.1f} s]\n")
+            m = json.loads(out)
+            self.assertLess(dt, 60)
+            kinds = {g["kind"] for g in m["gaps"]}
+            self.assertIn("resolver cap", kinds)
+            self.assertEqual(m["files"]["deep/data.json"]["class"], "unknown", m["files"]["deep/data.json"]["why"])
+        finally:
+            r.close()
+
+    def test_a_walk_in_a_capped_file_still_covers_the_repo(self):
+        src = "import os, sys\n" + "".join(f"def f{i}(d=os.path.dirname(__file__)):\n    return os.path.join(d, 'x{i}')\n" for i in range(40)) \
+              + "print([n for _, _, n in os.walk(sys.argv[1])])\n"
+        r = Repo({".github/workflows/k.yml": wf("{contents: read}", ["python3 capped/k.py ."], env={"K": "${{ secrets.K }}"}),
+                  "capped/k.py": src, "notes/n.md": "n\n"})
+        old = reach.RESOLVE_CAP
+        try:
+            reach.RESOLVE_CAP = 20
+            m = r.map()
+            kinds = {g["kind"] for g in m["gaps"]}
+            self.assertIn("resolver cap", kinds)
+            self.assertIn("unresolved walk", kinds)
+            self.assertEqual(m["files"]["notes/n.md"]["class"], "unknown")
+        finally:
+            reach.RESOLVE_CAP = old
+            reach.FACTS.clear()
             r.close()
 
 

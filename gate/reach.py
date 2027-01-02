@@ -27,11 +27,18 @@ Where the tool cannot trace where a computed read points, it fails closed:
     parts '*', and the tail's longest literal prefix folder (wherever it occurs) is a gap. A pattern with no literal
     part reaches nothing and is recorded as a gap that covers no folder.
   - an os.walk, glob, listdir, scandir or Path.glob/rglob/iterdir whose root is unresolved and has no literal tail, or
-    that walks the whole repository, is an "unresolved walk": every file that would otherwise be free is unknown. A walk
-    whose function only parses what it reads (every open/read feeds ast.parse or compile, and nothing there runs code)
-    is "parse-only" and covers nothing: what leaves it is names resolved against the tree, not file text.
-  - resolver work is capped per file (RESOLVE_CAP evaluations, RESOLVE_SECONDS as a backstop); a file that hits the cap,
-    or that the parser or resolver cannot take (SyntaxError, RecursionError), is a gap that covers its own folder.
+    that walks the whole repository, is an "unresolved walk": every file that would otherwise be free is unknown. There
+    are no exceptions (reach/4): a walk whose scope looks parse-only, or that every caller in its module binds to a
+    root, is still an unresolved walk; the gap text says what it looks like, but syntactic proofs of either were broken
+    by simple seeds (a read through a helper or a lambda, linecache, a docstring handed back, an alias, a lambda caller,
+    a star import, getattr from a run line).
+  - a read through a method of a path object (p.read_text(), p.read_bytes(), p.open()) reads the receiver's file, as
+    open(p) does.
+  - resolver work is capped per file over the whole parse (path evaluation, contexts and computed-read scopes, each node
+    evaluated once: RESOLVE_CAP evaluations, RESOLVE_SECONDS as a backstop). A file that hits the cap, or that the
+    resolver cannot take (RecursionError), keeps its imports and literal names (code files run, the rest read), is a
+    gap over its own folder, and each walk in it is an unresolved walk. A file the parser cannot take (SyntaxError) is a
+    gap over its own folder.
 
 Scope: "keyed" and "free" are about GitHub Actions jobs in .github/workflows only. Code run outside Actions with keys is not
 modelled: the Forge boxes, the MCP host (fabric/mcp/forge_mcp.py and what it runs), Vercel and Cloudflare builds started by
@@ -70,7 +77,7 @@ import sys
 import time
 import warnings
 
-POLICY_VERSION = "reach/3 (2027-01-02)"
+POLICY_VERSION = "reach/4 (2027-01-03)"
 ORDER = ["free", "unknown", "keyed-read", "keyed-exec", "guard"]      # strictness, low to high
 ROUTE_OF = {"free": "free", "unknown": "unknown", "keyed-read": "keyed", "keyed-exec": "keyed", "guard": "guard"}
 ROUTES = ["free", "unknown", "keyed", "guard"]
@@ -97,7 +104,7 @@ BUILD_TOOLS = re.compile(r"\b(npm|npx|wrangler|vercel|node|pnpm|yarn|docker|moda
 GAP_COVERS_DIR = {"dynamic import", "dynamic load", "subprocess computed", "directory read computed",
                   "unparsed", "dynamic js import", "test discovery", "computed path", "computed path, unresolved root",
                   "resolver cap"}
-# Gaps that make every otherwise-free file unknown: a walk the tool cannot bound.
+# Gaps that make every otherwise-free file unknown: a walk the tool cannot bound (no exceptions since reach/4).
 GAP_COVERS_REPO = {"unresolved walk"}
 RESOLVE_CAP = 200000      # LooseEval evaluations per file (and per cross-module entry) before the file is a gap
 RESOLVE_SECONDS = 30.0    # a backstop only: the evaluation count is what normally stops a runaway file
@@ -330,16 +337,61 @@ def const_str(n):
 
 
 def _fn(node):
-    try:
-        return ast.unparse(node.func)
-    except Exception:
-        return ""
+    """The called name: a dotted name (os.path.join, self.x.open), or '(...).attr' when the receiver is an expression
+    (Path(p).read_text -> '(...).read_text'). Linear in the name, never the receiver, so a deep chain is not re-printed
+    at every call in it."""
+    f, parts = node.func, []
+    while isinstance(f, ast.Attribute):
+        parts.append(f.attr)
+        f = f.value
+    parts.append(f.id if isinstance(f, ast.Name) else "(...)")
+    return ".".join(reversed(parts))
+
+
+MISSING = object()
+
+
+def warm(n, kids, memo, one, budget):
+    """Evaluate n and the subtree kids() reaches, children first, without deep recursion: one(x) then finds every child
+    it asks for already in memo. Each node is evaluated once and ticks the budget once."""
+    stack = [(n, False)]
+    while stack:
+        x, ready = stack.pop()
+        if id(x) in memo:
+            continue
+        if ready:
+            if budget is not None:
+                budget.tick()
+            memo[id(x)] = one(x)
+        else:
+            stack.append((x, True))
+            stack.extend((c, False) for c in kids(x) if c is not None and id(c) not in memo)
+    return memo[id(n)]
+
+
+def _kids(n):
+    """The sub-expressions the path evaluators look into."""
+    if isinstance(n, ast.Call):
+        return ([n.func.value] if isinstance(n.func, ast.Attribute) else []) + list(n.args) + [k.value for k in n.keywords]
+    if isinstance(n, ast.Attribute):
+        return [n.value]
+    if isinstance(n, ast.Subscript):
+        return [n.value]
+    if isinstance(n, ast.BinOp):
+        return [n.left, n.right]
+    if isinstance(n, ast.JoinedStr):
+        return [x.value for x in n.values if isinstance(x, ast.FormattedValue)]
+    if isinstance(n, ast.Starred):
+        return [n.value]
+    return []
 
 
 class PyEval:
-    """Evaluate simple path expressions built from __file__ to ('path', repo-relative) or ('str', s), else None."""
-    def __init__(self, path, tree_):
-        self.path, self.env = path, {}
+    """Evaluate simple path expressions built from __file__ to ('path', repo-relative) or ('str', s), else None. Each node
+    is evaluated once per instance (memoised by node id), and every evaluation ticks the file's Budget, so a deep chain
+    costs linear work and a huge file stops at the cap instead of running for minutes."""
+    def __init__(self, path, tree_, budget=None):
+        self.path, self.env, self.budget, self._ev = path, {}, budget, {}
         for node in tree_.body:
             if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
                 v = self.ev(node.value)
@@ -347,6 +399,10 @@ class PyEval:
                     self.env[node.targets[0].id] = v
 
     def ev(self, n):
+        v = self._ev.get(id(n), MISSING)
+        return v if v is not MISSING else warm(n, _kids, self._ev, self._ev1, self.budget)
+
+    def _ev1(self, n):
         if isinstance(n, ast.Name):
             return ("path", self.path) if n.id == "__file__" else self.env.get(n.id)
         s = const_str(n)
@@ -437,11 +493,13 @@ class LooseEval(PyEval):
     value bound elsewhere), literal parts kept. ('abs', p): outside the repository (an absolute literal, a temp dir, ~).
     ('str', s): a string, '*' where unknown (an f-string with unknowns is '*' within its segment)."""
     def __init__(self, path, env, attrs, budget=None):
-        self.path, self.env, self.attrs, self.budget = path, env, attrs, budget
+        self.path, self.env, self.attrs, self.budget, self._ev, self._lv = path, env, attrs, budget, {}, {}
 
     def lv(self, n):
-        if self.budget is not None:
-            self.budget.tick()
+        v = self._lv.get(id(n), MISSING)
+        return v if v is not MISSING else warm(n, _kids, self._lv, self._lv1, self.budget)
+
+    def _lv1(self, n):
         v = self.ev(n)
         if v is not None:
             return ("abs", v[1]) if v[0] == "str" and v[1].startswith(("/", "~")) else v
@@ -472,8 +530,15 @@ class LooseEval(PyEval):
                 return self.join(args)
             if fn in ("os.path.abspath", "os.path.realpath", "str", "os.path.normpath", "pathlib.Path", "Path", "os.fspath") and len(n.args) == 1:
                 return self.lv(n.args[0])
-            if fn.endswith((".resolve", ".absolute")):
+            if fn.endswith((".resolve", ".absolute", ".expanduser")) and isinstance(n.func, ast.Attribute):
                 return self.lv(n.func.value)
+            if fn.endswith((".with_name", ".with_suffix")) and isinstance(n.func, ast.Attribute) and len(n.args) == 1:
+                b, a = self.lv(n.func.value), self.lv(n.args[0])
+                if b[0] in ("path", "tail", "abs") and a[0] == "str":
+                    if n.func.attr == "with_name":
+                        return self.join([self.dirname(b), a]) if "/" in b[1] or b[0] == "path" else (b[0], a[1])
+                    return (b[0], os.path.splitext(b[1])[0] + a[1])
+                return STAR
             if fn in ("os.path.dirname", "dirname") and len(n.args) == 1:
                 return self.dirname(self.lv(n.args[0]))
             if fn.endswith(".format") and const_str(n.func.value) is not None:
@@ -526,13 +591,18 @@ RUNS_FN = re.compile(r"(^|\.)(exec|eval|import_module|__import__|exec_module|spe
                      r"load_module|run|call|check_call|check_output|Popen|system|popen|execv\w*|execl\w*)$")
 CONTENT_FN = re.compile(r"(^|\.)(open|read_text|read_bytes|load|loads|safe_load|load_all|loadtxt|genfromtxt|read_csv|read_json|"
                         r"fromfile|copy|copy2|copyfile|copytree|ZipFile|TarFile)$")
+# methods that take in the file their receiver names: Path.read_text(), p.read_bytes(), p.open(...)
+PATH_READ_METHODS = ("read_text", "read_bytes", "open")
+PATH_PASS = ("resolve", "absolute", "expanduser")
 WALK_FN = re.compile(r"^(os\.walk|walk|os\.listdir|listdir|os\.scandir|scandir|glob\.glob|glob\.iglob)$")
 
 
 class Scopes:
     """Reads and runs through computed paths in one module: [(kind, pattern, line, detail, how)] with how 'root' (rooted
-    at a repo-root expression), 'tail' (an unresolved root with a literal tail), 'walk' (a walk that cannot be bounded)
-    or 'walk-parse' (the same, parse-only). Function scopes see their parameter defaults, their own simple assignments,
+    at a repo-root expression), 'tail' (an unresolved root with a literal tail) or 'walk' (a walk that cannot be bounded:
+    an unresolved walk over the repository, with no exceptions). Every scope that owns code is scanned: the module, each
+    function and each lambda (a lambda also sees the names of its enclosing scope). Function scopes see their parameter
+    defaults, their own simple assignments,
     `with ... as name`, and loop names over a literal tuple or list; a call to a module-level function with a rooted
     argument is followed into that function with the argument bound (three calls deep). Calls into another module with
     a rooted argument are collected in xcalls for the caller to follow."""
@@ -582,17 +652,22 @@ class Scopes:
                     if v[0] == "path" and dest:
                         self.attrs[dest] = v
         self.out, self.seen, self.done, self.xcalls = [], set(), set(), []
-        self._parse_only = {}
-        self.sites, self.sites_ok, self.bound_walks = {}, set(), set()     # calls to each module function; bound ones
+        self._parse_only, self._outer = {}, {}
 
     def owned(self, fn):
         return [n for n in self.by_owner.get(fn, []) if n is not fn]
 
     def fenv(self, fn, bound):
         """(env, loop names -> element nodes, module names -> spec path) for one function scope."""
-        env = dict(self.menv)
+        if isinstance(fn, ast.Lambda):      # a lambda sees the names of the scope it sits in (computed once per scope)
+            up = self.owner(fn)
+            if id(up) not in self._outer:
+                self._outer[id(up)] = self.fenv(up, {})[0]
+            env = dict(self._outer[id(up)])
+        else:
+            env = dict(self.menv)
         mods, specs, multi = {}, {}, {}
-        if fn is not None and not isinstance(fn, ast.Lambda):
+        if fn is not None:
             a = fn.args
             pos = a.posonlyargs + a.args
             for arg, d in list(zip(pos[len(pos) - len(a.defaults):], a.defaults)) + \
@@ -645,8 +720,10 @@ class Scopes:
         return env, multi, mods
 
     def parse_only(self, fn):
-        """A walk's scope only parses what it reads: it calls ast.parse or compile, every content read sits inside such a
-        call, and nothing in it runs code."""
+        """A note only, never an exception: the walk's scope looks as if it only parses what it reads (it calls ast.parse
+        or compile, every content read it can see sits inside such a call, and nothing in it runs code). reach/3 let such
+        a walk cover nothing; the proof is syntactic and simple seeds broke it (a helper, a lambda, linecache, a docstring
+        handed back), so reach/4 keeps it an unresolved walk over the repository and only says so in the gap."""
         key = id(fn)
         if key not in self._parse_only:
             calls = self.calls_in.get(fn, [])
@@ -681,8 +758,9 @@ class Scopes:
             self.seen.add(item[:3] + (item[4],))
             self.out.append(item)
 
-    def walk(self, v, suffix, node, fn, bound=False):
-        """A directory walk or glob: rooted or tail patterns as reads; an unbounded one as a walk."""
+    def walk(self, v, suffix, node, fn):
+        """A directory walk or glob: rooted or tail patterns as reads; an unbounded one as an unresolved walk, which covers
+        the repository however its scope looks (parse-only or bound by every caller are notes, not proofs)."""
         if v[0] == "abs":
             return
         if v[0] == "path":
@@ -693,14 +771,21 @@ class Scopes:
             t = tail_core(v[1] + suffix)
             if t:
                 return self.rec("read", ("tail", t), node)
-        if bound:
-            self.bound_walks.add(node.lineno)      # unbounded even with the caller's values bound
-        how = "walk-parse" if self.parse_only(fn) else "walk"
-        key = ("walk", "", node.lineno, how)
+        key = ("walk", "", node.lineno, "walk")
         if key not in self.seen:
             self.seen.add(key)
-            name = fn.name if fn is not None and self.top.get(getattr(fn, "name", None)) is fn else None
-            self.out.append(("read", "", node.lineno, _unparse(node), how, name))
+            note = " (looks parse-only; not proven)" if self.parse_only(fn) else ""
+            self.out.append(("read", "", node.lineno, _unparse(node) + note, "walk"))
+
+    def path_method(self, c):
+        """A read through a method of a path object (the receiver is the file), not a module function such as
+        os.open(path) or gzip.open(path), whose first argument is the file."""
+        if not (isinstance(c.func, ast.Attribute) and c.func.attr in PATH_READ_METHODS):
+            return False
+        r = c.func.value
+        while isinstance(r, ast.Attribute):
+            r = r.value
+        return not (isinstance(r, ast.Name) and isinstance(c.func.value, (ast.Name, ast.Attribute)) and r.id in self.mod_alias)
 
     def vals(self, E, multi, n):
         if isinstance(n, ast.Name) and n.id in multi:
@@ -710,7 +795,6 @@ class Scopes:
     def scan(self, fn, bound, depth):
         env, multi, mods = self.fenv(fn, bound)
         E = LooseEval(self.path, env, self.attrs, self.budget)
-        bd = depth > 0
         for c in self.calls_in.get(fn, []):
             f = _fn(c)
             if f in ("walk", "listdir", "scandir", "glob", "iglob"):      # bare names count only when imported from os/glob
@@ -718,19 +802,26 @@ class Scopes:
                 f = src_[1] if src_ and src_[1] in ("os." + f, "glob." + f) else f
             if f in ("glob.glob", "glob.iglob") and c.args:
                 for v in self.vals(E, multi, c.args[0]):
-                    self.walk(v, "", c, fn, bd)
+                    self.walk(v, "", c, fn)
             elif f in ("os.listdir", "os.scandir"):
                 for v in (self.vals(E, multi, c.args[0]) if c.args else [STAR]):
-                    self.walk(v, "/*", c, fn, bd)
+                    self.walk(v, "/*", c, fn)
             elif f == "os.walk" and c.args:
                 for v in self.vals(E, multi, c.args[0]):
-                    self.walk(v, "/**", c, fn, bd)
+                    self.walk(v, "/**", c, fn)
             elif isinstance(c.func, ast.Attribute) and c.func.attr in ("glob", "rglob", "iterdir") and \
                     not (isinstance(c.func.value, ast.Name) and c.func.value.id == "glob"):
                 b = E.lv(c.func.value)
                 a0 = E.lv(c.args[0]) if c.args else ("str", "*")
                 a0 = a0[1] if a0[0] == "str" else "*"
-                self.walk(b, "/" + ("**/" if c.func.attr == "rglob" else "") + a0, c, fn, bd)
+                self.walk(b, "/" + ("**/" if c.func.attr == "rglob" else "") + a0, c, fn)
+            elif self.path_method(c):
+                if c.func.attr == "open":      # p.open(mode, ...): a write-only mode is a file it writes
+                    mode = const_str(c.args[0]) if c.args else next((const_str(k.value) for k in c.keywords if k.arg == "mode"), None)
+                    if mode and re.search(r"[wax]", mode) and "+" not in mode:
+                        continue
+                for v in self.vals(E, multi, c.func.value):
+                    self.rec("read", v, c)
             elif EXEC_FN.search(f):
                 args = c.args[1:2] if f.endswith("spec_from_file_location") else c.args[:1]
                 for a in args:
@@ -745,8 +836,6 @@ class Scopes:
                         continue      # a file it writes, not one it takes in
                 for v in self.vals(E, multi, c.args[0]):
                     self.rec("read", v, c)
-            if isinstance(c.func, ast.Name) and c.func.id in self.top:
-                self.sites.setdefault(c.func.id, set()).add(id(c))
             if isinstance(c.func, ast.Name) and c.func.id in self.top and depth < 3:
                 g = self.top[c.func.id]
                 pos = [x.arg for x in g.args.posonlyargs + g.args.args]
@@ -758,7 +847,6 @@ class Scopes:
                     if k.arg:
                         b[k.arg] = E.lv(k.value)
                 if any(v[0] == "path" for v in b.values()):
-                    self.sites_ok.add(id(c))
                     key = (g.name, tuple(sorted(b.items())))
                     if key not in self.done:
                         self.done.add(key)
@@ -772,24 +860,13 @@ class Scopes:
                         self.xcalls.append((target, c.func.attr, tuple(pos_v), tuple(sorted(kw_v.items())), c.lineno))
 
     def run_all(self):
-        for fn in [None] + [n for n in self.nodes if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]:
+        """Every scope that owns code: the module, each function and each lambda (a comprehension belongs to the scope it
+        sits in). Each is scanned unbound; a walk unbounded there is an unresolved walk even where every caller seen here
+        binds a root, because callers this file cannot see (an alias, a lambda, a star import, getattr, a run line) can
+        pass any root."""
+        for fn in [None] + [n for n in self.nodes if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda))]:
             self.scan(fn, {}, 0)
-        return self.settle(self.out), self.xcalls
-
-    def settle(self, out):
-        """An unbounded walk in a module-level function every one of whose calls in this module binds a rooted value, and
-        that is bounded under each binding, is 'walk-bound': the caller (py_deps) keeps it an unresolved walk unless no
-        other file names the function."""
-        res = []
-        for it in out:
-            if len(it) == 6:
-                kind, pat, line, txt, how, name = it
-                sites = self.sites.get(name) if name else None
-                if how == "walk" and sites and sites <= self.sites_ok and line not in self.bound_walks:
-                    how = "walk-bound:" + name
-                it = (kind, pat, line, txt, how)
-            res.append(it)
-        return res
+        return self.out, self.xcalls
 
     def entry(self, name, pos, kw):
         """What module-level function `name` reads when called with these values bound to its parameters."""
@@ -804,7 +881,7 @@ class Scopes:
             return [], []
         self.out, self.seen, self.done, self.xcalls = [], set(), set(), []
         self.scan(g, b, 1)
-        return [it[:5] for it in self.out], self.xcalls
+        return list(self.out), self.xcalls
 
 
 def _unparse(node, n=160):
@@ -814,15 +891,18 @@ def _unparse(node, n=160):
         return f"<line {getattr(node, 'lineno', '?')}: too deep to print>"
 
 
-def computed_paths(path, t, parent, module_env, gaps):
-    """Scopes(...).run_all() under this file's resolver budget; a cap hit is a gap that covers the file's folder."""
+def computed_paths(path, t, parent, module_env, gaps, budget=None):
+    """Scopes(...).run_all() under this file's resolver budget; a cap hit is a gap that covers the file's folder, and
+    every walk in the file is then an unresolved walk."""
     try:
-        S = Scopes(path, t, parent, module_env, Budget())
+        S = Scopes(path, t, parent, module_env, budget or Budget())
         return S.run_all()
     except CapHit as e:
         gaps.append({"kind": "resolver cap", "line": 1, "detail": f"resolver stopped after {e}; computed reads not traced"})
+        salvage_walks(t, gaps, "resolver cap")
     except RecursionError:
         gaps.append({"kind": "unparsed", "line": 1, "detail": "an expression too deep to resolve (RecursionError)"})
+        salvage_walks(t, gaps, "unparsed")
     return [], []
 
 
@@ -898,7 +978,7 @@ def resolve_target(T, path, target):
 def _empty_facts():
     return {"imports": [], "loads": [], "sys_path": [], "literals": [], "paths": [], "globs": [], "gaps": [],
             "loop_attrs": set(), "loop_names": set(), "hosts": set(), "computed": [], "xcalls": [], "dynamic_loader": False,
-            "compiles": False, "refs": set()}
+            "compiles": False}
 
 
 def py_facts(path, src):
@@ -912,19 +992,62 @@ def py_facts(path, src):
         F = _empty_facts()
         F["gaps"].append({"kind": "unparsed", "line": 1, "detail": "did not parse; its imports are unknown"})
         return F
+    budget = Budget()      # one budget for the whole file: path evaluation, contexts and the computed-read scopes
     try:
-        return _py_facts(path, src, t)
+        return _py_facts(path, src, t, budget)
+    except CapHit as e:
+        return salvage_facts(path, t, "resolver cap", f"resolver stopped after {e}; only imports and literal names traced")
     except (RecursionError, MemoryError) as e:
-        F = _empty_facts()
-        F["gaps"].append({"kind": "unparsed", "line": 1, "detail": f"too deep to resolve ({type(e).__name__}); its imports are unknown"})
-        return F
+        return salvage_facts(path, t, "unparsed", f"too deep to resolve ({type(e).__name__}); only imports and literal names traced")
 
 
-def _py_facts(path, src, t):
+def walk_calls(t):
+    """Every call in the tree that walks or globs a directory, by name alone (no evaluation): linear, never capped."""
+    for node in ast.walk(t):
+        if isinstance(node, ast.Call):
+            f = node.func
+            name = f.attr if isinstance(f, ast.Attribute) else f.id if isinstance(f, ast.Name) else None
+            if name in ("walk", "listdir", "scandir", "glob", "iglob", "rglob", "iterdir") and \
+                    not (isinstance(f, ast.Attribute) and isinstance(f.value, ast.Name) and f.value.id == "ast"):
+                yield node
+
+
+def salvage_walks(t, gaps, why):
+    """A file whose computed reads were not traced still fails closed on its walks: each is an unresolved walk."""
+    for node in walk_calls(t):
+        gaps.append({"kind": "unresolved walk", "line": node.lineno, "detail": f"{_unparse(node)} ({why}; not traced)"})
+
+
+def salvage_facts(path, t, kind, detail):
+    """What a file says when the resolver stopped on it: its imports (run), the literal names in its strings (code files
+    as run, the rest as read, the strictest reading of a name whose use was not traced), a gap over its folder, and an
+    unresolved walk for every walk it makes. Linear passes only."""
+    F = _empty_facts()
+    fdir = os.path.dirname(path)
+    F["gaps"].append({"kind": kind, "line": 1, "detail": detail})
+    for node in ast.walk(t):
+        if isinstance(node, ast.Import):
+            for a in node.names:
+                F["imports"].append((a.name, 0, node.lineno))
+        elif isinstance(node, ast.ImportFrom):
+            F["imports"].append((node.module or "", node.level, node.lineno))
+            for a in node.names:
+                F["imports"].append((((node.module + ".") if node.module else "") + a.name, node.level, node.lineno))
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str) and len(node.value) <= 4000:
+            s_ = node.value
+            cands = sorted(c for c in {s_.strip()} | set(re.findall(r"[\w.\-/]+\.[A-Za-z0-9]{1,6}\b", s_))
+                           if c and "\n" not in c and len(c) < 300)
+            for c in cands:
+                F["literals"].append(((c,), "exec" if c.endswith(CODE_EXT) else "read", False, node.lineno))
+    salvage_walks(t, F["gaps"], kind)
+    return F
+
+
+def _py_facts(path, src, t, budget):
     """Imports, loads, literal paths with the context they are used in, globs, sys.path entries, names it iterates into a
     run, computed reads, calls into other modules with a bound root, and the gaps a static reading cannot close."""
     F = _empty_facts()
-    E = PyEval(path, t)
+    E = PyEval(path, t, budget)
     fdir = os.path.dirname(path)
     parent = {}
     nodes = list(ast.walk(t))
@@ -937,8 +1060,12 @@ def _py_facts(path, src, t):
             b = node.body[0]
             if isinstance(b, ast.Expr) and const_str(b.value) is not None:
                 docstr.add(id(b.value))
+    def walked(b):
+        for c in ast.walk(b):
+            budget.tick()
+            yield c
     for node in nodes:     # names iterated by a loop whose body runs something (code_job.CI_TESTS in queue_ops.main_red)
-        if isinstance(node, ast.For) and any(isinstance(c, ast.Call) and EXEC_FN.search(_fn(c)) for b in node.body for c in ast.walk(b)):
+        if isinstance(node, ast.For) and any(isinstance(c, ast.Call) and EXEC_FN.search(_fn(c)) for b in node.body for c in walked(b)):
             for n in ast.walk(node.iter):
                 if isinstance(n, ast.Name):
                     F["loop_names"].add(n.id)
@@ -950,47 +1077,69 @@ def _py_facts(path, src, t):
             fn = _fn(node)
             kind = "exec" if EXEC_FN.search(fn) else "read" if READ_FN.search(fn) else None
             if kind:
-                for n in ast.walk(node):
+                for n in walked(node):
                     nm = n.id if isinstance(n, ast.Name) else n.attr if isinstance(n, ast.Attribute) else None
                     if nm and used_in.get(nm) != "exec":
                         used_in[nm] = kind
     is_test = os.path.basename(path).startswith("test_")
 
+    ctx_memo = {}
+
     def context(node):
         """'exec' | 'read' | 'named' | ('assign', names, best): how a literal is used; an assignment is settled later
-        against the names every file iterates into a run."""
-        cur = node
-        while True:
+        against the names every file iterates into a run. A node that passes its value up (a path call, a '/' or '+', a
+        container, p.resolve()) has its parent's context, so each answer is memoised and a deep chain costs linear work."""
+        chain, cur, res = [], node, None
+        while res is None:
+            if id(cur) in ctx_memo:
+                res = ctx_memo[id(cur)]
+                break
+            budget.tick()
+            chain.append(id(cur))
             p = parent.get(id(cur))
             if p is None:
-                return "named"
-            if isinstance(p, ast.Call):
+                res = "named"
+            elif isinstance(p, ast.Call):
                 fn = _fn(p)
                 if EXEC_FN.search(fn):
-                    return "exec"
-                if READ_FN.search(fn):
-                    return "read"
-                if re.search(r"(exists|isfile|isdir|is_file|is_dir)$", fn):
-                    return "named"
-                if PATHISH_FN.match(fn) or fn.endswith(".format"):
-                    cur = p; continue
-                return "named"
-            if isinstance(p, (ast.JoinedStr, ast.FormattedValue, ast.BinOp, ast.List, ast.Tuple, ast.Set, ast.keyword, ast.Starred, ast.Dict)):
-                cur = p; continue
-            if isinstance(p, (ast.Assign, ast.AnnAssign)):
+                    res = "exec"
+                elif READ_FN.search(fn) and cur is not p.func:
+                    res = "read"
+                elif re.search(r"(exists|isfile|isdir|is_file|is_dir)$", fn):
+                    res = "named"
+                elif (PATHISH_FN.match(fn) or fn.endswith(".format")) and cur is not p.func:
+                    cur = p
+                elif cur is p.func and isinstance(cur, ast.Attribute) and cur.attr in PATH_PASS:
+                    cur = p      # (ROOT / 'x').resolve(): the same path
+                elif cur is p.func and isinstance(cur, ast.Attribute) and cur.attr in PATH_READ_METHODS:
+                    mode = const_str(p.args[0]) if p.args else next((const_str(k.value) for k in p.keywords if k.arg == "mode"), None)
+                    res = "named" if cur.attr == "open" and mode and re.search(r"[wax]", mode) and "+" not in mode else "read"
+                else:
+                    res = "named"
+            elif isinstance(p, ast.Attribute) and p.value is cur and p.attr in PATH_PASS + PATH_READ_METHODS:
+                cur = p      # the receiver of a path method: settled at the call
+            elif isinstance(p, (ast.JoinedStr, ast.FormattedValue, ast.BinOp, ast.List, ast.Tuple, ast.Set, ast.keyword, ast.Starred, ast.Dict)):
+                cur = p
+            elif isinstance(p, (ast.Assign, ast.AnnAssign)):
                 if is_test:
-                    return "named"     # a literal assigned in a test is a fixture for the test, not traced further
-                tg = p.targets if isinstance(p, ast.Assign) else [p.target]
-                names = sorted({x.id for x0 in tg for x in ast.walk(x0) if isinstance(x, ast.Name)} |
-                               {x.attr for x0 in tg for x in ast.walk(x0) if isinstance(x, ast.Attribute)})
-                best = "named"
-                for nm in names:
-                    if used_in.get(nm) == "exec" or nm in F["loop_names"]:
-                        return "exec"
-                    if used_in.get(nm) == "read":
-                        best = "read"
-                return ("assign", tuple(names), best)
-            return "named"
+                    res = "named"     # a literal assigned in a test is a fixture for the test, not traced further
+                else:
+                    tg = p.targets if isinstance(p, ast.Assign) else [p.target]
+                    names = sorted({x.id for x0 in tg for x in ast.walk(x0) if isinstance(x, ast.Name)} |
+                                   {x.attr for x0 in tg for x in ast.walk(x0) if isinstance(x, ast.Attribute)})
+                    best = "named"
+                    for nm in names:
+                        if used_in.get(nm) == "exec" or nm in F["loop_names"]:
+                            best = "exec"
+                            break
+                        if used_in.get(nm) == "read":
+                            best = "read"
+                    res = "exec" if best == "exec" else ("assign", tuple(names), best)
+            else:
+                res = "named"
+        for k in chain:
+            ctx_memo[k] = res
+        return res
 
     for node in nodes:
         if isinstance(node, ast.Call) and _fn(node) in ("sys.path.insert", "sys.path.append"):
@@ -1064,20 +1213,13 @@ def _py_facts(path, src, t):
                     if v and v[0] == "path":
                         spec = ("attr", v[1], a0 or "*", fn.endswith("rglob"))
                 F["globs"].append((spec, node.lineno, _unparse(node)))
-    for node in nodes:     # names another file could call: attributes, from-imports, identifier strings (getattr)
-        if isinstance(node, ast.Attribute):
-            F["refs"].add(node.attr)
-        elif isinstance(node, ast.ImportFrom):
-            F["refs"] |= {a.name for a in node.names}
-        elif isinstance(node, ast.Constant) and isinstance(node.value, str) and node.value.isidentifier():
-            F["refs"].add(node.value)
     F["dynamic_loader"] = bool(re.search(r"import_module|spec_from_file_location|exec_module|run_path|\.load\(", src))
-    F["computed"], F["xcalls"] = computed_paths(path, t, parent, E.env, F["gaps"])
+    F["computed"], F["xcalls"] = computed_paths(path, t, parent, E.env, F["gaps"], budget)
     F["compiles"] = bool(COMPILER.search(src))
     return F
 
 
-def py_deps(T, path, sys_dirs, loop_attrs, refs=frozenset()):
+def py_deps(T, path, sys_dirs, loop_attrs):
     """dep -> (kind, how) with kind exec/read/named, and the gaps, for one file of one revision."""
     k = T.key(path)
     F = FACTS.get(k)
@@ -1191,29 +1333,19 @@ def py_deps(T, path, sys_dirs, loop_attrs, refs=frozenset()):
         for callee in sorted(resolve_target(T, path, target)):
             for it, f2 in cross_reads(T, callee, fname, pos, kw, 1, gaps):
                 items.append((it, f2, f" via {fname}(...) called at {path}:{line}"))
-    apply_computed(T, items, add, gaps, globs, F["dynamic_loader"], refs)
+    apply_computed(T, items, add, gaps, globs, F["dynamic_loader"])
     return out, gaps, own, globs
 
 
-def apply_computed(T, items, add, gaps, globs, dynamic_loader, refs=frozenset()):
-    """Computed reads and runs [((kind, pattern, line, detail, how), file, via)] into deps, reach globs and gaps. refs: the
-    names any Python file of the tree uses as an attribute, imports by name or spells as a string."""
+def apply_computed(T, items, add, gaps, globs, dynamic_loader):
+    """Computed reads and runs [((kind, pattern, line, detail, how), file, via)] into deps, reach globs and gaps."""
     for (kind, pat, line, txt, how), f, via in items:
-        if how.startswith("walk-bound:"):
-            name = how.split(":", 1)[1]
-            if name in refs:
-                how = "walk"      # another file can call it with a root of its own
-            else:
-                gaps.append({"file": f, "line": line, "dir": None, "detail": f"{txt}{via} (in {name}, bound by every caller)",
-                             "kind": "bounded walk"})
-                continue
         def put(hits, shown):
             for h in sorted(hits):
                 k_ = "exec" if kind == "exec" or (h.endswith(".py") and dynamic_loader) else "read"
                 add(h, k_, f"computed path {shown} [{k_}] ({f}:{line}){via}")
-        if how in ("walk", "walk-parse"):
-            gaps.append({"file": f, "line": line, "dir": None, "detail": txt + via,
-                         "kind": "unresolved walk" if how == "walk" else "unresolved walk (parse-only)"})
+        if how == "walk":
+            gaps.append({"file": f, "line": line, "dir": None, "detail": txt + via, "kind": "unresolved walk"})
             continue
         parts = pat.split("/")
         i = next((k for k, x in enumerate(parts) if GLOBCH.search(x)), len(parts))
@@ -1536,21 +1668,20 @@ def analyze(T, policy=None):
     gaps = []
     jobs = workflow_jobs(T, y, gaps, prefixes)
     # names any file iterates into a run (a string list run as tests elsewhere: code_job.CI_TESTS -> queue_ops.main_red)
-    loop_attrs, sys_dirs, refs = set(), set(), set()
+    loop_attrs, sys_dirs = set(), set()
     for f in T.files:
         if f.endswith(".py"):
             k = T.key(f)
             if k not in FACTS:
                 FACTS[k] = py_facts(f, T.read(f))
             loop_attrs |= FACTS[k]["loop_attrs"]
-            refs |= FACTS[k]["refs"]
     cache, pyglobs = {}, {}
 
     def deps(p):
         if p in cache:
             return cache[p]
         if p.endswith(".py"):
-            out, g, own, gl = py_deps(T, p, sys_dirs, loop_attrs, refs)
+            out, g, own, gl = py_deps(T, p, sys_dirs, loop_attrs)
             sys_dirs.update(own)
             pyglobs[p] = gl
         elif p.endswith((".sh", ".bash")):
