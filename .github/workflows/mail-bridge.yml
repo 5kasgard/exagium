@@ -34,7 +34,7 @@ jobs:
           REPO: ${{ github.repository }}
           MAIL_URL: https://mail.exagium.xyz
         run: |
-          OIDC=$(curl -sf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=forge-mail" | python3 -c 'import json,sys;print(json.load(sys.stdin)["value"])')
+          OIDC=$(curl -sf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=forge-mail" | python3 -I -c 'import json,sys;print(json.load(sys.stdin)["value"])')
           export OIDC
           export SINCE=$(date -u -d '-6 hours' +%Y-%m-%dT%H:%M:%SZ)   # overlaps late sweeps (GitHub's scheduler runs late); imports dedupe by ref
           python3 -I fabric/mail/bridge.py "" | tee -a "$GITHUB_STEP_SUMMARY"

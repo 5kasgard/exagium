@@ -12,7 +12,7 @@ jobs:
         env:
           K: ${{ secrets.CLAUDE_API_KEY }}
         run: |
-          python3 - <<'PY'
+          python3 -I - <<'PY'
           import os, json, urllib.request
           k = os.environ.get("K", "")
           s = k.strip()

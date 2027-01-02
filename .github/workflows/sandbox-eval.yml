@@ -41,12 +41,12 @@ jobs:
           S="$RUNNER_TEMP/data/sandbox/e2b-eval.json"; mkdir -p "$(dirname "$S")"
           if [ "$MODE" = check ]; then
             [ -f "$S" ] || { echo "no sandbox under test"; exit 0; }
-            python3 -c "import json,sys;r=json.load(open('$S'));sys.exit(0 if 'killed_at' not in r else 1)" || { echo "already ended"; exit 0; }
-            n=$(python3 -c "import json;print(len(json.load(open('$S'))['cycles']))")
+            python3 -I -c "import json,sys;r=json.load(open('$S'));sys.exit(0 if 'killed_at' not in r else 1)" || { echo "already ended"; exit 0; }
+            n=$(python3 -I -c "import json;print(len(json.load(open('$S'))['cycles']))")
             if [ "$n" -ge 10 ]; then MODE=kill; fi
           fi
           if [ "$MODE" = create ] && [ -f "$S" ] && ! grep -q killed_at "$S"; then echo "a sandbox is already under test"; exit 1; fi
-          python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" install -q e2b==2.46.0   # python3 -I skips user site-packages (first run: no module e2b)
+          python3 -I -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" install -q e2b==2.46.0   # python3 -I skips user site-packages (first run: no module e2b)
           set -o pipefail
           "$RUNNER_TEMP/v/bin/python" -I fabric/sandbox/e2b_eval.py "$MODE" "$S" | tee -a "$GITHUB_STEP_SUMMARY"
           echo "changed=1" >> "$GITHUB_ENV"
@@ -70,7 +70,7 @@ jobs:
             [ -f "$S" ] || { echo "no cloudflare sandbox under test"; exit 0; }
             if grep -q killed_at "$S"; then echo "cloudflare: already ended"; exit 0; fi
             # 10 cycles that measured something, or 15 calls in all if the service keeps failing
-            n=$(python3 -c "import json;c=json.load(open('$S'))['snap']['cycles'];print(10 if len(c)>=15 else sum(not x.get('infra_error') for x in c))")
+            n=$(python3 -I -c "import json;c=json.load(open('$S'))['snap']['cycles'];print(10 if len(c)>=15 else sum(not x.get('infra_error') for x in c))")
             if [ "$n" -ge 10 ]; then MODE=kill; fi
           fi
           if [ "$MODE" = kill ] && [ ! -f "$S" ]; then echo "no cloudflare state to kill"; exit 0; fi

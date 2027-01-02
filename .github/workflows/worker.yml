@@ -313,6 +313,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0  # zizmor: ignore[artipacked] this job pushes with the checkout token and uploads only job/ and note.json, never .git
         with:
           fetch-depth: 5
+      - name: copy the helpers before any edit is applied (the steps below run them from this copy, never from the edited tree)
+        run: git worktree add -q --detach "$RUNNER_TEMP/tools" HEAD   # the run's own commit, as checked out: no draft edit is in it
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
         continue-on-error: true
         with:
@@ -339,39 +341,40 @@ jobs:
           GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
           APP_TOKEN: ${{ steps.app.outputs.token != '' && 'yes' || 'no' }}
         run: |
+          TOOLS="$RUNNER_TEMP/tools"   # helpers from before the edits (step above): the edited tree may hold model-written files
           git config --global user.name exagium-worker; git config --global user.email worker@exagium.invalid
           RUN_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           if [ ! -f job/draft.json ] && [ ! -f job/read.json ]; then
-            python3 -I worker/note.py note.json "failed: no draft (prepare or draft job did not finish)" "" "$RUN_URL"
+            python3 -I "$TOOLS"/worker/note.py note.json "failed: no draft (prepare or draft job did not finish)" "" "$RUN_URL"
             echo "OUTCOME=failed" >> "$GITHUB_ENV"; exit 0
           fi
           rc=0
-          if [ "$TYPE" = doc ]; then python3 -I worker/doc_job.py apply . job || rc=$?
+          if [ "$TYPE" = doc ]; then python3 -I "$TOOLS"/worker/doc_job.py apply . job || rc=$?
           elif [ "$TYPE" = code ]; then
             # the draft and bundle must be the ones the draft job made: model code in the test job holds the run's
             # artifact token and could re-upload them (audit 2026-11-21 review); job outputs it cannot write
             got=$(cd job && { sha256sum draft.json bundle.json 2>/dev/null || true; } | sha256sum | cut -c1-64)
             if [ "$got" != "$DRAFT_SUMS" ]; then echo '{"result": "guard_blocked", "why": ["draft or bundle differs from what the draft job made"], "edits": 0}' > job/result.json
-            else rm -f job/test.json; [ -f tested/test.json ] && cp tested/test.json job/test.json; python3 -I worker/code_job.py apply . job || rc=$?; fi
-          else python3 -I worker/research_job.py card . job || rc=$?; fi
+            else rm -f job/test.json; [ -f tested/test.json ] && cp tested/test.json job/test.json; python3 -I "$TOOLS"/worker/code_job.py apply . job || rc=$?; fi
+          else python3 -I "$TOOLS"/worker/research_job.py card . job || rc=$?; fi
           if [ "$rc" != 0 ] || [ ! -f job/result.json ]; then
-            python3 -I worker/note.py note.json "failed: the check or apply step exited $rc" "" "$RUN_URL"
+            python3 -I "$TOOLS"/worker/note.py note.json "failed: the check or apply step exited $rc" "" "$RUN_URL"
             echo "OUTCOME=failed" >> "$GITHUB_ENV"; exit 0
           fi
-          res=$(python3 -c "import json;print(json.load(open('job/result.json')).get('result',''))")
-          msg=$(python3 -I worker/note.py msg "$ITEM" "$TYPE" job/result.json)
-          if [ "$TYPE" = code ]; then python3 -c "import json;print('\n'.join(json.load(open('job/bundle.json'))['files']))" | while read -r f; do [ ! -e "$f" ] || git add -- "$f"; done   # only the item's own files; a file it was allowed to create but did not is skipped. Was `[ -e "$f" ] && git add`: under -e -o pipefail a missing LAST file made the loop exit 1 and killed the step before any note (K98, K99 on 2026-12-01: "failed before a note was written", the reviewer's reason lost)
+          res=$(python3 -I -c "import json;print(json.load(open('job/result.json')).get('result',''))")
+          msg=$(python3 -I "$TOOLS"/worker/note.py msg "$ITEM" "$TYPE" job/result.json)
+          if [ "$TYPE" = code ]; then python3 -I -c "import json;print('\n'.join(json.load(open('job/bundle.json'))['files']))" | while read -r f; do [ ! -e "$f" ] || git add -- "$f"; done   # only the item's own files; a file it was allowed to create but did not is skipped. Was `[ -e "$f" ] && git add`: under -e -o pipefail a missing LAST file made the loop exit 1 and killed the step before any note (K98, K99 on 2026-12-01: "failed before a note was written", the reviewer's reason lost)
           fi
           git add -A -- '*.md' ':!job/**'   # job/ holds run files, never content (Q59: job/empty-card.md went into PRs #5, #6); stage first: a research card is a new file, which plain git diff would not see
           if git diff --cached --quiet; then
-            python3 -I worker/note.py note.json "no accepted edit" "$RUN_URL" "$RUN_URL" job/result.json
-            echo "OUTCOME=$(python3 -I worker/transitions.py classify job/result.json 1 none)" >> "$GITHUB_ENV"; exit 0
+            python3 -I "$TOOLS"/worker/note.py note.json "no accepted edit" "$RUN_URL" "$RUN_URL" job/result.json
+            echo "OUTCOME=$(python3 -I "$TOOLS"/worker/transitions.py classify job/result.json 1 none)" >> "$GITHUB_ENV"; exit 0
           fi
           # the lease may have run out while the jobs queued: check it right before any change leaves the runner (review of Q60, 5)
           git worktree add -q --detach "$RUNNER_TEMP/h" HEAD
-          if ! python3 -I worker/queue_ops.py held "$RUNNER_TEMP/h" "$WORKER" "$ITEM"; then
+          if ! python3 -I "$TOOLS"/worker/queue_ops.py held "$RUNNER_TEMP/h" "$WORKER" "$ITEM"; then
             echo "OUTCOME=retry" >> "$GITHUB_ENV"
-            python3 -I worker/note.py note.json "lease lost before landing: nothing pushed" "" "$RUN_URL" job/result.json || true; exit 0
+            python3 -I "$TOOLS"/worker/note.py note.json "lease lost before landing: nothing pushed" "" "$RUN_URL" job/result.json || true; exit 0
           fi
           if [ "$res" = merge ]; then
             # main takes no direct push (ruleset 2026-12-02: a passing `unit` check, signed commits). The PR is opened with
@@ -381,12 +384,12 @@ jobs:
             b="worker/$ITEM-$GITHUB_RUN_ID"; git switch -q -c "$b"
             git commit -qm "$msg" -m "$TYPE job: drafted by gpt-oss-120b (Cloudflare), checked by Nemotron 3 Ultra (NIM) and by worker/${TYPE}_job.py. Run: $RUN_URL"
             git pull -q --rebase origin main || { git rebase --abort 2>/dev/null; echo "::error::the change no longer applies to main"; \
-              python3 -I worker/note.py note.json "failed: the change conflicts with today's main" "" "$RUN_URL" job/result.json || true; \
+              python3 -I "$TOOLS"/worker/note.py note.json "failed: the change conflicts with today's main" "" "$RUN_URL" job/result.json || true; \
               echo "OUTCOME=failed" >> "$GITHUB_ENV"; exit 0; }
             git push -q origin "$b"
             sha=$(git rev-parse HEAD)
             if ! url=$(gh pr create --base main --head "$b" --title "$msg" --body "Queue item $ITEM ($TYPE), accepted by the worker's checks; this run squash-merges it once tests.yml unit passes. Run: $RUN_URL" 2>pr.err); then
-              echo "OUTCOME=pr_not_created" >> "$GITHUB_ENV"; python3 -I worker/note.py note.json "pr not created; branch pushed" "branch $b" "$RUN_URL" job/result.json || true; exit 0
+              echo "OUTCOME=pr_not_created" >> "$GITHUB_ENV"; python3 -I "$TOOLS"/worker/note.py note.json "pr not created; branch pushed" "branch $b" "$RUN_URL" job/result.json || true; exit 0
             fi
             concl=""
             if [ "$APP_TOKEN" = yes ]; then
@@ -398,36 +401,37 @@ jobs:
             fi
             if [ "$concl" = success ] && gh pr merge "$url" --squash --delete-branch; then
               echo "OUTCOME=merged" >> "$GITHUB_ENV"   # recorded before the note: a note failure must not turn a merge into a failure (review of Q60, 6)
-              python3 -I worker/note.py note.json merged "$url" "$RUN_URL" job/result.json || true; exit 0
+              python3 -I "$TOOLS"/worker/note.py note.json merged "$url" "$RUN_URL" job/result.json || true; exit 0
             fi
             why="unit: ${concl:-not finished in 10 min}"; [ "$APP_TOKEN" = yes ] || why="no worker App token: tests.yml waits for an approval click"
             echo "OUTCOME=pr" >> "$GITHUB_ENV"
-            python3 -I worker/note.py note.json pr "$url ($why)" "$RUN_URL" job/result.json || true; exit 0
+            python3 -I "$TOOLS"/worker/note.py note.json pr "$url ($why)" "$RUN_URL" job/result.json || true; exit 0
           fi
           b="worker/$ITEM-$GITHUB_RUN_ID"; git switch -q -c "$b"; git commit -qm "$msg"
           # on today's main: a branch cut from the run's older main "reverts" any workflow change made since, and GitHub
           # refuses that push to the Actions token (K5, 2026-11-20 20:50Z: 'without workflows permission')
           git pull -q --rebase origin main || { git rebase --abort 2>/dev/null; echo "::error::the change no longer applies to main"; \
-            python3 -I worker/note.py note.json "failed: the change conflicts with today's main" "" "$RUN_URL" job/result.json || true; \
+            python3 -I "$TOOLS"/worker/note.py note.json "failed: the change conflicts with today's main" "" "$RUN_URL" job/result.json || true; \
             echo "OUTCOME=failed" >> "$GITHUB_ENV"; exit 0; }
           git push -q origin "$b"
           body="Queue item $ITEM ($TYPE), drafted by the worker and not merged. Reasons are in the run note on the queue branch. Run: $RUN_URL"
           if url=$(gh pr create --base main --head "$b" --title "$msg" --body "$body" 2>pr.err); then
-            echo "OUTCOME=pr" >> "$GITHUB_ENV"; python3 -I worker/note.py note.json pr "$url" "$RUN_URL" job/result.json || true
+            echo "OUTCOME=pr" >> "$GITHUB_ENV"; python3 -I "$TOOLS"/worker/note.py note.json pr "$url" "$RUN_URL" job/result.json || true
           else
-            echo "OUTCOME=pr_not_created" >> "$GITHUB_ENV"; python3 -I worker/note.py note.json "pr not created; branch pushed (Actions may not be allowed to create PRs)" "branch $b" "$RUN_URL" job/result.json || true
+            echo "OUTCOME=pr_not_created" >> "$GITHUB_ENV"; python3 -I "$TOOLS"/worker/note.py note.json "pr not created; branch pushed (Actions may not be allowed to create PRs)" "branch $b" "$RUN_URL" job/result.json || true
           fi
           cat note.json
       - name: record usage and release the claim
         id: release
         if: always()
         run: |
+          TOOLS="$RUNNER_TEMP/tools"   # helpers from before the edits, as in the step above
           git config --global user.name exagium-worker; git config --global user.email worker@exagium.invalid
-          [ -f note.json ] || python3 -I worker/note.py note.json "failed before a note was written" "" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          [ -f note.json ] || python3 -I "$TOOLS"/worker/note.py note.json "failed before a note was written" "" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           git fetch -q origin worker-runs && git worktree add -q --detach "$RUNNER_TEMP/r" FETCH_HEAD
-          python3 -I worker/ledger.py record "$RUNNER_TEMP/r" "$WORKER" job/calls.jsonl || echo "ledger record exit $?"
+          python3 -I "$TOOLS"/worker/ledger.py record "$RUNNER_TEMP/r" "$WORKER" job/calls.jsonl || echo "ledger record exit $?"
           git worktree add -q --detach "$RUNNER_TEMP/q" HEAD
-          rc=0; python3 -I worker/queue_ops.py release "$RUNNER_TEMP/q" "$WORKER" "$ITEM" "${OUTCOME:-failed}" note.json > release.out || rc=$?
+          rc=0; python3 -I "$TOOLS"/worker/queue_ops.py release "$RUNNER_TEMP/q" "$WORKER" "$ITEM" "${OUTCOME:-failed}" note.json > release.out || rc=$?
           cat release.out
           # the chain reads the status release actually wrote, not a prediction (review of Q60, 8); unknown -> open, which never chains
           st=$(sed -n 's/^released-status=//p' release.out | tail -1)
@@ -523,7 +527,7 @@ jobs:
           git fetch -q origin pilot/lgn-20261115 && git worktree add -q --detach "$RUNNER_TEMP/gq" FETCH_HEAD
           rc=0; python3 -I worker/generate.py "$RUNNER_TEMP/gq" "$RUNNER_TEMP/gen" | tee "$RUNNER_TEMP/gen.log" || rc=$?
           python3 -I worker/ledger.py record "$RUNNER_TEMP/gl" "gen-$GITHUB_RUN_ID" "$RUNNER_TEMP/gen/calls.jsonl" || echo "ledger record exit $?"
-          n=$(python3 -c "import json;print(sum(o=='accept' for _,o in json.load(open('$RUNNER_TEMP/gen/generate.json')).get('moved',[])))" 2>/dev/null || echo 0)
+          n=$(python3 -I -c "import json;print(sum(o=='accept' for _,o in json.load(open('$RUNNER_TEMP/gen/generate.json')).get('moved',[])))" 2>/dev/null || echo 0)
           echo "accepted=$n" >> "$GITHUB_OUTPUT"; echo "generator exit $rc, accepted $n"
           cat "$RUNNER_TEMP/gen/generate.json" 2>/dev/null | head -c 6000   # drafts, gate probabilities and controls, for the record
       - name: no item was ready - split big open items into worker-sized code items (worker/split.py; Haiku drafts, decision model gates)

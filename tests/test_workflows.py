@@ -118,7 +118,8 @@ class MergeAllowlist(unittest.TestCase):
             found |= set(re.findall(r"[\w./-]+\.sh\b", t))
             out = set()
             for x in found:
-                for c in (x, os.path.join(here, x)):
+                # "$TOOLS"/worker/x.py (worker.yml land runs its helpers from a copy outside the checkout): the same file
+                for c in (x, os.path.join(here, x), x.lstrip("/")):
                     c = os.path.normpath(c.lstrip("./") if c.startswith("./") else c)
                     if os.path.isfile(os.path.join(root, c)):
                         out.add(c)
@@ -392,6 +393,8 @@ class PreflightTestsNeedNoPackages(unittest.TestCase):
         for f in glob.glob(os.path.join(self.ROOT, ".github", "workflows", "*.yml")):
             if os.path.basename(f) != "tests.yml":
                 cmds |= set(re.findall(r"^\s*(?:run: )?python3 -m unittest ((?:[\w/.-]+\.py ?)+)$", open(f, encoding="utf-8").read(), re.M))
+                # a test file run as a script under -I (bench6.yml probe, since 2027-01-02): the same check
+                cmds |= set(re.findall(r"^\s*(?:run: )?python3 -I ([\w/.-]*test_\w+\.py)\s*(?:#.*)?$", open(f, encoding="utf-8").read(), re.M))
         self.assertLessEqual({"worker/test_worker.py", "runner/proposals/test_proposals.py"}, cmds)
         env = {k: v for k, v in os.environ.items() if k not in ("GH_TOKEN", "GITHUB_TOKEN", "PYTHONPATH")}
         for c in sorted(cmds):
@@ -662,3 +665,165 @@ class RunCiMatchesActions(unittest.TestCase):
             self.assertEqual(ran, [])
         finally:
             os.unlink(f.name)
+
+
+class PremergeExecution(unittest.TestCase):
+    """Access layout, 2027-01-02 (DESIGN-merge-rule-v4 section 4): no code from a PR, a draft's edits or the working
+    directory runs while a job holds a secret or a write token.
+    1. No workflow with a pull_request or pull_request_target trigger reads a secret or grants a write permission: a PR
+       from a branch of this repo runs its own copy of the workflow (app-probe.yml had the worker App key that way).
+    2. In every job that holds a secret or a write permission, each Python interpreter it starts runs with -I, so neither
+       the working directory nor the script's folder is on sys.path (a file there named like a standard module would be
+       imported in its place) and PYTHON* variables are ignored. A call that needs a repo module inserts its path itself.
+    3. worker.yml's land job runs its helpers from a copy of its own commit taken before the draft's edits are applied."""
+    ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+    # (workflow, job) -> why it may still start Python without -I. Keep it empty unless a call cannot work under -I.
+    ALLOW = {}
+    SECRET = re.compile(r"secrets\s*(\.|\[)|secrets:\s*inherit")
+    # an interpreter as a shell command word: python, python3, python3.12, a path ending in /bin/python*, or "$PY";
+    # `docker run --entrypoint python3 IMAGE` runs inside the container and is left out
+    INTERP = re.compile(r"""(?:^|(?<=[\s;|&(`]))(?<!--entrypoint )("?(?:[\w$.{}/-]*/)?python3?(?:\.\d+)?"?|"?\$\{?PY\}?"?)(?=[\s)]|$)""")
+
+    @staticmethod
+    def _load(f):
+        with open(f) as fh:
+            w = yaml.safe_load(fh) or {}
+        on = w.get(True, w.get("on")) or {}
+        return w, set(on if isinstance(on, (dict, list)) else [on])
+
+    @staticmethod
+    def _writes(perms):
+        return perms is None or perms == "write-all" or (isinstance(perms, dict) and "write" in perms.values())
+
+    def _held(self, root):
+        """(workflow, job name, job) for every job that holds a secret (its own text or the workflow's env) or a write
+        permission (its own, or the workflow's when it sets none; no setting at all counts as write)."""
+        for f in sorted(glob.glob(os.path.join(root, ".github", "workflows", "*.y*ml"))):
+            w, _ = self._load(f)
+            wenv = yaml.dump(w.get("env") or {})
+            for name, job in (w.get("jobs") or {}).items():
+                job = job or {}
+                if ("secrets" in job or "uses" in job or self.SECRET.search(yaml.dump(job) + wenv)
+                        or self._writes(job.get("permissions", w.get("permissions")))):
+                    yield os.path.basename(f), name, job
+
+    @classmethod
+    def _isolated(cls, rest):
+        """Whether the options after an interpreter include -I before the script, -c, -m or - that ends them."""
+        toks = rest.split()
+        i = 0
+        while i < len(toks):
+            t = toks[i]
+            if not re.fullmatch(r"-[A-Za-z]+", t) or t in ("-c", "-m"):
+                return False
+            if "I" in t:
+                return True
+            i += 2 if t in ("-W", "-X") else 1
+        return False
+
+    def _unisolated(self, root):
+        """['workflow:job: command'] for each interpreter a privileged job starts without -I."""
+        out = []
+        for wf, name, job in self._held(root):
+            if (wf, name) in self.ALLOW:
+                continue
+            for st in job.get("steps") or []:
+                run = (st or {}).get("run")
+                if not isinstance(run, str):
+                    continue
+                for line in run.replace("\\\n", " ").splitlines():
+                    line = line.split(" #", 1)[0].strip()
+                    if not line or line.startswith("#"):
+                        continue
+                    for m in self.INTERP.finditer(line):
+                        if not self._isolated(line[m.end():]):
+                            out.append(f"{wf}:{name}: {line[:160]}")
+        return out
+
+    def _pr_held(self, root):
+        """Workflows a pull_request(_target) starts that read a secret or grant a write permission anywhere."""
+        out = []
+        for f in sorted(glob.glob(os.path.join(root, ".github", "workflows", "*.y*ml"))):
+            w, on = self._load(f)
+            if not on & {"pull_request", "pull_request_target"}:
+                continue
+            with open(f) as fh:
+                keyed = self.SECRET.search(fh.read())
+            perms = [(j or {}).get("permissions", w.get("permissions")) for j in (w.get("jobs") or {}).values()]
+            if keyed or any(self._writes(p) for p in perms):
+                out.append(os.path.basename(f))
+        return out
+
+    def test_no_pull_request_workflow_holds_a_secret_or_write_token(self):
+        self.assertEqual(self._pr_held(self.ROOT), [])
+
+    def test_privileged_jobs_start_python_isolated(self):
+        self.assertEqual(self._unisolated(self.ROOT), [])
+
+    def test_allowlist_names_real_jobs(self):
+        held = {(wf, name) for wf, name, _ in self._held(self.ROOT)}
+        self.assertLessEqual(set(self.ALLOW), held)
+
+    def test_land_runs_helpers_from_the_copy_taken_before_the_edits(self):
+        w, _ = self._load(os.path.join(self.ROOT, ".github", "workflows", "worker.yml"))
+        steps = w["jobs"]["land"]["steps"]
+        runs = [str((s or {}).get("run", "")) for s in steps]
+        copy = [i for i, r in enumerate(runs) if 'git worktree add -q --detach "$RUNNER_TEMP/tools" HEAD' in r]
+        apply = [i for i, r in enumerate(runs) if "code_job.py apply" in r]
+        downloads = [i for i, s in enumerate(steps) if "download-artifact" in str((s or {}).get("uses", ""))]
+        self.assertEqual(len(copy), 1)
+        self.assertTrue(apply and copy[0] < min(apply + downloads), "the copy must be taken before any artifact or edit")
+        helpers = 0
+        for r in runs[copy[0] + 1:]:
+            calls = re.findall(r"python3?\s+-I\s+(\S*worker/\w+\.py)", r)
+            helpers += len(calls)
+            self.assertEqual([c for c in calls if c != '"$TOOLS"/worker/' + c.rsplit("/", 1)[1]], [])
+            if calls:
+                self.assertIn('TOOLS="$RUNNER_TEMP/tools"', r)
+        self.assertGreater(helpers, 10)   # the scan found the helper calls (20 on 2027-01-02)
+
+    def test_controls(self):
+        """Known answers for the three scans, so a pattern gone stale fails here rather than passing everything."""
+        import tempfile, textwrap
+        with tempfile.TemporaryDirectory() as root:
+            os.makedirs(os.path.join(root, ".github", "workflows"))
+            wf = {
+                "pr_key.yml": "on: {pull_request: {paths: [x]}}\npermissions: {contents: read}\njobs:\n  a:\n    runs-on: x\n    steps:\n      - run: echo ${{ secrets.K }}\n",
+                "pr_write.yml": "on: [pull_request]\njobs:\n  a:\n    runs-on: x\n    permissions: {contents: write}\n    steps:\n      - run: true\n",
+                "pr_default.yml": "on: pull_request_target\njobs:\n  a:\n    runs-on: x\n    steps:\n      - run: true\n",
+                "pr_clean.yml": "on: pull_request\npermissions: {contents: read}\njobs:\n  a:\n    runs-on: x\n    steps:\n      - run: python3 -c 'print(1)'\n",
+                "keyed.yml": textwrap.dedent("""\
+                    on: workflow_dispatch
+                    permissions: {contents: read}
+                    jobs:
+                      a:
+                        runs-on: x
+                        env: {K: '${{ secrets.K }}'}
+                        steps:
+                          - run: |
+                              python3 -c "import json"   # bare -c
+                              x=$(python3 tools/a.py)
+                              echo "$p" | python3 - <<'PY'
+                              PY
+                              "$RUNNER_TEMP/v/bin/python" run.py
+                              python3 -u -m venv v
+                              "$PY" x.py
+                              python3 \\
+                                tools/b.py
+                              python3 -I -c "import json"
+                              python3 -IB x.py
+                              "$RUNNER_TEMP/v/bin/python" -I run.py
+                              docker run --entrypoint python3 img -c "x"
+                              # python3 in a comment
+                              echo ok   # python3 in a trailing comment
+                    """),
+                "writer.yml": "on: workflow_dispatch\npermissions: {contents: write}\njobs:\n  a:\n    runs-on: x\n    steps:\n      - run: v=$(python3 -c 'print(1)')\n",
+                "reader.yml": "on: workflow_dispatch\npermissions: {contents: read}\njobs:\n  a:\n    runs-on: x\n    steps:\n      - run: python3 x.py\n",
+            }
+            for n, t in wf.items():
+                open(os.path.join(root, ".github", "workflows", n), "w").write(t)
+            self.assertEqual(self._pr_held(root), ["pr_default.yml", "pr_key.yml", "pr_write.yml"])
+            bad = self._unisolated(root)
+            self.assertEqual(sum(b.startswith("keyed.yml:a:") for b in bad), 7, bad)
+            self.assertEqual([b for b in bad if not b.startswith("keyed.yml")], ["writer.yml:a: v=$(python3 -c 'print(1)')"])
+            self.assertFalse(any("-I" in b or "entrypoint" in b or "comment" in b for b in bad), bad)

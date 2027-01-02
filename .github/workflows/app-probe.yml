@@ -1,11 +1,10 @@
 # Proves the worker GitHub App (vars.WORKER_APP_ID, secrets.WORKER_APP_PRIVATE_KEY) can mint a token for this repo,
 # with no cost and no write: it reads which repositories the installation covers and one PR, then the token is revoked.
-# Runs on the PR that adds or changes it, so the App is checked before worker.yml depends on it (AGENTS.md: a new
-# workflow path runs once with no cost before it runs for real).
+# Run it by hand (workflow_dispatch) after a change to it lands, before worker.yml depends on the App. It has no
+# pull_request trigger: a PR's own copy of a workflow would run with the App key before review
+# (tests/test_workflows.py PremergeExecution).
 name: app probe
 on:
-  pull_request:
-    paths: [".github/workflows/app-probe.yml"]
   workflow_dispatch:
 permissions:
   contents: read   # the PAUSE check only
