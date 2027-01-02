@@ -4,8 +4,32 @@ import collections, glob, json, os, sys, tempfile, unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import run_one  # noqa: E402
+import outside_compare  # noqa: F401  (test import via m below)
 import aim_kinds  # noqa: E402
 import proposer_stall  # noqa: E402
+
+
+class OutsideCompareSelfRecord(unittest.TestCase):
+    def test_self_record_reads_run_one_telemetry(self):
+        import outside_compare as m
+        with tempfile.TemporaryDirectory() as d:
+            # the same writer run_one.main() uses: Telemetry.stop() into meta, then json.dump to verdict.json
+            tel = run_one.Telemetry()
+            tel.start()
+            rec = tel.stop("returned")
+            json.dump({"telemetry": rec}, open(os.path.join(d, "verdict.json"), "w"), indent=1)
+            got = m.self_record(d)
+            for k in m.SELF_KEYS:
+                self.assertEqual(got[k], rec[k])
+                self.assertNotIn(k, got["reasons"])
+            os.remove(os.path.join(d, "verdict.json"))
+            miss = m.self_record(d)
+            self.assertTrue(all(miss[k] is None for k in m.SELF_KEYS))
+            self.assertTrue(all(miss["reasons"][k] for k in m.SELF_KEYS))
+            open(os.path.join(d, "verdict.json"), "w").write("{not json")
+            bad = m.self_record(d)
+            self.assertTrue(all(bad[k] is None for k in m.SELF_KEYS))
+            self.assertTrue(all(bad["reasons"][k] for k in m.SELF_KEYS))
 
 
 class ToolGapScan(unittest.TestCase):
