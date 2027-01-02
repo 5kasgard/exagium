@@ -1,0 +1,12 @@
+FAILED: prop-53246857927-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 133, in <module>
+    main()
+  File "/w/train.py", line 114, in main
+    bias, linear, embed = train_fm(X_train, y_train, k, np.random.default_rng(SEED), n_epochs_tune)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 58, in train_fm
+    logit = lin + inter
+            ~~~~^~~~~~~
+ValueError: operands could not be broadcast together with shapes (14,) (64,) 
+
