@@ -129476,7 +129476,7 @@
    "id": "K748",
    "title": "Q103 step 2: git-verified loader for the register and the queue, with missing and blob-mismatch tests",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2027-01-02T09:41:17Z",
@@ -129689,11 +129689,26 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/1088",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/53282950236",
+     "edits": 3,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "second",
+     "worker": "worker-53282950236",
+     "at": "2027-01-02T10:37:32Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
-   "claimed_by": "worker-53282950236",
-   "claimed_at": "2027-01-02T10:18:24Z",
-   "lease_until": "2027-01-02T12:18:24Z",
    "work_types": {
     "code_change": 0.99,
     "analysis": 0.638,
