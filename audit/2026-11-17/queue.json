@@ -128016,7 +128016,7 @@
    "id": "K743",
    "title": "Outside compare: run(n) collects paired outside and self-report records of the calibration no-op through run_outside.run_one",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2027-01-01T22:44:30Z",
@@ -128148,6 +128148,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2027-01-02T06:00:15Z",
+     "worker": "drain-script-run53257059898",
+     "result": "closed by rule: failed sub-item of Q105 (parent live); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The change adds a new pair structure and omits the required use of pair_runs() and agree(), breaking existing rule() integration.",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
