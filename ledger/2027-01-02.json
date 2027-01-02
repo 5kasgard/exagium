@@ -10,6 +10,22 @@
    "worker-53218667433": "e458b1f775c1bb1b7b735ab66b4e0878f35460e22f64f8cd7652aa5099408e19"
   }
  },
+ "anthropic": {
+  "calls": 0,
+  "neurons": 0.0,
+  "neurons_reserved": 0,
+  "pending_calls": {
+   "split-53227096247": 6
+  },
+  "pending_usd": {
+   "split-53227096247": 0.024
+  },
+  "reserved": 6,
+  "runs": [
+   "split-53227096247"
+  ],
+  "tokens": 0
+ },
  "groq": {
   "by_dept": {
    "worker": {
@@ -61,16 +77,18 @@
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "propose-53226979367": 3
+   "propose-53226979367": 3,
+   "split-53227096247": 1
   },
-  "reserved": 19,
+  "reserved": 20,
   "runs": [
    "propose-53221094283",
    "propose-53222577584",
    "propose-53224021317",
    "propose-53225454812",
    "propose-53226979367",
-   "gen-53227096247"
+   "gen-53227096247",
+   "split-53227096247"
   ],
   "tokens": 0
  }
