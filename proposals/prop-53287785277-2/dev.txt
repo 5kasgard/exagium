@@ -1,0 +1,9 @@
+FAILED: prop-53287785277-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 174, in <module>
+    main()
+  File "/w/train.py", line 118, in main
+    g_relu[np.arange(b), max_pos, f] = g_pool[:, f]
+                     ^
+NameError: name 'b' is not defined. Did you mean: 'Xb'?
+

@@ -1,0 +1,9 @@
+FAILED: prop-53287785277-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 190, in <module>
+    main()
+  File "/w/train.py", line 102, in main
+    g_conv_w[k, f, :] = e[:, f:f+out_len, :].transpose(0,2,1) @ g_conv[:, :, k:k+1]
+                                 ^^^^^^^
+NameError: name 'out_len' is not defined
+
