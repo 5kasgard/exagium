@@ -133,6 +133,22 @@ def owner_merges(q):
     return out
 
 
+def moves_from_runs(items, since):
+    """K680: (moves, lease_expiries) from the run records in each item's 'runs' list (written by event() in
+    worker/queue_ops.py: keys at, worker, result, outcome, from, to). Over records with at >= since:
+    a move is a record whose 'from' differs from its 'to' and whose 'to' is not None; a lease expiry is a
+    record with outcome 'lease_expired'. Reads no file and makes no call."""
+    moves = expired = 0
+    for item in items:
+        for r in item.get("runs") or []:
+            if str(r.get("at") or "") >= since:
+                if r.get("to") is not None and r.get("from") != r.get("to"):
+                    moves += 1
+                if r.get("outcome") == "lease_expired":
+                    expired += 1
+    return moves, expired
+
+
 def owner_share(q, since):
     """S1-03 / S1-F017: (owner, total) - of the code items filed since `since` (by filed_at or generated_at), how
     many name a file or test for which tier.merge_allowed is false (only a person may merge it). Total is every
