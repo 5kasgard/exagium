@@ -128681,7 +128681,7 @@
    "id": "K746",
    "title": "Pure proposer README row renderer in worker/proposer_board.py, keyed to board()'s real return keys",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2027-01-02T06:35:34Z",
@@ -128918,6 +128918,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff uses board() keys \"proposals\" and \"unique\" that are not visible in the diff and were not confirmed against board()'s return value, which the item explicitly forbids guessing. The test also hardcodes the expected row instead of reading README.md line 111 as the item requires."
+     ],
+     "at": "2027-01-02T06:51:00Z",
+     "worker": "tier-claude-haiku-5-5-run53262318514",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #1086 not merged: files a person merges, or not the item's own: worker/proposer_board.py, worker/test_worker.py; model verdict: reject; model: The diff uses board() keys \"proposals\" and \"unique\" that are not visible in the diff and were not confirmed against board()'s return value, which the item explicitly forbids guessing. The test also hard",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
