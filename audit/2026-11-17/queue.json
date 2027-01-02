@@ -130302,7 +130302,7 @@
    "id": "K754",
    "title": "Make proposer_board's README row renderer match README line 111 and its test pass",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2027-01-02T10:22:48Z",
@@ -130522,7 +130522,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2027-01-02T11:00:18Z",
+     "worker": "generator-run53287661807",
+     "result": "decision model p=0.570; controls 0.996/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
