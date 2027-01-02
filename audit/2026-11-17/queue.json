@@ -129105,7 +129105,7 @@
    "id": "R261",
    "title": "How do software systems reliably parse self-reported execution metrics (wall time, user CPU, system CPU) written by a child process to a JSON sidecar file, and ",
    "kind": "test",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K744",
    "generated_at": "2027-01-02T06:52:37Z",
@@ -129181,6 +129181,22 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/53281559174",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/53281559174",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "relevance filter failed: batch 1 of 4: status 429: HTTPError: HTTP Error 429: Too Many Requests"
+     ],
+     "worker": "worker-53281559174",
+     "at": "2027-01-02T10:09:21Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -129198,10 +129214,7 @@
       "parent process child process resource usage sidecar file best practices"
      ]
     }
-   ],
-   "claimed_by": "worker-53281559174",
-   "claimed_at": "2027-01-02T10:00:59Z",
-   "lease_until": "2027-01-02T12:00:59Z"
+   ]
   },
   {
    "id": "R262",
