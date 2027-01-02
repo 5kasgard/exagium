@@ -131106,7 +131106,7 @@
    "id": "K756",
    "title": "Doc job renders the README proposer row from proposer_board.py's real outputs, with a failing-then-passing test",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2027-01-02T14:50:35Z",
@@ -131396,6 +131396,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff never shows that proposer_board.board() returns the keys proposer_row() reads (proposals, unique, valid, beat_label_linear), and the fixture's input format is unverified, which the item forbids. The test also recomputes the expected string with the same logic instead of checking it against README.md line 111's format, so it does not verify the requirement."
+     ],
+     "at": "2027-01-02T15:56:45Z",
+     "worker": "tier-claude-haiku-5-5-run53320709048",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #1094 not merged: files a person merges, or not the item's own: worker/doc_job.py, worker/test_worker.py; model verdict: reject; model: The diff never shows that proposer_board.board() returns the keys proposer_row() reads (proposals, unique, valid, beat_label_linear), and the fixture's input format is unverified, which the item forbids. The t",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
